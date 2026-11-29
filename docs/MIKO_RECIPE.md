@@ -13,6 +13,7 @@ with `tools/mlab_compare.py` (mean abs diff, SSIM) and `tools/mlab_cells.py` / `
 | T12 doorway close-up | 11.3 | 10.5 | 0.877 |
 | T08 bus rack focus | 24.8 | 19.2 | 0.769 |
 | T10 night hallway OTS | 19.4 | 15.9 | 0.732 |
+| T02 number reveal | 22.6 | 18.5 | 0.883 |
 | T01 courtyard opening | 27.2 | ~28 (layout learned, score noisy) | 0.65 |
 
 ## 1. What Miko actually is
@@ -62,3 +63,7 @@ with `tools/mlab_compare.py` (mean abs diff, SSIM) and `tools/mlab_cells.py` / `
   blocks, near blocks with big tilted windows, place + year as a big glowing word. Then cut inside on the first voice pause.
 - **Whip-pan**: 0.25 s horizontal motion blur + slide into a new location.
 - Shots stay smooth at 60 fps: in-shot frame difference <= ~1 (cuts only on the voice pauses).
+- **Number reveal** (T02): the counter gets its own shot; the camera tilts up off the crown + curl of the head,
+  the numeral is a wide round heavy glyph with a soft glow, sparkle dots around it, fogged mirror with two light columns.
+- **Type**: a heavy round sans (Poppins Bold, OFL, bundled in `studio/public/fonts`, loaded with FontFace before render);
+  the render machine has no Poppins, so without bundling the words fall back to a generic font.
