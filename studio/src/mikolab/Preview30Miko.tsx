@@ -19,11 +19,31 @@ const lerp3 = (a: [number, number, number], b: [number, number, number], u: numb
 /** blink: eyes shut for ~0.12 s every ~3.4 s, phase per character */
 const blink = (t: number, seed: number, base: Eyes): Eyes => ((t + seed * 1.37) % 3.4 > 3.28 ? "closed" : base);
 
+
+/** project a world point through the shot camera into 1280x720 space; ppu = pixels per world unit at that depth */
+type V3 = [number, number, number];
+const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const project = (cam: SetCam, P: V3) => {
+  const f = norm(sub(cam.look, cam.pos)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
+  const v = sub(P, cam.pos), z = dot(v, f), th = Math.tan(((cam.fov ?? 32) / 2) * Math.PI / 180);
+  return { x: 640 + (dot(v, r) / (z * th * (16 / 9))) * 640, y: 360 - (dot(v, u) / (z * th)) * 360, ppu: 360 / (z * th) };
+};
+/** Anchor flat 2D art (drawn at a canonical size/place) to a spot on the 3D floor, so it stays glued to the set
+ *  while the camera moves. canon = canonical head centre x, foot y and head radius of the drawing; h = real height. */
+const Anchored: React.FC<{ cam: SetCam; at: V3; h: number; canon: { cx: number; foot: number; r: number }; children: React.ReactNode }> = ({ cam, at, h, canon, children }) => {
+  const p = project(cam, at);
+  const k = (h * p.ppu) / 6.15 / canon.r;
+  return <g transform={`translate(${p.x} ${p.y}) scale(${k}) translate(${-canon.cx} ${-canon.foot})`}>{children}</g>;
+};
+
 type SetKind = "quarters" | "corridor" | "hall";
 type Shot = {
   id: string; from: number; to: number; set: SetKind; cam0: SetCam; cam1: SetCam; blur?: number; window?: string;
   /** 2D overlay for this shot: (local t, shot u 0..1) -> SVG in 1280x720 */
-  draw: (t: number, u: number) => React.ReactNode;
+  draw: (t: number, u: number, cam: SetCam) => React.ReactNode;
   /** characters push-in (2D) to match the camera push */
   push?: { s: number; x: number; y: number };
 };
@@ -51,17 +71,19 @@ const MOM_HEAD = (t: number, base: Eyes = "lash") => ({ eyes: blink(t, 1, base),
 
 const SHOTS: Shot[] = [
   // S01 hook: wide quarters at night, mother cradling the baby, slow push; "YOU" pops over the baby
-  { id: "S01", from: 0, to: 179, set: "quarters", blur: 0.8, cam0: { pos: [0.2, 1.7, 8.6], look: [0.2, 1.45, 0] }, cam1: { pos: [0.15, 1.6, 7.3], look: [0.15, 1.4, 0] }, push: { s: 0.07, x: 640, y: 380 },
-    draw: (t) => (
+  { id: "S01", from: 0, to: 179, set: "quarters", blur: 0.8, cam0: { pos: [0.2, 1.7, 8.6], look: [0.2, 1.45, 0] }, cam1: { pos: [0.15, 1.62, 7.7], look: [0.15, 1.42, 0] },
+    draw: (t, _u, cam) => (
       <>
         <Pool x={250} y={430} rx={260} ry={200} color="#ffb870" o={0.45} />
         <Pool x={430} y={300} rx={160} ry={180} color="#7f8fd8" o={0.25} />
+        <Anchored cam={cam} at={[-1.2, 0, 1.6]} h={1.5} canon={{ cx: 470, foot: 588, r: 42 }}>
         <g filter="url(#pvRimWarm)" transform={`rotate(${Math.sin(t * 1.6) * 1.2} 470 590)`}>
           <RomanFigure cx={470} cy={372} r={42} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair={MOTHER.hair} hairColor={MOTHER.hairColor} turn={-0.25}
             head={MOM_HEAD(t)} armL={[[434, 436], [424, 486], [466, 498]]} armR={[[506, 436], [522, 478], [494, 498]]}
             holding={<Baby x={480} y={482} r={23} />} />
         </g>
         <GlowWord x={560} y={455} text="YOU" size={38} t={t} at={1.0} />
+        </Anchored>
         <GlowWord x={220} y={128} text="ROME · 31 AD" size={36} t={t} at={0.3} />
       </>
     ) },
@@ -90,32 +112,36 @@ const SHOTS: Shot[] = [
       </>
     ) },
   // S04 "It's the emperor": warm hall, low push toward the couch
-  { id: "S04", from: 264, to: 330, set: "hall", blur: 1.2, cam0: { pos: [0, 1.1, 8.4], look: [0, 1.6, 0] }, cam1: { pos: [0, 1.05, 7.4], look: [0, 1.6, 0] }, push: { s: 0.08, x: 640, y: 380 },
-    draw: (t) => (
+  { id: "S04", from: 264, to: 330, set: "hall", blur: 1.2, cam0: { pos: [0, 1.1, 8.4], look: [0, 1.6, 0] }, cam1: { pos: [0, 1.05, 7.4], look: [0, 1.6, 0] },
+    draw: (t, _u, cam) => (
       <>
         <Pool x={380} y={470} rx={160} ry={140} color="#ffa040" o={0.45} />
         <Pool x={900} y={470} rx={160} ry={140} color="#ffa040" o={0.45} />
+        <Anchored cam={cam} at={[0, 0, 2.5]} h={1.5} canon={{ cx: 640, foot: 575, r: 50 }}>
         <g filter="url(#pvRimWarm)">
           <RomanFigure cx={640} cy={318} r={50} outfit="toga" color={["#F2ECEA", "#DCD2D6"]} accent="#6A2A8A" hair="laurel" hairColor="#5A3A2A"
             head={{ eyes: blink(t, 3, "half"), brows: "flat", mouth: "smile", curl: false, look: -0.05, light: { fill: ["#FFF4EA", "#EAD8D6"], angle: 0 } }}
             armR={[[690, 398], [742, 428], [756, 472]]} armL={[[590, 398], [566, 448], [580, 488]]} />
         </g>
+        </Anchored>
         <GlowWord x={640} y={150} text="THE EMPEROR" size={66} t={t} at={0.35} />
       </>
     ) },
   // S05 "Your mother is a slave in the imperial household": she carries a jar down the colonnade
-  { id: "S05", from: 330, to: 426, set: "corridor", blur: 1.0, cam0: { pos: [0, 1.6, 7.2], look: [0, 1.5, -10] }, cam1: { pos: [0, 1.6, 6.4], look: [0, 1.5, -10] }, push: { s: 0.06, x: 640, y: 420 },
-    draw: (t) => {
+  { id: "S05", from: 330, to: 426, set: "corridor", blur: 1.0, cam0: { pos: [0, 1.6, 7.2], look: [0, 1.5, -10] }, cam1: { pos: [0, 1.6, 6.4], look: [0, 1.5, -10] },
+    draw: (t, _u, cam) => {
       const step = Math.sin(t * 5.2);
       return (
         <>
           <Pool x={640} y={330} rx={110} ry={160} color="#e8c090" o={0.45} />
-          <g filter="url(#pvRimCool)" transform={`translate(${-18 * t} ${Math.abs(step) * -3})`}>
+          <Anchored cam={cam} at={[0.35, 0, -5.5 + t * 1.15]} h={1.55} canon={{ cx: 700, foot: 527, r: 44 }}>
+          <g filter="url(#pvRimCool)" transform={`translate(0 ${Math.abs(step) * -3})`}>
             <RomanFigure cx={700} cy={300} r={44} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair="bun" hairColor={MOTHER.hairColor} turn={-0.5}
               head={{ ...MOM_HEAD(t, "lash"), mouth: "flat", brows: "flat" }}
               armR={[[734, 362], [756, 330], [742, 300]]} armL={[[668, 362], [650, 410], [660 + step * 4, 450]]}
               holding={<g><path d="M 722 302 C 700 270 790 270 770 302 C 790 330 780 370 746 372 C 712 370 704 330 722 302 Z" fill="#9A5A3E" stroke={I} strokeWidth={3.5} /><rect x={736} y={262} width={20} height={14} fill="#8A4A34" stroke={I} strokeWidth={3} /></g>} />
           </g>
+          </Anchored>
           <GlowWord x={640} y={140} text="IMPERIAL SLAVE" size={58} t={t} at={0.5} />
         </>
       );
@@ -143,32 +169,40 @@ const SHOTS: Shot[] = [
       </>
     ) },
   // S08 "A slave born in the house": pull back, the whole little room
-  { id: "S08", from: 616, to: 692, set: "quarters", blur: 0.8, cam0: { pos: [0.4, 1.7, 7.0], look: [0.4, 1.45, 0] }, cam1: { pos: [0.45, 1.75, 8.2], look: [0.45, 1.5, 0] }, push: { s: -0.06, x: 640, y: 380 },
-    draw: (t) => (
+  { id: "S08", from: 616, to: 692, set: "quarters", blur: 0.8, cam0: { pos: [0.4, 1.7, 7.0], look: [0.4, 1.45, 0] }, cam1: { pos: [0.45, 1.75, 8.2], look: [0.45, 1.5, 0] },
+    draw: (t, _u, cam) => (
       <>
         <Pool x={250} y={430} rx={260} ry={200} color="#ffb870" o={0.45} />
+        <Anchored cam={cam} at={[-1.35, 0, 1.5]} h={1.5} canon={{ cx: 540, foot: 568, r: 38 }}>
         <g filter="url(#pvRimWarm)">
           <RomanFigure cx={540} cy={372} r={38} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair="bun" hairColor={MOTHER.hairColor} turn={-0.35}
             head={{ ...MOM_HEAD(t), look: 0.1 }} armL={[[508, 432], [498, 474], [532, 486]]} armR={[[572, 432], [586, 468], [560, 486]]}
             holding={<Baby x={546} y={472} r={20} />} />
         </g>
+        </Anchored>
       </>
     ) },
   // S09 "In the eyes of the law, you're property": scribe at the lamp table writes it down
-  { id: "S09", from: 692, to: 783, set: "quarters", blur: 2.5, cam0: { pos: [-2.6, 1.5, 5.4], look: [-2.6, 1.1, 0] }, cam1: { pos: [-2.5, 1.5, 4.9], look: [-2.5, 1.1, 0] }, push: { s: 0.05, x: 640, y: 420 },
-    draw: (t) => (
+  { id: "S09", from: 692, to: 783, set: "quarters", blur: 2.5, cam0: { pos: [-2.6, 1.5, 5.4], look: [-2.6, 1.1, 0] }, cam1: { pos: [-2.5, 1.5, 4.9], look: [-2.5, 1.1, 0] },
+    draw: (t, _u, cam) => (
       <>
         <Pool x={560} y={420} rx={260} ry={200} color="#ffb870" o={0.5} />
+        <Anchored cam={cam} at={[-3.0, 0, 0.55]} h={1.55} canon={{ cx: 470, foot: 558, r: 52 }}>
         <g filter="url(#pvRimWarm)">
           <RomanFigure cx={470} cy={290} r={52} outfit="tunic" color={["#9A8A6A", "#887858"]} hair="tufts" hairColor="#4A3A30" turn={0.35}
             head={{ eyes: blink(t, 4, "half"), brows: "flat", mouth: "flat", curl: false, look: 0.15, light: { fill: ["#FFF2E6", "#E6D8DA"], angle: 0 } }}
             armR={[[516, 366], [552, 410], [590 + Math.sin(t * 9) * 3, 424]]} armL={[[426, 366], [452, 412], [500, 428]]}
             holding={<rect x={520} y={420} width={86} height={58} rx={4} fill="#D8C8A8" stroke={I} strokeWidth={4} transform="rotate(-6 563 449)" />} />
+        </g>
+        </Anchored>
+        <Anchored cam={cam} at={[-1.85, 0, 0.75]} h={1.5} canon={{ cx: 900, foot: 527, r: 44 }}>
+        <g filter="url(#pvRimWarm)">
           <RomanFigure cx={900} cy={300} r={44} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair="bun" hairColor={MOTHER.hairColor} turn={-0.4}
             head={{ ...MOM_HEAD(t), brows: "sad", mouth: "flat" }} armL={[[864, 368], [852, 414], [890, 428]]} armR={[[936, 368], [952, 410], [922, 428]]}
             holding={<Baby x={906} y={416} r={22} />} />
         </g>
         <GlowWord x={906} y={228} text="PROPERTY" size={48} t={t} at={0.9} />
+        </Anchored>
       </>
     ) },
   // S10 "the same as the furniture": insert, glowing labels on a stool, a jar and the baby
@@ -193,9 +227,9 @@ const SHOTS: Shot[] = [
     ) },
 ];
 
+const camAt = (shot: Shot, u: number): SetCam => { const e = ss(u); return { pos: lerp3(shot.cam0.pos, shot.cam1.pos, e), look: lerp3(shot.cam0.look, shot.cam1.look, e), fov: shot.cam0.fov }; };
 const SetView: React.FC<{ shot: Shot; u: number; W: number; H: number }> = ({ shot, u, W, H }) => {
-  const e = ss(u);
-  const cam: SetCam = { pos: lerp3(shot.cam0.pos, shot.cam1.pos, e), look: lerp3(shot.cam0.look, shot.cam1.look, e), fov: shot.cam0.fov };
+  const cam = camAt(shot, u);
   return (
     <div style={{ position: "absolute", inset: 0, filter: `blur(${(shot.blur ?? 1) * (W / 1280)}px) saturate(0.9)` }}>
       <ThreeCanvas width={W} height={H} gl={{ antialias: true }} camera={{ fov: 32, near: 0.1, far: 80 }}>
@@ -227,7 +261,7 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
           <filter id="pvSoft"><feGaussianBlur stdDeviation="0.5" /></filter>
           <radialGradient id="pvVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.58" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#06030c" stopOpacity="0.5" /></radialGradient>
         </defs>
-        <g transform={`translate(${p.x} ${p.y}) scale(${k}) translate(${-p.x} ${-p.y})`} filter="url(#pvSoft)">{shot.draw(t, u)}</g>
+        <g transform={`translate(${p.x} ${p.y}) scale(${k}) translate(${-p.x} ${-p.y})`} filter="url(#pvSoft)">{shot.draw(t, u, camAt(shot, u))}</g>
         <rect x={0} y={0} width={1280} height={720} fill="url(#pvVig)" />
         <Grain seed={(frame % 6) + 1} amount={0.045} />
         <rect x={0} y={0} width={1280} height={45} fill="#000" />
