@@ -33,9 +33,11 @@ export type HeadProps = {
   extra?: React.ReactNode;
   /** mouth offset (units of r) and size multiplier */
   mouthDy?: number; mouthScale?: number; eyeScale?: number;
+  /** round = the lead's circle head; egg = Miko's female head (wide cheeks, softly pointed chin) */
+  shape?: "round" | "egg";
 };
 
-export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, eyeScale = 1 }) => {
+export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, eyeScale = 1, shape = "round" }) => {
   const id = React.useMemo(() => `mh${_uid++}`, []);
   const lw = 0.07 * r;
   const fx = turn * r, fy = look * r;          // face offset
@@ -44,6 +46,7 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
   const browY = ey - 0.33 * r, bh = 0.18 * r, bw = 0.068 * r;
   const mouthY = ey + (0.39 + mouthDy) * r;
   const a = ((light.angle ?? 0) * Math.PI) / 180;
+  const eggD = `M ${-1.0 * r} ${-0.1 * r} C ${-1.0 * r} ${0.35 * r} ${-0.55 * r} ${0.95 * r} ${-0.05 * r} ${1.0 * r} C ${0.55 * r} ${1.0 * r} ${1.02 * r} ${0.5 * r} ${1.0 * r} ${-0.1 * r} A ${r} ${r} 0 0 0 ${-1.0 * r} ${-0.1 * r} Z`;
   const browPath = (side: -1 | 1) => {
     const x0 = fx + side * ex - bh, x1 = fx + side * ex + bh;
     const inner = side < 0 ? x1 : x0, outer = side < 0 ? x0 : x1;
@@ -84,10 +87,10 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
         <linearGradient id={`${id}f`} x1={0.5 - Math.cos(a) / 2} y1={0.5 - Math.sin(a) / 2} x2={0.5 + Math.cos(a) / 2} y2={0.5 + Math.sin(a) / 2}>
           <stop offset="0" stopColor={light.fill[0]} /><stop offset="1" stopColor={light.fill[1]} />
         </linearGradient>
-        <clipPath id={`${id}c`}><circle cx={0} cy={0} r={r - lw / 2} /></clipPath>
+        <clipPath id={`${id}c`}>{shape === "egg" ? <path d={eggD} /> : <circle cx={0} cy={0} r={r - lw / 2} />}</clipPath>
         <filter id={`${id}b`}><feGaussianBlur stdDeviation={0.012 * r} /></filter>
       </defs>
-      <circle cx={0} cy={0} r={r} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw} />
+      {shape === "egg" ? <path d={eggD} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw} strokeLinejoin="round" /> : <circle cx={0} cy={0} r={r} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw} />}
       {light.streak && (
         <g clipPath={`url(#${id}c)`}>
           <rect x={light.streak.x * r - ((light.streak.width ?? 0.19) * r) / 2} y={-r} width={(light.streak.width ?? 0.19) * r} height={2 * r} fill={light.streak.color} opacity={light.streak.opacity ?? 0.85} filter={`url(#${id}b)`} />
@@ -171,8 +174,7 @@ export const MomHair: React.FC<{ color: string; light?: string; turn?: number; i
     <g>
       <circle cx={0.03 + t * 0.3} cy={-1.28} r={0.22} fill={color} stroke={ink} strokeWidth={0.05} />
       <path d={`M -1.04 0.02 C -1.1 -0.75 -0.62 -1.27 0 -1.27 C 0.62 -1.27 1.1 -0.75 1.04 0.12 C 1.02 0.2 0.98 0.24 0.94 0.24
-        C 0.96 -0.1 ${0.7 + t * 0.2} -0.46 ${0.35 + t} -0.62 C ${0.2 + t} -0.7 ${0.05 + t} -0.78 ${t} -0.78
-        C ${-0.3 + t} -0.76 ${-0.75 + t * 0.6} -0.5 -0.96 -0.06 Z`} fill={color} stroke={ink} strokeWidth={0.05} strokeLinejoin="round" />
+        C 0.95 -0.25 ${0.75 + t * 0.3} -0.62 ${t} -0.66 C ${-0.6 + t * 0.6} -0.66 -0.92 -0.4 -0.96 -0.06 Z`} fill={color} stroke={ink} strokeWidth={0.05} strokeLinejoin="round" />
       {[-0.62, -0.3, 0.02, 0.34, 0.64].map((x, i) => (
         <path key={i} d={`M ${x * 0.55 + t * 0.2} -1.2 C ${x * 0.85 + t * 0.3} -1.05 ${x * 1.05 + t * 0.6} -0.9 ${x * 1.08 + t * 0.8} ${-0.72 + Math.abs(x) * 0.35}`} fill="none" stroke={ink} strokeWidth={0.022} strokeLinecap="round" opacity={0.55} />
       ))}
@@ -195,6 +197,56 @@ export const CardiganBody: React.FC<{ cx: number; cy: number; r: number; turn?: 
       <rect x={nx - 0.09 * r} y={cy + 0.92 * r} width={0.18 * r} height={0.12 * r} fill="#FFFFFF" stroke={ink} strokeWidth={lw * 0.7} />
       <path d={`M ${nx + 0.04 * r} ${sh + 0.38 * r} L ${nx + 0.04 * r} ${bottom}`} stroke={ink} strokeWidth={lw * 0.5} opacity={0.4} />
       {[0.55, 0.85, 1.15].map((k) => <circle key={k} cx={nx + 0.13 * r} cy={sh + k * r} r={0.035 * r} fill="#fff" stroke={ink} strokeWidth={0.015 * r} />)}
+    </g>
+  );
+};
+
+
+/**
+ * Full-body lead (hoodie + jeans) for wide shots, measured from Miko's garage frame (head r = 42):
+ *   neck 0.95r, torso 1.12r..3.17r, half-width 0.75r, kangaroo pocket, arms hang to hands at 3.6r,
+ *   legs to 5.15r (width 0.2r), white shoes. `turn` < 0 = body turned to screen-left (3/4).
+ */
+export const StandingGuy: React.FC<{
+  cx: number; cy: number; r: number; turn?: number; head: Omit<HeadProps, "cx" | "cy" | "r">;
+  hoodie?: [string, string]; jeans?: string; shoes?: string; ink?: string; step?: number;
+}> = ({ cx, cy, r, turn = 0, head, hoodie = ["#E9A835", "#D99A2E"], jeans = "#2E2E5E", shoes = "#C8C2D2", ink = I, step = 0 }) => {
+  const id = React.useMemo(() => `sg${_uid++}`, []);
+  const lw = 0.075 * r;
+  const t = turn * r;
+  const top = cy + 1.12 * r, bot = cy + 3.17 * r, hw = 0.75 * r, foot = cy + 5.15 * r;
+  const L = cx - hw + t * 0.12, R = cx + hw + t * 0.12;
+  const handY = cy + 3.6 * r;
+  const legX = [cx - 0.2 * r + t * 0.15 - step * r * 0.15, cx + 0.12 * r + t * 0.1 + step * r * 0.15];
+  return (
+    <g>
+      <defs><linearGradient id={`${id}h`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={hoodie[0]} /><stop offset="1" stopColor={hoodie[1]} /></linearGradient></defs>
+      {/* back arm (screen right) */}
+      <Sleeve pts={[[R - 0.12 * r, top + 0.25 * r], [R + 0.06 * r, top + 1.2 * r], [R + 0.02 * r, handY - 0.15 * r]]} w={0.36 * r} fill={hoodie[1]} ink={ink} />
+      {/* legs + shoes */}
+      {legX.map((x, i) => (
+        <g key={i}>
+          <path d={`M ${x} ${bot - 0.1 * r} L ${x + (i ? 0.02 : -0.02) * r} ${foot - 0.12 * r}`} stroke={ink} strokeWidth={0.29 * r} strokeLinecap="round" />
+          <path d={`M ${x} ${bot - 0.1 * r} L ${x + (i ? 0.02 : -0.02) * r} ${foot - 0.12 * r}`} stroke={jeans} strokeWidth={0.2 * r} strokeLinecap="round" />
+          <path d={`M ${x - 0.02 * r} ${bot} L ${x - 0.02 * r} ${foot - 0.2 * r}`} stroke="#8a90c8" strokeWidth={0.04 * r} strokeLinecap="round" opacity={0.5} />
+          <ellipse cx={x + (turn < 0 ? -0.08 : 0.08) * r} cy={foot - 0.04 * r} rx={0.2 * r} ry={0.1 * r} fill={shoes} stroke={ink} strokeWidth={lw * 0.7} />
+        </g>
+      ))}
+      {/* torso */}
+      <path d={`M ${L} ${bot} L ${L + 0.02 * r} ${top + 0.35 * r} C ${L + 0.04 * r} ${top + 0.05 * r} ${L + 0.25 * r} ${top} ${L + 0.45 * r} ${top} L ${R - 0.45 * r} ${top} C ${R - 0.25 * r} ${top} ${R - 0.04 * r} ${top + 0.05 * r} ${R - 0.02 * r} ${top + 0.35 * r} L ${R} ${bot} Z`} fill={`url(#${id}h)`} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+      <path d={`M ${L} ${bot - 0.22 * r} L ${R} ${bot - 0.22 * r}`} stroke={ink} strokeWidth={lw * 0.6} opacity={0.7} />
+      {/* hood collar + drawstrings */}
+      <path d={`M ${cx - 0.42 * r + t * 0.25} ${top + 0.02 * r} C ${cx - 0.4 * r + t * 0.25} ${top + 0.42 * r} ${cx + 0.3 * r + t * 0.25} ${top + 0.42 * r} ${cx + 0.36 * r + t * 0.25} ${top + 0.02 * r}`} fill={hoodie[0]} stroke={ink} strokeWidth={lw * 0.8} />
+      {[-0.12, 0.08].map((dx, i) => <g key={i}><path d={`M ${cx + dx * r + t * 0.25} ${top + 0.32 * r} L ${cx + dx * r + t * 0.25} ${top + 0.72 * r}`} stroke={ink} strokeWidth={0.07 * r} strokeLinecap="round" /><path d={`M ${cx + dx * r + t * 0.25} ${top + 0.32 * r} L ${cx + dx * r + t * 0.25} ${top + 0.72 * r}`} stroke="#F2EEF4" strokeWidth={0.035 * r} strokeLinecap="round" /></g>)}
+      {/* kangaroo pocket */}
+      <path d={`M ${cx - 0.66 * r + t * 0.3} ${bot - 0.3 * r} L ${cx - 0.62 * r + t * 0.3} ${top + 1.18 * r} L ${cx + 0.2 * r + t * 0.3} ${top + 1.18 * r} L ${cx + 0.26 * r + t * 0.3} ${bot - 0.3 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.7} strokeLinejoin="round" />
+      {/* neck */}
+      <rect x={cx - 0.11 * r + t * 0.2} y={cy + 0.92 * r} width={0.22 * r} height={0.24 * r} fill="#F2F0F6" stroke={ink} strokeWidth={lw * 0.6} />
+      {/* front arm (screen left) */}
+      <Sleeve pts={[[L + 0.12 * r, top + 0.25 * r], [L - 0.04 * r, top + 1.2 * r], [L + 0.02 * r, handY - 0.15 * r]]} w={0.36 * r} fill={hoodie[0]} ink={ink} />
+      <Mitten x={L + 0.02 * r} y={handY} r={0.19 * r} fill="#F2F0F6" ink={ink} arc={300} />
+      <Mitten x={R + 0.02 * r} y={handY} r={0.19 * r} fill="#F2F0F6" ink={ink} arc={240} />
+      <MikoHead cx={cx} cy={cy} r={r} turn={turn} {...head} />
     </g>
   );
 };

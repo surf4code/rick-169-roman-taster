@@ -27,7 +27,7 @@ export const T05: React.FC = () => (
       <g filter="url(#t05soft)">
         <g filter="url(#rimT05)">
           <CardiganBody cx={601} cy={461} r={120} color={["#E48A9E", "#F99AA9"]} />
-          <MikoHead cx={601} cy={461} r={120} look={-0.23} brows="raised" eyes="lash" mouth="smile" mouthDy={0.1} mouthScale={2.0} eyeScale={1.15} blush curl={false}
+          <MikoHead cx={601} cy={461} r={120} look={-0.23} brows="raised" eyes="lash" mouth="smile" mouthDy={0.1} mouthScale={2.0} eyeScale={1.15} blush curl={false} shape="egg"
             light={{ fill: ["#FFFFFF", "#F4EEF2"], angle: 30 }} hair={<MomHair color="#B57C50" light="#E0A878" />} />
         </g>
         {/* pan with eggs, spatula with a yellow handle, arm reaching left */}
@@ -36,12 +36,13 @@ export const T05: React.FC = () => (
           <ellipse cx={372} cy={660} rx={22} ry={10} fill="#fff" /><circle cx={372} cy={659} r={7} fill="#f2b632" />
           <ellipse cx={432} cy={656} rx={22} ry={10} fill="#fff" /><circle cx={432} cy={655} r={7} fill="#f2b632" />
         </g>
-        <path d="M 470 600 L 392 612" stroke={I} strokeWidth={14} strokeLinecap="round" />
-        <path d="M 470 600 L 392 612" stroke="#EAB576" strokeWidth={8} strokeLinecap="round" />
+        <path d="M 466 602 L 384 618" stroke={I} strokeWidth={14} strokeLinecap="round" />
+        <path d="M 466 602 L 384 618" stroke="#EAB576" strokeWidth={8} strokeLinecap="round" />
         <rect x={322} y={598} width={56} height={42} rx={4} fill="#E6E2EA" stroke={I} strokeWidth={4} transform="rotate(-12 350 619)" />
         <path d="M 334 610 l 34 -6 M 336 620 l 34 -6 M 338 630 l 34 -6" stroke="#9a96a2" strokeWidth={3} />
-        <Sleeve pts={[[640, 640], [560, 650], [500, 598]]} w={52} fill="#F59AAA" />
-        <Mitten x={490} y={596} r={24} fill="#FFFFFF" arc={230} />
+        <Mitten x={462} y={603} r={15} fill="#FFFFFF" arc={230} />
+        <Sleeve pts={[[600, 700], [505, 585], [472, 602]]} w={50} fill="#F59AAA" />
+        <path d="M 560 650 L 520 600" stroke="#FFC2CE" strokeWidth={10} strokeLinecap="round" opacity={0.7} />
       </g>
       <text x={597} y={205} textAnchor="middle" fontFamily="Poppins, Arial Black, sans-serif" fontWeight={900} fontSize={170} fill="#FFFEFC" filter="url(#t05glow)">1</text>
       <radialGradient id="t05vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.6" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.4" /></radialGradient>

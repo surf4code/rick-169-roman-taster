@@ -15,6 +15,7 @@ import { T03 } from "./mikolab/T03";
 import { T06 } from "./mikolab/T06";
 import { T12 } from "./mikolab/T12";
 import { T05 } from "./mikolab/T05";
+import { T11 } from "./mikolab/T11";
 import { SetTest } from "./compositions/SetTest";
 import { CharacterConsistencySheet } from "./compositions/CharacterConsistencySheet";
 
@@ -93,6 +94,7 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ plan: first30Miko }}
     />
     {/* MikoLab: frame recreations at the reference size */}
+    <Composition id="MikoLab-T11" component={T11 as any} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="MikoLab-T05" component={T05 as any} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="MikoLab-T12" component={T12 as any} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="MikoLab-T06" component={T06 as any} durationInFrames={1} fps={30} width={1280} height={720} />
