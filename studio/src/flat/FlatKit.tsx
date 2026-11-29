@@ -235,6 +235,32 @@ export const Defs: React.FC = () => (
       <radialGradient id="softGlow"><stop offset="0" stopColor="#FFC27A" stopOpacity="0.9" /><stop offset="0.55" stopColor="#FFB36A" stopOpacity="0.25" /><stop offset="1" stopColor="#FFB36A" stopOpacity="0" /></radialGradient>
       <radialGradient id="torchGlow"><stop offset="0" stopColor="#FFB45A" stopOpacity="0.85" /><stop offset="0.45" stopColor="#FF8A3A" stopOpacity="0.25" /><stop offset="1" stopColor="#FF8A3A" stopOpacity="0" /></radialGradient>
       <linearGradient id="shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFD9A0" stopOpacity="0.55" /><stop offset="1" stopColor="#FFD9A0" stopOpacity="0" /></linearGradient>
+      <filter id="litR" x="-15%" y="-10%" width="130%" height="125%" colorInterpolationFilters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="bump" />
+        <feDiffuseLighting in="bump" surfaceScale="7" diffuseConstant="1.15" lightingColor="#FFE6C8" result="diff"><feDistantLight azimuth="20" elevation="52" /></feDiffuseLighting>
+        <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="0.82" k2="0.38" k3="0" k4="-0.06" result="shaded" />
+        <feComposite in="shaded" in2="SourceAlpha" operator="in" result="shadedA" />
+        <feOffset in="SourceAlpha" dx="-5" dy="0" result="sh" />
+        <feComposite in="SourceAlpha" in2="sh" operator="out" result="strip" />
+        <feGaussianBlur in="strip" stdDeviation="1.6" result="stripB" />
+        <feFlood floodColor="#FFB874" floodOpacity="0.95" result="fl" />
+        <feComposite in="fl" in2="stripB" operator="in" result="rim" />
+        <feComposite in="rim" in2="SourceAlpha" operator="in" result="rimIn" />
+        <feMerge><feMergeNode in="shadedA" /><feMergeNode in="rimIn" /></feMerge>
+      </filter>
+      <filter id="litL" x="-15%" y="-10%" width="130%" height="125%" colorInterpolationFilters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="7" result="bump" />
+        <feDiffuseLighting in="bump" surfaceScale="7" diffuseConstant="1.15" lightingColor="#FFE6C8" result="diff"><feDistantLight azimuth="160" elevation="52" /></feDiffuseLighting>
+        <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="0.82" k2="0.38" k3="0" k4="-0.06" result="shaded" />
+        <feComposite in="shaded" in2="SourceAlpha" operator="in" result="shadedA" />
+        <feOffset in="SourceAlpha" dx="5" dy="0" result="sh" />
+        <feComposite in="SourceAlpha" in2="sh" operator="out" result="strip" />
+        <feGaussianBlur in="strip" stdDeviation="1.6" result="stripB" />
+        <feFlood floodColor="#FFB874" floodOpacity="0.95" result="fl" />
+        <feComposite in="fl" in2="stripB" operator="in" result="rim" />
+        <feComposite in="rim" in2="SourceAlpha" operator="in" result="rimIn" />
+        <feMerge><feMergeNode in="shadedA" /><feMergeNode in="rimIn" /></feMerge>
+      </filter>
       <clipPath id="floorClip"><rect x={-700} y={0} width={3320} height={1500} /></clipPath>
     </defs>
   </svg>
@@ -260,8 +286,8 @@ export const Dust: React.FC<{ t: number; n?: number }> = ({ t, n = 12 }) => {
 const FEET = 364; // svg y of the soles
 const TOP = -22;  // svg y of the head top incl. hair bun (measured from renders)
 export const Char: React.FC<{
-  id: CharacterId; emotion: string; x: number; foot: number; h: number; frame: number; fps: number; turn?: number; flip?: boolean; collar?: boolean; talking?: number; tint?: number; swayPhase?: number;
-}> = ({ id, emotion, x, foot, h, frame, fps, turn = 0, flip, collar, talking = 0.05, swayPhase = 0 }) => {
+  id: CharacterId; emotion: string; x: number; foot: number; h: number; frame: number; fps: number; turn?: number; flip?: boolean; lit?: "L" | "R" | ""; collar?: boolean; talking?: number; tint?: number; swayPhase?: number;
+}> = ({ id, emotion, x, foot, h, frame, fps, turn = 0, flip, lit = "R", collar, talking = 0.05, swayPhase = 0 }) => {
   const k = h / (FEET - TOP);
   const t = frame / fps;
   const mk = React.useMemo(
@@ -277,7 +303,7 @@ export const Char: React.FC<{
   return (
     <g transform={`translate(${x} ${foot + bob}) rotate(${sway}) scale(${breath}) translate(0 0)`}>
       <ellipse cx={0} cy={4} rx={h * 0.26} ry={h * 0.035} fill="#000" opacity={0.32} />
-      <g transform={`scale(${sx} ${k}) translate(${-140} ${-FEET})`} dangerouslySetInnerHTML={{ __html: inner }} />
+      <g filter={lit ? `url(#lit${lit})` : undefined}><g transform={`scale(${sx} ${k}) translate(${-140} ${-FEET})`} dangerouslySetInnerHTML={{ __html: inner }} /></g>
     </g>
   );
 };
