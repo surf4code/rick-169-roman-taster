@@ -67,7 +67,7 @@ def main():
     em = np.mean([edge_density(i) for i in mine]); er = np.mean([edge_density(i) for i in rim])
     vm, vmin = variety(mine); vr, _ = variety(rim)
     rep = [f"# Side-by-side report for {a.video}", f"- sheets (OPEN ALL OF THEM): {', '.join(sheets)}",
-           f"- edge density: yours {em:.2f}% vs Miko {er:.2f}%  -> {'PASS' if em >= er * 0.85 else 'FAIL (too little line detail)'}",
+           f"- edge density: yours {em:.2f}% vs Miko {er:.2f}%  -> {'PASS' if er * 0.85 <= em <= er * 1.9 else ('FAIL (too little line detail)' if em < er else 'FAIL (too busy: reduce line clutter)')}",
            f"- shot variety (mean frame-to-frame colour distance): yours {vm:.2f} vs Miko {vr:.2f} -> {'PASS' if vm >= vr * 0.6 else 'FAIL (shots look alike)'}",
            f"- most similar consecutive pair distance: {vmin:.2f} -> {'PASS' if vmin > 0.08 else 'FAIL (a shot repeats the previous one)'}",
            "", "Now fill docs/QA_VISUAL_CHECKLIST.md for every shot while looking at the sheets."]

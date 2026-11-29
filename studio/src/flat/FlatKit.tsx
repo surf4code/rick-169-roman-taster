@@ -204,11 +204,11 @@ export const Banner: React.FC<{ x: number; y: number; w: number; h: number; c?: 
 export const Floor: React.FC<{ horizon: number; vp: number; c1: string; c2: string; kind?: "plank" | "tile" }> = ({ horizon, vp, c1, c2, kind = "plank" }) => {
   const lines: React.ReactNode[] = [];
   for (let i = -14; i <= 14; i++) {
-    const bx = vp + i * 230;
+    const bx = vp + i * 340;
     lines.push(<line key={"v" + i} x1={vp + (bx - vp) * 0.04} y1={horizon} x2={bx} y2={1380} stroke={INK} strokeOpacity={0.2} strokeWidth={3} />);
   }
   const rows: React.ReactNode[] = [];
-  const n = kind === "tile" ? 9 : 6;
+  const n = kind === "tile" ? 6 : 5;
   for (let r = 1; r <= n; r++) {
     const u = (r / n) ** 1.9;
     const y = horizon + u * (1380 - horizon);

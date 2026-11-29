@@ -36,7 +36,6 @@ export function quarters(t: number, night: boolean): SetOut {
       <Layer p={0.35} zk={0.4} blur={2.4}>
         <Wall y1={-300} y2={H} top={wallTop} bottom={wallBot} id="qWall" />
         <WallMarks y1={-300} y2={H - 140} />
-        <GreekKey y={140} />
         <rect x={-700} y={118} width={3320} height={10} fill={PAL.trim} stroke={INK} strokeWidth={4} />
         <rect x={-700} y={166} width={3320} height={10} fill={PAL.trim} stroke={INK} strokeWidth={4} />
         <rect x={-700} y={470} width={3320} height={H - 470} fill={night ? "#2C1D31" : "#3E2A39"} stroke={INK} strokeWidth={5} />
@@ -261,9 +260,9 @@ const Cypress: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }
 export function courtyard(t: number, night: boolean): SetOut {
   const H = 600;
   const arches: React.ReactNode[] = [];
-  for (let i = -3; i < 16; i++) {
-    const x = i * 150;
-    arches.push(<g key={i}><path d={`M ${x} 540 L ${x} 430 A 60 60 0 0 1 ${x + 120} 430 L ${x + 120} 540 Z`} fill="#7B5C74" stroke={INK} strokeWidth={4} /><path d={`M ${x + 20} 540 L ${x + 20} 436 A 40 40 0 0 1 ${x + 100} 436 L ${x + 100} 540 Z`} fill="#B98AA0" stroke={INK} strokeWidth={3} /></g>);
+  for (let i = -2; i < 10; i++) {
+    const x = i * 260;
+    arches.push(<g key={i}><path d={`M ${x} 540 L ${x} 420 A 90 90 0 0 1 ${x + 180} 420 L ${x + 180} 540 Z`} fill="#7B5C74" stroke={INK} strokeOpacity={0.5} strokeWidth={4} /><path d={`M ${x + 30} 540 L ${x + 30} 428 A 60 60 0 0 1 ${x + 150} 428 L ${x + 150} 540 Z`} fill="#A47C96" /></g>);
   }
   const bg = (
     <>
