@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig, delayRender, continueRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { MK, Grain, RimDefs } from "./kit";
 import { Eyes } from "./chars";
@@ -13,6 +13,13 @@ import { QuartersSet, CorridorSet, HallSet, RomeNightSet, SetCam } from "./sets"
  * Everything is authored in 1280x720 space and scaled to the output size.
  */
 const I = MK.ink;
+// Miko's words/numbers are a heavy round sans: load Poppins Bold (OFL, public/fonts) before any frame renders
+if (typeof document !== "undefined" && !(document as any).__mikoNum) {
+  (document as any).__mikoNum = true;
+  const h = delayRender("MikoNum font");
+  const ff = new FontFace("MikoNum", `url(${staticFile("fonts/Poppins-Bold.ttf")})`, { weight: "700" });
+  ff.load().then((f) => { (document as any).fonts.add(f); continueRender(h); }).catch(() => continueRender(h));
+}
 const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 const lerp3 = (a: [number, number, number], b: [number, number, number], u: number): [number, number, number] => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
@@ -73,8 +80,8 @@ const GlowWord: React.FC<{ x: number; y: number; text: string; size: number; t: 
   const pop = 1 + 0.18 * (1 - a);
   return (
     <g transform={`translate(${x} ${y}) scale(${pop})`} opacity={a}>
-      <text x={0} y={0} textAnchor="middle" fontFamily="Poppins, 'Arial Black', sans-serif" fontWeight={900} fontSize={size} fill="#FFFEFC" filter="url(#pvGlow)" letterSpacing={size * 0.02}>{text}</text>
-      {small && <text x={0} y={size * 0.42} textAnchor="middle" fontFamily="Poppins, Arial, sans-serif" fontWeight={700} fontSize={size * 0.24} fill="#F2EEF6" opacity={0.9} letterSpacing={2}>{small}</text>}
+      <text x={0} y={0} textAnchor="middle" fontFamily="MikoNum, Poppins, 'Arial Black', sans-serif" fontWeight={700} fontSize={size} fill="#FFFEFC" filter="url(#pvGlow)" letterSpacing={size * 0.02}>{text}</text>
+      {small && <text x={0} y={size * 0.42} textAnchor="middle" fontFamily="MikoNum, Poppins, Arial, sans-serif" fontWeight={700} fontSize={size * 0.24} fill="#F2EEF6" opacity={0.9} letterSpacing={2}>{small}</text>}
     </g>
   );
 };
