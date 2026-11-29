@@ -14,4 +14,4 @@ const FR: Record<string, Framing> = {
   M4: { set: "banquet_hall_day", big: 1, dof: 5.0, cam: { x0: -120, y0: 0, z0: 1.05, x1: 30, y1: 0, z1: 1.22 },
     chars: [{ id: "servant_a", x: 760, foot: 1300, s: 0.72 }, { id: "palace_guard", x: 1540, foot: 1050, s: 0.62, flip: true }] },
 };
-export const Match10: React.FC = () => <Flat30 planData={plan} framing={FR} grade={{ filter: "brightness(0.78) contrast(1.12) saturate(0.7)", tintDay: "rgba(54,70,130,0.46)" }} />;
+export const Match10: React.FC = () => <Flat30 planData={plan} framing={FR} grade={{ filter: "brightness(0.98) contrast(1.08) saturate(0.85)", tintDay: "rgba(70,80,140,0.22)" }} />;
