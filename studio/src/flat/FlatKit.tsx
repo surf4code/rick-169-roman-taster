@@ -205,14 +205,14 @@ export const Floor: React.FC<{ horizon: number; vp: number; c1: string; c2: stri
   const lines: React.ReactNode[] = [];
   for (let i = -14; i <= 14; i++) {
     const bx = vp + i * 230;
-    lines.push(<line key={"v" + i} x1={vp + (bx - vp) * 0.04} y1={horizon} x2={bx} y2={1380} stroke={INK} strokeOpacity={0.45} strokeWidth={3} />);
+    lines.push(<line key={"v" + i} x1={vp + (bx - vp) * 0.04} y1={horizon} x2={bx} y2={1380} stroke={INK} strokeOpacity={0.2} strokeWidth={3} />);
   }
   const rows: React.ReactNode[] = [];
   const n = kind === "tile" ? 9 : 6;
   for (let r = 1; r <= n; r++) {
     const u = (r / n) ** 1.9;
     const y = horizon + u * (1380 - horizon);
-    rows.push(<line key={"h" + r} x1={-700} y1={y} x2={2620} y2={y} stroke={INK} strokeOpacity={0.4} strokeWidth={2.5 + u * 3} />);
+    rows.push(<line key={"h" + r} x1={-700} y1={y} x2={2620} y2={y} stroke={INK} strokeOpacity={0.2} strokeWidth={2.5 + u * 3} />);
   }
   return (
     <g>
@@ -243,7 +243,7 @@ export const Vignette: React.FC<{ strength?: number; tint?: string }> = ({ stren
   <div style={{ position: "absolute", inset: 0, pointerEvents: "none", background: `radial-gradient(ellipse 70% 72% at 50% 52%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 38%, ${tint}${Math.round(strength * 255).toString(16).padStart(2, "0")} 100%)` }} />
 );
 
-export const Dust: React.FC<{ t: number; n?: number }> = ({ t, n = 26 }) => {
+export const Dust: React.FC<{ t: number; n?: number }> = ({ t, n = 12 }) => {
   const dots: React.ReactNode[] = [];
   for (let i = 0; i < n; i++) {
     const sx = (i * 389.7) % 1920, sy = (i * 211.3) % 900 + 60;

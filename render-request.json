@@ -1,7 +1,7 @@
 {
-  "composition": "First30Miko-60fps",
+  "composition": "Flat30-60fps",
   "total_frames": 1800,
   "chunks": 40,
   "start_frame": 0,
-  "rerun": 14
+  "rerun": 15
 }

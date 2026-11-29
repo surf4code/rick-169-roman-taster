@@ -17,34 +17,34 @@ type Framing = {
   tagAt?: Record<number, [number, number]>; // override tag anchor (screen px at zoom 1) for non-character tags
 };
 
-const HORIZON: Record<string, number> = { palace_quarters_day: 650, palace_corridor_day: 560, banquet_hall_day: 600 };
+const HORIZON: Record<string, number> = { palace_quarters_day: 650, palace_corridor_day: 560, banquet_hall_day: 600, palace_kitchen_day: 640, courtyard_day: 600 };
 const hOf = (set: string, foot: number, s = 1) => 2.0 * (foot - HORIZON[set]) * s;
 
 /** Shot composition (screen coordinates at zoom 1, canvas 1920x1080, safe area y 120..1010). */
 const FRAMING: Record<string, Framing> = {
   S01: { set: "palace_quarters_day", cam: { x0: -50, y0: 10, z0: 1.0, x1: 40, y1: -10, z1: 1.1 },
     chars: [{ id: "mother", x: 1130, foot: 860, s: 0.8, baby: { dx: -0.1, dy: 0.5, s: 0.0027 } }, { id: "servant_b", x: 470, foot: 760, s: 0.9 }] },
-  S02: { set: "palace_quarters_day", cam: { x0: 30, y0: 0, z0: 1.02, x1: -10, y1: -4, z1: 1.1 },
-    chars: [{ id: "mother", x: 960, foot: 980, s: 1.0 }] },
+  S02: { set: "courtyard_day", cam: { x0: 30, y0: 0, z0: 1.02, x1: -10, y1: -4, z1: 1.1 },
+    chars: [{ id: "mother", x: 960, foot: 980, s: 0.88 }] },
   S03: { set: "palace_corridor_day", cam: { x0: -60, y0: 0, z0: 1.0, x1: 20, y1: 0, z1: 1.07 },
     chars: [{ id: "father", x: 800, foot: 930, s: 0.76 }],
     fg: () => (<g><rect x={1600} y={-300} width={260} height={1700} fill="#16101C" /><path d="M 1600 -300 L 1600 1400" stroke="#B86F3E" strokeOpacity={0.55} strokeWidth={7} /></g>) },
   S04: { set: "banquet_hall_day", cam: { x0: 30, y0: 40, z0: 1.0, x1: -20, y1: 10, z1: 1.08 },
     chars: [{ id: "palace_guard", x: 330, foot: 760, s: 0.8 }, { id: "palace_guard", x: 1590, foot: 760, s: 0.8, flip: true }, { id: "emperor", x: 960, foot: 940, s: 0.85 }] },
-  S05: { set: "palace_corridor_day", night: true, cam: { x0: -90, y0: 0, z0: 1.0, x1: -30, y1: 0, z1: 1.06 },
-    chars: [{ id: "servant_a", x: 1300, foot: 760, s: 0.9 }, { id: "mother", x: 700, foot: 930, s: 0.78, collar: true }],
+  S05: { set: "palace_kitchen_day", night: true, cam: { x0: -90, y0: 0, z0: 1.0, x1: -30, y1: 0, z1: 1.06 },
+    chars: [{ id: "servant_a", x: 1230, foot: 790, s: 0.9 }, { id: "mother", x: 700, foot: 930, s: 0.74, collar: true }],
     items: () => [{ y: 935, node: <Bucket x={1000} y={950} s={1.5} /> }],
     fg: () => (<g><rect x={-120} y={-300} width={280} height={1700} fill="#16101C" /></g>) },
   S06: { set: "palace_quarters_day", cam: { x0: 0, y0: 0, z0: 1.0, x1: 0, y1: 20, z1: 1.2 }, chars: [],
     items: () => [{ y: 800, node: <Cushion x={960} y={830} s={1.7} /> }], insertBaby: { x: 960, y: 700, s: 0.95 } },
-  S07: { set: "palace_quarters_day", cam: { x0: -40, y0: 0, z0: 1.02, x1: 30, y1: -8, z1: 1.1 },
-    chars: [{ id: "mother", x: 1010, foot: 985, s: 0.98, baby: { dx: -0.1, dy: 0.5, s: 0.0027 } }] },
-  S08: { set: "palace_quarters_day", night: true, cam: { x0: 60, y0: 0, z0: 1.0, x1: 0, y1: 0, z1: 1.06 },
+  S07: { set: "palace_corridor_day", cam: { x0: -40, y0: 0, z0: 1.02, x1: 30, y1: -8, z1: 1.1 },
+    chars: [{ id: "mother", x: 1010, foot: 985, s: 0.78, baby: { dx: -0.1, dy: 0.5, s: 0.0027 } }] },
+  S08: { set: "palace_kitchen_day", night: true, cam: { x0: 60, y0: 0, z0: 1.0, x1: 0, y1: 0, z1: 1.06 },
     chars: [{ id: "servant_b", x: 1130, foot: 740, s: 0.85 }, { id: "mother", x: 640, foot: 880, s: 0.8, collar: true }],
     fg: () => (<Amphora x={1790} y={1320} s={3.6} c="#17101D" band="#17101D" />) },
-  S09: { set: "palace_quarters_day", cam: { x0: -30, y0: 0, z0: 1.0, x1: 30, y1: 0, z1: 1.07 },
-    chars: [{ id: "scribe", x: 1330, foot: 890, s: 0.82 }, { id: "mother", x: 640, foot: 940, s: 0.82, collar: true }],
-    items: () => [{ y: 930, node: <Table x={1330} y={990} w={440} h={200}><Scroll x={-40} y={0} s={1.5} /><Goblet x={120} y={0} s={1.4} /></Table> }] },
+  S09: { set: "courtyard_day", cam: { x0: -30, y0: 0, z0: 1.0, x1: 30, y1: 0, z1: 1.07 },
+    chars: [{ id: "scribe", x: 1250, foot: 890, s: 0.82 }, { id: "mother", x: 620, foot: 940, s: 0.74, collar: true }],
+    items: () => [{ y: 930, node: <Table x={1250} y={990} w={440} h={200}><Scroll x={-40} y={0} s={1.5} /><Goblet x={120} y={0} s={1.4} /></Table> }] },
   S10: { set: "palace_quarters_day", cam: { x0: -70, y0: -20, z0: 1.05, x1: 70, y1: -20, z1: 1.05 }, chars: [],
     items: (t) => [
       { y: 880, node: <Amphora x={420} y={900} s={1.7} /> },
@@ -58,8 +58,8 @@ const FRAMING: Record<string, Framing> = {
           <text x={0} y={44} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={800} fontSize={25} fill="#3A2318" letterSpacing={2}>THE EMPEROR</text>
         </g>) },
     ] },
-  S11: { set: "palace_quarters_day", cam: { x0: 20, y0: 0, z0: 1.04, x1: -10, y1: 0, z1: 1.12 },
-    chars: [{ id: "mother", x: 960, foot: 1040, s: 0.92 }] },
+  S11: { set: "palace_corridor_day", cam: { x0: 20, y0: 0, z0: 1.04, x1: -10, y1: 0, z1: 1.12 },
+    chars: [{ id: "mother", x: 960, foot: 1040, s: 0.7 }] },
 };
 
 /** screen position of a point in the character plane (zoom origin 960,760, parallax 1) */
