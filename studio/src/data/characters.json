@@ -59,7 +59,11 @@
     "nervous_sweat",
     "sad_slump",
     "talking_animated",
-    "shocked"
+    "shocked",
+    "cradle_calm",
+    "palms_out",
+    "scrub",
+    "shrug_question"
    ],
    "outfit": "stola",
    "pattern": "none"
@@ -373,7 +377,7 @@
    "heightScale": 0.97,
    "bodyColor": "#5B7A8C",
    "accentColor": "#E9E1CF",
-   "hairStyle": "crop",
+   "hairStyle": "boy_cut",
    "hairColor": "#1F1B24",
    "outfit": "tunic",
    "pattern": "dots",
@@ -393,7 +397,8 @@
     "thinking_chin",
     "surprised_jump",
     "shrug_question",
-    "celebrate_arms_up"
+    "celebrate_arms_up",
+    "scrub"
    ],
    "trim": "sash"
   },
@@ -405,7 +410,7 @@
    "heightScale": 0.95,
    "bodyColor": "#7C8B4A",
    "accentColor": "#F3E9D2",
-   "hairStyle": "tied_bun",
+   "hairStyle": "low_bun",
    "hairColor": "#7A4A2A",
    "outfit": "stola",
    "pattern": "meander",
@@ -489,7 +494,8 @@
     "thinking_chin",
     "surprised_jump",
     "shrug_question",
-    "celebrate_arms_up"
+    "celebrate_arms_up",
+    "present_palm"
    ],
    "facial": "none"
   }

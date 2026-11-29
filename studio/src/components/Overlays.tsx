@@ -63,7 +63,7 @@ const MikoBox: React.FC<{ children: React.ReactNode; size: number; pad: [number,
 export const MikoTag: React.FC<{ x: number; y: number; text: string; color: string; frame: number; appearFrame: number; fps: number }> = ({ x, y, text, color, frame, appearFrame, fps }) => {
   if (frame < appearFrame) return null;
   const a = spring({ frame: frame - appearFrame, fps, config: { damping: 26, stiffness: 70 } });
-  const float = Math.sin((frame / fps) * 1.35) * 3;
+  const float = Math.sin((frame / fps) * 0.9) * 1.2;
   const cx = Math.min(1920 - 40, Math.max(40, x));
   return (
     <div style={{ position: "absolute", left: cx, top: Math.max(200, y) + float + (1 - a) * 18, opacity: a, transform: "translate(-50%, -100%)", display: "flex", flexDirection: "column", alignItems: "center" }}>

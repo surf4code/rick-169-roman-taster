@@ -1,6 +1,7 @@
 import React from "react";
 import * as THREE from "three";
-import { useCurrentFrame } from "remotion";
+import { useCurrentFrame, useVideoConfig } from "remotion";
+import { viewHullMat, INK } from "./Part";
 
 let TAG_TEX: THREE.CanvasTexture | null = null;
 function tagTexture(text: string) {
@@ -23,17 +24,19 @@ function tagTexture(text: string) {
 
 /** Bronze slave collar tag on a leather cord. Slow sway so the macro insert is never static. */
 export const CollarTag: React.FC<{ position?: [number, number, number]; rotation?: [number, number, number]; scale?: number; text?: string }> = ({ position = [0, 0, 0], rotation = [0, 0, 0], scale = 1, text = "PROPERTY OF THE EMPEROR" }) => {
-  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const frame = (useCurrentFrame() * 30) / fps;
   const sway = Math.sin(frame * 0.07) * 0.09, turn = Math.sin(frame * 0.045) * 0.22 - 0.15;
-  const INK = "#231A29";
   return (
     <group position={position} rotation={rotation} scale={scale}>
       <group rotation={[0, turn, sway]}>
-        <mesh position={[0, 0.0, -0.012]}><boxGeometry args={[0.56, 0.36, 0.03]} /><meshStandardMaterial color={INK} /></mesh>
+        <mesh position={[0, 0.0, -0.012]}><boxGeometry args={[0.56, 0.36, 0.028]} /><meshBasicMaterial color={INK} /></mesh>
         <mesh><boxGeometry args={[0.52, 0.32, 0.03]} /><meshStandardMaterial map={tagTexture(text)} roughness={0.3} metalness={0.35} /></mesh>
+        <mesh material={viewHullMat(0.014)} userData={{ __hull: true }} renderOrder={-1}><boxGeometry args={[0.52, 0.32, 0.03]} /></mesh>
         <mesh position={[0, 0.2, 0]}><torusGeometry args={[0.055, 0.017, 10, 24]} /><meshStandardMaterial color="#C98A3C" roughness={0.3} metalness={0.5} /></mesh>
-        <mesh position={[0, 0.2, 0]} scale={[1.12, 1.12, 0.8]}><torusGeometry args={[0.055, 0.02, 10, 24]} /><meshBasicMaterial color={INK} side={THREE.BackSide} /></mesh>
-        <mesh position={[0, 0.5, 0]}><cylinderGeometry args={[0.012, 0.012, 0.65, 8]} /><meshStandardMaterial color="#5B3A1E" roughness={0.9} /></mesh>
+        <mesh position={[0, 0.2, 0]} material={viewHullMat(0.010)} userData={{ __hull: true }} renderOrder={-1}><torusGeometry args={[0.055, 0.017, 10, 24]} /></mesh>
+        <mesh position={[0, 0.56, 0]}><cylinderGeometry args={[0.012, 0.012, 0.6, 8]} /><meshStandardMaterial color="#5B3A1E" roughness={0.9} /></mesh>
+        <mesh position={[0, 0.56, 0]} material={viewHullMat(0.008)} userData={{ __hull: true }} renderOrder={-1}><cylinderGeometry args={[0.012, 0.012, 0.6, 8]} /></mesh>
       </group>
     </group>
   );

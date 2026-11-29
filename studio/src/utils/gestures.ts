@@ -44,7 +44,7 @@ export const GESTURES: Record<EmotionName, Gesture> = {
   // presenting someone with one open hand raised, other relaxed
   present_palm: G({ R: [70, 8], L: [30, 70], poleR: [0.5, 1], poleL: out, browLiftL: 2, browLiftR: 2 }),
   // scrubbing a floor: hands low and wide, rubbing back and forth
-  scrub: G({ R: [30, 98], L: [-6, 98], poleR: [1, 0.2], poleL: [-1, 0.2], shrug: -2, headDown: -4, fidget: 2.6 }),
+  scrub: G({ R: [30, 98], L: [-6, 98], poleR: [1, 0.2], poleL: [1, 0.2], shrug: -2, headDown: -4, fidget: 2.6 }),
   // cradling a baby: forearms crossed low under the chest, slow rock
   cradle_calm: G({ R: [-30, 52], L: [-18, 60], poleR: down, poleL: down, shrug: -1, headDown: -2, fidget: 0.12 }),
   // washing the face: both hands at the cheeks, circular rub

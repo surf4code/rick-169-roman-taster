@@ -1,0 +1,58 @@
+# First 30 Seconds Dialogue Script
+# Narrator: Akira (Bernard-style second person)
+# Status: `studio/public/audio/voice.wav` (30.300 s, 24 kHz mono, sliced from the 1347.125 s master) speaks the `shots_timed.json` / `first30_miko.json` text across all shots `S01`-`S11`.
+# NOTE: `studio/public/script_clean.txt` diverges from the recorded audio (`voice.wav` & `refs/text/timeline.json`) starting at ~11.84 s ("enslaved" vs "a slave"). Both are preserved verbatim below with zero paraphrasing.
+
+================================================================
+1. ACTIVE FIRST-30S SPOKEN NARRATION (`first30_miko.json` S01-S11 / `shots_timed.json` B01_S01-B01_S06)
+================================================================
+
+[S01 | voice.wav 0.00-5.24s | acoustic 0.27-5.33s]
+You're born in Rome, in the year 31, and you already have an owner.
+
+[S02 | voice.wav 5.96-6.84s | acoustic 6.04-6.97s]
+It isn't your mother.
+
+[S03 | voice.wav 7.42-8.42s | acoustic 7.55-8.56s]
+It isn't your father.
+
+[S04 | voice.wav 9.04-9.90s | acoustic 9.21-10.07s]
+It's the emperor.
+
+[S05 | voice.wav 11.10-13.70s | acoustic 11.10-14.10s]
+Your mother is a slave in the imperial household,
+
+[S06 | voice.wav 14.30-15.58s | acoustic 14.43-15.73s]
+which makes you one too.
+
+[S07 | voice.wav 16.72-20.08s | acoustic 16.74-20.20s]
+The Romans have a word for a baby like you: verna.
+
+[S08 | voice.wav 20.78-22.26s | acoustic 20.90-22.46s]
+A slave born in the house.
+
+[S09 | voice.wav 23.48-25.70s | acoustic 23.48-25.84s]
+In the eyes of the law, you're property,
+
+[S10 | voice.wav 26.36-27.38s | acoustic 26.39-27.59s]
+the same as the furniture.
+
+[S11 | voice.wav 28.04-30.04s | acoustic 28.38-30.14s (voice.wav ends cleanly at 30.300s)]
+Nobody asks what you think.
+
+
+================================================================
+2. VERBATIM `studio/public/script_clean.txt` (Lines 1-11, unedited rewrite)
+================================================================
+
+You're born in Rome, in the year 31, and you already have an owner.
+
+It isn't your mother. It isn't your father. It's the emperor.
+
+Your mother is enslaved in the imperial household, which makes you one too.
+
+Romans call a child born inside the household a verna. A house-born slave.
+
+Which sounds polite in Latin, until you read who owns your tomorrow.
+
+By age six, you know every back staircase on the Palatine Hill.

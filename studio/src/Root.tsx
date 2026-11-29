@@ -6,6 +6,7 @@ import timedPlan from "./data/shots_timed.json";
 import first20 from "./data/first20.json";
 import first20Miko from "./data/first20_miko.json";
 import first20Miko2 from "./data/first20_miko2.json";
+import first30Miko from "./data/first30_miko.json";
 import { SetTest } from "./compositions/SetTest";
 import { CharacterConsistencySheet } from "./compositions/CharacterConsistencySheet";
 
@@ -66,6 +67,24 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ plan: first20Miko2 }}
     />
     <Composition
+      id="First30Miko"
+      component={StyleTestOpening as any}
+      durationInFrames={900}
+      fps={30}
+      width={1920}
+      height={1080}
+      defaultProps={{ plan: first30Miko }}
+    />
+    <Composition
+      id="First30Miko-60fps"
+      component={StyleTestOpening as any}
+      durationInFrames={1800}
+      fps={60}
+      width={1920}
+      height={1080}
+      defaultProps={{ plan: first30Miko }}
+    />
+    <Composition
       id="EpisodePreview"
       component={StyleTestOpening as any}
       durationInFrames={600}
@@ -95,7 +114,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition
       id="CharacterConsistencySheet"
       component={CharacterConsistencySheet as any}
-      defaultProps={{ ids: [] }}
+      defaultProps={{ ids: [], look: "miko" }}
       durationInFrames={1}
       fps={30}
       width={1920}

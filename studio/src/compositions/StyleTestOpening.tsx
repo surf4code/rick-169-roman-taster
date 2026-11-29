@@ -57,14 +57,22 @@ export const StyleTestOpening: React.FC<{ plan?: any }> = ({ plan }) => {
   const grade = miko ? { ...baseGrade, ...MIKO_MOOD } : baseGrade; // Miko-like moody light: dim fill, one warm key, cool rim, deep vignette (true blacks), Rick warm palette
 
   // Characters are rasterised OUTSIDE the ThreeCanvas so the capture waits for them (see CutoutCharacter.tsx).
-  const rms = Math.round((0.35 + 0.35 * Math.abs(Math.sin(Math.floor(t * 15) * 0.8))) * 4) / 4;
+  // Time-based mouth envelope with natural syllable cadence + brief breath pauses (quantised for SVG caching).
+  const syl = Math.max(0, Math.sin(t * 14.5) * 0.52 + Math.sin(t * 23.0 + 1.1) * 0.32 + 0.24);
+  const breathPause = Math.sin(t * 2.1) > -0.65 ? 1 : 0;
+  const rms = Math.round(clamp(syl * breathPause) * 4) / 4;
   const isCard = shot.type === "akira_cutaway" || shot.type === "infographic_card";
+  const BEAT_GESTURES = new Set(["palms_out", "shrug_question", "present_palm", "surprised_jump", "confident_point", "talking_animated", "shocked"]);
   // emotion may be a track: [[tSec, emotion], ...] -> expression changes on story beats inside a shot
   const emoInfo = (e: any): { cur: string; prev: string; since: number } => {
     if (!Array.isArray(e)) return { cur: e, prev: e, since: 99 };
     let idx = 0;
     e.forEach(([ts]: [number, string], i: number) => { if (localT >= ts) idx = i; });
-    return { cur: e[idx][1], prev: idx > 0 ? e[idx - 1][1] : e[idx][1], since: idx > 0 ? localT - e[idx][0] : 99 };
+    const cur = e[idx][1];
+    if (idx === 0 && BEAT_GESTURES.has(cur)) {
+      return { cur, prev: "neutral", since: Math.max(0, localT - 0.08) };
+    }
+    return { cur, prev: idx > 0 ? e[idx - 1][1] : cur, since: idx > 0 ? localT - e[idx][0] : 99 };
   };
   const dec = (c: any, bg: boolean) => { const i = emoInfo(c.emotion); return { ...c, bg, emotion: i.cur, prevEmotion: i.prev, sinceT: i.since }; };
   const all: any[] = isCard ? [] : [...(shot.crowd || []).map((c: any) => dec(c, true)), ...(shot.characters || []).map((c: any) => dec(c, false))];
@@ -76,10 +84,12 @@ export const StyleTestOpening: React.FC<{ plan?: any }> = ({ plan }) => {
     const rest = restingTurn(c.id);
     const orb = shot.cam?.orbit ?? 0;
     const u0 = localT / Math.max(dur, 0.1);
-    // face + eyes + mouth slide toward the side the camera is drifting to (Miko's head-turn / immersive 3D feel), quantised to 1/16 for texture caching
+    // face + eyes + mouth slide toward the side the camera is drifting to (Miko's head-turn / immersive 3D feel), quantised to 1/24 for texture caching
     const raw = orb ? rest * 0.5 + Math.sign(orb) * (c.bg ? 0.3 : 0.62) * smooth01((u0 - 0.1) / 0.55) : rest + 0.1 * Math.sin(t * 0.55 + c.id.length);
-    const turn = Math.round(Math.max(-0.8, Math.min(0.8, raw)) * 16) / 16;
+    const smoothTurn = Math.max(-0.8, Math.min(0.8, raw));
+    const turn = Math.round(smoothTurn * 24) / 24;
     c._turn = turn;
+    c._smoothTurn = smoothTurn;
     LAYERS.forEach((l) => {
       const mk = characterMarkup({ characterId: c.id as CharacterId, emotion: c.emotion, frame, fps, rmsAmplitude: talking ? rms : 0.05, layer: l, turn, look: miko ? "miko" : "rick", collar: !!c.collar, stepOnTwos: false });
       markups[l === "head" ? `${c._key}|head` : `${c.id}|${l}`] = mk;
@@ -102,6 +112,20 @@ export const StyleTestOpening: React.FC<{ plan?: any }> = ({ plan }) => {
     return [c.pos[0], 2.15 * (c.scale ?? 1) * (spec?.heightScale ?? 1) + 0.25, c.pos[2]];
   };
   const focusDist = Math.hypot(cs.pos[0] - cs.look[0], cs.pos[1] - cs.look[1], cs.pos[2] - cs.look[2]);
+  const propInsert = miko && all.length === 0 && ((shot.hero?.length ?? 0) > 0 || babyOn);
+  let worldFocus = focusDist;
+  let mikoFocusRange = Math.max(0.55, focusDist * 0.17);
+  if (propInsert) {
+    const pts: [number, number, number][] = [
+      ...(shot.hero || []).map((h: any) => h.p as [number, number, number]),
+      ...(babyOn ? [shot.baby.p as [number, number, number]] : []),
+    ];
+    const dists = pts.map((p) => Math.hypot(cs.pos[0] - p[0], cs.pos[1] - p[1], cs.pos[2] - p[2]));
+    const minD = Math.min(...dists), maxD = Math.max(...dists);
+    worldFocus = (minD + maxD) / 2;
+    // Keep every foreground hero prop (CollarTag, Bowl, Amphora) sharp while leaving the back wall (~5.4) soft.
+    mikoFocusRange = Math.max(1.25, (maxD - minD) + 0.95);
+  }
   const macro = shot.camera === "macro_push" || shot.camera === "slowmo_impact" || shot.camera === "insert_macro";
   const cine = !!shot.cine;
   const tight = ["cu_hero", "low_hero", "ecu_face"].includes(shot.camera);
@@ -122,9 +146,9 @@ export const StyleTestOpening: React.FC<{ plan?: any }> = ({ plan }) => {
         })}
         {babyOn && <BabyProp tex={textures["baby"] ?? null} position={shot.baby.p} scale={shot.baby.s ?? 0.55} time={frame / fps} rock={shot.baby.rock ?? 1} />}
         {all.map((c: any, i: number) => (
-          <CutoutCharacter key={`${i}:${c._key}`} characterId={c.id as CharacterId} position={c.pos} scale={c.scale ?? 1} flipX={!!c.flipX} camPos={cs.pos as [number, number, number]} emotion={c.emotion} prevEmotion={c.prevEmotion} sinceT={c.sinceT} focus={!c.bg && shot.characters.length === 1} time={frame / fps} look={miko ? "miko" : "rick"} turn={miko ? c._turn : undefined} tone={miko ? "#EDE4EA" : undefined} talking={c._talking} textures={Object.fromEntries(LAYERS.map((l) => [l, textures[l === "head" ? `${c._key}|head` : `${c.id}|${l}`] ?? null]))} />
+          <CutoutCharacter key={`${i}:${c._key}`} characterId={c.id as CharacterId} position={c.pos} scale={c.scale ?? 1} flipX={!!c.flipX} camPos={cs.pos as [number, number, number]} emotion={c.emotion} prevEmotion={c.prevEmotion} sinceT={c.sinceT} focus={!c.bg && shot.characters.length === 1} isNight={isNight} time={frame / fps} look={miko ? "miko" : "rick"} turn={miko ? c._turn : undefined} smoothTurn={miko ? c._smoothTurn : undefined} tone={miko ? "#EDE4EA" : undefined} talking={c._talking} textures={Object.fromEntries(LAYERS.map((l) => [l, textures[l === "head" ? `${c._key}|head` : `${c.id}|${l}`] ?? null]))} />
         ))}
-        <PostFX focusDistance={0} worldFocus={focusDist} blurHeight={miko ? 1080 : 360} focusRange={miko ? Math.max(0.55, focusDist * 0.17) : shot.camera === "insert_macro" ? 0.45 : tight ? Math.max(0.9, focusDist * 0.42) : undefined} bokehScale={miko ? 6.5 : macro ? 4.6 : tight ? 4.2 : 1.8} grade={grade} />
+        <PostFX focusDistance={0} worldFocus={worldFocus} blurHeight={miko ? 1080 : 360} focusRange={miko ? mikoFocusRange : shot.camera === "insert_macro" ? 0.45 : tight ? Math.max(0.9, focusDist * 0.42) : undefined} bokehScale={propInsert ? 4.2 : miko ? 6.5 : macro ? 4.6 : tight ? 4.2 : 1.8} grade={grade} />
       </ThreeCanvas>
 
       {(shot.tags || []).map((tg: any, i: number) => {
