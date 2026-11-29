@@ -1,0 +1,251 @@
+import React from "react";
+import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { MK, Grain, RimDefs } from "./kit";
+import { Eyes } from "./chars";
+import { RomanFigure, RomanBust, Baby } from "./roman";
+import { QuartersSet, CorridorSet, HallSet, SetCam } from "./sets";
+
+/**
+ * 30 s preview of "Why It Sucks to Be a Royal Food Taster" in the Miko look, built only from what the
+ * frame recreations taught: 3D sets with baked-style light, flat 2D library characters with rim light,
+ * glowing white words, slow push-ins, soft DOF, grain, letterbox, hard cuts on the voice pauses.
+ * Everything is authored in 1280x720 space and scaled to the output size.
+ */
+const I = MK.ink;
+const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+const lerp3 = (a: [number, number, number], b: [number, number, number], u: number): [number, number, number] => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+/** blink: eyes shut for ~0.12 s every ~3.4 s, phase per character */
+const blink = (t: number, seed: number, base: Eyes): Eyes => ((t + seed * 1.37) % 3.4 > 3.28 ? "closed" : base);
+
+type SetKind = "quarters" | "corridor" | "hall";
+type Shot = {
+  id: string; from: number; to: number; set: SetKind; cam0: SetCam; cam1: SetCam; blur?: number; window?: string;
+  /** 2D overlay for this shot: (local t, shot u 0..1) -> SVG in 1280x720 */
+  draw: (t: number, u: number) => React.ReactNode;
+  /** characters push-in (2D) to match the camera push */
+  push?: { s: number; x: number; y: number };
+};
+
+/** glowing white word (Miko's floating numbers) with a quick pop-in */
+const GlowWord: React.FC<{ x: number; y: number; text: string; size: number; t: number; at: number; small?: string }> = ({ x, y, text, size, t, at, small }) => {
+  const a = ss((t - at) / 0.18);
+  if (a <= 0) return null;
+  const pop = 1 + 0.18 * (1 - a);
+  return (
+    <g transform={`translate(${x} ${y}) scale(${pop})`} opacity={a}>
+      <text x={0} y={0} textAnchor="middle" fontFamily="Poppins, 'Arial Black', sans-serif" fontWeight={900} fontSize={size} fill="#FFFEFC" filter="url(#pvGlow)" letterSpacing={size * 0.02}>{text}</text>
+      {small && <text x={0} y={size * 0.42} textAnchor="middle" fontFamily="Poppins, Arial, sans-serif" fontWeight={700} fontSize={size * 0.24} fill="#F2EEF6" opacity={0.9} letterSpacing={2}>{small}</text>}
+    </g>
+  );
+};
+
+/** painted light: soft additive pool */
+const Pool: React.FC<{ x: number; y: number; rx: number; ry: number; color: string; o: number }> = ({ x, y, rx, ry, color, o }) => (
+  <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={color} opacity={o} filter="url(#pvPool)" style={{ mixBlendMode: "screen" }} />
+);
+
+const MOTHER = { outfit: "stola" as const, color: ["#6E8FB8", "#5C7AA6"] as [string, string], accent: "#C9B08A", hair: "bun" as const, hairColor: "#4A2E26" };
+const MOM_HEAD = (t: number, base: Eyes = "lash") => ({ eyes: blink(t, 1, base), brows: "raised" as const, mouth: "smile" as const, blush: true, curl: false as const, shape: "egg" as const, light: { fill: ["#FFF6F2", "#E9DDEA"] as [string, string], angle: 20 } });
+
+const SHOTS: Shot[] = [
+  // S01 hook: wide quarters at night, mother cradling the baby, slow push; "YOU" pops over the baby
+  { id: "S01", from: 0, to: 179, set: "quarters", blur: 0.8, cam0: { pos: [0.2, 1.7, 8.6], look: [0.2, 1.45, 0] }, cam1: { pos: [0.15, 1.6, 7.3], look: [0.15, 1.4, 0] }, push: { s: 0.07, x: 640, y: 380 },
+    draw: (t) => (
+      <>
+        <Pool x={250} y={430} rx={260} ry={200} color="#ffb870" o={0.45} />
+        <Pool x={430} y={300} rx={160} ry={180} color="#7f8fd8" o={0.25} />
+        <g filter="url(#pvRimWarm)" transform={`rotate(${Math.sin(t * 1.6) * 1.2} 470 590)`}>
+          <RomanFigure cx={470} cy={372} r={42} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair={MOTHER.hair} hairColor={MOTHER.hairColor} turn={-0.25}
+            head={MOM_HEAD(t)} armL={[[434, 436], [424, 486], [466, 498]]} armR={[[506, 436], [522, 478], [494, 498]]}
+            holding={<Baby x={480} y={482} r={23} />} />
+        </g>
+        <GlowWord x={560} y={455} text="YOU" size={38} t={t} at={1.0} />
+        <GlowWord x={220} y={128} text="ROME · 31 AD" size={36} t={t} at={0.3} />
+      </>
+    ) },
+  // S02 "It isn't your mother": close-up, soft sad look down
+  { id: "S02", from: 179, to: 216, set: "quarters", blur: 6, cam0: { pos: [-1.2, 1.8, 4.2], look: [-1.6, 1.8, 0] }, cam1: { pos: [-1.2, 1.78, 4.0], look: [-1.6, 1.78, 0] }, push: { s: 0.03, x: 640, y: 400 },
+    draw: (t) => (
+      <>
+        <Pool x={200} y={500} rx={300} ry={260} color="#ffb870" o={0.35} />
+        <g filter="url(#pvRimWarm)">
+          <RomanBust cx={660} cy={440} r={150} turn={-0.18} outfit="stola" color={MOTHER.color} accent={MOTHER.accent} hair="bun" hairColor={MOTHER.hairColor}
+            head={{ ...MOM_HEAD(t, "lash"), brows: "sad", mouth: "flat", look: 0.06 }} />
+        </g>
+        <GlowWord x={640} y={150} text="NOT YOUR MOTHER" size={58} t={t} at={0.08} />
+      </>
+    ) },
+  // S03 "It isn't your father": father in the night colonnade
+  { id: "S03", from: 216, to: 264, set: "corridor", blur: 4, cam0: { pos: [0.6, 1.7, 6.2], look: [0.2, 1.6, -6] }, cam1: { pos: [0.6, 1.7, 5.7], look: [0.2, 1.6, -6] }, push: { s: 0.03, x: 640, y: 420 },
+    draw: (t) => (
+      <>
+        <Pool x={640} y={300} rx={180} ry={220} color="#e8c090" o={0.3} />
+        <g filter="url(#pvRimCool)">
+          <RomanBust cx={620} cy={410} r={145} turn={0.15} outfit="tunic" color={["#8A6A4A", "#7A5A3E"]} hair="short" hairColor="#3A2A24"
+            head={{ eyes: blink(t, 2, "half"), brows: "sad", mouth: "flat", curl: false, light: { fill: ["#C9CCEB", "#A9AEDA"], streak: { x: 0.7, color: "#F0C8A0", width: 0.16, opacity: 0.6 } } }} />
+        </g>
+        <GlowWord x={640} y={150} text="NOT YOUR FATHER" size={58} t={t} at={0.08} />
+      </>
+    ) },
+  // S04 "It's the emperor": warm hall, low push toward the couch
+  { id: "S04", from: 264, to: 330, set: "hall", blur: 1.2, cam0: { pos: [0, 1.1, 8.4], look: [0, 1.6, 0] }, cam1: { pos: [0, 1.05, 7.4], look: [0, 1.6, 0] }, push: { s: 0.08, x: 640, y: 380 },
+    draw: (t) => (
+      <>
+        <Pool x={380} y={470} rx={160} ry={140} color="#ffa040" o={0.45} />
+        <Pool x={900} y={470} rx={160} ry={140} color="#ffa040" o={0.45} />
+        <g filter="url(#pvRimWarm)">
+          <RomanFigure cx={640} cy={318} r={50} outfit="toga" color={["#F2ECEA", "#DCD2D6"]} accent="#6A2A8A" hair="laurel" hairColor="#5A3A2A"
+            head={{ eyes: blink(t, 3, "half"), brows: "flat", mouth: "smile", curl: false, look: -0.05, light: { fill: ["#FFF4EA", "#EAD8D6"], angle: 0 } }}
+            armR={[[690, 398], [742, 428], [756, 472]]} armL={[[590, 398], [566, 448], [580, 488]]} />
+        </g>
+        <GlowWord x={640} y={150} text="THE EMPEROR" size={66} t={t} at={0.35} />
+      </>
+    ) },
+  // S05 "Your mother is a slave in the imperial household": she carries a jar down the colonnade
+  { id: "S05", from: 330, to: 426, set: "corridor", blur: 1.0, cam0: { pos: [0, 1.6, 7.2], look: [0, 1.5, -10] }, cam1: { pos: [0, 1.6, 6.4], look: [0, 1.5, -10] }, push: { s: 0.06, x: 640, y: 420 },
+    draw: (t) => {
+      const step = Math.sin(t * 5.2);
+      return (
+        <>
+          <Pool x={640} y={330} rx={110} ry={160} color="#e8c090" o={0.45} />
+          <g filter="url(#pvRimCool)" transform={`translate(${-18 * t} ${Math.abs(step) * -3})`}>
+            <RomanFigure cx={700} cy={300} r={44} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair="bun" hairColor={MOTHER.hairColor} turn={-0.5}
+              head={{ ...MOM_HEAD(t, "lash"), mouth: "flat", brows: "flat" }}
+              armR={[[734, 362], [756, 330], [742, 300]]} armL={[[668, 362], [650, 410], [660 + step * 4, 450]]}
+              holding={<g><path d="M 722 302 C 700 270 790 270 770 302 C 790 330 780 370 746 372 C 712 370 704 330 722 302 Z" fill="#9A5A3E" stroke={I} strokeWidth={3.5} /><rect x={736} y={262} width={20} height={14} fill="#8A4A34" stroke={I} strokeWidth={3} /></g>} />
+          </g>
+          <GlowWord x={640} y={140} text="IMPERIAL SLAVE" size={58} t={t} at={0.5} />
+        </>
+      );
+    } },
+  // S06 "which makes you one too": baby in the cot, top light
+  { id: "S06", from: 426, to: 502, set: "quarters", blur: 5, cam0: { pos: [0.6, 2.4, 3.6], look: [0.6, 0.6, 0.6] }, cam1: { pos: [0.6, 2.3, 3.3], look: [0.6, 0.6, 0.6] }, push: { s: 0.05, x: 640, y: 420 },
+    draw: (t) => (
+      <>
+        <Pool x={640} y={420} rx={330} ry={220} color="#ffc080" o={0.35} />
+        <g filter="url(#pvRimWarm)"><Baby x={640} y={440} r={95} eyes={(t % 2.2) > 2.0 ? "open" : "closed"} /></g>
+        <GlowWord x={640} y={170} text="YOU TOO" size={70} t={t} at={0.4} />
+      </>
+    ) },
+  // S07 "The Romans have a word for a baby like you: verna": mother bust holding the baby, word appears
+  { id: "S07", from: 502, to: 616, set: "quarters", blur: 5, cam0: { pos: [-0.6, 1.9, 4.6], look: [-0.9, 1.8, 0] }, cam1: { pos: [-0.6, 1.85, 4.2], look: [-0.9, 1.78, 0] }, push: { s: 0.04, x: 640, y: 420 },
+    draw: (t) => (
+      <>
+        <Pool x={250} y={460} rx={300} ry={250} color="#ffb870" o={0.4} />
+        <g filter="url(#pvRimWarm)" transform={`rotate(${Math.sin(t * 1.4) * 1.0} 600 700)`}>
+          <RomanBust cx={600} cy={360} r={120} turn={-0.12} outfit="stola" color={MOTHER.color} accent={MOTHER.accent} hair="bun" hairColor={MOTHER.hairColor}
+            head={{ ...MOM_HEAD(t, "lash"), look: 0.12 }}
+            holding={<><Baby x={590} y={575} r={56} /><path d="M 470 690 C 500 640 560 640 600 660" fill="none" stroke={I} strokeWidth={44} strokeLinecap="round" /><path d="M 470 690 C 500 640 560 640 600 660" fill="none" stroke="#6E8FB8" strokeWidth={34} strokeLinecap="round" /></>} />
+        </g>
+        <GlowWord x={960} y={300} text="VERNA" size={96} t={t} at={1.75} small="A SLAVE BORN IN THE HOUSE" />
+      </>
+    ) },
+  // S08 "A slave born in the house": pull back, the whole little room
+  { id: "S08", from: 616, to: 692, set: "quarters", blur: 0.8, cam0: { pos: [0.4, 1.7, 7.0], look: [0.4, 1.45, 0] }, cam1: { pos: [0.45, 1.75, 8.2], look: [0.45, 1.5, 0] }, push: { s: -0.06, x: 640, y: 380 },
+    draw: (t) => (
+      <>
+        <Pool x={250} y={430} rx={260} ry={200} color="#ffb870" o={0.45} />
+        <g filter="url(#pvRimWarm)">
+          <RomanFigure cx={540} cy={372} r={38} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair="bun" hairColor={MOTHER.hairColor} turn={-0.35}
+            head={{ ...MOM_HEAD(t), look: 0.1 }} armL={[[508, 432], [498, 474], [532, 486]]} armR={[[572, 432], [586, 468], [560, 486]]}
+            holding={<Baby x={546} y={472} r={20} />} />
+        </g>
+      </>
+    ) },
+  // S09 "In the eyes of the law, you're property": scribe at the lamp table writes it down
+  { id: "S09", from: 692, to: 783, set: "quarters", blur: 2.5, cam0: { pos: [-2.6, 1.5, 5.4], look: [-2.6, 1.1, 0] }, cam1: { pos: [-2.5, 1.5, 4.9], look: [-2.5, 1.1, 0] }, push: { s: 0.05, x: 640, y: 420 },
+    draw: (t) => (
+      <>
+        <Pool x={560} y={420} rx={260} ry={200} color="#ffb870" o={0.5} />
+        <g filter="url(#pvRimWarm)">
+          <RomanFigure cx={470} cy={290} r={52} outfit="tunic" color={["#9A8A6A", "#887858"]} hair="tufts" hairColor="#4A3A30" turn={0.35}
+            head={{ eyes: blink(t, 4, "half"), brows: "flat", mouth: "flat", curl: false, look: 0.15, light: { fill: ["#FFF2E6", "#E6D8DA"], angle: 0 } }}
+            armR={[[516, 366], [552, 410], [590 + Math.sin(t * 9) * 3, 424]]} armL={[[426, 366], [452, 412], [500, 428]]}
+            holding={<rect x={520} y={420} width={86} height={58} rx={4} fill="#D8C8A8" stroke={I} strokeWidth={4} transform="rotate(-6 563 449)" />} />
+          <RomanFigure cx={900} cy={300} r={44} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair="bun" hairColor={MOTHER.hairColor} turn={-0.4}
+            head={{ ...MOM_HEAD(t), brows: "sad", mouth: "flat" }} armL={[[864, 368], [852, 414], [890, 428]]} armR={[[936, 368], [952, 410], [922, 428]]}
+            holding={<Baby x={906} y={416} r={22} />} />
+        </g>
+        <GlowWord x={906} y={228} text="PROPERTY" size={48} t={t} at={0.9} />
+      </>
+    ) },
+  // S10 "the same as the furniture": insert, glowing labels on a stool, a jar and the baby
+  { id: "S10", from: 783, to: 840, set: "quarters", blur: 3, cam0: { pos: [2.8, 1.3, 4.2], look: [2.8, 0.7, 0] }, cam1: { pos: [2.7, 1.28, 3.9], look: [2.7, 0.7, 0] }, push: { s: 0.04, x: 640, y: 450 },
+    draw: (t) => (
+      <>
+        <Pool x={640} y={460} rx={420} ry={200} color="#ffb870" o={0.3} />
+        <g filter="url(#pvRimWarm)"><Baby x={360} y={470} r={62} /></g>
+        <GlowWord x={360} y={330} text="1" size={84} t={t} at={0.15} />
+        <GlowWord x={900} y={190} text="2" size={84} t={t} at={0.55} />
+        <GlowWord x={1085} y={245} text="3" size={84} t={t} at={0.95} />
+      </>
+    ) },
+  // S11 "Nobody asks what you think": baby looks up, alone
+  { id: "S11", from: 840, to: 900, set: "quarters", blur: 6, cam0: { pos: [0.6, 2.4, 3.3], look: [0.6, 0.6, 0.6] }, cam1: { pos: [0.6, 2.35, 3.1], look: [0.6, 0.6, 0.6] }, push: { s: 0.04, x: 640, y: 420 },
+    draw: (t) => (
+      <>
+        <Pool x={640} y={420} rx={300} ry={200} color="#9aa8f0" o={0.25} />
+        <g filter="url(#pvRimCool)"><Baby x={640} y={450} r={110} eyes="open" light={["#EEF0FF", "#C8CCEE"]} /></g>
+        <GlowWord x={640} y={190} text="?" size={110} t={t} at={0.7} />
+      </>
+    ) },
+];
+
+const SetView: React.FC<{ shot: Shot; u: number; W: number; H: number }> = ({ shot, u, W, H }) => {
+  const e = ss(u);
+  const cam: SetCam = { pos: lerp3(shot.cam0.pos, shot.cam1.pos, e), look: lerp3(shot.cam0.look, shot.cam1.look, e), fov: shot.cam0.fov };
+  return (
+    <div style={{ position: "absolute", inset: 0, filter: `blur(${(shot.blur ?? 1) * (W / 1280)}px) saturate(0.9)` }}>
+      <ThreeCanvas width={W} height={H} gl={{ antialias: true }} camera={{ fov: 32, near: 0.1, far: 80 }}>
+        {shot.set === "quarters" && <QuartersSet cam={cam} window={shot.window} />}
+        {shot.set === "corridor" && <CorridorSet cam={cam} />}
+        {shot.set === "hall" && <HallSet cam={cam} />}
+      </ThreeCanvas>
+    </div>
+  );
+};
+
+const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
+  const frame = useCurrentFrame();
+  const { fps, width: W, height: H } = useVideoConfig();
+  const t = frame / fps;
+  const dur = (shot.to - shot.from) / 30;
+  const u = Math.min(1, t / dur);
+  const p = shot.push ?? { s: 0, x: 640, y: 360 };
+  const k = 1 + p.s * ss(u);
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <SetView shot={shot} u={u} W={W} H={H} />
+      <svg width={W} height={H} viewBox="0 0 1280 720" style={{ position: "absolute", inset: 0 }}>
+        <defs>
+          <RimDefs id="pvRimWarm" dx={-4} dy={-2} color="#F8C766" strength={0.95} halo={5} edge={2.2} />
+          <RimDefs id="pvRimCool" dx={4} dy={-1} color="#BFD2FF" strength={0.85} halo={5} edge={1.8} />
+          <filter id="pvGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <filter id="pvPool" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40" /></filter>
+          <filter id="pvSoft"><feGaussianBlur stdDeviation="0.5" /></filter>
+          <radialGradient id="pvVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.58" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#06030c" stopOpacity="0.5" /></radialGradient>
+        </defs>
+        <g transform={`translate(${p.x} ${p.y}) scale(${k}) translate(${-p.x} ${-p.y})`} filter="url(#pvSoft)">{shot.draw(t, u)}</g>
+        <rect x={0} y={0} width={1280} height={720} fill="url(#pvVig)" />
+        <Grain seed={(frame % 6) + 1} amount={0.045} />
+        <rect x={0} y={0} width={1280} height={45} fill="#000" />
+        <rect x={0} y={675} width={1280} height={45} fill="#000" />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+export const Preview30Miko: React.FC = () => {
+  const { fps } = useVideoConfig();
+  const f = (x: number) => Math.round((x / 30) * fps);
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      {SHOTS.map((s) => (
+        <Sequence key={s.id} from={f(s.from)} durationInFrames={f(s.to) - f(s.from)}><ShotView shot={s} /></Sequence>
+      ))}
+      <Audio src={staticFile("audio/voice.wav")} />
+    </AbsoluteFill>
+  );
+};

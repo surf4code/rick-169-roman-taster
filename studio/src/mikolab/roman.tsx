@@ -1,0 +1,130 @@
+import React from "react";
+import { MK } from "./kit";
+import { MikoHead, HeadProps, Mitten, Sleeve, MomHair } from "./chars";
+
+/**
+ * Roman cast for the preview, built on the Miko library (same head, same proportions, same ink and light rules).
+ * Outfits: tunic (belted), toga (white + purple sash), stola (long dress), cuirass (guard).
+ * Hair: short cap (father), side tufts (scribe/bald), laurel (emperor), mom bun, helmet (guard).
+ */
+const I = MK.ink;
+let _u = 0;
+
+export type Outfit = "tunic" | "toga" | "stola" | "cuirass";
+export type HairKind = "short" | "tufts" | "laurel" | "bun" | "helmet" | "none";
+
+/** hair in unit head space (r = 1, centre 0,0) */
+export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number }> = ({ kind, color = "#3a2a2a", turn = 0 }) => {
+  const t = turn * 0.8;
+  switch (kind) {
+    case "short":
+      return <path d={`M -1.02 -0.05 C -1.08 -0.8 -0.55 -1.18 0.05 -1.16 C 0.62 -1.14 1.08 -0.78 1.02 -0.05 C 0.9 -0.35 ${0.62 + t * 0.3} -0.58 ${0.25 + t} -0.6 C ${0.0 + t} -0.5 ${-0.35 + t} -0.62 ${-0.6 + t * 0.4} -0.5 C -0.85 -0.4 -0.98 -0.25 -1.02 -0.05 Z`} fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />;
+    case "tufts":
+      return (
+        <g>
+          <path d="M -1.03 -0.05 C -1.12 -0.32 -0.98 -0.55 -0.78 -0.6 C -0.84 -0.36 -0.82 -0.18 -0.86 0.08 Z" fill={color} stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
+          <path d="M 1.03 -0.05 C 1.12 -0.32 0.98 -0.55 0.78 -0.6 C 0.84 -0.36 0.82 -0.18 0.86 0.08 Z" fill={color} stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
+          <path d="M -0.4 -0.86 Q -0.1 -0.95 0.2 -0.9" fill="none" stroke="#FFFFFF" strokeWidth={0.05} opacity={0.5} strokeLinecap="round" />
+        </g>
+      );
+    case "laurel":
+      return (
+        <g>
+          <path d={`M -1.02 -0.1 C -1.06 -0.75 -0.55 -1.12 0.02 -1.1 C 0.6 -1.08 1.06 -0.75 1.02 -0.1 C 0.88 -0.4 0.5 -0.62 0.02 -0.62 C -0.48 -0.62 -0.86 -0.42 -1.02 -0.1 Z`} fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -0.98 -0.38 Q 0 -0.82 0.98 -0.38" fill="none" stroke="#6BA83F" strokeWidth={0.1} strokeLinecap="round" />
+          {[-4, -3, -2, -1, 0, 1, 2, 3, 4].map((k) => <ellipse key={k} cx={k * 0.21} cy={-0.62 + Math.abs(k) * 0.06 + (Math.abs(k) > 3 ? 0.05 : 0)} rx={0.11} ry={0.05} fill="#7FBF4A" stroke={I} strokeWidth={0.02} transform={`rotate(${k * 11} ${k * 0.21} ${-0.62 + Math.abs(k) * 0.06})`} />)}
+        </g>
+      );
+    case "bun":
+      return <MomHair color={color} light="#8a5a4a" turn={turn} />;
+    case "helmet":
+      return (
+        <g>
+          <path d="M -1.06 0.0 C -1.1 -0.82 -0.58 -1.16 0 -1.16 C 0.58 -1.16 1.1 -0.82 1.06 0.0 C 0.9 -0.3 0.5 -0.48 0 -0.48 C -0.5 -0.48 -0.9 -0.3 -1.06 0.0 Z" fill="#C9963E" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -0.9 -0.42 Q 0 -0.72 0.9 -0.42" fill="none" stroke="#8a5f22" strokeWidth={0.06} />
+          <path d="M -0.25 -1.15 C -0.2 -1.5 0.25 -1.5 0.3 -1.15 Z" fill="#B21E2E" stroke={I} strokeWidth={0.04} />
+        </g>
+      );
+    default:
+      return null;
+  }
+};
+
+/** Baby swaddled in a cream blanket: small round head, closed happy eyes. Base at (x, y), size = head radius. */
+export const Baby: React.FC<{ x: number; y: number; r: number; light?: [string, string]; eyes?: "closed" | "open" }> = ({ x, y, r, light = ["#FFF8F4", "#EEE4EE"], eyes = "closed" }) => (
+  <g>
+    <path d={`M ${x - 1.25 * r} ${y + 0.2 * r} C ${x - 1.3 * r} ${y - 0.8 * r} ${x + 1.3 * r} ${y - 0.8 * r} ${x + 1.25 * r} ${y + 0.2 * r} C ${x + 1.1 * r} ${y + 1.4 * r} ${x - 1.1 * r} ${y + 1.4 * r} ${x - 1.25 * r} ${y + 0.2 * r} Z`} fill="#EADBC6" stroke={I} strokeWidth={0.08 * r} strokeLinejoin="round" />
+    <path d={`M ${x - 0.9 * r} ${y + 0.5 * r} Q ${x} ${y + 0.9 * r} ${x + 0.9 * r} ${y + 0.4 * r}`} fill="none" stroke="#C7B39A" strokeWidth={0.07 * r} strokeLinecap="round" />
+    <MikoHead cx={x} cy={y - 0.55 * r} r={r * 0.82} brows="none" eyes={eyes} mouth="smile" mouthScale={0.7} blush curl="#c9a36a" light={{ fill: light }} />
+  </g>
+);
+
+/** Upper body for medium/close shots (head + shoulders), any outfit. Same layout rules as HoodieBody. */
+export const RomanBust: React.FC<{
+  cx: number; cy: number; r: number; turn?: number; outfit: Outfit; color: [string, string]; accent?: string;
+  head: Omit<HeadProps, "cx" | "cy" | "r">; hair?: HairKind; hairColor?: string; bottom?: number;
+  arms?: React.ReactNode; holding?: React.ReactNode;
+}> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#7A3B9A", head, hair = "none", hairColor, bottom = 720, arms, holding }) => {
+  const id = React.useMemo(() => `rb${_u++}`, []);
+  const lw = 0.065 * r, sh = cy + 1.05 * r, nx = cx + turn * r * 0.4;
+  const L = cx - 1.12 * r, R = cx + 1.12 * r;
+  return (
+    <g>
+      <defs><linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={color[0]} /><stop offset="1" stopColor={color[1]} /></linearGradient></defs>
+      <path d={`M ${L} ${bottom} C ${L - 0.02 * r} ${sh + 0.5 * r} ${L + 0.08 * r} ${sh + 0.18 * r} ${L + 0.32 * r} ${sh + 0.1 * r} C ${L + 0.5 * r} ${sh + 0.04 * r} ${nx - 0.6 * r} ${sh} ${nx - 0.42 * r} ${sh} L ${nx + 0.42 * r} ${sh} C ${nx + 0.6 * r} ${sh} ${R - 0.5 * r} ${sh + 0.04 * r} ${R - 0.32 * r} ${sh + 0.1 * r} C ${R - 0.08 * r} ${sh + 0.18 * r} ${R + 0.02 * r} ${sh + 0.5 * r} ${R} ${bottom} Z`} fill={`url(#${id}g)`} stroke={I} strokeWidth={lw} strokeLinejoin="round" />
+      {outfit === "toga" && <path d={`M ${nx - 0.55 * r} ${sh + 0.02 * r} L ${R - 0.2 * r} ${bottom}`} stroke={accent} strokeWidth={0.16 * r} />}
+      {outfit === "toga" && <path d={`M ${nx - 0.7 * r} ${sh + 0.1 * r} C ${nx - 0.2 * r} ${sh + 0.5 * r} ${nx + 0.3 * r} ${sh + 0.9 * r} ${R - 0.35 * r} ${bottom}`} fill="none" stroke={I} strokeWidth={lw * 0.5} opacity={0.5} />}
+      {outfit === "cuirass" && <path d={`M ${nx - 0.55 * r} ${sh + 0.15 * r} Q ${nx} ${sh + 0.35 * r} ${nx + 0.55 * r} ${sh + 0.15 * r} M ${nx - 0.5 * r} ${sh + 0.5 * r} Q ${nx} ${sh + 0.7 * r} ${nx + 0.5 * r} ${sh + 0.5 * r}`} fill="none" stroke="#8a5f22" strokeWidth={lw * 0.8} />}
+      {(outfit === "tunic" || outfit === "stola") && <path d={`M ${nx - 0.3 * r} ${sh + 0.01 * r} Q ${nx} ${sh + 0.28 * r} ${nx + 0.3 * r} ${sh + 0.01 * r}`} fill="none" stroke={I} strokeWidth={lw * 0.8} strokeLinecap="round" />}
+      {outfit === "stola" && <path d={`M ${L + 0.25 * r} ${sh + 0.14 * r} C ${L + 0.5 * r} ${sh + 0.6 * r} ${nx - 0.2 * r} ${sh + 0.5 * r} ${nx - 0.05 * r} ${sh + 0.3 * r}`} fill="none" stroke={accent} strokeWidth={0.09 * r} strokeLinecap="round" opacity={0.85} />}
+      <rect x={nx - 0.11 * r} y={cy + 0.93 * r} width={0.22 * r} height={0.16 * r} fill={head.light.fill[1]} stroke={I} strokeWidth={lw * 0.7} />
+      {arms}
+      <MikoHead cx={cx} cy={cy} r={r} turn={turn} {...head} hair={hair !== "none" ? <RomanHair kind={hair} color={hairColor} turn={turn} /> : head.hair} />
+      {holding}
+    </g>
+  );
+};
+
+/** Full body (wide shots) for Roman outfits: same skeleton numbers as StandingGuy. */
+export const RomanFigure: React.FC<{
+  cx: number; cy: number; r: number; turn?: number; outfit: Outfit; color: [string, string]; accent?: string;
+  head: Omit<HeadProps, "cx" | "cy" | "r">; hair?: HairKind; hairColor?: string; legs?: string;
+  armL?: [number, number][]; armR?: [number, number][]; holding?: React.ReactNode; cloak?: string;
+}> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#7A3B9A", head, hair = "none", hairColor, legs = "#F0E6EE", armL, armR, holding, cloak }) => {
+  const id = React.useMemo(() => `rf${_u++}`, []);
+  const lw = 0.075 * r, t = turn * r;
+  const top = cy + 1.12 * r, hem = outfit === "stola" || outfit === "toga" ? cy + 4.75 * r : cy + 3.5 * r, hw = 0.78 * r, foot = cy + 5.15 * r;
+  const L = cx - hw + t * 0.12, R = cx + hw + t * 0.12;
+  const flare = outfit === "stola" || outfit === "toga" ? 0.3 * r : 0.12 * r;
+  const handY = cy + 3.55 * r;
+  const aL = armL ?? [[L + 0.12 * r, top + 0.25 * r], [L - 0.05 * r, top + 1.2 * r], [L + 0.02 * r, handY - 0.15 * r]];
+  const aR = armR ?? [[R - 0.12 * r, top + 0.25 * r], [R + 0.05 * r, top + 1.2 * r], [R + 0.02 * r, handY - 0.15 * r]];
+  const sleeve = outfit === "cuirass" ? "#E6D2C2" : color[1];
+  return (
+    <g>
+      <defs><linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={color[0]} /><stop offset="1" stopColor={color[1]} /></linearGradient></defs>
+      {cloak && <path d={`M ${L + 0.1 * r} ${top + 0.1 * r} L ${R - 0.1 * r} ${top + 0.1 * r} L ${R + 0.25 * r} ${foot - 0.25 * r} L ${L - 0.25 * r} ${foot - 0.25 * r} Z`} fill={cloak} stroke={I} strokeWidth={lw} strokeLinejoin="round" />}
+      <Sleeve pts={aR} w={0.34 * r} fill={sleeve} />
+      <Mitten x={aR[aR.length - 1][0]} y={aR[aR.length - 1][1] + 0.12 * r} r={0.19 * r} fill={head.light.fill[0]} arc={240} />
+      {/* legs + sandals (hidden by long robes) */}
+      {[-0.2, 0.14].map((dx, i) => (
+        <g key={i}>
+          <path d={`M ${cx + dx * r + t * 0.12} ${hem - 0.2 * r} L ${cx + dx * r + t * 0.12} ${foot - 0.12 * r}`} stroke={I} strokeWidth={0.26 * r} strokeLinecap="round" />
+          <path d={`M ${cx + dx * r + t * 0.12} ${hem - 0.2 * r} L ${cx + dx * r + t * 0.12} ${foot - 0.12 * r}`} stroke={legs} strokeWidth={0.17 * r} strokeLinecap="round" />
+          <ellipse cx={cx + dx * r + t * 0.12 + (turn < 0 ? -0.07 : 0.07) * r} cy={foot - 0.04 * r} rx={0.19 * r} ry={0.09 * r} fill="#7A4A2E" stroke={I} strokeWidth={lw * 0.7} />
+        </g>
+      ))}
+      <path d={`M ${L - flare} ${hem} L ${L + 0.02 * r} ${top + 0.35 * r} C ${L + 0.04 * r} ${top + 0.05 * r} ${L + 0.25 * r} ${top} ${L + 0.45 * r} ${top} L ${R - 0.45 * r} ${top} C ${R - 0.25 * r} ${top} ${R - 0.04 * r} ${top + 0.05 * r} ${R - 0.02 * r} ${top + 0.35 * r} L ${R + flare} ${hem} Z`} fill={`url(#${id}g)`} stroke={I} strokeWidth={lw} strokeLinejoin="round" />
+      {(outfit === "tunic" || outfit === "cuirass") && <rect x={L} y={cy + 2.55 * r} width={R - L} height={0.18 * r} fill={outfit === "cuirass" ? "#6A3A1A" : "#7A4A2E"} stroke={I} strokeWidth={lw * 0.6} />}
+      {outfit === "toga" && <path d={`M ${L + 0.2 * r} ${top + 0.05 * r} L ${R + flare * 0.6} ${hem - 0.1 * r}`} stroke={accent} strokeWidth={0.18 * r} />}
+      {outfit === "cuirass" && <path d={`M ${cx - 0.5 * r + t * 0.2} ${top + 0.5 * r} Q ${cx + t * 0.2} ${top + 0.75 * r} ${cx + 0.5 * r + t * 0.2} ${top + 0.5 * r} M ${cx - 0.5 * r + t * 0.2} ${top + 0.95 * r} Q ${cx + t * 0.2} ${top + 1.2 * r} ${cx + 0.5 * r + t * 0.2} ${top + 0.95 * r}`} fill="none" stroke="#8a5f22" strokeWidth={lw * 0.8} />}
+      {outfit === "stola" && <path d={`M ${L + 0.15 * r} ${top + 0.2 * r} C ${L + 0.4 * r} ${top + 1.0 * r} ${cx} ${top + 0.8 * r} ${cx + 0.1 * r} ${top + 0.3 * r}`} fill="none" stroke={accent} strokeWidth={0.1 * r} strokeLinecap="round" opacity={0.85} />}
+      <path d={`M ${cx - 0.3 * r + t * 0.25} ${top + 0.01 * r} Q ${cx + t * 0.25} ${top + 0.25 * r} ${cx + 0.3 * r + t * 0.25} ${top + 0.01 * r}`} fill="none" stroke={I} strokeWidth={lw * 0.7} strokeLinecap="round" />
+      <rect x={cx - 0.1 * r + t * 0.2} y={cy + 0.93 * r} width={0.2 * r} height={0.22 * r} fill={head.light.fill[1]} stroke={I} strokeWidth={lw * 0.6} />
+      {holding}
+      <Sleeve pts={aL} w={0.34 * r} fill={outfit === "cuirass" ? "#E6D2C2" : color[0]} />
+      <Mitten x={aL[aL.length - 1][0]} y={aL[aL.length - 1][1] + 0.12 * r} r={0.19 * r} fill={head.light.fill[0]} arc={300} />
+      <MikoHead cx={cx} cy={cy} r={r} turn={turn} {...head} hair={hair !== "none" ? <RomanHair kind={hair} color={hairColor} turn={turn} /> : head.hair} />
+    </g>
+  );
+};

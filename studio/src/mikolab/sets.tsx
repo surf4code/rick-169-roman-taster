@@ -1,0 +1,167 @@
+import React from "react";
+import * as THREE from "three";
+import { useThree } from "@react-three/fiber";
+import { Edges } from "@react-three/drei";
+
+/**
+ * Roman 3D sets built the way the Miko recreations taught me:
+ *  - unity light (ambient = PI) so the rendered colour equals the albedo I pick from Miko's palette,
+ *  - light pools, shafts and glows are PAINTED on top in the 2D overlay (baked look),
+ *  - thin dark edges on furniture, soft blur applied by the shot.
+ * World units: floor y = 0, back wall at z = 0, camera somewhere around z = 6..9.
+ */
+export type SetCam = { pos: [number, number, number]; look: [number, number, number]; fov?: number };
+export const Rig: React.FC<{ cam: SetCam }> = ({ cam }) => {
+  const { camera } = useThree();
+  camera.position.set(...cam.pos);
+  camera.lookAt(...cam.look);
+  const pc = camera as THREE.PerspectiveCamera;
+  const f = cam.fov ?? 32;
+  if (pc.fov !== f) { pc.fov = f; pc.updateProjectionMatrix(); }
+  return null;
+};
+
+const B: React.FC<{ p: [number, number, number]; s: [number, number, number]; c: string; e?: string | false; rot?: [number, number, number] }> = ({ p, s, c, e = "#2a1620", rot }) => (
+  <mesh position={p} rotation={rot}><boxGeometry args={s} /><meshLambertMaterial color={c} />{e && <Edges color={e} threshold={20} />}</mesh>
+);
+const Cyl: React.FC<{ p: [number, number, number]; r: number; h: number; c: string; r2?: number; e?: string | false }> = ({ p, r, h, c, r2, e = "#2a1620" }) => (
+  <mesh position={p}><cylinderGeometry args={[r2 ?? r, r, h, 28]} /><meshLambertMaterial color={c} />{e && <Edges color={e} threshold={30} />}</mesh>
+);
+const Glow: React.FC<{ p: [number, number, number]; s: [number, number]; c: string; rot?: [number, number, number] }> = ({ p, s, c, rot }) => (
+  <mesh position={p} rotation={rot}><planeGeometry args={s} /><meshBasicMaterial color={c} toneMapped={false} /></mesh>
+);
+
+/** Amphora: lathe profile, terracotta */
+const Amphora: React.FC<{ p: [number, number, number]; s?: number; c?: string }> = ({ p, s = 1, c = "#9a5a3e" }) => {
+  const g = React.useMemo(() => {
+    const pts = [[0, 0], [0.06, 0.02], [0.16, 0.12], [0.24, 0.35], [0.26, 0.55], [0.2, 0.78], [0.09, 0.9], [0.08, 1.05], [0.11, 1.1], [0, 1.1]].map(([x, y]) => new THREE.Vector2(x, y));
+    return new THREE.LatheGeometry(pts, 28);
+  }, []);
+  return <mesh position={p} scale={s} geometry={g}><meshLambertMaterial color={c} /><Edges color="#3a1a14" threshold={40} /></mesh>;
+};
+
+/** Slave quarters: plaster room, arched window (night blue), oil-lamp table, cot, shelf with jars, curtained door. */
+export const QuartersSet: React.FC<{ cam: SetCam; window?: string }> = ({ cam, window = "#3b4878" }) => (
+  <>
+    <Rig cam={cam} />
+    <ambientLight intensity={Math.PI} />
+    <color attach="background" args={["#1a1018"]} />
+    {/* walls, wainscot, floor, ceiling beam */}
+    <B p={[0, 2.2, -0.05]} s={[14, 4.6, 0.1]} c="#6e5052" e={false} />
+    <B p={[0, 0.45, 0.02]} s={[14, 0.9, 0.04]} c="#5a3a3c" e={false} />
+    <B p={[0, 0.92, 0.05]} s={[14, 0.06, 0.08]} c="#7a5a50" e={false} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[20, 10]} /><meshLambertMaterial color="#4e3236" /></mesh>
+    <B p={[0, 4.35, 1.5]} s={[14, 0.25, 0.3]} c="#3a2228" />
+    <B p={[-7, 2.2, 3]} s={[0.1, 4.6, 6]} c="#5c4044" e={false} />
+    {/* arched window */}
+    <group position={[-2.3, 2.3, 0]}>
+      <B p={[0, 0, 0.02]} s={[1.5, 1.9, 0.06]} c="#8a7070" />
+      <Glow p={[0, -0.05, 0.06]} s={[1.15, 1.55]} c={window} />
+      <mesh position={[0, 0.72, 0.07]}><circleGeometry args={[0.575, 32, 0, Math.PI]} /><meshBasicMaterial color={window} toneMapped={false} /></mesh>
+      <B p={[0, -0.05, 0.08]} s={[0.06, 1.55, 0.03]} c="#6a5258" />
+      <B p={[0, 0.05, 0.08]} s={[1.15, 0.05, 0.03]} c="#6a5258" />
+      <B p={[0, -1.02, 0.15]} s={[1.7, 0.1, 0.3]} c="#8a7070" />
+    </group>
+    {/* shelf with jars */}
+    <group position={[2.4, 2.5, 0.25]}>
+      <B p={[0, 0, 0]} s={[1.8, 0.07, 0.4]} c="#6a4030" />
+      <Cyl p={[-0.6, 0.22, 0]} r={0.14} h={0.36} c="#a86848" />
+      <Cyl p={[-0.2, 0.18, 0]} r={0.11} h={0.3} c="#c8b8a0" />
+      <Cyl p={[0.25, 0.24, 0]} r={0.16} h={0.42} c="#8a5040" />
+      <Cyl p={[0.65, 0.16, 0]} r={0.1} h={0.26} c="#b88a5a" />
+    </group>
+    {/* oil-lamp table (left) */}
+    <group position={[-3.4, 0, 1.2]}>
+      <B p={[0, 0.78, 0]} s={[1.1, 0.08, 0.7]} c="#7a4a34" />
+      {[-0.45, 0.45].map((x) => <B key={x} p={[x, 0.38, 0]} s={[0.08, 0.76, 0.08]} c="#5e3426" />)}
+      <mesh position={[0, 0.86, 0]} scale={[1.6, 0.6, 1]}><sphereGeometry args={[0.1, 16, 10]} /><meshLambertMaterial color="#b07a4a" /></mesh>
+      <mesh position={[0.15, 0.97, 0]}><sphereGeometry args={[0.045, 10, 8]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>
+    </group>
+    {/* cot with blanket */}
+    <group position={[0.8, 0, 0.9]}>
+      <B p={[0, 0.32, 0]} s={[2.6, 0.18, 1.0]} c="#6a4030" />
+      <B p={[0.1, 0.48, 0]} s={[2.4, 0.16, 0.95]} c="#c8b39a" />
+      <B p={[0.3, 0.6, 0.05]} s={[1.6, 0.14, 0.9]} c="#8a5868" />
+      <B p={[-1.0, 0.62, 0]} s={[0.5, 0.16, 0.6]} c="#e0d2c0" />
+      {[-1.2, 1.2].map((x) => <B key={x} p={[x, 0.12, 0]} s={[0.1, 0.24, 0.9]} c="#5e3426" />)}
+    </group>
+    <Amphora p={[3.6, 0, 0.7]} s={1.1} />
+    <Amphora p={[4.1, 0, 0.45]} s={0.8} c="#8a4a34" />
+    {/* curtained doorway (right) */}
+    <B p={[5.2, 1.6, 0.0]} s={[1.6, 3.2, 0.06]} c="#2a1820" e={false} />
+    <B p={[4.8, 1.6, 0.06]} s={[0.8, 3.1, 0.04]} c="#7a2a36" />
+    <B p={[5.2, 3.25, 0.08]} s={[1.8, 0.12, 0.12]} c="#5e3426" />
+  </>
+);
+
+/** Night colonnade: columns receding in true perspective, torches, bright arch at the far end. */
+export const CorridorSet: React.FC<{ cam: SetCam }> = ({ cam }) => (
+  <>
+    <Rig cam={cam} />
+    <ambientLight intensity={Math.PI} />
+    <color attach="background" args={["#141024"]} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -12]}><planeGeometry args={[8, 40]} /><meshLambertMaterial color="#3a3456" /></mesh>
+    {/* floor tile lines */}
+    {Array.from({ length: 22 }, (_, i) => <B key={"t" + i} p={[0, 0.005, 4 - i * 1.6]} s={[6.4, 0.01, 0.03]} c="#2a2644" e={false} />)}
+    <B p={[0, 4.6, -12]} s={[8, 0.2, 40]} c="#18142a" e={false} />
+    {[-1, 1].map((sd) => (
+      <group key={sd}>
+        <B p={[sd * 3.4, 2.3, -12]} s={[0.1, 4.6, 40]} c="#2e2a4c" e={false} />
+        {Array.from({ length: 9 }, (_, i) => (
+          <group key={i} position={[sd * 2.4, 0, 3 - i * 3.6]}>
+            <Cyl p={[0, 2.0, 0]} r={0.28} h={4.0} c="#6c668e" e="#26203a" />
+            <B p={[0, 4.1, 0]} s={[0.8, 0.22, 0.8]} c="#7c76a0" e="#26203a" />
+            <B p={[0, 0.1, 0]} s={[0.75, 0.2, 0.75]} c="#5c5680" e="#26203a" />
+            {i % 2 === 0 && <mesh position={[-sd * 0.32, 2.6, 0]}><sphereGeometry args={[0.07, 10, 8]} /><meshBasicMaterial color="#ffc070" toneMapped={false} /></mesh>}
+          </group>
+        ))}
+      </group>
+    ))}
+    <B p={[0, 2.2, -30]} s={[8, 4.6, 0.2]} c="#2a2448" e={false} />
+    <Glow p={[0, 1.6, -29.8]} s={[2.0, 3.2]} c="#d8b890" />
+    <mesh position={[0, 3.2, -29.79]}><circleGeometry args={[1.0, 32, 0, Math.PI]} /><meshBasicMaterial color="#d8b890" toneMapped={false} /></mesh>
+  </>
+);
+
+/** Emperor's hall: deep red walls, banners, a gold couch on a dais, two columns framing, braziers. */
+export const HallSet: React.FC<{ cam: SetCam }> = ({ cam }) => (
+  <>
+    <Rig cam={cam} />
+    <ambientLight intensity={Math.PI} />
+    <color attach="background" args={["#1a0c10"]} />
+    <B p={[0, 2.6, -0.05]} s={[16, 5.4, 0.1]} c="#5a2c30" e={false} />
+    <B p={[0, 4.9, 0.05]} s={[16, 0.25, 0.1]} c="#b88a3a" e={false} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[20, 12]} /><meshLambertMaterial color="#4a2428" /></mesh>
+    {/* banners */}
+    {[-2.8, 2.8].map((x) => (
+      <group key={x} position={[x, 3.2, 0.05]}>
+        <B p={[0, 0, 0]} s={[1.0, 2.6, 0.03]} c="#9a2a30" />
+        <B p={[0, 1.25, 0.02]} s={[1.1, 0.1, 0.05]} c="#c89a3a" />
+        <mesh position={[0, 0.2, 0.03]}><circleGeometry args={[0.22, 24]} /><meshLambertMaterial color="#d8aa4a" /></mesh>
+      </group>
+    ))}
+    {/* dais + couch */}
+    <B p={[0, 0.15, 1.2]} s={[4.4, 0.3, 2.4]} c="#6a3a34" />
+    <B p={[0, 0.42, 1.25]} s={[3.4, 0.24, 1.6]} c="#c89a3a" />
+    <B p={[0, 0.7, 1.15]} s={[3.2, 0.3, 1.4]} c="#a82a34" />
+    <B p={[0, 1.15, 0.55]} s={[3.2, 0.7, 0.25]} c="#b8303a" />
+    <B p={[-1.65, 0.95, 1.2]} s={[0.25, 0.55, 1.5]} c="#c89a3a" />
+    <B p={[1.65, 0.95, 1.2]} s={[0.25, 0.55, 1.5]} c="#c89a3a" />
+    {/* columns */}
+    {[-4.6, 4.6].map((x) => (
+      <group key={x} position={[x, 0, 1.6]}>
+        <Cyl p={[0, 2.5, 0]} r={0.36} h={5.0} c="#8a6a62" e="#2a1418" />
+        <B p={[0, 5.05, 0]} s={[1.0, 0.25, 1.0]} c="#9a7a6e" e="#2a1418" />
+        <B p={[0, 0.12, 0]} s={[0.95, 0.24, 0.95]} c="#7a5a52" e="#2a1418" />
+      </group>
+    ))}
+    {/* braziers */}
+    {[-2.4, 2.4].map((x) => (
+      <group key={x} position={[x, 0, 2.6]}>
+        <Cyl p={[0, 0.55, 0]} r={0.05} h={1.1} c="#3a2a22" e={false} />
+        <Cyl p={[0, 1.15, 0]} r={0.12} r2={0.22} h={0.16} c="#6a4a2a" />
+        <mesh position={[0, 1.25, 0]}><sphereGeometry args={[0.12, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshBasicMaterial color="#ffb050" toneMapped={false} /></mesh>
+      </group>
+    ))}
+  </>
+);
