@@ -29,15 +29,17 @@ export type HeadProps = {
   curl?: string | false;         // the little hair curl on top (colour) or false
   hair?: React.ReactNode;        // extra hair drawn over the head (for mom etc.), in head-local coords (0,0 = centre, r = 1)
   ink?: string;
+  /** drawn on the face before the features (beard / stubble), unit space */
+  under?: React.ReactNode;
   /** extra stuff in face space after the face (e.g. toothbrush), local coords in units of r */
   extra?: React.ReactNode;
   /** mouth offset (units of r) and size multiplier */
   mouthDy?: number; mouthScale?: number; eyeScale?: number;
   /** round = the lead's circle head; egg = Miko's female head (wide cheeks, softly pointed chin) */
-  shape?: "round" | "egg";
+  shape?: "round" | "egg" | "box";
 };
 
-export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, eyeScale = 1, shape = "round" }) => {
+export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, eyeScale = 1, shape = "round", under }) => {
   const id = React.useMemo(() => `mh${_uid++}`, []);
   const lw = 0.07 * r;
   const fx = turn * r, fy = look * r;          // face offset
@@ -46,6 +48,7 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
   const browY = ey - 0.33 * r, bh = 0.18 * r, bw = 0.068 * r;
   const mouthY = ey + (0.39 + mouthDy) * r;
   const a = ((light.angle ?? 0) * Math.PI) / 180;
+  const boxD = `M ${-0.98 * r} ${-0.2 * r} C ${-1.0 * r} ${-0.95 * r} ${-0.6 * r} ${-1.08 * r} 0 ${-1.08 * r} C ${0.6 * r} ${-1.08 * r} ${1.0 * r} ${-0.95 * r} ${0.98 * r} ${-0.2 * r} L ${0.95 * r} ${0.55 * r} C ${0.92 * r} ${0.98 * r} ${0.6 * r} ${1.08 * r} 0 ${1.08 * r} C ${-0.6 * r} ${1.08 * r} ${-0.92 * r} ${0.98 * r} ${-0.95 * r} ${0.55 * r} Z`;
   const eggD = `M ${-1.0 * r} ${-0.1 * r} C ${-1.0 * r} ${0.35 * r} ${-0.55 * r} ${0.95 * r} ${-0.05 * r} ${1.0 * r} C ${0.55 * r} ${1.0 * r} ${1.02 * r} ${0.5 * r} ${1.0 * r} ${-0.1 * r} A ${r} ${r} 0 0 0 ${-1.0 * r} ${-0.1 * r} Z`;
   const browPath = (side: -1 | 1) => {
     const x0 = fx + side * ex - bh, x1 = fx + side * ex + bh;
@@ -87,15 +90,16 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
         <linearGradient id={`${id}f`} x1={0.5 - Math.cos(a) / 2} y1={0.5 - Math.sin(a) / 2} x2={0.5 + Math.cos(a) / 2} y2={0.5 + Math.sin(a) / 2}>
           <stop offset="0" stopColor={light.fill[0]} /><stop offset="1" stopColor={light.fill[1]} />
         </linearGradient>
-        <clipPath id={`${id}c`}>{shape === "egg" ? <path d={eggD} /> : <circle cx={0} cy={0} r={r - lw / 2} />}</clipPath>
+        <clipPath id={`${id}c`}>{shape === "egg" ? <path d={eggD} /> : shape === "box" ? <path d={boxD} /> : <circle cx={0} cy={0} r={r - lw / 2} />}</clipPath>
         <filter id={`${id}b`}><feGaussianBlur stdDeviation={0.012 * r} /></filter>
       </defs>
-      {shape === "egg" ? <path d={eggD} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw} strokeLinejoin="round" /> : <circle cx={0} cy={0} r={r} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw} />}
+      {shape !== "round" ? <path d={shape === "egg" ? eggD : boxD} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw} strokeLinejoin="round" /> : <circle cx={0} cy={0} r={r} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw} />}
       {light.streak && (
         <g clipPath={`url(#${id}c)`}>
           <rect x={light.streak.x * r - ((light.streak.width ?? 0.19) * r) / 2} y={-r} width={(light.streak.width ?? 0.19) * r} height={2 * r} fill={light.streak.color} opacity={light.streak.opacity ?? 0.85} filter={`url(#${id}b)`} />
         </g>
       )}
+      {under && <g clipPath={`url(#${id}c)`}><g transform={`scale(${r})`}>{under}</g></g>}
       {hair && <g transform={`scale(${r})`}>{hair}</g>}
       {curl && <path transform={`translate(${0.02 * r} ${-r}) scale(0.92) translate(0 ${r})`} d={`M 0 ${-r} C ${-0.09 * r} ${-1.07 * r} ${-0.13 * r} ${-1.14 * r} ${-0.08 * r} ${-1.22 * r} C ${-0.03 * r} ${-1.32 * r} ${0.16 * r} ${-1.3 * r} ${0.18 * r} ${-1.19 * r} C ${0.19 * r} ${-1.11 * r} ${0.06 * r} ${-1.08 * r} ${0.02 * r} ${-1.15 * r} C 0 ${-1.2 * r} ${0.07 * r} ${-1.24 * r} ${0.11 * r} ${-1.2 * r}`} fill="none" stroke={curl} strokeWidth={0.05 * r + 1.5} strokeLinecap="round" />}
       {brows !== "none" && [-1, 1].map((sd) => <path key={"b" + sd} d={browPath(sd as -1 | 1)} fill="none" stroke={ink} strokeWidth={bw} strokeLinecap="round" />)}
@@ -247,6 +251,46 @@ export const StandingGuy: React.FC<{
       <Mitten x={L + 0.02 * r} y={handY} r={0.19 * r} fill="#F2F0F6" ink={ink} arc={300} />
       <Mitten x={R + 0.02 * r} y={handY} r={0.19 * r} fill="#F2F0F6" ink={ink} arc={240} />
       <MikoHead cx={cx} cy={cy} r={r} turn={turn} {...head} />
+    </g>
+  );
+};
+
+
+/** Beanie/cap with a top button, worn low (Miko bus guy). Unit head space. */
+export const CapHair: React.FC<{ color: string; band?: string; ink?: string }> = ({ color, band = "#6a4a2a", ink = I }) => (
+  <g>
+    <path d="M -0.99 -0.3 C -1.0 -0.98 -0.55 -1.12 0 -1.12 C 0.55 -1.12 1.0 -0.98 0.99 -0.3 Z" fill={color} stroke={ink} strokeWidth={0.05} strokeLinejoin="round" />
+    <path d="M -0.6 -0.95 C -0.3 -1.05 0.2 -1.05 0.5 -0.95" fill="none" stroke="#FFFFFF" strokeWidth={0.05} opacity={0.35} strokeLinecap="round" />
+    <path d="M -0.99 -0.3 L 0.99 -0.3" stroke={ink} strokeWidth={0.06} />
+    <path d="M -0.95 -0.28 L -0.5 -0.28 L -0.62 0.06 Z" fill={band} stroke={ink} strokeWidth={0.035} strokeLinejoin="round" />
+    <circle cx={0.02} cy={-1.13} r={0.07} fill={color} stroke={ink} strokeWidth={0.035} />
+  </g>
+);
+
+/** Stubble beard (lower face), with seeded dots. Use as MikoHead `under`. */
+export const Beard: React.FC<{ color?: string; seed?: number }> = ({ color = "#A89090", seed = 3 }) => {
+  const dots: React.ReactNode[] = [];
+  let a = seed * 9301 + 49297;
+  for (let i = 0; i < 46; i++) {
+    a = (a * 9301 + 49297) % 233280; const x = -0.85 + (a / 233280) * 1.7;
+    a = (a * 9301 + 49297) % 233280; const y = 0.38 + (a / 233280) * 0.6;
+    dots.push(<circle key={i} cx={x} cy={y} r={0.012} fill="#3a2a2a" opacity={0.7} />);
+  }
+  return (
+    <g>
+      <path d="M -1.0 0.28 C -0.7 0.42 -0.4 0.36 -0.2 0.3 C 0 0.22 0.3 0.36 0.55 0.3 C 0.75 0.26 0.9 0.18 1.0 0.12 L 1.0 1.2 L -1.0 1.2 Z" fill={color} />
+      {dots}
+    </g>
+  );
+};
+
+/** Curly mop (Miko bus kid): bumpy cap of overlapping circles. Unit head space. */
+export const CurlyHair: React.FC<{ color: string; ink?: string }> = ({ color, ink = I }) => {
+  const bumps = [[-0.92, -0.2, 0.26], [-0.8, -0.62, 0.3], [-0.45, -0.95, 0.32], [0, -1.05, 0.34], [0.45, -0.95, 0.32], [0.8, -0.62, 0.3], [0.92, -0.2, 0.26]];
+  return (
+    <g>
+      <path d="M -1.06 0.05 C -1.12 -0.9 -0.55 -1.32 0 -1.32 C 0.55 -1.32 1.12 -0.9 1.06 0.05 C 0.98 -0.15 0.85 -0.32 0.7 -0.42 C 0.4 -0.5 0.15 -0.38 0 -0.48 C -0.2 -0.36 -0.5 -0.5 -0.72 -0.4 C -0.88 -0.3 -1.0 -0.12 -1.06 0.05 Z" fill={color} stroke={ink} strokeWidth={0.05} strokeLinejoin="round" />
+      {bumps.map(([x, y, rr], i) => <path key={i} d={`M ${x - rr * 0.6} ${y + 0.05} A ${rr * 0.6} ${rr * 0.6} 0 0 1 ${x + rr * 0.6} ${y + 0.05}`} fill="none" stroke={ink} strokeWidth={0.025} opacity={0.45} />)}
     </g>
   );
 };
