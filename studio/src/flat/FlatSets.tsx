@@ -331,10 +331,58 @@ export function courtyard(t: number, night: boolean): SetOut {
   return { bg, items, light, horizon: H };
 }
 
+/** Miko-matched banquet hall: cool indigo walls, ONE warm doorway as the motivated light, asymmetric sparse dressing. */
+export function banquetMiko(t: number, night: boolean): SetOut {
+  const H = 600, DX = 1430; // the lit archway sits right of centre (asymmetry)
+  const bg = (
+    <>
+      <Layer p={0.3} zk={0.4} blur={0.9}>
+        <Wall y1={-300} y2={H} top="#2E2A5C" bottom="#4B4386" id="bmWall" />
+        <rect x={-700} y={470} width={3320} height={H - 470} fill="#3A346E" />
+        <rect x={-700} y={466} width={3320} height={8} fill="#7E76C4" stroke={INK} strokeWidth={3} />
+        {/* the one lit archway: warm room beyond */}
+        <path d={`M ${DX - 180} ${H} L ${DX - 180} 290 A 180 180 0 0 1 ${DX + 180} 290 L ${DX + 180} ${H} Z`} fill="#8C84CC" {...O} />
+        <path d={`M ${DX - 148} ${H} L ${DX - 148} 296 A 148 148 0 0 1 ${DX + 148} 296 L ${DX + 148} ${H} Z`} fill="#F2B978" {...O} strokeWidth={4} />
+        <path d={`M ${DX - 148} ${H} L ${DX - 148} 470 L ${DX + 148} 470 L ${DX + 148} ${H} Z`} fill="#C9774E" opacity={0.55} />
+        <circle cx={DX - 60} cy={410} r={16} fill="#FFE2A8" />
+        {/* a dim second arch far left, in shadow */}
+        <path d={`M 120 ${H} L 120 330 A 130 130 0 0 1 380 330 L 380 ${H} Z`} fill="#3E3874" {...O} />
+        <path d={`M 146 ${H} L 146 336 A 104 104 0 0 1 354 336 L 354 ${H} Z`} fill="#28234E" {...O} strokeWidth={4} />
+        <Banner x={620} y={130} w={100} h={260} c="#8E3A4E" />
+      </Layer>
+      <Layer p={0.7} zk={0.8} blur={0.4}>
+        <Column x={-10} y={H + 80} h={620} w={160} c="#5C5598" />
+      </Layer>
+      <Layer p={1} blur={0.3}>
+        <Floor horizon={H} vp={960} c1="#2B2752" c2="#4A4384" kind="tile" />
+        <path d={`M ${DX - 150} ${H} L ${DX + 150} ${H} L ${DX + 520} 1010 L ${DX - 330} 1010 Z`} fill="#F2B978" opacity={0.18} />
+      </Layer>
+    </>
+  );
+  const longTable = (
+    <Table x={820} y={700} w={700} h={100}>
+      <Bowl x={-200} y={0} s={0.75} fruit /><Goblet x={-60} y={0} s={0.95} /><Bowl x={110} y={0} s={0.65} />
+    </Table>
+  );
+  const items: Item[] = [
+    { y: 700, node: longTable },
+    { y: 690, node: <Amphora x={320} y={735} s={1.05} c="#B86A4A" /> },
+    { y: 870, node: <Brazier x={1700} y={880} s={0.8} t={t} /> },
+  ];
+  const light = (
+    <g style={{ mixBlendMode: "screen" }} opacity={0.75}>
+      <ellipse cx={DX} cy={420} rx={300} ry={320} fill="url(#softGlow)" opacity={0.55} />
+      <path d={`M ${DX - 150} 300 L ${DX + 150} 300 L ${DX + 380} 1010 L ${DX - 420} 1010 Z`} fill="url(#shaft)" opacity={0.22} />
+    </g>
+  );
+  return { bg, items, light, horizon: H };
+}
+
 export const SETS: Record<string, (t: number, night: boolean) => SetOut> = {
   palace_quarters_day: quarters,
   palace_corridor_day: corridor,
   banquet_hall_day: banquet,
+  banquet_miko: banquetMiko,
   palace_kitchen_day: kitchen,
   courtyard_day: courtyard,
 };

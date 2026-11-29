@@ -1,7 +1,7 @@
 import React from "react";
 import charactersData from "../data/characters.json";
 import { EMOTION_LIBRARY, EmotionName } from "../utils/emotions";
-import { GESTURES } from "../utils/gestures";
+import { GESTURES, BODY, blendGesture } from "../utils/gestures";
 
 export type CharacterId = keyof typeof charactersData.cast;
 
@@ -21,6 +21,8 @@ export interface CharacterSvgProps {
   browLiftR?: number;
   turn?: number; // -1..1 head 3/4 turn (face features slide + compress)
   collar?: boolean; // slave collar with tag (neck band + bronze bulla)
+  armOff?: number[]; // [dxR, dyR, dxL, dyL] live hand offset (idle drift + word beats)
+  body?: string; // Miko body pose override (pockets, arms_crossed, ...)
   look?: "rick" | "miko"; // miko = round white-cream head, tiny face, flat clothes, thin outline, warm rim light
 }
 
@@ -88,7 +90,7 @@ const GOLD = "#E7B833";
 
 /* ---------------- hair / headgear (drawn on top of the head, head centre = 0,-6) ---------------- */
 const Hair: React.FC<{ style: string; c: string; accent: string; miko?: boolean }> = ({ style, c, accent, miko = false }) => {
-  const sw = miko ? 2.2 : 4;
+  const sw = miko ? 3.4 : 4;
   const shine = <path d="M -26 -44 Q -10 -52 6 -46" fill="none" stroke="#FFFFFF" strokeOpacity={miko ? "0.22" : "0.28"} strokeWidth={miko ? "3.5" : "5"} strokeLinecap="round" />;
   switch (style) {
     case "messy_tuft": // taster: spiky quiff + cowlick
@@ -223,7 +225,7 @@ const Hair: React.FC<{ style: string; c: string; accent: string; miko?: boolean 
 
 /* ---------------- sleeves (move with the arm) ---------------- */
 const Sleeve: React.FC<{ side: 1 | -1; outfit: string; shirt: string; accent: string; miko?: boolean }> = ({ side, outfit, shirt, accent, miko = false }) => {
-  const sw = miko ? 2.2 : 4;
+  const sw = miko ? 3.4 : 4;
   if (outfit === "cuirass") return <><circle cx="0" cy="2" r="17" fill="#D6A64E" stroke={INK} strokeWidth={sw} /><path d="M -10 -2 Q 0 -10 10 -2" fill="none" stroke="#FFF3D4" strokeOpacity="0.5" strokeWidth={miko ? 2.2 : 3} /></>;
   const long = outfit === "robe" || outfit === "toga";
   const len = long ? 30 : outfit === "stola" ? 12 : 17;
@@ -236,7 +238,7 @@ const Sleeve: React.FC<{ side: 1 | -1; outfit: string; shirt: string; accent: st
 };
 
 export const CharacterSvg: React.FC<CharacterSvgProps> = ({
-  characterId, emotion, rmsAmplitude = 0, spectralCentroid = 0.5, isBlinking = false, breathY = 0, talkNod = 0, width = 280, height = 400, uid = "0", layer = "all", turn = 0, browLiftL = 0, browLiftR = 0, look = "rick", collar = false,
+  characterId, emotion, rmsAmplitude = 0, spectralCentroid = 0.5, isBlinking = false, breathY = 0, talkNod = 0, width = 280, height = 400, uid = "0", layer = "all", turn = 0, browLiftL = 0, browLiftR = 0, look = "rick", collar = false, body, armOff,
 }) => {
   const M = look === "miko";
   const show = (l: string) => layer === "all" || layer === l;
@@ -277,7 +279,15 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
   const clipHeadId = `head-clip-${characterId}-${uid}`;
   const cloak = outfit === "cuirass" ? "#B91C1C" : outfit === "robe" ? "#16382B" : null;
 
-  const gPose = GESTURES[emotion] || GESTURES.neutral;
+  const gPose: any = (() => {
+    if (!body) return GESTURES[emotion] || GESTURES.neutral;
+    const m = /^([a-z_]+)>([a-z_]+)@([0-9.]+)$/.exec(body); // "from>to@w": blended pose change
+    if (!m) return BODY[body] || GESTURES[emotion] || GESTURES.neutral;
+    const a = BODY[m[1]] || GESTURES.neutral, b = BODY[m[2]] || GESTURES.neutral, w = +m[3];
+    const g: any = blendGesture(a, b, w);
+    g.hideR = w < 0.5 ? (a as any).hideR : (b as any).hideR; g.hideL = w < 0.5 ? (a as any).hideL : (b as any).hideL;
+    return g;
+  })();
   const solve2D = (root: [number, number], tip: [number, number], l1: number, l2: number, pole: [number, number]): { E: [number, number]; W: [number, number] } => {
     let dx = tip[0] - root[0], dy = tip[1] - root[1];
     let d = Math.hypot(dx, dy) || 1; const dMax = (l1 + l2) * 0.998, dMin = Math.abs(l1 - l2) + 4;
@@ -295,7 +305,9 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
     const tgt = side === 1 ? gPose.R : gPose.L;
     const pole = side === 1 ? gPose.poleR : gPose.poleL;
     const S: [number, number] = [side * 40, -43 - gPose.shrug];
-    const tip: [number, number] = [S[0] + side * tgt[0] * 1.55, S[1] + tgt[1] * 1.55];
+    const ao = armOff ? (side === 1 ? [armOff[0], armOff[1]] : [armOff[2], armOff[3]]) : [0, 0];
+    let tip: [number, number] = [S[0] + side * (tgt[0] * 1.55 + ao[0]), S[1] + tgt[1] * 1.55 + ao[1]];
+    { const dx = tip[0] - S[0], dy = tip[1] - S[1], d = Math.hypot(dx, dy), mx = 0.86 * 92; if (d > mx) tip = [S[0] + dx * mx / d, S[1] + dy * mx / d]; }
     const sol = solve2D(S, tip, 48, 44, [side * pole[0], pole[1]]); // fixed arm: upper 48 + fore 44; elbow solved from the hand target
     return { S, E: sol.E, W: sol.W };
   };
@@ -303,7 +315,8 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
   /** Curved, tapered limb ribbon (like Miko's sleeves): a quadratic bezier through the elbow, wider at the shoulder, slimmer at the wrist. */
   const ribbon = (a: [number, number], m: [number, number], b: [number, number], w0: number, w1: number) => {
     const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    const c = [m[0] + (m[0] - mid[0]) * 0.55, m[1] + (m[1] - mid[1]) * 0.55];
+    const bow = M ? 0.22 : 0.55; // Miko arms: a gentle bend, not a ( ) bracket
+    const c = [m[0] + (m[0] - mid[0]) * bow, m[1] + (m[1] - mid[1]) * bow];
     const L: string[] = [], R: string[] = [];
     const N = 14;
     for (let i = 0; i <= N; i++) {
@@ -317,7 +330,14 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
     }
     return `M ${L.join(" L ")} L ${R.reverse().join(" L ")} Z`;
   };
-  const renderLimb2D = (a: [number, number], m: [number, number], b: [number, number], w: number, fillU: string, fillF: string, handR = 0) => (
+  const renderLimb2D = (a: [number, number], m: [number, number], b: [number, number], w: number, fillU: string, fillF: string, handR = 0) => M ? (
+    <g>
+      <path d={`M ${a[0]} ${a[1]} L ${m[0]} ${m[1]} L ${b[0]} ${b[1]}`} fill="none" stroke={INK} strokeWidth={w + 2 + 5} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={`M ${a[0]} ${a[1]} L ${m[0]} ${m[1]} L ${b[0]} ${b[1]}`} fill="none" stroke={fillU} strokeWidth={w + 2} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={`M ${a[0] + (m[0] - a[0]) * 0.15} ${a[1] + (m[1] - a[1]) * 0.15} L ${m[0]} ${m[1]} L ${b[0] - (b[0] - m[0]) * 0.25} ${b[1] - (b[1] - m[1]) * 0.25}`} fill="none" stroke="#000" strokeOpacity={0.12} strokeWidth={4} strokeLinejoin="round" strokeLinecap="round" transform="translate(2 2)" />
+      {handR > 0 && <ellipse cx={b[0] + (b[0] - m[0]) * 0.12} cy={b[1] + (b[1] - m[1]) * 0.12} rx={handR * 1.05} ry={handR * 1.12} fill={skin} stroke={INK} strokeWidth="3" />}
+    </g>
+  ) : (
     <g>
       <path d={ribbon(a, m, b, w - 1.5, w - 6.5)} fill={fillU} stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
       <path d={ribbon(a, m, b, 5, 3)} fill="none" />
@@ -418,7 +438,7 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
         </>)}
         {show("armB") && layer === "all" && M && (() => {
           const a = mikoArm(-1);
-          return renderLimb2D(a.S, a.E, a.W, 21, armFillC, armFillC, 10.5);
+          return renderLimb2D(a.S, a.E, a.W, 23, armFillC, armFillC, gPose.hideL ? 0 : 11.5);
         })()}
         {show("torso") && (<>
         {M && (
@@ -540,7 +560,8 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
         </>)}
         {show("armF") && layer === "all" && M && (() => {
           const a = mikoArm(1);
-          return renderLimb2D(a.S, a.E, a.W, 21, armFillC, armFillC, 10.5);
+          return (<g>{renderLimb2D(a.S, a.E, a.W, 23, armFillC, armFillC, gPose.hideR ? 0 : 11.5)}
+            {gPose.hideR && <path d={`M ${a.W[0] - 11} ${a.W[1] - 4} Q ${a.W[0]} ${a.W[1] + 3} ${a.W[0] + 11} ${a.W[1] - 4}`} fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />}</g>);
         })()}
         {show("head") && (<>
         {/* head */}
@@ -639,7 +660,7 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
             const byL = M ? Math.max(-27, -24.5 + T.browY * 0.35 - effBrowLiftL) : -23 + T.browY - browLiftL;
             const byR = M ? Math.max(-27, -24.5 + T.browY * 0.35 - effBrowLiftR) : -23 + T.browY - browLiftR;
             const brow = (cx: number, y: number, side: number, deg: number) => {
-              const half = T.browLen / 2, th = T.browW * 1.25, arch = 3.4;
+              const half = T.browLen * 0.58, th = T.browW * 1.8, arch = 3.4;
               const x1 = cx - half, x2 = cx + half;
               // outer end sags slightly, inner end rises: a real brow arc, filled & tapered at both ends
               const yi = y - 0.4 * side * 0, yo = y + 1.6;

@@ -69,3 +69,18 @@ export const hitEase = (x: number) => {
   const c1 = 1.1, c3 = c1 + 1;
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 };
+
+/** Miko-style body poses, chosen per character independent of the face. hideR/hideL = hand tucked in a pocket. */
+export type BodyPose = Gesture & { hideR?: boolean; hideL?: boolean };
+const B = (p: Partial<BodyPose>): BodyPose => ({ ...G({}), ...p });
+export const BODY: Record<string, BodyPose> = {
+  relaxed: B({ R: [6, 84], L: [4, 86], poleR: [0.35, 1], poleL: [0.35, 1] }),
+  pockets: B({ R: [-2, 70], L: [-2, 72], poleR: [1, 0.25], poleL: [1, 0.25], hideR: true, hideL: true, shrug: 2 }),
+  pocket_one: B({ R: [-2, 70], L: [4, 86], poleR: [1, 0.25], poleL: [0.35, 1], hideR: true }),
+  arms_crossed: B({ R: [-40, 36], L: [-38, 30], poleR: [0.6, 1], poleL: [0.6, 1], shrug: 1 }),
+  hands_on_hips: B({ R: [2, 66], L: [2, 66], poleR: [1, -0.15], poleL: [1, -0.15] }),
+  hand_on_hip: B({ R: [2, 66], L: [4, 86], poleR: [1, -0.15], poleL: [0.35, 1] }),
+  hold_front: B({ R: [-22, 46], L: [-22, 48], poleR: [0.7, 1], poleL: [0.7, 1] }),
+  point: B({ R: [72, 6], L: [4, 86], poleR: [0.3, 1], poleL: [0.35, 1] }),
+  head_scratch: B({ R: [-8, -70], L: [4, 86], poleR: [0.9, -0.2], poleL: [0.35, 1] }),
+};

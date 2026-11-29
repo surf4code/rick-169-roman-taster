@@ -261,6 +261,42 @@ export const Defs: React.FC = () => (
         <feComposite in="rim" in2="SourceAlpha" operator="in" result="rimIn" />
         <feMerge><feMergeNode in="shadedA" /><feMergeNode in="rimIn" /></feMerge>
       </filter>
+      <filter id="litMR" x="-15%" y="-10%" width="130%" height="125%" colorInterpolationFilters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="bump" />
+        <feDiffuseLighting in="bump" surfaceScale="9" diffuseConstant="1.25" lightingColor="#EDE6FF" result="diff"><feDistantLight azimuth="15" elevation="40" /></feDiffuseLighting>
+        <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="0.95" k2="0.22" k3="0" k4="-0.08" result="shaded" />
+        <feComposite in="shaded" in2="SourceAlpha" operator="in" result="shadedA" />
+        <feOffset in="SourceAlpha" dx="-9" dy="0" result="sh" />
+        <feComposite in="SourceAlpha" in2="sh" operator="out" result="strip" />
+        <feGaussianBlur in="strip" stdDeviation="2.2" result="stripB" />
+        <feFlood floodColor="#FFC98C" floodOpacity="1" result="fl" />
+        <feComposite in="fl" in2="stripB" operator="in" result="rim" />
+        <feComposite in="rim" in2="SourceAlpha" operator="in" result="rimIn" />
+        <feMerge><feMergeNode in="shadedA" /><feMergeNode in="rimIn" /></feMerge>
+      </filter>
+      <filter id="litML" x="-15%" y="-10%" width="130%" height="125%" colorInterpolationFilters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="bump" />
+        <feDiffuseLighting in="bump" surfaceScale="9" diffuseConstant="1.25" lightingColor="#EDE6FF" result="diff"><feDistantLight azimuth="165" elevation="40" /></feDiffuseLighting>
+        <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="0.95" k2="0.22" k3="0" k4="-0.08" result="shaded" />
+        <feComposite in="shaded" in2="SourceAlpha" operator="in" result="shadedA" />
+        <feOffset in="SourceAlpha" dx="9" dy="0" result="sh" />
+        <feComposite in="SourceAlpha" in2="sh" operator="out" result="strip" />
+        <feGaussianBlur in="strip" stdDeviation="2.2" result="stripB" />
+        <feFlood floodColor="#FFC98C" floodOpacity="1" result="fl" />
+        <feComposite in="fl" in2="stripB" operator="in" result="rim" />
+        <feComposite in="rim" in2="SourceAlpha" operator="in" result="rimIn" />
+        <feMerge><feMergeNode in="shadedA" /><feMergeNode in="rimIn" /></feMerge>
+      </filter>
+      {/* Miko gradient map for SETS only: luminance -> indigo/lavender ramp, 25% of the original colour kept */}
+      <filter id="mikoMap" colorInterpolationFilters="sRGB">
+        <feColorMatrix type="matrix" values="0.30 0.55 0.15 0 0  0.30 0.55 0.15 0 0  0.30 0.55 0.15 0 0  0 0 0 1 0" result="lum" />
+        <feComponentTransfer in="lum" result="ramp">
+          <feFuncR type="table" tableValues="0.07 0.20 0.36 0.62 0.86" />
+          <feFuncG type="table" tableValues="0.06 0.17 0.31 0.55 0.80" />
+          <feFuncB type="table" tableValues="0.16 0.38 0.62 0.86 0.97" />
+        </feComponentTransfer>
+        <feComposite in="ramp" in2="SourceGraphic" operator="arithmetic" k1="0" k2="0.75" k3="0.25" k4="0" />
+      </filter>
       <clipPath id="floorClip"><rect x={-700} y={0} width={3320} height={1500} /></clipPath>
     </defs>
   </svg>
@@ -286,14 +322,14 @@ export const Dust: React.FC<{ t: number; n?: number }> = ({ t, n = 12 }) => {
 const FEET = 364; // svg y of the soles
 const TOP = -22;  // svg y of the head top incl. hair bun (measured from renders)
 export const Char: React.FC<{
-  id: CharacterId; emotion: string; x: number; foot: number; h: number; frame: number; fps: number; turn?: number; flip?: boolean; lit?: "L" | "R" | ""; collar?: boolean; talking?: number; tint?: number; swayPhase?: number;
-}> = ({ id, emotion, x, foot, h, frame, fps, turn = 0, flip, lit = "R", collar, talking = 0.05, swayPhase = 0 }) => {
+  id: CharacterId; emotion: string; x: number; foot: number; h: number; frame: number; fps: number; turn?: number; flip?: boolean; lit?: "L" | "R" | "ML" | "MR" | ""; collar?: boolean; talking?: number; tint?: number; swayPhase?: number; body?: string; armOff?: number[];
+}> = ({ id, emotion, x, foot, h, frame, fps, turn = 0, flip, lit = "R", collar, talking = 0.05, swayPhase = 0, body, armOff }) => {
   const k = h / (FEET - TOP);
   const t = frame / fps;
   const mk = React.useMemo(
-    () => characterMarkup({ characterId: id, emotion: emotion as any, frame, fps, rmsAmplitude: talking, layer: "all", turn: Math.round(turn * 24) / 24, look: "miko", collar: !!collar, stepOnTwos: false }),
+    () => characterMarkup({ characterId: id, emotion: emotion as any, frame, fps, rmsAmplitude: talking, layer: "all", turn: Math.round(turn * 24) / 24, look: "miko", collar: !!collar, stepOnTwos: false, body, armOff }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [id, emotion, Math.floor(frame / 2), talking, Math.round(turn * 24), collar, fps]
+    [id, emotion, frame, talking, Math.round(turn * 24), collar, fps, body, armOff?.map((v) => v.toFixed(1)).join(",")]
   );
   const inner = mk.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
   const sway = Math.sin(t * 0.9 + swayPhase) * 0.5;

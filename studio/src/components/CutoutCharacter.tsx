@@ -45,11 +45,13 @@ export interface CharacterMarkupInput {
   turn?: number;
   look?: "rick" | "miko";
   collar?: boolean;
+  body?: string;
+  armOff?: number[];
 }
 
 /** Pure function: the exact SVG markup for one character on one frame (blink/breath/talk included). */
 export function characterMarkup(i: CharacterMarkupInput): string {
-  const { characterId, emotion, frame, fps, rmsAmplitude = 0, spectralCentroid = 0.5, stepOnTwos = true, layer = "all", turn = 0, look = "rick", collar = false } = i;
+  const { characterId, emotion, frame, fps, rmsAmplitude = 0, spectralCentroid = 0.5, stepOnTwos = true, layer = "all", turn = 0, look = "rick", collar = false, body, armOff } = i;
   const charFrame = stepOnTwos ? Math.floor(frame / 2) * 2 : frame;
   let seed = 2166136261;
   for (let k = 0; k < characterId.length; k++) seed = Math.imul(seed ^ characterId.charCodeAt(k), 16777619);
@@ -78,6 +80,8 @@ export function characterMarkup(i: CharacterMarkupInput): string {
       turn={turn}
       look={look}
       collar={collar}
+      body={body}
+      armOff={armOff}
       browLiftL={GESTURES[emotion]?.browLiftL ?? 0}
       browLiftR={GESTURES[emotion]?.browLiftR ?? 0}
     />

@@ -6,7 +6,7 @@ import { SETS, Item } from "./FlatSets";
 import { MikoTag, MikoPlate } from "../components/Overlays";
 import type { CharacterId } from "../components/CutoutCharacter";
 
-type CharSpec = { id: CharacterId; x: number; foot: number; s?: number; flip?: boolean; collar?: boolean; baby?: { dx: number; dy: number; s: number }; hush?: boolean };
+type CharSpec = { id: CharacterId; x: number; foot: number; s?: number; flip?: boolean; collar?: boolean; body?: string | [number, string][]; baby?: { dx: number; dy: number; s: number }; hush?: boolean };
 export type Framing = {
   set: string; night?: boolean; big?: number; dof?: number; stamp?: { text: string; at: number };
   cam: { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number };
@@ -14,10 +14,12 @@ export type Framing = {
   items?: (t: number) => Item[];
   fg?: (t: number) => React.ReactNode;     // blurred foreground silhouette (over-the-shoulder / column)
   insertBaby?: { x: number; y: number; s: number };
+  /** motivated light source in screen px (window / lamp / torch glow); used when grade.light is on */
+  key?: { x: number; y: number; r?: number; color?: string; flicker?: boolean };
   tagAt?: Record<number, [number, number]>; // override tag anchor (screen px at zoom 1) for non-character tags
 };
 
-const HORIZON: Record<string, number> = { palace_quarters_day: 650, palace_corridor_day: 560, banquet_hall_day: 600, palace_kitchen_day: 640, courtyard_day: 600 };
+const HORIZON: Record<string, number> = { palace_quarters_day: 650, palace_corridor_day: 560, banquet_hall_day: 600, banquet_miko: 600, palace_kitchen_day: 640, courtyard_day: 600 };
 const BIG = 1.16; // humans a bit bigger (wide/medium shots); close-ups set big:1
 const hOf = (set: string, foot: number, s = 1, big = BIG) => 2.0 * (foot - HORIZON[set]) * s * big;
 
@@ -66,8 +68,8 @@ export const FRAMING: Record<string, Framing> = {
 /** screen position of a point in the character plane (zoom origin 960,760, parallax 1) */
 const project = (x: number, y: number, cam: { x: number; y: number; z: number }) => ({ x: 960 + (x - 960) * cam.z - cam.x, y: 760 + (y - 760) * cam.z - cam.y });
 
-export const Flat30: React.FC<{ planData?: any; framing?: Record<string, Framing>; grade?: { filter?: string; tintDay?: string; tintNight?: string } }> = ({ planData, framing, grade }) => {
-  const G = { filter: "brightness(0.9) contrast(1.1) saturate(1.05)", tintDay: "rgba(66,44,124,0.22)", tintNight: "rgba(60,36,118,0.34)", ...(grade || {}) };
+export const Flat30: React.FC<{ planData?: any; framing?: Record<string, Framing>; beats?: number[]; grade?: { filter?: string; tintDay?: string; tintNight?: string; light?: { ambient: string; vignette: number; shaft?: boolean; bgMap?: boolean } } }> = ({ planData, framing, grade, beats }) => {
+  const G = { filter: "brightness(0.9) contrast(1.1) saturate(1.05)", tintDay: "rgba(66,44,124,0.22)", tintNight: "rgba(60,36,118,0.34)", ...(grade || {}) } as { filter: string; tintDay: string; tintNight: string; light?: { ambient: string; vignette: number; shaft?: boolean; bgMap?: boolean } };
   const PLAN: any = planData ?? plan;
   const FR = framing ?? FRAMING;
   const frame = useCurrentFrame();
@@ -92,20 +94,36 @@ export const Flat30: React.FC<{ planData?: any; framing?: Record<string, Framing
     return [cur, null, 1];
   };
 
+  // body-pose track -> pose name, or "from>to@w" while blending (0.3 s, no snapping)
+  const bodyAt = (b: any, lt: number): string | undefined => {
+    if (!Array.isArray(b)) return b;
+    let i = 0; b.forEach(([ts]: [number, string], k: number) => { if (lt >= ts) i = k; });
+    const since = lt - b[i][0];
+    if (i > 0 && since < 0.3) { const w = smooth(since / 0.3); return `${b[i - 1][1]}>${b[i][1]}@${(Math.round(w * 20) / 20).toFixed(2)}`; }
+    return b[i][1];
+  };
+// live hands: slow idle drift for everyone + a small up-and-down "beat" on stressed words for the lead character
+  const beatEnv = (tt: number) => { if (!beats) return 0; let e = 0; for (const b of beats) { const d = tt - b; if (d >= 0 && d < 0.5) e = Math.max(e, Math.sin(Math.PI * d / 0.5)); } return e; };
+  const armOffFor = (i: number): number[] => {
+    const ph = i * 2.3 + 0.7, bt = i === 0 ? beatEnv(t) : 0.25 * beatEnv(t - 0.15 * i);
+    return [Math.sin(t * 1.3 + ph) * 3 + bt * 6, Math.cos(t * 1.05 + ph) * 3 - bt * 16, Math.sin(t * 1.1 + ph + 1.9) * 2.5, Math.cos(t * 0.9 + ph + 0.8) * 2.5 - bt * 5];
+  };
   const charItems: Item[] = fr.chars.map((c, i) => {
     const tr = trackFor(c.id) || tracks[i];
     const [cur, prev, a] = emoAt(tr?.emotion ?? "neutral", local);
     const h = hOf(fr.set, c.foot, c.s ?? 1, fr.big);
     const isBg = !!shot.crowd?.find((q: any) => q.id === c.id) && !shot.characters?.find((q: any) => q.id === c.id);
     const mk = (emo: string, op: number, k: string) => (
-      <g key={k} opacity={op}><Char id={c.id} emotion={emo} x={c.x} foot={c.foot} h={h} frame={frame} fps={fps} flip={c.flip} collar={c.collar} swayPhase={i * 1.7} talking={0.05} /></g>
+      <g key={k} opacity={op}><Char id={c.id} emotion={emo} x={c.x} foot={c.foot} h={h} frame={frame} fps={fps} flip={c.flip} collar={c.collar} swayPhase={i * 1.7} body={bodyAt(c.body, local)} armOff={G.light ? armOffFor(i) : undefined} talking={0.05} lit={G.light ? ((fr.key?.x ?? 960) >= project(c.x, 0, cam).x ? "MR" : "ML") : undefined} /></g>
     );
     const body = prev ? (<>{mk(prev, 1, "p")}{mk(cur, smooth(a), "c")}</>) : mk(cur, 1, "c");
     const baby = c.baby ? <BabyImg x={c.x + c.baby.dx * h} y={c.foot - c.baby.dy * h} s={c.baby.s * h} t={t} rock={0.5} /> : null;
     return { y: c.foot, node: <g key={"ch" + i}>{body}{baby}</g> };
   });
   const insertBaby = fr.insertBaby ? [{ y: 900, node: <BabyImg key="ib" x={fr.insertBaby.x} y={fr.insertBaby.y} s={fr.insertBaby.s} t={t} rock={0.3} /> }] : [];
-  const all: Item[] = [...setOut.items, ...(fr.items ? fr.items(t) : []), ...charItems, ...insertBaby].sort((a, b) => a.y - b.y);
+  const mapped = !!G.light?.bgMap;
+  const setItems: Item[] = mapped ? setOut.items.map((it) => ({ y: it.y, node: <g filter="url(#mikoMap)">{it.node}</g> })) : setOut.items;
+  const all: Item[] = [...setItems, ...(fr.items ? fr.items(t) : []), ...charItems, ...insertBaby].sort((a, b) => a.y - b.y);
 
   // tags (anchored over the character's head)
   const tags = (shot.tags || []).map((tg: any, i: number) => {
@@ -115,6 +133,10 @@ export const Flat30: React.FC<{ planData?: any; framing?: Record<string, Framing
     else if (fr.insertBaby) { ax = fr.insertBaby.x; ay = fr.insertBaby.y - 250 * fr.insertBaby.s; }
     else if (shot.id === "S10") { ax = 980; ay = 640; }
     const p = project(ax, ay, cam);
+    if (G.light) { // Miko text: white, heavy, soft glow, no box; quick pop-in
+      const a = clamp01((t - (shot.start + tg.at)) / 0.15); const pop = a < 1 ? 1.25 - 0.25 * a : 1;
+      return <div key={i} style={{ position: "absolute", left: p.x, top: Math.max(p.y - 40, 160), transform: `translate(-50%,-50%) scale(${pop})`, opacity: a, color: "#FFFFFF", fontFamily: "Poppins, 'Arial Rounded MT Bold', Arial Black, sans-serif", fontWeight: 900, fontSize: 96, letterSpacing: 2, whiteSpace: "nowrap", textShadow: "0 0 18px rgba(255,255,255,0.75), 0 0 42px rgba(200,190,255,0.45), 0 4px 10px rgba(0,0,0,0.35)" }}>{tg.text}</div>;
+    }
     if (tg.style === "stamp") { const a = clamp01((t - (shot.start + tg.at)) / 0.15); const pop = a < 1 ? 1.35 - 0.35 * a : 1; return <div key={i} style={{ position: "absolute", left: p.x, top: Math.max(p.y - 40, 150), transform: `translate(-50%,-50%) rotate(-3deg) scale(${pop})`, opacity: a, padding: "4px 26px", border: "6px solid #D8353A", borderRadius: 10, boxShadow: "0 0 22px rgba(216,53,58,0.55), inset 0 0 0 2px rgba(216,53,58,0.5)", color: "#E23C42", background: "rgba(40,10,20,0.35)", fontFamily: "Impact, Arial Black, sans-serif", fontWeight: 900, fontSize: 78, letterSpacing: 4, whiteSpace: "nowrap" }}>{tg.text}</div>; }
     return <MikoTag key={i} x={p.x} y={Math.max(p.y, 215)} text={tg.text} color={tg.color} frame={frame} appearFrame={Math.round((shot.start + tg.at) * fps)} fps={fps} />;
   });
@@ -128,17 +150,27 @@ export const Flat30: React.FC<{ planData?: any; framing?: Record<string, Framing
       <Defs />
       <div style={{ position: "absolute", inset: 0, filter: G.filter }}>
       <Cam.Provider value={cam}>
-        {setOut.bg}
+        {mapped ? <div style={{ position: "absolute", inset: 0, filter: "url(#mikoMap)" }}>{setOut.bg}</div> : setOut.bg}
         <Layer p={0.2} blur={9}>{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (<circle key={i} cx={120 + i * 240 + Math.sin(t * 0.3 + i) * 26} cy={300 + ((i * 97) % 300)} r={44 + (i % 3) * 24} fill={i % 2 ? "#FFB36A" : "#9C7CD8"} opacity={(fr.dof ?? 1) > 1.5 ? 0.36 : 0.2} />))}</Layer>
         <Layer p={1}>{all.map((it, i) => <g key={i}>{it.node}</g>)}</Layer>
         <Layer p={0.9}>{setOut.light}</Layer>
-        {fr.fg && <Layer p={1.5} zk={1.25} blur={14}>{fr.fg(t)}</Layer>}
+        {fr.fg && <Layer p={1.5} zk={1.25} blur={G.light ? 12 / (fr.dof ?? 1) : 14}>{fr.fg(t)}</Layer>}
       </Cam.Provider>
       {/* mood grade */}
-      <div style={{ position: "absolute", inset: 0, background: tint, mixBlendMode: "multiply" }} />
-      <div style={{ position: "absolute", inset: 0, background: night ? "radial-gradient(ellipse at 50% 70%, rgba(255,150,70,0.16), rgba(0,0,0,0) 60%)" : "radial-gradient(ellipse at 30% 25%, rgba(255,200,130,0.20), rgba(0,0,0,0) 55%)", mixBlendMode: "screen" }} />
+      {G.light ? (() => {
+        // Miko-style: cool ambient wash, one motivated source, dark corners
+        const k = fr.key ?? { x: 960, y: 260 };
+        const r = k.r ?? 620, col = k.color ?? "rgba(255,196,130,0.42)";
+        const fl = k.flicker ? 0.9 + 0.06 * Math.sin(t * 9.1) + 0.04 * Math.sin(t * 23.7) : 1;
+        return (<>
+          <div style={{ position: "absolute", inset: 0, background: G.light.ambient, mixBlendMode: "multiply" }} />
+          <div style={{ position: "absolute", inset: 0, opacity: fl, background: `radial-gradient(circle ${r}px at ${k.x}px ${k.y}px, ${col}, rgba(0,0,0,0) 100%)`, mixBlendMode: "screen" }} />
+          {G.light.shaft && <div style={{ position: "absolute", inset: 0, opacity: 0.5 * fl, background: `linear-gradient(${k.x < 960 ? 115 : 65}deg, rgba(0,0,0,0) 30%, rgba(200,190,255,0.10) 45%, rgba(0,0,0,0) 60%)`, mixBlendMode: "screen" }} />}
+        </>);
+      })() : <div style={{ position: "absolute", inset: 0, background: tint, mixBlendMode: "multiply" }} />}
+      {!G.light && <div style={{ position: "absolute", inset: 0, background: night ?"radial-gradient(ellipse at 50% 70%, rgba(255,150,70,0.16), rgba(0,0,0,0) 60%)" : "radial-gradient(ellipse at 30% 25%, rgba(255,200,130,0.20), rgba(0,0,0,0) 55%)", mixBlendMode: "screen" }} />}
       <Dust t={t} />
-      <Vignette strength={night ? 0.86 : 0.72} />
+      <Vignette strength={G.light ? G.light.vignette : night ? 0.86 : 0.72} tint={G.light ? "#0E0A24" : undefined} />
       </div>
       {tags}
       {fr.stamp && (() => { const a = clamp01((local - fr.stamp.at) / 0.18); const pop = a < 1 ? 1.5 - 0.5 * a : 1; return a > 0 ? (<div style={{ position: "absolute", left: 960, top: 330, transform: `translate(-50%,-50%) rotate(-7deg) scale(${pop})`, opacity: a, padding: "10px 34px", border: "9px solid #D8353A", borderRadius: 14, boxShadow: "0 0 0 4px rgba(216,53,58,0.5) inset", color: "#D8353A", fontFamily: "Impact, Arial Black, sans-serif", fontWeight: 900, fontSize: 112, letterSpacing: 6, mixBlendMode: "normal" }}>{fr.stamp.text}</div>) : null; })()}
