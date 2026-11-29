@@ -15,10 +15,14 @@ const C: Cam = { y: 1.55, z: 9, fov: 32 };
 const I = MK.ink;
 const EDGE = "#3b2522";
 
-const Rig: React.FC = () => {
+export type KCam = { pos: [number, number, number]; look: [number, number, number]; fov?: number };
+const Rig: React.FC<{ cam?: KCam }> = ({ cam }) => {
   const { camera } = useThree();
-  camera.position.set(0, C.y, C.z);
-  camera.lookAt(0, C.y, 0);
+  const c = cam ?? { pos: [0, C.y, C.z] as [number, number, number], look: [0, C.y, 0] as [number, number, number] };
+  camera.position.set(...c.pos);
+  camera.lookAt(...c.look);
+  const pc = camera as THREE.PerspectiveCamera;
+  if (c.fov && pc.fov !== c.fov) { pc.fov = c.fov; pc.updateProjectionMatrix(); }
   return null;
 };
 
@@ -69,13 +73,13 @@ const WallPool: React.FC = () => {
   );
 };
 
-const Kitchen: React.FC = () => {
+export const Kitchen: React.FC<{ cam?: KCam }> = ({ cam }) => {
   const door = { x0: 975, x1: 1222, top: 132 };
   const wallZ = 0;
   // pendant lamp above the table: a spot pointing down makes the arched light pool on the wall
   return (
     <>
-      <Rig />
+      <Rig cam={cam} />
       <color attach="background" args={["#2a1820"]} />
       {/* unity base light (rendered colour == albedo); light pools/shafts are painted in the overlay, like Miko's baked look */}
       <ambientLight color="#ffffff" intensity={Math.PI * 1.04} />
@@ -105,9 +109,14 @@ const Kitchen: React.FC = () => {
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[3.4, P(C, 0, 668, 0)[1] + 0.01, -1.5]}><planeGeometry args={[4, 4]} /><meshLambertMaterial color="#4a4568" /></mesh>
       </group>
 
+      {/* window off-frame left (seen in close-ups like T05): bright pane + frame, counter/sink under it */}
+      <Box r={rectBox(C, -330, 60, -8, 340, 0.02, 0.06)} color="#6c605e" />
+      <mesh position={[P(C, -170, 200, 0.06)[0], P(C, -170, 200, 0.06)[1], 0.07]}><planeGeometry args={[S(C, 290, 0.06), S(C, 260, 0.06)]} /><meshBasicMaterial color="#8c8480" /></mesh>
+      <Box r={rectBox(C, -360, 448, -40, 468, 1.2, 1.25)} color="#c2bcc6" />
+      <Box r={rectBox(C, -360, 468, -40, 668, 1.2, 1.2)} color="#3e333e" />
       {/* upper cabinet (left), doors with a lighter panel */}
       <Box r={rectBox(C, 10, 46, 215, 258, 0.45, 0.6)} color="#6a4532" />
-      <Box r={rectBox(C, 40, 70, 128, 240, 0.78, 0.03)} color="#8c5f3e" />
+      <Box r={rectBox(C, 40, 70, 128, 240, 0.78, 0.03)} color="#7a4f33" />
       <Box r={rectBox(C, 135, 70, 205, 240, 0.78, 0.03)} color="#7c5038" />
 
       {/* wall clock */}

@@ -1,0 +1,200 @@
+import React from "react";
+import { MK } from "./kit";
+
+/**
+ * Miko character library. Everything is measured from the reference frames and expressed as a fraction of the
+ * head radius r, so one set of numbers draws the character at any size:
+ *   ink width 0.065r | eyes +-0.34r apart, rx 0.11r, ry 0.15r | lid line 0.13r above the eye, half-width 0.155r
+ *   brows 0.33r above the eyes, half-length 0.18r, width 0.06r | mouth 0.39r below the eyes
+ *   neck top 0.94r below the centre, width 0.27r | shoulders 1.1r below the centre, +-1.15r wide
+ * `turn` slides the face sideways (3/4 view) by turn*r; `look` moves the face up/down by look*r.
+ */
+const I = MK.ink;
+let _uid = 0;
+
+export type Brows = "flat" | "sad" | "raised" | "angry" | "none";
+export type Eyes = "half" | "open" | "closed" | "happy" | "lash";
+export type Mouth = "flat" | "o" | "smile" | "frown" | "grin" | "none";
+export type HeadLight = {
+  fill: [string, string];        // head colour on the lit side -> shadow side (scene-tinted)
+  angle?: number;                // gradient direction in degrees (0 = left->right)
+  streak?: { x: number; color: string; width?: number; opacity?: number }; // inner light band, x relative to r (-1..1)
+};
+
+export type HeadProps = {
+  cx: number; cy: number; r: number;
+  turn?: number; look?: number; tilt?: number;
+  brows?: Brows; eyes?: Eyes; mouth?: Mouth; blush?: boolean;
+  light: HeadLight;
+  curl?: string | false;         // the little hair curl on top (colour) or false
+  hair?: React.ReactNode;        // extra hair drawn over the head (for mom etc.), in head-local coords (0,0 = centre, r = 1)
+  ink?: string;
+  /** extra stuff in face space after the face (e.g. toothbrush), local coords in units of r */
+  extra?: React.ReactNode;
+  /** mouth offset (units of r) and size multiplier */
+  mouthDy?: number; mouthScale?: number; eyeScale?: number;
+};
+
+export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, eyeScale = 1 }) => {
+  const id = React.useMemo(() => `mh${_uid++}`, []);
+  const lw = 0.07 * r;
+  const fx = turn * r, fy = look * r;          // face offset
+  const ex = 0.34 * r, ey = -0.01 * r + fy;    // eye centres (relative)
+  const erx = 0.115 * r * eyeScale, ery = 0.16 * r * eyeScale;
+  const browY = ey - 0.33 * r, bh = 0.18 * r, bw = 0.068 * r;
+  const mouthY = ey + (0.39 + mouthDy) * r;
+  const a = ((light.angle ?? 0) * Math.PI) / 180;
+  const browPath = (side: -1 | 1) => {
+    const x0 = fx + side * ex - bh, x1 = fx + side * ex + bh;
+    const inner = side < 0 ? x1 : x0, outer = side < 0 ? x0 : x1;
+    switch (brows) {
+      case "sad": return `M ${outer} ${browY + 0.12 * r} Q ${outer + (inner - outer) * 0.78} ${browY - 0.09 * r} ${inner} ${browY - 0.07 * r}`;
+      case "raised": return `M ${outer} ${browY - 0.02 * r} Q ${(x0 + x1) / 2} ${browY - 0.1 * r} ${inner} ${browY - 0.04 * r}`;
+      case "angry": return `M ${outer} ${browY - 0.05 * r} Q ${(x0 + x1) / 2} ${browY} ${inner} ${browY + 0.07 * r}`;
+      default: return `M ${x0} ${browY} Q ${(x0 + x1) / 2} ${browY - 0.025 * r} ${x1} ${browY}`;
+    }
+  };
+  const eye = (side: -1 | 1) => {
+    const x = fx + side * ex;
+    if (eyes === "closed") return <path key={side} d={`M ${x - erx} ${ey} Q ${x} ${ey + 0.06 * r} ${x + erx} ${ey}`} fill="none" stroke={ink} strokeWidth={lw * 0.75} strokeLinecap="round" />;
+    if (eyes === "happy") return <path key={side} d={`M ${x - erx} ${ey + 0.03 * r} Q ${x} ${ey - 0.08 * r} ${x + erx} ${ey + 0.03 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.8} strokeLinecap="round" />;
+    return (
+      <g key={side}>
+        <ellipse cx={x} cy={ey} rx={erx} ry={ery} fill={ink} />
+        <circle cx={x - 0.035 * r} cy={ey - 0.06 * r} r={0.028 * r} fill="#E8E8F2" />
+        {eyes === "half" && <path d={`M ${x - 0.155 * r} ${ey - 0.13 * r} L ${x + 0.155 * r} ${ey - 0.13 * r}`} stroke={ink} strokeWidth={lw * 0.85} strokeLinecap="round" />}
+        {eyes === "lash" && <path d={`M ${x - erx * 0.9} ${ey - ery * 0.6} l ${-0.05 * r} ${-0.05 * r} M ${x + erx * 0.2} ${ey - ery * 0.95} l ${0.01 * r} ${-0.07 * r} M ${x + erx * 0.9} ${ey - ery * 0.6} l ${0.05 * r} ${-0.05 * r}`} stroke={ink} strokeWidth={lw * 0.35} strokeLinecap="round" />}
+      </g>
+    );
+  };
+  const mouthEl = (() => {
+    const x = fx + 0.03 * r;
+    switch (mouth) {
+      case "o": return <ellipse cx={x} cy={mouthY - 0.02 * r} rx={0.1 * r} ry={0.115 * r} fill="#3C0B24" stroke={ink} strokeWidth={lw * 0.5} />;
+      case "smile": return <path d={`M ${x - 0.12 * r} ${mouthY - 0.03 * r} Q ${x} ${mouthY + 0.08 * r} ${x + 0.12 * r} ${mouthY - 0.03 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.6} strokeLinecap="round" />;
+      case "grin": return <path d={`M ${x - 0.14 * r} ${mouthY - 0.04 * r} Q ${x} ${mouthY + 0.16 * r} ${x + 0.14 * r} ${mouthY - 0.04 * r} Z`} fill="#3C0B24" stroke={ink} strokeWidth={lw * 0.55} strokeLinejoin="round" />;
+      case "frown": return <path d={`M ${x - 0.1 * r} ${mouthY + 0.03 * r} Q ${x} ${mouthY - 0.05 * r} ${x + 0.1 * r} ${mouthY + 0.03 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.6} strokeLinecap="round" />;
+      case "none": return null;
+      default: return <path d={`M ${x - 0.13 * r} ${mouthY} L ${x + 0.13 * r} ${mouthY}`} stroke={ink} strokeWidth={lw * 0.65} strokeLinecap="round" />;
+    }
+  })();
+  return (
+    <g transform={`translate(${cx} ${cy}) rotate(${tilt})`}>
+      <defs>
+        <linearGradient id={`${id}f`} x1={0.5 - Math.cos(a) / 2} y1={0.5 - Math.sin(a) / 2} x2={0.5 + Math.cos(a) / 2} y2={0.5 + Math.sin(a) / 2}>
+          <stop offset="0" stopColor={light.fill[0]} /><stop offset="1" stopColor={light.fill[1]} />
+        </linearGradient>
+        <clipPath id={`${id}c`}><circle cx={0} cy={0} r={r - lw / 2} /></clipPath>
+        <filter id={`${id}b`}><feGaussianBlur stdDeviation={0.012 * r} /></filter>
+      </defs>
+      <circle cx={0} cy={0} r={r} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw} />
+      {light.streak && (
+        <g clipPath={`url(#${id}c)`}>
+          <rect x={light.streak.x * r - ((light.streak.width ?? 0.19) * r) / 2} y={-r} width={(light.streak.width ?? 0.19) * r} height={2 * r} fill={light.streak.color} opacity={light.streak.opacity ?? 0.85} filter={`url(#${id}b)`} />
+        </g>
+      )}
+      {hair && <g transform={`scale(${r})`}>{hair}</g>}
+      {curl && <path transform={`translate(${0.02 * r} ${-r}) scale(0.92) translate(0 ${r})`} d={`M 0 ${-r} C ${-0.09 * r} ${-1.07 * r} ${-0.13 * r} ${-1.14 * r} ${-0.08 * r} ${-1.22 * r} C ${-0.03 * r} ${-1.32 * r} ${0.16 * r} ${-1.3 * r} ${0.18 * r} ${-1.19 * r} C ${0.19 * r} ${-1.11 * r} ${0.06 * r} ${-1.08 * r} ${0.02 * r} ${-1.15 * r} C 0 ${-1.2 * r} ${0.07 * r} ${-1.24 * r} ${0.11 * r} ${-1.2 * r}`} fill="none" stroke={curl} strokeWidth={0.05 * r + 1.5} strokeLinecap="round" />}
+      {brows !== "none" && [-1, 1].map((sd) => <path key={"b" + sd} d={browPath(sd as -1 | 1)} fill="none" stroke={ink} strokeWidth={bw} strokeLinecap="round" />)}
+      {eye(-1)}{eye(1)}
+      {blush && [-1, 1].map((sd) => <ellipse key={"c" + sd} cx={fx + sd * 0.5 * r} cy={ey + 0.22 * r} rx={0.1 * r} ry={0.06 * r} fill="#F2A0B8" opacity={0.75} />)}
+      <g transform={`translate(${fx} ${mouthY}) scale(${mouthScale}) translate(${-fx} ${-mouthY})`}>{mouthEl}</g>
+      {extra && <g transform={`translate(${fx} 0) scale(${r})`}>{extra}</g>}
+    </g>
+  );
+};
+
+/** Hoodie torso (the Miko lead): shoulders, hood collar, neck stub, drawstrings, optional backpack straps.
+ *  Same r as the head it hangs under; `turn` shifts the collar like the face. */
+export const HoodieBody: React.FC<{
+  cx: number; cy: number; r: number; turn?: number; color: [string, string]; collar?: string; neck?: string;
+  straps?: string | false; strings?: string; bottom?: number; ink?: string;
+}> = ({ cx, cy, r, turn = 0, color, collar, neck = "#C8C8DA", straps = false, strings = "#A7AAD0", bottom = 720, ink = I }) => {
+  const id = React.useMemo(() => `hb${_uid++}`, []);
+  const lw = 0.065 * r * 0.95;
+  const t = turn * r * 0.5;
+  const sh = cy + 1.1 * r, L = cx - 1.15 * r - t * 0.4, R = cx + 1.15 * r - t * 0.4;
+  const nx = cx + t * 0.15;
+  return (
+    <g>
+      <defs><linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={color[0]} /><stop offset="1" stopColor={color[1]} /></linearGradient></defs>
+      <path d={`M ${L} ${bottom} C ${L - 0.02 * r} ${sh + 0.5 * r} ${L + 0.08 * r} ${sh + 0.2 * r} ${L + 0.32 * r} ${sh + 0.12 * r} C ${L + 0.5 * r} ${sh + 0.05 * r} ${nx - 0.62 * r} ${sh} ${nx - 0.45 * r} ${sh} L ${nx + 0.45 * r} ${sh} C ${nx + 0.62 * r} ${sh} ${R - 0.5 * r} ${sh + 0.05 * r} ${R - 0.32 * r} ${sh + 0.12 * r} C ${R - 0.08 * r} ${sh + 0.2 * r} ${R + 0.02 * r} ${sh + 0.5 * r} ${R} ${bottom} Z`} fill={`url(#${id}g)`} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+      {[-1, 1].map((sd) => { const x = sd < 0 ? L + 0.42 * r : R - 0.42 * r; return <path key={"sl" + sd} d={`M ${x + sd * 0.02 * r} ${sh + 0.1 * r} C ${x - sd * 0.08 * r} ${sh + 0.45 * r} ${x - sd * 0.06 * r} ${sh + 0.8 * r} ${x - sd * 0.02 * r} ${bottom}`} fill="none" stroke={ink} strokeWidth={lw * 0.75} strokeLinecap="round" />; })}
+      <path d={`M ${nx - 0.57 * r} ${sh + 0.05 * r} C ${nx - 0.52 * r} ${sh + 0.42 * r} ${nx - 0.25 * r} ${sh + 0.56 * r} ${nx} ${sh + 0.56 * r} C ${nx + 0.25 * r} ${sh + 0.56 * r} ${nx + 0.52 * r} ${sh + 0.42 * r} ${nx + 0.57 * r} ${sh + 0.05 * r}`} fill={collar ?? color[0]} stroke={ink} strokeWidth={lw * 0.9} strokeLinejoin="round" />
+      {straps && [-1, 1].map((sd) => {
+        const x0 = nx + sd * 0.69 * r;
+        return <path key={sd} d={`M ${x0 - 0.08 * r} ${sh + 0.02 * r} C ${x0 - 0.13 * r * sd} ${sh + 0.4 * r} ${x0 - 0.15 * r * sd} ${sh + 0.8 * r} ${x0 - 0.17 * r * sd} ${bottom} L ${x0 - 0.17 * r * sd + 0.16 * r} ${bottom} C ${x0 - 0.15 * r * sd + 0.16 * r} ${sh + 0.8 * r} ${x0 - 0.13 * r * sd + 0.16 * r} ${sh + 0.4 * r} ${x0 + 0.08 * r} ${sh + 0.02 * r} Z`} fill={straps} stroke={ink} strokeWidth={lw * 0.7} strokeLinejoin="round" />;
+      })}
+      <rect x={nx - 0.12 * r} y={cy + 0.94 * r} width={0.24 * r} height={0.2 * r} fill={neck} stroke={ink} strokeWidth={lw * 0.8} strokeLinejoin="round" />
+      {[-1, 1].map((sd) => {
+        const x0 = nx + sd * 0.18 * r - 0.08 * r, y0 = sh + 0.5 * r;
+        return (
+          <g key={"s" + sd}>
+            <path d={`M ${x0} ${y0} L ${x0 - 0.05 * r} ${y0 + 0.26 * r}`} stroke={ink} strokeWidth={0.065 * r} strokeLinecap="round" />
+            <path d={`M ${x0} ${y0} L ${x0 - 0.05 * r} ${y0 + 0.26 * r}`} stroke={strings} strokeWidth={0.028 * r} strokeLinecap="round" />
+            <circle cx={x0 - 0.05 * r} cy={y0 + 0.29 * r} r={0.042 * r} fill={strings} stroke={ink} strokeWidth={0.02 * r} />
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/** Mitten hand: circle + finger arc (Miko hand). angle = where the finger arc sits (deg). */
+export const Mitten: React.FC<{ x: number; y: number; r: number; fill?: string; ink?: string; arc?: number }> = ({ x, y, r, fill = "#D4D3DF", ink = I, arc = 210 }) => {
+  const a0 = ((arc - 50) * Math.PI) / 180, a1 = ((arc + 50) * Math.PI) / 180, k = 0.62 * r;
+  return (
+    <g>
+      <circle cx={x} cy={y} r={r} fill={fill} stroke={ink} strokeWidth={0.27 * r} />
+      <path d={`M ${x + Math.cos(a0) * k} ${y + Math.sin(a0) * k} A ${k} ${k} 0 0 1 ${x + Math.cos(a1) * k} ${y + Math.sin(a1) * k}`} fill="none" stroke={ink} strokeWidth={0.17 * r} strokeLinecap="round" />
+    </g>
+  );
+};
+
+/** Sleeve/arm as a thick tube with an ink outline through points (shoulder -> elbow -> wrist). */
+export const Sleeve: React.FC<{ pts: [number, number][]; w: number; fill: string; ink?: string }> = ({ pts, w, fill, ink = I }) => {
+  const d = pts.map((p, i) => `${i ? "L" : "M"} ${p[0]} ${p[1]}`).join(" ");
+  return (
+    <g>
+      <path d={d} fill="none" stroke={ink} strokeWidth={w + 0.3 * w} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={fill} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+  );
+};
+
+
+/** Mom's hair (Miko): voluminous cap with strand lines + bun, hairline arch shows the face. Unit space (r = 1).
+ *  turn slides the hairline/bun for a 3/4 view. Pass as <MikoHead hair={<MomHair .../>} />. */
+export const MomHair: React.FC<{ color: string; light?: string; turn?: number; ink?: string }> = ({ color, light = "#D9A07A", turn = 0, ink = I }) => {
+  const t = turn * 0.9;
+  return (
+    <g>
+      <circle cx={0.03 + t * 0.3} cy={-1.28} r={0.22} fill={color} stroke={ink} strokeWidth={0.05} />
+      <path d={`M -1.04 0.02 C -1.1 -0.75 -0.62 -1.27 0 -1.27 C 0.62 -1.27 1.1 -0.75 1.04 0.12 C 1.02 0.2 0.98 0.24 0.94 0.24
+        C 0.96 -0.1 ${0.7 + t * 0.2} -0.46 ${0.35 + t} -0.62 C ${0.2 + t} -0.7 ${0.05 + t} -0.78 ${t} -0.78
+        C ${-0.3 + t} -0.76 ${-0.75 + t * 0.6} -0.5 -0.96 -0.06 Z`} fill={color} stroke={ink} strokeWidth={0.05} strokeLinejoin="round" />
+      {[-0.62, -0.3, 0.02, 0.34, 0.64].map((x, i) => (
+        <path key={i} d={`M ${x * 0.55 + t * 0.2} -1.2 C ${x * 0.85 + t * 0.3} -1.05 ${x * 1.05 + t * 0.6} -0.9 ${x * 1.08 + t * 0.8} ${-0.72 + Math.abs(x) * 0.35}`} fill="none" stroke={ink} strokeWidth={0.022} strokeLinecap="round" opacity={0.55} />
+      ))}
+      <path d="M -0.7 -1.0 C -0.45 -1.18 -0.1 -1.22 0.2 -1.18" fill="none" stroke={light} strokeWidth={0.05} strokeLinecap="round" opacity={0.6} />
+      <path d="M 0.95 0.02 C 1.1 0.0 1.12 0.22 0.97 0.24" fill="#FFFFFF" stroke={ink} strokeWidth={0.04} />
+      <circle cx={1.06} cy={0.3} r={0.04} fill={ink} />
+    </g>
+  );
+};
+
+/** Cardigan torso (mom): shoulders, white V-neck, button line. */
+export const CardiganBody: React.FC<{ cx: number; cy: number; r: number; turn?: number; color: [string, string]; bottom?: number; ink?: string }> = ({ cx, cy, r, turn = 0, color, bottom = 720, ink = I }) => {
+  const id = React.useMemo(() => `cb${_uid++}`, []);
+  const lw = 0.06 * r, sh = cy + 1.0 * r, nx = cx + turn * r * 0.3, L = cx - 0.95 * r, R = cx + 0.95 * r;
+  return (
+    <g>
+      <defs><linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={color[0]} /><stop offset="1" stopColor={color[1]} /></linearGradient></defs>
+      <path d={`M ${L} ${bottom} C ${L} ${sh + 0.4 * r} ${L + 0.1 * r} ${sh + 0.12 * r} ${L + 0.4 * r} ${sh + 0.04 * r} L ${R - 0.4 * r} ${sh + 0.04 * r} C ${R - 0.1 * r} ${sh + 0.12 * r} ${R} ${sh + 0.4 * r} ${R} ${bottom} Z`} fill={`url(#${id}g)`} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+      <path d={`M ${nx - 0.22 * r} ${sh + 0.02 * r} L ${nx} ${sh + 0.38 * r} L ${nx + 0.22 * r} ${sh + 0.02 * r} Z`} fill="#FFFBEA" stroke={ink} strokeWidth={lw * 0.7} strokeLinejoin="round" />
+      <rect x={nx - 0.09 * r} y={cy + 0.92 * r} width={0.18 * r} height={0.12 * r} fill="#FFFFFF" stroke={ink} strokeWidth={lw * 0.7} />
+      <path d={`M ${nx + 0.04 * r} ${sh + 0.38 * r} L ${nx + 0.04 * r} ${bottom}`} stroke={ink} strokeWidth={lw * 0.5} opacity={0.4} />
+      {[0.55, 0.85, 1.15].map((k) => <circle key={k} cx={nx + 0.13 * r} cy={sh + k * r} r={0.035 * r} fill="#fff" stroke={ink} strokeWidth={0.015 * r} />)}
+    </g>
+  );
+};

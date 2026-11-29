@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { MK, Letterbox, Grain, RimDefs } from "./kit";
+import { MikoHead, HoodieBody, Mitten } from "./chars";
 
 /**
  * T03 recreation (Miko 10.5 s): close-up in a foggy bathroom mirror, brushing teeth.
@@ -49,49 +50,29 @@ export const T03: React.FC = () => (
         <ellipse cx={1180} cy={505} rx={170} ry={65} fill="#6e727d" />
         <rect x={0} y={540} width={1280} height={40} fill="#8a9099" opacity={0.55} />
       </g>
-      {/* ---- character (flat 2D, thick ink, rim glow on the left) ---- */}
+      {/* ---- character (library) ---- */}
       <g filter="url(#soft)">
         <g filter="url(#rimT03)">
-          {/* hoodie shoulders + collar, behind the head */}
-          <path d="M 445 590 C 450 540 500 512 560 508 L 700 508 C 760 512 800 535 820 590 Z" fill="url(#t03hood)" stroke={I} strokeWidth={11} strokeLinejoin="round" />
-          <path d="M 560 508 C 575 540 585 565 590 590 M 700 508 C 690 540 680 565 676 590" fill="none" stroke={I} strokeWidth={9} strokeLinecap="round" />
-          {/* neck stub */}
-          <rect x={604} y={482} width={50} height={34} fill="#D6D6E2" stroke={I} strokeWidth={9} strokeLinejoin="round" />
+          <HoodieBody cx={632} cy={299} r={191} color={["#BBA27F", "#CBB792"]} collar="#B8A07E" neck="#D6D6E2" />
+          <Mitten x={492} y={566} r={24} />
           {/* raised arm: wide sleeve from below frame up to the hand, cuff line near the wrist */}
           <path d="M 742 448 L 800 405 L 945 600 L 828 600 Z" fill="#D9B77A" stroke={I} strokeWidth={11} strokeLinejoin="round" />
           <path d="M 812 440 L 900 560" stroke="#F0E2C2" strokeWidth={22} strokeLinecap="round" opacity={0.6} />
           <path d="M 735 470 L 760 462 L 800 560 L 760 575 Z" fill="#8f9aa4" opacity={0.9} />
           <path d="M 760 462 L 818 425" stroke={I} strokeWidth={8} strokeLinecap="round" />
-          <circle cx={492} cy={566} r={24} fill="#D4D3DF" stroke={I} strokeWidth={9} />
-          {/* head */}
-          <circle cx={632} cy={299} r={191} fill="url(#t03head)" stroke={I} strokeWidth={13} />
-          {/* hair curl on top */}
-          <path d="M 627 112 C 610 96 596 82 600 66 C 606 46 640 46 646 66 C 650 82 630 88 622 76 C 616 66 628 60 634 66" fill="none" stroke="#8b8ea8" strokeWidth={6} strokeLinecap="round" />
+          <MikoHead cx={632} cy={299} r={191} turn={-0.016} look={-0.158} brows="flat" eyes="half" mouth="o" curl="#8b8ea8"
+            light={{ fill: ["#D2D0DA", "#C0BDCC"], angle: 50 }} />
         </g>
-        {/* brows */}
-        <path d="M 526 204 Q 561 199 597 204" fill="none" stroke={I} strokeWidth={10} strokeLinecap="round" />
-        <path d="M 659 203 Q 694 198 730 203" fill="none" stroke={I} strokeWidth={10} strokeLinecap="round" />
-        {/* eyes: half-lid line + oval + catchlight */}
-        <ellipse cx={563} cy={267} rx={20} ry={27} fill={I} />
-        <ellipse cx={695} cy={266} rx={20} ry={27} fill={I} />
-        <path d="M 536 241 L 590 241" stroke={I} strokeWidth={9} strokeLinecap="round" />
-        <path d="M 667 240 L 721 240" stroke={I} strokeWidth={9} strokeLinecap="round" />
-        <circle cx={556} cy={253} r={5} fill="#E8E8F0" /><circle cx={688} cy={252} r={5} fill="#E8E8F0" />
-        {/* mouth "o" with brush */}
-        <ellipse cx={629} cy={343} rx={20} ry={22} fill="#3C0B24" stroke={I} strokeWidth={6} />
+        {/* toothbrush + foam (in face space) */}
         <path d="M 640 364 L 752 414" stroke={I} strokeWidth={22} strokeLinecap="round" />
         <path d="M 648 367 L 748 412" stroke="#58B0C0" strokeWidth={10} strokeLinecap="round" />
         <circle cx={657} cy={372} r={8} fill="#E6E6EE" stroke={I} strokeWidth={4} />
-        {/* foam bubbles */}
         <circle cx={592} cy={370} r={7} fill="none" stroke={I} strokeWidth={4} />
         <circle cx={604} cy={379} r={8} fill="#E6E6EE" stroke={I} strokeWidth={4} />
         <circle cx={637} cy={381} r={6} fill="#E6E6EE" stroke={I} strokeWidth={4} />
-        {/* hand (mitten circle with finger arc) */}
-        <circle cx={769} cy={423} r={37} fill="#D4D3DF" stroke={I} strokeWidth={10} />
-        <path d="M 751 436 C 751 417 763 405 780 403" fill="none" stroke={I} strokeWidth={6} strokeLinecap="round" />
+        <Mitten x={769} y={423} r={37} arc={200} />
       </g>
 
-      <g filter="url(#b14)" opacity={0.5}><ellipse cx={600} cy={520} rx={240} ry={40} fill="#b4b6c0" /></g>
       {/* ---- foreground: steam drifting over the lower frame + counter edge ---- */}
       <g filter="url(#b14)" opacity={0.4}>
         <ellipse cx={260} cy={560} rx={300} ry={30} fill="#b0b3bd" />

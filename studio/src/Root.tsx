@@ -13,6 +13,8 @@ import { Preview30 } from "./flat/Preview30";
 import { Toon3DTest } from "./toon3d/Toon3DTest";
 import { T03 } from "./mikolab/T03";
 import { T06 } from "./mikolab/T06";
+import { T12 } from "./mikolab/T12";
+import { T05 } from "./mikolab/T05";
 import { SetTest } from "./compositions/SetTest";
 import { CharacterConsistencySheet } from "./compositions/CharacterConsistencySheet";
 
@@ -91,6 +93,8 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ plan: first30Miko }}
     />
     {/* MikoLab: frame recreations at the reference size */}
+    <Composition id="MikoLab-T05" component={T05 as any} durationInFrames={1} fps={30} width={1280} height={720} />
+    <Composition id="MikoLab-T12" component={T12 as any} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="MikoLab-T06" component={T06 as any} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="MikoLab-T03" component={T03 as any} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="Toon3DTest" component={Toon3DTest as any} durationInFrames={150} fps={30} width={1920} height={1080} />
