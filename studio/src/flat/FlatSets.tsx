@@ -102,7 +102,7 @@ export function corridor(t: number, night: boolean): SetOut {
         <path d="M 850 560 L 1070 560 L 1070 470 L 850 470 Z" fill="#FFE2A8" opacity={0.65} />
         <Door x={960} y={560} w={90} h={130} />
       </Layer>
-      <Layer p={0.8} zk={0.85}>
+      <Layer p={0.8} zk={0.85} blur={1.1}>
         {/* side walls receding */}
         <path d={`M -940 -560 L ${VP + (-940 - VP) * 0.14} ${persp(0.14).yt} L ${VP + (-940 - VP) * 0.14} ${persp(0.14).yb} L -940 1180 Z`} fill={night ? "#3A2740" : "#5E4252"} {...O} />
         <path d={`M 2860 -560 L ${VP + (2860 - VP) * 0.14} ${persp(0.14).yt} L ${VP + (2860 - VP) * 0.14} ${persp(0.14).yb} L 2860 1180 Z`} fill={night ? "#2F2036" : "#4F3647"} {...O} />

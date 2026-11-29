@@ -20,12 +20,12 @@ export const PAL = {
 type G = { children?: React.ReactNode };
 
 /** Parallax layer: moves/zooms less than the character plane when far away, more when in the foreground. */
-export const Cam = React.createContext<{ x: number; y: number; z: number }>({ x: 0, y: 0, z: 1 });
+export const Cam = React.createContext<{ x: number; y: number; z: number; dof?: number }>({ x: 0, y: 0, z: 1, dof: 1 });
 export const Layer: React.FC<{ p: number; zk?: number; blur?: number; origin?: [number, number]; opacity?: number } & G> = ({ p, zk, blur = 0, origin = [960, 760], opacity = 1, children }) => {
   const c = React.useContext(Cam);
   const z = 1 + (c.z - 1) * (zk ?? p);
   return (
-    <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `translate3d(${-c.x * p}px, ${-c.y * p}px, 0) scale(${z})`, transformOrigin: `${origin[0]}px ${origin[1]}px`, filter: blur ? `blur(${blur}px)` : undefined, opacity }}>
+    <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transform: `translate3d(${-c.x * p}px, ${-c.y * p}px, 0) scale(${z})`, transformOrigin: `${origin[0]}px ${origin[1]}px`, filter: blur ? `blur(${blur * (c.dof ?? 1)}px)` : undefined, opacity }}>
       <svg style={{ position: "absolute", left: -600, top: -300, overflow: "visible" }} width={3120} height={1680} viewBox="-600 -300 3120 1680">{children}</svg>
     </div>
   );

@@ -8,7 +8,7 @@ import type { CharacterId } from "../components/CutoutCharacter";
 
 type CharSpec = { id: CharacterId; x: number; foot: number; s?: number; flip?: boolean; collar?: boolean; baby?: { dx: number; dy: number; s: number }; hush?: boolean };
 type Framing = {
-  set: string; night?: boolean;
+  set: string; night?: boolean; dof?: number; stamp?: { text: string; at: number };
   cam: { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number };
   chars: CharSpec[];
   items?: (t: number) => Item[];
@@ -24,8 +24,8 @@ const hOf = (set: string, foot: number, s = 1) => 2.0 * (foot - HORIZON[set]) * 
 const FRAMING: Record<string, Framing> = {
   S01: { set: "palace_quarters_day", cam: { x0: -50, y0: 10, z0: 1.0, x1: 40, y1: -10, z1: 1.1 },
     chars: [{ id: "mother", x: 1130, foot: 860, s: 0.8, baby: { dx: -0.1, dy: 0.5, s: 0.0027 } }, { id: "servant_b", x: 470, foot: 760, s: 0.9 }] },
-  S02: { set: "courtyard_day", cam: { x0: 30, y0: 0, z0: 1.02, x1: -10, y1: -4, z1: 1.1 },
-    chars: [{ id: "mother", x: 960, foot: 980, s: 0.88 }] },
+  S02: { set: "courtyard_day", dof: 3.2, cam: { x0: 30, y0: 0, z0: 1.02, x1: -10, y1: -4, z1: 1.1 },
+    chars: [{ id: "mother", x: 960, foot: 1250, s: 0.78 }] },
   S03: { set: "palace_corridor_day", cam: { x0: -60, y0: 0, z0: 1.0, x1: 20, y1: 0, z1: 1.07 },
     chars: [{ id: "father", x: 800, foot: 930, s: 0.76 }],
     fg: () => (<g><rect x={1600} y={-300} width={260} height={1700} fill="#16101C" /><path d="M 1600 -300 L 1600 1400" stroke="#B86F3E" strokeOpacity={0.55} strokeWidth={7} /></g>) },
@@ -35,17 +35,17 @@ const FRAMING: Record<string, Framing> = {
     chars: [{ id: "servant_a", x: 1230, foot: 790, s: 0.9 }, { id: "mother", x: 700, foot: 930, s: 0.74, collar: true }],
     items: () => [{ y: 935, node: <Bucket x={1000} y={950} s={1.5} /> }],
     fg: () => (<g><rect x={-120} y={-300} width={280} height={1700} fill="#16101C" /></g>) },
-  S06: { set: "palace_quarters_day", cam: { x0: 0, y0: 0, z0: 1.0, x1: 0, y1: 20, z1: 1.2 }, chars: [],
+  S06: { set: "palace_quarters_day", dof: 3.0, cam: { x0: 0, y0: 0, z0: 1.0, x1: 0, y1: 20, z1: 1.2 }, chars: [],
     items: () => [{ y: 800, node: <Cushion x={960} y={830} s={1.7} /> }], insertBaby: { x: 960, y: 700, s: 0.95 } },
-  S07: { set: "palace_corridor_day", cam: { x0: -40, y0: 0, z0: 1.02, x1: 30, y1: -8, z1: 1.1 },
-    chars: [{ id: "mother", x: 1010, foot: 985, s: 0.78, baby: { dx: -0.1, dy: 0.5, s: 0.0027 } }] },
+  S07: { set: "palace_corridor_day", dof: 2.6, cam: { x0: -40, y0: 0, z0: 1.02, x1: 30, y1: -8, z1: 1.1 },
+    chars: [{ id: "mother", x: 1010, foot: 1190, s: 0.72, baby: { dx: -0.1, dy: 0.5, s: 0.0027 } }] },
   S08: { set: "palace_kitchen_day", night: true, cam: { x0: 60, y0: 0, z0: 1.0, x1: 0, y1: 0, z1: 1.06 },
     chars: [{ id: "servant_b", x: 1130, foot: 740, s: 0.85 }, { id: "mother", x: 640, foot: 880, s: 0.8, collar: true }],
     fg: () => (<Amphora x={1790} y={1320} s={3.6} c="#17101D" band="#17101D" />) },
-  S09: { set: "courtyard_day", cam: { x0: -30, y0: 0, z0: 1.0, x1: 30, y1: 0, z1: 1.07 },
+  S09: { set: "courtyard_day", dof: 1.6, cam: { x0: -30, y0: 0, z0: 1.0, x1: 30, y1: 0, z1: 1.07 },
     chars: [{ id: "scribe", x: 1250, foot: 890, s: 0.82 }, { id: "mother", x: 620, foot: 940, s: 0.74, collar: true }],
     items: () => [{ y: 930, node: <Table x={1250} y={990} w={440} h={200}><Scroll x={-40} y={0} s={1.5} /><Goblet x={120} y={0} s={1.4} /></Table> }] },
-  S10: { set: "palace_quarters_day", cam: { x0: -70, y0: -20, z0: 1.05, x1: 70, y1: -20, z1: 1.05 }, chars: [],
+  S10: { set: "palace_quarters_day", dof: 2.6, stamp: { text: "PROPERTY", at: 0.7 }, cam: { x0: -70, y0: -20, z0: 1.05, x1: 70, y1: -20, z1: 1.05 }, chars: [],
     items: (t) => [
       { y: 880, node: <Amphora x={420} y={900} s={1.7} /> },
       { y: 920, node: <Table x={980} y={1000} w={760} h={250}><Bowl x={220} y={0} s={1.4} fruit /><Goblet x={-300} y={0} s={1.6} /></Table> },
@@ -58,8 +58,8 @@ const FRAMING: Record<string, Framing> = {
           <text x={0} y={44} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={800} fontSize={25} fill="#3A2318" letterSpacing={2}>THE EMPEROR</text>
         </g>) },
     ] },
-  S11: { set: "palace_corridor_day", cam: { x0: 20, y0: 0, z0: 1.04, x1: -10, y1: 0, z1: 1.12 },
-    chars: [{ id: "mother", x: 960, foot: 1040, s: 0.7 }] },
+  S11: { set: "palace_corridor_day", dof: 3.4, cam: { x0: 20, y0: 0, z0: 1.04, x1: -10, y1: 0, z1: 1.12 },
+    chars: [{ id: "mother", x: 960, foot: 1300, s: 0.7 }] },
 };
 
 /** screen position of a point in the character plane (zoom origin 960,760, parallax 1) */
@@ -74,7 +74,7 @@ export const Flat30: React.FC<{ plan?: any }> = () => {
   const fr = FRAMING[shot.id];
   const local = t - shot.start, dur = shot.end - shot.start;
   const u = smooth(local / dur);
-  const cam = { x: lerp(fr.cam.x0, fr.cam.x1, u), y: lerp(fr.cam.y0, fr.cam.y1, u), z: lerp(fr.cam.z0, fr.cam.z1, u) };
+  const cam = { x: lerp(fr.cam.x0, fr.cam.x1, u), y: lerp(fr.cam.y0, fr.cam.y1, u), z: lerp(fr.cam.z0, fr.cam.z1, u), dof: fr.dof ?? 1 };
   const night = !!fr.night;
   const setOut = SETS[fr.set](t, night);
 
@@ -133,6 +133,7 @@ export const Flat30: React.FC<{ plan?: any }> = () => {
       <Dust t={t} />
       <Vignette strength={night ? 0.78 : 0.62} />
       {tags}
+      {fr.stamp && (() => { const a = clamp01((local - fr.stamp.at) / 0.18); const pop = a < 1 ? 1.5 - 0.5 * a : 1; return a > 0 ? (<div style={{ position: "absolute", left: 960, top: 330, transform: `translate(-50%,-50%) rotate(-7deg) scale(${pop})`, opacity: a, padding: "10px 34px", border: "9px solid #D8353A", borderRadius: 14, boxShadow: "0 0 0 4px rgba(216,53,58,0.5) inset", color: "#D8353A", fontFamily: "Impact, Arial Black, sans-serif", fontWeight: 900, fontSize: 112, letterSpacing: 6, mixBlendMode: "normal" }}>{fr.stamp.text}</div>) : null; })()}
       {(shot.plates || []).map((pl: any, i: number) => (
         <MikoPlate key={i} text={pl.text} sub={pl.sub} frame={frame} appearFrame={Math.round((shot.start + pl.at) * fps)} fps={fps} fadeOutAt={Math.round((shot.end - 0.35) * fps)} />
       ))}

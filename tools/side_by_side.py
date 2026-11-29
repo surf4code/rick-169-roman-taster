@@ -29,12 +29,26 @@ def variety(ims):  # mean distance between consecutive shot frames (higher = mor
     d = [0.5 * np.abs(hs[i] - hs[i + 1]).sum() for i in range(len(hs) - 1)]
     return float(np.mean(d)), float(np.min(d))
 
+def shot_mids(video, dur):
+    """Find cuts as dips of mean luminance (our black-fade cuts) and return the middle time of each shot. [] if no dips found."""
+    out = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-vf", "fps=10,scale=32:18,format=gray", "-f", "rawvideo", "-"], capture_output=True).stdout
+    fr = np.frombuffer(out, dtype=np.uint8).reshape(-1, 32 * 18).mean(1)
+    if len(fr) < 20: return []
+    med = np.median(fr); dips = [i for i in range(1, len(fr) - 1) if fr[i] < med * 0.45 and fr[i] <= fr[i - 1] and fr[i] <= fr[i + 1]]
+    cuts = []
+    for i in dips:
+        if not cuts or i - cuts[-1] > 8: cuts.append(i)
+    if len(cuts) < 3: return []
+    edges = [0] + cuts + [len(fr) - 1]
+    return [((edges[k] + edges[k + 1]) / 2) / 10.0 for k in range(len(edges) - 1) if edges[k + 1] - edges[k] > 8]
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", required=True); ap.add_argument("--refs", default=os.path.join(os.path.dirname(__file__), "..", "docs", "miko-ref", "frames"))
     ap.add_argument("--out", default="qa_out"); ap.add_argument("--n", type=int, default=12)
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
-    dur = duration(a.video); ts = [dur * (i + 0.5) / a.n for i in range(a.n)]
+    dur = duration(a.video); ts = shot_mids(a.video, dur) or [dur * (i + 0.5) / a.n for i in range(a.n)]
+    a.n = len(ts)
     mine = [grab(a.video, t) for t in ts]
     refs = sorted(glob.glob(os.path.join(a.refs, "*.jpg")))
     if not refs: print("no refs in", a.refs); sys.exit(2)
