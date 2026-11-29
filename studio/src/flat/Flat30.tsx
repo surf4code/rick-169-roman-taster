@@ -7,7 +7,7 @@ import { MikoTag, MikoPlate } from "../components/Overlays";
 import type { CharacterId } from "../components/CutoutCharacter";
 
 type CharSpec = { id: CharacterId; x: number; foot: number; s?: number; flip?: boolean; collar?: boolean; baby?: { dx: number; dy: number; s: number }; hush?: boolean };
-type Framing = {
+export type Framing = {
   set: string; night?: boolean; big?: number; dof?: number; stamp?: { text: string; at: number };
   cam: { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number };
   chars: CharSpec[];
@@ -22,7 +22,7 @@ const BIG = 1.16; // humans a bit bigger (wide/medium shots); close-ups set big:
 const hOf = (set: string, foot: number, s = 1, big = BIG) => 2.0 * (foot - HORIZON[set]) * s * big;
 
 /** Shot composition (screen coordinates at zoom 1, canvas 1920x1080, safe area y 120..1010). */
-const FRAMING: Record<string, Framing> = {
+export const FRAMING: Record<string, Framing> = {
   S01: { set: "palace_quarters_day", cam: { x0: -50, y0: 10, z0: 1.0, x1: 40, y1: -10, z1: 1.1 },
     chars: [{ id: "mother", x: 1130, foot: 860, s: 0.8, baby: { dx: -0.1, dy: 0.5, s: 0.0027 } }, { id: "servant_b", x: 470, foot: 760, s: 0.9 }] },
   S02: { big: 1, set: "courtyard_day", dof: 3.2, cam: { x0: 30, y0: 0, z0: 1.02, x1: -10, y1: -4, z1: 1.1 },
@@ -66,13 +66,16 @@ const FRAMING: Record<string, Framing> = {
 /** screen position of a point in the character plane (zoom origin 960,760, parallax 1) */
 const project = (x: number, y: number, cam: { x: number; y: number; z: number }) => ({ x: 960 + (x - 960) * cam.z - cam.x, y: 760 + (y - 760) * cam.z - cam.y });
 
-export const Flat30: React.FC<{ plan?: any }> = () => {
+export const Flat30: React.FC<{ planData?: any; framing?: Record<string, Framing>; grade?: { filter?: string; tintDay?: string; tintNight?: string } }> = ({ planData, framing, grade }) => {
+  const G = { filter: "brightness(0.9) contrast(1.1) saturate(1.05)", tintDay: "rgba(66,44,124,0.22)", tintNight: "rgba(60,36,118,0.34)", ...(grade || {}) };
+  const PLAN: any = planData ?? plan;
+  const FR = framing ?? FRAMING;
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const shots = (plan as any).shots.map((s: any) => ({ ...s, start: s.startFrame / 30, end: (s.startFrame + s.durFrames) / 30 }));
+  const shots = PLAN.shots.map((s: any) => ({ ...s, start: s.startFrame / 30, end: (s.startFrame + s.durFrames) / 30 }));
   const shot = shots.find((s: any) => t >= s.start && t < s.end) || shots[shots.length - 1];
-  const fr = FRAMING[shot.id];
+  const fr = FR[shot.id];
   const local = t - shot.start, dur = shot.end - shot.start;
   const u = smooth(local / dur);
   const cam = { x: lerp(fr.cam.x0, fr.cam.x1, u), y: lerp(fr.cam.y0, fr.cam.y1, u), z: lerp(fr.cam.z0, fr.cam.z1, u), dof: fr.dof ?? 1 };
@@ -86,7 +89,7 @@ export const Flat30: React.FC<{ plan?: any }> = () => {
     if (!Array.isArray(e)) return [e || "neutral", null, 1];
     let idx = 0; e.forEach(([ts]: [number, string], i: number) => { if (lt >= ts) idx = i; });
     const cur = e[idx][1]; const since = idx > 0 ? lt - e[idx][0] : 99;
-    return [cur, idx > 0 && since < 0.45 ? e[idx - 1][1] : null, clamp01(since / 0.45)];
+    return [cur, null, 1];
   };
 
   const charItems: Item[] = fr.chars.map((c, i) => {
@@ -112,17 +115,18 @@ export const Flat30: React.FC<{ plan?: any }> = () => {
     else if (fr.insertBaby) { ax = fr.insertBaby.x; ay = fr.insertBaby.y - 250 * fr.insertBaby.s; }
     else if (shot.id === "S10") { ax = 980; ay = 640; }
     const p = project(ax, ay, cam);
+    if (tg.style === "stamp") { const a = clamp01((t - (shot.start + tg.at)) / 0.15); const pop = a < 1 ? 1.35 - 0.35 * a : 1; return <div key={i} style={{ position: "absolute", left: p.x, top: Math.max(p.y - 40, 150), transform: `translate(-50%,-50%) rotate(-3deg) scale(${pop})`, opacity: a, padding: "4px 26px", border: "6px solid #D8353A", borderRadius: 10, boxShadow: "0 0 22px rgba(216,53,58,0.55), inset 0 0 0 2px rgba(216,53,58,0.5)", color: "#E23C42", background: "rgba(40,10,20,0.35)", fontFamily: "Impact, Arial Black, sans-serif", fontWeight: 900, fontSize: 78, letterSpacing: 4, whiteSpace: "nowrap" }}>{tg.text}</div>; }
     return <MikoTag key={i} x={p.x} y={Math.max(p.y, 215)} text={tg.text} color={tg.color} frame={frame} appearFrame={Math.round((shot.start + tg.at) * fps)} fps={fps} />;
   });
 
   const idx = shots.indexOf(shot), D = 0.2;
   const fadeA = Math.max(idx > 0 ? 1 - clamp01(local / D) : 0, idx < shots.length - 1 ? clamp01((local - (dur - D)) / D) : 0);
-  const tint = night ? "rgba(60,36,118,0.34)" : "rgba(66,44,124,0.22)";
+  const tint = night ? G.tintNight : G.tintDay;
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#120B18", overflow: "hidden" }}>
       <Defs />
-      <div style={{ position: "absolute", inset: 0, filter: "brightness(0.9) contrast(1.1) saturate(1.05)" }}>
+      <div style={{ position: "absolute", inset: 0, filter: G.filter }}>
       <Cam.Provider value={cam}>
         {setOut.bg}
         <Layer p={0.2} blur={9}>{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (<circle key={i} cx={120 + i * 240 + Math.sin(t * 0.3 + i) * 26} cy={300 + ((i * 97) % 300)} r={44 + (i % 3) * 24} fill={i % 2 ? "#FFB36A" : "#9C7CD8"} opacity={(fr.dof ?? 1) > 1.5 ? 0.36 : 0.2} />))}</Layer>

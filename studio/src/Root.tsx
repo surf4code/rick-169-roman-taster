@@ -7,6 +7,7 @@ import first20 from "./data/first20.json";
 import first20Miko from "./data/first20_miko.json";
 import first20Miko2 from "./data/first20_miko2.json";
 import first30Miko from "./data/first30_miko.json";
+import { Match10 } from "./flat/Match10";
 import { Flat30 } from "./flat/Flat30";
 import { SetTest } from "./compositions/SetTest";
 import { CharacterConsistencySheet } from "./compositions/CharacterConsistencySheet";
@@ -86,6 +87,8 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={{ plan: first30Miko }}
     />
     <Composition id="Flat30" component={Flat30 as any} durationInFrames={900} fps={30} width={1920} height={1080} />
+    <Composition id="Match10" component={Match10 as any} durationInFrames={300} fps={30} width={1920} height={1080} />
+    <Composition id="Match10-60fps" component={Match10 as any} durationInFrames={600} fps={60} width={1920} height={1080} />
     <Composition id="Flat30-60fps" component={Flat30 as any} durationInFrames={1800} fps={60} width={1920} height={1080} />
     <Composition
       id="EpisodePreview"

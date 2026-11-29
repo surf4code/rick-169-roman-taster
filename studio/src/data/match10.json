@@ -1,0 +1,157 @@
+{
+ "look": "miko",
+ "fps": 30,
+ "total_frames": 300,
+ "shots": [
+  {
+   "id": "M1",
+   "startFrame": 0,
+   "durFrames": 39,
+   "characters": [
+    {
+     "id": "scribe",
+     "emotion": [
+      [
+       0,
+       "neutral"
+      ],
+      [
+       0.6,
+       "skeptical"
+      ]
+     ]
+    }
+   ],
+   "tags": [
+    {
+     "who": 0,
+     "text": "18,440",
+     "color": "#D8353A",
+     "at": 0.15,
+     "style": "stamp"
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "startFrame": 39,
+   "durFrames": 62,
+   "characters": [
+    {
+     "id": "emperor",
+     "emotion": [
+      [
+       0,
+       "neutral"
+      ],
+      [
+       0.5,
+       "confident_point"
+      ],
+      [
+       1.5,
+       "skeptical"
+      ]
+     ]
+    }
+   ],
+   "tags": []
+  },
+  {
+   "id": "M3",
+   "startFrame": 101,
+   "durFrames": 87,
+   "characters": [
+    {
+     "id": "servant_a",
+     "emotion": [
+      [
+       0,
+       "nervous_sweat"
+      ],
+      [
+       1.4,
+       "fidget"
+      ],
+      [
+       2.4,
+       "shrug"
+      ]
+     ]
+    },
+    {
+     "id": "palace_guard",
+     "emotion": [
+      [
+       0,
+       "neutral"
+      ],
+      [
+       0.9,
+       "skeptical"
+      ],
+      [
+       2.0,
+       "angry_glare"
+      ]
+     ]
+    }
+   ],
+   "tags": [
+    {
+     "who": 0,
+     "text": "TASTER #7",
+     "color": "#D8353A",
+     "at": 0.3,
+     "style": "stamp"
+    }
+   ]
+  },
+  {
+   "id": "M4",
+   "startFrame": 188,
+   "durFrames": 112,
+   "characters": [
+    {
+     "id": "servant_a",
+     "emotion": [
+      [
+       0,
+       "nervous_sweat"
+      ],
+      [
+       1.2,
+       "embarrassed_blush"
+      ],
+      [
+       2.6,
+       "sad_slump"
+      ]
+     ]
+    },
+    {
+     "id": "palace_guard",
+     "emotion": [
+      [
+       0,
+       "neutral"
+      ],
+      [
+       1.5,
+       "skeptical"
+      ]
+     ]
+    }
+   ],
+   "tags": [
+    {
+     "who": 0,
+     "text": "3 DAYS LEFT",
+     "color": "#D8353A",
+     "at": 0.2,
+     "style": "stamp"
+    }
+   ]
+  }
+ ]
+}

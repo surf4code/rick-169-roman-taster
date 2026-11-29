@@ -47,4 +47,7 @@ Z. Overall impression: put both videos next to each other; a viewer must not be 
 
 ## Process rules
 - Model budget: cheap Gemini for simple/JSON/TSX work, stronger model for Animator/Director/MATCHER. Ask before any task that would use >20% of the 5h limit.
-- Do not render on GitHub until MATCHER passes. Commit to a branch and tell me the branch name.
+- LOCAL RENDERING IS ALLOWED and expected for the 10-second match loop: render at `--scale=0.5`, 30 fps, 300 frames (`npx remotion render src/index.ts Match10 out/m.mp4 --scale=0.5`) after every change. Do NOT render the 30 s or the full video locally; use GitHub Actions only after MATCHER passes.
+- Work on ONE 10 s window first (`Match10`, Miko 300-310 s) and ONE character, loop until it is a 99% style match, then move on to the next window.
+- Choreography rule: every character in a frame has its OWN gesture track with different start times (no two characters doing the same thing at once); drive it from the story/narration beats. No crossfading two full bodies (ghosting).
+- Commit to a branch and tell me the branch name.
