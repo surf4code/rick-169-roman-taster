@@ -8,7 +8,7 @@ import type { CharacterId } from "../components/CutoutCharacter";
 
 type CharSpec = { id: CharacterId; x: number; foot: number; s?: number; flip?: boolean; collar?: boolean; baby?: { dx: number; dy: number; s: number }; hush?: boolean };
 type Framing = {
-  set: string; night?: boolean; dof?: number; stamp?: { text: string; at: number };
+  set: string; night?: boolean; big?: number; dof?: number; stamp?: { text: string; at: number };
   cam: { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number };
   chars: CharSpec[];
   items?: (t: number) => Item[];
@@ -18,13 +18,14 @@ type Framing = {
 };
 
 const HORIZON: Record<string, number> = { palace_quarters_day: 650, palace_corridor_day: 560, banquet_hall_day: 600, palace_kitchen_day: 640, courtyard_day: 600 };
-const hOf = (set: string, foot: number, s = 1) => 2.0 * (foot - HORIZON[set]) * s;
+const BIG = 1.16; // humans a bit bigger (wide/medium shots); close-ups set big:1
+const hOf = (set: string, foot: number, s = 1, big = BIG) => 2.0 * (foot - HORIZON[set]) * s * big;
 
 /** Shot composition (screen coordinates at zoom 1, canvas 1920x1080, safe area y 120..1010). */
 const FRAMING: Record<string, Framing> = {
   S01: { set: "palace_quarters_day", cam: { x0: -50, y0: 10, z0: 1.0, x1: 40, y1: -10, z1: 1.1 },
     chars: [{ id: "mother", x: 1130, foot: 860, s: 0.8, baby: { dx: -0.1, dy: 0.5, s: 0.0027 } }, { id: "servant_b", x: 470, foot: 760, s: 0.9 }] },
-  S02: { set: "courtyard_day", dof: 3.2, cam: { x0: 30, y0: 0, z0: 1.02, x1: -10, y1: -4, z1: 1.1 },
+  S02: { big: 1, set: "courtyard_day", dof: 3.2, cam: { x0: 30, y0: 0, z0: 1.02, x1: -10, y1: -4, z1: 1.1 },
     chars: [{ id: "mother", x: 960, foot: 1250, s: 0.78 }] },
   S03: { set: "palace_corridor_day", cam: { x0: -60, y0: 0, z0: 1.0, x1: 20, y1: 0, z1: 1.07 },
     chars: [{ id: "father", x: 800, foot: 930, s: 0.76 }],
@@ -37,7 +38,7 @@ const FRAMING: Record<string, Framing> = {
     fg: () => (<g><rect x={-120} y={-300} width={280} height={1700} fill="#16101C" /></g>) },
   S06: { set: "palace_quarters_day", dof: 3.0, cam: { x0: 0, y0: 0, z0: 1.0, x1: 0, y1: 20, z1: 1.2 }, chars: [],
     items: () => [{ y: 800, node: <Cushion x={960} y={830} s={1.7} /> }], insertBaby: { x: 960, y: 700, s: 0.95 } },
-  S07: { set: "palace_corridor_day", dof: 2.6, cam: { x0: -40, y0: 0, z0: 1.02, x1: 30, y1: -8, z1: 1.1 },
+  S07: { big: 1, set: "palace_corridor_day", dof: 2.6, cam: { x0: -40, y0: 0, z0: 1.02, x1: 30, y1: -8, z1: 1.1 },
     chars: [{ id: "mother", x: 1010, foot: 1190, s: 0.72, baby: { dx: -0.1, dy: 0.5, s: 0.0027 } }] },
   S08: { set: "palace_kitchen_day", night: true, cam: { x0: 60, y0: 0, z0: 1.0, x1: 0, y1: 0, z1: 1.06 },
     chars: [{ id: "servant_b", x: 1130, foot: 740, s: 0.85 }, { id: "mother", x: 640, foot: 880, s: 0.8, collar: true }],
@@ -58,7 +59,7 @@ const FRAMING: Record<string, Framing> = {
           <text x={0} y={44} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={800} fontSize={25} fill="#3A2318" letterSpacing={2}>THE EMPEROR</text>
         </g>) },
     ] },
-  S11: { set: "palace_corridor_day", dof: 3.4, cam: { x0: 20, y0: 0, z0: 1.04, x1: -10, y1: 0, z1: 1.12 },
+  S11: { big: 1, set: "palace_corridor_day", dof: 3.4, cam: { x0: 20, y0: 0, z0: 1.04, x1: -10, y1: 0, z1: 1.12 },
     chars: [{ id: "mother", x: 960, foot: 1300, s: 0.7 }] },
 };
 
@@ -91,7 +92,7 @@ export const Flat30: React.FC<{ plan?: any }> = () => {
   const charItems: Item[] = fr.chars.map((c, i) => {
     const tr = trackFor(c.id) || tracks[i];
     const [cur, prev, a] = emoAt(tr?.emotion ?? "neutral", local);
-    const h = hOf(fr.set, c.foot, c.s ?? 1);
+    const h = hOf(fr.set, c.foot, c.s ?? 1, fr.big);
     const isBg = !!shot.crowd?.find((q: any) => q.id === c.id) && !shot.characters?.find((q: any) => q.id === c.id);
     const mk = (emo: string, op: number, k: string) => (
       <g key={k} opacity={op}><Char id={c.id} emotion={emo} x={c.x} foot={c.foot} h={h} frame={frame} fps={fps} flip={c.flip} collar={c.collar} swayPhase={i * 1.7} talking={0.05} /></g>
@@ -107,7 +108,7 @@ export const Flat30: React.FC<{ plan?: any }> = () => {
   const tags = (shot.tags || []).map((tg: any, i: number) => {
     const ci = tg.who != null ? fr.chars.findIndex((c) => c.id === (shot.characters?.[tg.who]?.id)) : -1;
     let ax = 960, ay = 300;
-    if (ci >= 0) { const c = fr.chars[ci]; ax = c.x; ay = c.foot - hOf(fr.set, c.foot, c.s ?? 1) - 10; }
+    if (ci >= 0) { const c = fr.chars[ci]; ax = c.x; ay = c.foot - hOf(fr.set, c.foot, c.s ?? 1, fr.big) - 10; }
     else if (fr.insertBaby) { ax = fr.insertBaby.x; ay = fr.insertBaby.y - 250 * fr.insertBaby.s; }
     else if (shot.id === "S10") { ax = 980; ay = 640; }
     const p = project(ax, ay, cam);

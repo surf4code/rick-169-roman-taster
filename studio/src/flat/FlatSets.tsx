@@ -1,5 +1,5 @@
 import React from "react";
-import { INK, O, PAL, Layer, Floor, ArchWindow, Door, Shelf, Banner, Amphora, Stool, Table, Goblet, Bowl, Scroll, Column, Torch, Lamp, Cushion, Bucket } from "./FlatKit";
+import { INK, O, PAL, Layer, Floor, ArchWindow, Door, Shelf, Banner, Amphora, Stool, Table, Goblet, Bowl, Scroll, Column, Torch, Lamp, Cushion, Bucket, Plant, Bust, Basket, Couch, Brazier, Fresco, Sacks, Logs } from "./FlatKit";
 
 export type Item = { y: number; node: React.ReactNode };
 export interface SetOut { bg: React.ReactNode; items: Item[]; fg?: React.ReactNode; light: React.ReactNode; horizon: number }
@@ -63,6 +63,11 @@ export function quarters(t: number, night: boolean): SetOut {
     { y: 720, node: <Amphora x={190} y={760} s={1.05} /> },
     { y: 760, node: <Table x={1570} y={790} w={340} h={170}><Scroll x={-60} y={0} s={0.9} rot={-4} /><Goblet x={70} y={0} s={1.1} /><Bowl x={150} y={0} s={0.6} fruit /></Table> },
     { y: 770, node: <Stool x={1330} y={790} s={0.9} /> },
+    { y: 700, node: <Couch x={1010} y={706} w={380} c={PAL.teal} /> },
+    { y: 740, node: <Plant x={1800} y={800} s={1.05} /> },
+    { y: 745, node: <Bust x={720} y={712} s={0.75} /> },
+    { y: 790, node: <Basket x={330} y={830} s={0.9} /> },
+    { y: 690, node: <Brazier x={1330} y={712} s={0.7} t={t} /> },
   ];
   const light = (
     <>
@@ -120,6 +125,9 @@ export function corridor(t: number, night: boolean): SetOut {
     { y: 640, node: <Torch x={VP - 420} y={400} t={t} s={1.1} glow={night ? 1.3 : 0.5} /> },
     { y: 640, node: <Torch x={VP + 420} y={400} t={t} s={1.1} glow={night ? 1.3 : 0.5} /> },
     { y: 700, node: <Amphora x={VP + 640} y={820} s={1.3} c={PAL.terracotta} /> },
+    { y: 660, node: <Bust x={VP - 640} y={700} s={0.9} /> },
+    { y: 700, node: <Plant x={VP - 760} y={880} s={1.15} /> },
+    { y: 640, node: <Couch x={VP + 560} y={690} w={300} stone s={0.9} /> },
   ];
   const light = (
     <g style={{ mixBlendMode: "screen" }} opacity={night ? 0.9 : 0.5}>
@@ -172,7 +180,12 @@ export function banquet(t: number, night: boolean): SetOut {
   const items: Item[] = [
     { y: 700, node: longTable },
 
-    { y: 680, node: <Amphora x={420} y={720} s={1.2} c={PAL.terracotta} /> },
+    { y: 680, node: <Amphora x={470} y={730} s={1.1} c={PAL.terracotta} /> },
+    { y: 860, node: <Brazier x={650} y={870} s={0.85} t={t} /> },
+    { y: 860, node: <Brazier x={1270} y={870} s={0.85} t={t} /> },
+    { y: 700, node: <Plant x={160} y={880} s={1.1} /> },
+    { y: 700, node: <Couch x={1480} y={690} w={300} c={PAL.red} s={0.8} /> },
+    { y: 680, node: <Bust x={1760} y={710} s={0.85} /> },
   ];
   const light = (
     <g style={{ mixBlendMode: "screen" }} opacity={0.7}>
@@ -245,6 +258,10 @@ export function kitchen(t: number, night: boolean): SetOut {
     { y: 740, node: <Table x={1500} y={800} w={430} h={190}><Bowl x={-120} y={0} s={0.9} fruit /><Scroll x={30} y={0} s={0.7} /><Goblet x={140} y={0} s={1.1} /></Table> },
     { y: 720, node: <Barrel x={230} y={790} s={1.1} /> },
     { y: 780, node: <Stool x={1190} y={800} s={0.8} /> },
+    { y: 860, node: <Sacks x={1760} y={880} s={1.0} /> },
+    { y: 700, node: <Logs x={540} y={720} s={0.9} /> },
+    { y: 700, node: <Basket x={960} y={724} s={0.8} /> },
+    { y: 700, node: <Plant x={90} y={760} s={0.9} /> },
   ];
   const light = (<g style={{ mixBlendMode: "screen" }} opacity={night ? 0.8 : 0.5}><ellipse cx={960} cy={760} rx={520} ry={120} fill="#FF9A3A" opacity={0.18 * f} /></g>);
   return { bg, items, light, horizon: H };
@@ -300,7 +317,11 @@ export function courtyard(t: number, night: boolean): SetOut {
       {[-1, 0, 1].map((k) => (<path key={k} d={jet(k).replace(/ /g, " ")} transform={`scale(${k === 0 ? 1 : k} 1)`} fill="none" stroke="#CFE8F5" strokeWidth={6} strokeLinecap="round" opacity={0.85} strokeDasharray="10 8" strokeDashoffset={-t * 70} />))}
     </g>
   );
-  const items: Item[] = [{ y: 760, node: fountain }, { y: 700, node: <Amphora x={230} y={780} s={1.2} c={PAL.terracotta} /> }];
+  const items: Item[] = [{ y: 760, node: fountain }, { y: 700, node: <Amphora x={230} y={780} s={1.2} c={PAL.terracotta} /> },
+    { y: 650, node: <Couch x={900} y={650} w={420} stone s={0.9} /> },
+    { y: 650, node: <Bust x={520} y={660} s={0.8} /> },
+    { y: 700, node: <Plant x={1420} y={690} s={1.0} /> },
+    { y: 860, node: <Plant x={110} y={900} s={1.2} /> }];
   const light = (<g style={{ mixBlendMode: "screen" }} opacity={0.5}><path d="M 1280 420 L 900 1010 L 1500 1010 Z" fill="url(#shaft)" opacity={0.25} /></g>);
   return { bg, items, light, horizon: H };
 }

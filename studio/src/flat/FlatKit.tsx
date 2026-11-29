@@ -289,3 +289,93 @@ export const BabyImg: React.FC<{ x: number; y: number; s: number; t: number; roc
   const br = 1 + 0.012 * Math.sin(t * 2.4);
   return <g transform={`translate(${x} ${y}) rotate(${rot + sway}) scale(${s * br} ${s / br}) translate(-140 -230)`} dangerouslySetInnerHTML={{ __html: inner }} />;
 };
+
+/* ---------- extra dressing props ---------- */
+export const Plant: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <ellipse cx={0} cy={3} rx={52} ry={9} fill="#000" opacity={0.28} />
+    {[[-40, -150, -24], [0, -190, 0], [40, -150, 24], [-20, -110, -12], [22, -112, 12]].map(([lx, ly, r], i) => (
+      <path key={i} d={`M 0 -70 C ${lx * 0.5} ${ly * 0.7} ${lx} ${ly + 30} ${lx} ${ly} C ${lx + 26} ${ly + 30} 14 -100 0 -70 Z`} transform={`rotate(${r} 0 -70)`} fill={i % 2 ? "#587A44" : "#6C8C4C"} {...O} strokeWidth={3.5} />
+    ))}
+    <path d="M -40 -72 L -30 0 L 30 0 L 40 -72 Z" fill={PAL.terracotta} {...O} />
+    <path d="M -44 -76 L 44 -76 L 44 -62 L -44 -62 Z" fill={PAL.clay} {...O} strokeWidth={4} />
+    <path d="M -26 -54 L -20 -10" stroke="#FFD9A0" strokeOpacity={0.4} strokeWidth={6} strokeLinecap="round" />
+  </g>
+);
+
+export const Bust: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <ellipse cx={0} cy={3} rx={64} ry={10} fill="#000" opacity={0.28} />
+    <path d="M -46 0 L -40 -150 L 40 -150 L 46 0 Z" fill={PAL.stone} {...O} />
+    <path d="M -52 -150 L 52 -150 L 52 -166 L -52 -166 Z" fill={PAL.stone} {...O} strokeWidth={4} />
+    <path d="M -46 -166 C -46 -200 -30 -214 0 -214 C 30 -214 46 -200 46 -166 Z" fill="#B7A396" {...O} strokeWidth={4} />
+    <circle cx={0} cy={-252} r={34} fill="#C4B2A5" {...O} />
+    <path d="M -22 -262 Q -12 -268 -4 -262 M 6 -262 Q 14 -268 22 -262 M -8 -236 Q 0 -230 8 -236" fill="none" stroke={INK} strokeWidth={3.5} strokeLinecap="round" />
+    <path d="M -30 -262 C -34 -276 -14 -290 6 -286 C 24 -284 34 -272 32 -258" fill="none" stroke={INK} strokeWidth={4} strokeLinecap="round" />
+    <path d="M -34 -20 L -30 -140" stroke="#FFF1D8" strokeOpacity={0.35} strokeWidth={7} strokeLinecap="round" />
+  </g>
+);
+
+export const Basket: React.FC<{ x: number; y: number; s?: number; bread?: boolean }> = ({ x, y, s = 1, bread = true }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <ellipse cx={0} cy={3} rx={64} ry={10} fill="#000" opacity={0.28} />
+    {bread && (<><ellipse cx={-18} cy={-52} rx={26} ry={16} fill="#C98A4E" {...O} strokeWidth={3.5} /><ellipse cx={20} cy={-54} rx={24} ry={15} fill="#D9A25E" {...O} strokeWidth={3.5} /></>)}
+    <path d="M -58 -56 L -46 0 L 46 0 L 58 -56 Z" fill="#A9743F" {...O} />
+    <ellipse cx={0} cy={-56} rx={58} ry={10} fill="#8A5A30" {...O} strokeWidth={4} />
+    <path d="M -50 -34 L 50 -34 M -46 -16 L 46 -16 M -20 -50 L -14 -2 M 12 -50 L 14 -2" stroke={INK} strokeOpacity={0.45} strokeWidth={3} />
+  </g>
+);
+
+export const Couch: React.FC<{ x: number; y: number; w?: number; s?: number; c?: string; stone?: boolean }> = ({ x, y, w = 360, s = 1, c = PAL.teal, stone }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <ellipse cx={0} cy={4} rx={w * 0.58} ry={14} fill="#000" opacity={0.3} />
+    <path d={`M ${-w / 2 + 16} -56 L ${-w / 2 + 8} 0 L ${-w / 2 + 34} 0 L ${-w / 2 + 40} -52 Z M ${w / 2 - 16} -56 L ${w / 2 - 8} 0 L ${w / 2 - 34} 0 L ${w / 2 - 40} -52 Z`} fill={stone ? PAL.stoneDark : PAL.woodDark} {...O} strokeWidth={4} />
+    <path d={`M ${-w / 2} -52 L ${w / 2} -52 L ${w / 2 + 6} -100 L ${-w / 2 - 6} -100 Z`} fill={stone ? PAL.stone : PAL.wood} {...O} />
+    {!stone && <path d={`M ${-w / 2 + 6} -96 C ${-w / 2 + 30} -140 ${w / 2 - 30} -140 ${w / 2 - 6} -96 Z`} fill={c} {...O} />}
+    {!stone && <ellipse cx={-w / 2 + 14} cy={-118} rx={26} ry={30} fill={PAL.red} {...O} strokeWidth={4} />}
+    <path d={`M ${-w / 2 + 40} -92 L ${w / 2 - 40} -92`} stroke="#FFE2B0" strokeOpacity={0.35} strokeWidth={6} strokeLinecap="round" />
+  </g>
+);
+
+export const Brazier: React.FC<{ x: number; y: number; s?: number; t: number }> = ({ x, y, s = 1, t }) => {
+  const f = 1 + 0.1 * Math.sin(t * 15) + 0.06 * Math.sin(t * 26);
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse cx={0} cy={3} rx={60} ry={10} fill="#000" opacity={0.3} />
+      <circle cx={0} cy={-130} r={140 * f} fill="url(#torchGlow)" opacity={0.8} />
+      <path d="M -40 -96 L -54 0 M 40 -96 L 54 0 M 0 -96 L 0 -4" stroke={INK} strokeWidth={9} strokeLinecap="round" />
+      <path d="M -52 -100 C -50 -66 50 -66 52 -100 Z" fill={PAL.stoneDark} {...O} />
+      <ellipse cx={0} cy={-100} rx={52} ry={11} fill="#3A1E26" {...O} strokeWidth={4} />
+      <path d={`M 0 -168 C -26 -142 -22 -112 0 -102 C 22 -112 26 -142 0 -168 Z`} transform={`translate(0 ${(1 - f) * 100}) scale(1 ${f})`} fill="#FF9A3A" {...O} strokeWidth={4} />
+      <path d="M 0 -144 C -10 -128 -8 -114 0 -108 C 8 -114 10 -128 0 -144 Z" fill="#FFE29A" />
+    </g>
+  );
+};
+
+export const Fresco: React.FC<{ x: number; y: number; w: number; h: number }> = ({ x, y, w, h }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x={-w / 2 - 12} y={-12} width={w + 24} height={h + 24} fill={PAL.woodDark} {...O} />
+    <rect x={-w / 2} y={0} width={w} height={h} fill="#C9A06A" {...O} strokeWidth={3} />
+    <path d={`M ${-w / 2} ${h * 0.62} C ${-w * 0.2} ${h * 0.4} ${w * 0.1} ${h * 0.75} ${w / 2} ${h * 0.5} L ${w / 2} ${h} L ${-w / 2} ${h} Z`} fill="#8E6B54" />
+    <circle cx={w * 0.22} cy={h * 0.28} r={h * 0.13} fill="#E9C27E" />
+    <path d={`M ${-w * 0.3} ${h * 0.62} L ${-w * 0.3} ${h * 0.34} L ${-w * 0.18} ${h * 0.34} L ${-w * 0.18} ${h * 0.62}`} fill="#B2563C" stroke={INK} strokeWidth={3} />
+  </g>
+);
+
+export const Sacks: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <ellipse cx={0} cy={3} rx={100} ry={12} fill="#000" opacity={0.28} />
+    <path d="M -90 0 C -104 -50 -80 -90 -50 -96 C -34 -108 -20 -100 -14 -92 C 6 -86 16 -50 4 0 Z" fill="#C7A877" {...O} />
+    <path d="M -2 0 C -12 -40 10 -80 44 -86 C 60 -98 76 -90 78 -80 C 100 -70 100 -30 84 0 Z" fill="#B99764" {...O} />
+    <path d="M -64 -86 Q -40 -80 -22 -88 M 48 -80 Q 64 -74 76 -78" stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />
+  </g>
+);
+
+export const Logs: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <ellipse cx={0} cy={3} rx={90} ry={11} fill="#000" opacity={0.28} />
+    {[[-52, -24], [-8, -24], [36, -24], [-30, -64], [14, -64], [-8, -102]].map(([lx, ly], i) => (
+      <g key={i}><circle cx={lx} cy={ly} r={22} fill={PAL.wood} {...O} strokeWidth={4} /><circle cx={lx} cy={ly} r={12} fill="none" stroke={INK} strokeOpacity={0.4} strokeWidth={2.5} /></g>
+    ))}
+  </g>
+);

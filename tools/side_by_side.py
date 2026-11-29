@@ -64,7 +64,7 @@ def main():
             d.rectangle([0, y, 150, y + 20], fill=(0, 0, 0)); d.text((4, y + 4), f"YOURS t={ts[i]:.1f}s", fill=(255, 255, 255))
             d.rectangle([W + 10, y, W + 160, y + 20], fill=(150, 0, 0)); d.text((W + 14, y + 4), "MIKO REF", fill=(255, 255, 255))
         p = os.path.join(a.out, f"sbs_{s // per + 1}.jpg"); sheet.save(p, quality=88); sheets.append(p)
-    em = np.mean([edge_density(i) for i in mine]); er = np.mean([edge_density(i) for i in rim])
+    em = np.mean([edge_density(i) for i in mine]); er = np.mean([edge_density(Image.open(r).convert('RGB').resize((640, 360))) for r in refs])  # Miko baseline = ALL reference frames
     vm, vmin = variety(mine); vr, _ = variety(rim)
     rep = [f"# Side-by-side report for {a.video}", f"- sheets (OPEN ALL OF THEM): {', '.join(sheets)}",
            f"- edge density: yours {em:.2f}% vs Miko {er:.2f}%  -> {'PASS' if er * 0.85 <= em <= er * 1.9 else ('FAIL (too little line detail)' if em < er else 'FAIL (too busy: reduce line clutter)')}",
