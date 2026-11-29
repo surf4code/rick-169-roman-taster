@@ -74,8 +74,7 @@ const SHOTS: Shot[] = [
   { id: "S01", from: 0, to: 179, set: "quarters", blur: 0.8, cam0: { pos: [0.2, 1.7, 8.6], look: [0.2, 1.45, 0] }, cam1: { pos: [0.15, 1.62, 7.7], look: [0.15, 1.42, 0] },
     draw: (t, _u, cam) => (
       <>
-        <Pool x={250} y={430} rx={260} ry={200} color="#ffb870" o={0.45} />
-        <Pool x={430} y={300} rx={160} ry={180} color="#7f8fd8" o={0.25} />
+        <Pool x={250} y={430} rx={220} ry={160} color="#ffb870" o={0.14} />
         <Anchored cam={cam} at={[-1.2, 0, 1.6]} h={1.5} canon={{ cx: 470, foot: 588, r: 42 }}>
         <g filter="url(#pvRimWarm)" transform={`rotate(${Math.sin(t * 1.6) * 1.2} 470 590)`}>
           <RomanFigure cx={470} cy={372} r={42} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair={MOTHER.hair} hairColor={MOTHER.hairColor} turn={-0.25}
@@ -84,6 +83,7 @@ const SHOTS: Shot[] = [
         </g>
         <GlowWord x={560} y={455} text="YOU" size={38} t={t} at={1.0} />
         </Anchored>
+        <g filter="url(#pvFg)"><path d="M 1150 720 C 1120 600 1150 520 1200 500 C 1260 480 1300 560 1290 720 Z" fill="#1a0e14" /></g>
         <GlowWord x={220} y={128} text="ROME · 31 AD" size={36} t={t} at={0.3} />
       </>
     ) },
@@ -94,7 +94,7 @@ const SHOTS: Shot[] = [
         <Pool x={200} y={500} rx={300} ry={260} color="#ffb870" o={0.35} />
         <g filter="url(#pvRimWarm)">
           <RomanBust cx={660} cy={440} r={150} turn={-0.18} outfit="stola" color={MOTHER.color} accent={MOTHER.accent} hair="bun" hairColor={MOTHER.hairColor}
-            head={{ ...MOM_HEAD(t, "lash"), brows: "sad", mouth: "flat", look: 0.06 }} />
+            head={{ ...MOM_HEAD(t, "lash"), brows: "sad", mouth: "flat", look: 0.04 + 0.08 * ss(t / 0.8) }} />
         </g>
         <GlowWord x={640} y={150} text="NOT YOUR MOTHER" size={58} t={t} at={0.08} />
       </>
@@ -105,7 +105,7 @@ const SHOTS: Shot[] = [
       <>
         <Pool x={640} y={300} rx={180} ry={220} color="#e8c090" o={0.3} />
         <g filter="url(#pvRimCool)">
-          <RomanBust cx={620} cy={410} r={145} turn={0.15} outfit="tunic" color={["#8A6A4A", "#7A5A3E"]} hair="short" hairColor="#3A2A24"
+          <RomanBust cx={620} cy={410} r={145} turn={0.15 - 0.3 * ss((t - 0.7) / 0.4)} outfit="tunic" color={["#8A6A4A", "#7A5A3E"]} hair="short" hairColor="#3A2A24"
             head={{ eyes: blink(t, 2, "half"), brows: "sad", mouth: "flat", curl: false, light: { fill: ["#C9CCEB", "#A9AEDA"], streak: { x: 0.7, color: "#F0C8A0", width: 0.16, opacity: 0.6 } } }} />
         </g>
         <GlowWord x={640} y={150} text="NOT YOUR FATHER" size={58} t={t} at={0.08} />
@@ -121,7 +121,7 @@ const SHOTS: Shot[] = [
         <g filter="url(#pvRimWarm)">
           <RomanFigure cx={640} cy={318} r={50} outfit="toga" color={["#F2ECEA", "#DCD2D6"]} accent="#6A2A8A" hair="laurel" hairColor="#5A3A2A"
             head={{ eyes: blink(t, 3, "half"), brows: "flat", mouth: "smile", curl: false, look: -0.05, light: { fill: ["#FFF4EA", "#EAD8D6"], angle: 0 } }}
-            armR={[[690, 398], [742, 428], [756, 472]]} armL={[[590, 398], [566, 448], [580, 488]]} />
+            armR={(() => { const k = ss((t - 1.0) / 0.35); return [[690, 398], [742 + 20 * k, 428 - 50 * k], [756 + 50 * k, 472 - 120 * k]] as [number, number][]; })()} armL={[[590, 398], [566, 448], [580, 488]]} />
         </g>
         </Anchored>
         <GlowWord x={640} y={150} text="THE EMPEROR" size={66} t={t} at={0.35} />
@@ -165,6 +165,7 @@ const SHOTS: Shot[] = [
             head={{ ...MOM_HEAD(t, "lash"), look: 0.12 }}
             holding={<><Baby x={590} y={575} r={56} /><path d="M 470 690 C 500 640 560 640 600 660" fill="none" stroke={I} strokeWidth={44} strokeLinecap="round" /><path d="M 470 690 C 500 640 560 640 600 660" fill="none" stroke="#6E8FB8" strokeWidth={34} strokeLinecap="round" /></>} />
         </g>
+        <g filter="url(#pvFg)"><rect x={-40} y={40} width={150} height={700} fill="#3a1820" /></g>
         <GlowWord x={960} y={300} text="VERNA" size={96} t={t} at={1.75} small="A SLAVE BORN IN THE HOUSE" />
       </>
     ) },
@@ -172,7 +173,7 @@ const SHOTS: Shot[] = [
   { id: "S08", from: 616, to: 692, set: "quarters", blur: 0.8, cam0: { pos: [0.4, 1.7, 7.0], look: [0.4, 1.45, 0] }, cam1: { pos: [0.45, 1.75, 8.2], look: [0.45, 1.5, 0] },
     draw: (t, _u, cam) => (
       <>
-        <Pool x={250} y={430} rx={260} ry={200} color="#ffb870" o={0.45} />
+        <Pool x={250} y={430} rx={220} ry={160} color="#ffb870" o={0.14} />
         <Anchored cam={cam} at={[-1.35, 0, 1.5]} h={1.5} canon={{ cx: 540, foot: 568, r: 38 }}>
         <g filter="url(#pvRimWarm)">
           <RomanFigure cx={540} cy={372} r={38} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair="bun" hairColor={MOTHER.hairColor} turn={-0.35}
@@ -186,7 +187,7 @@ const SHOTS: Shot[] = [
   { id: "S09", from: 692, to: 783, set: "quarters", blur: 2.5, cam0: { pos: [-2.6, 1.5, 5.4], look: [-2.6, 1.1, 0] }, cam1: { pos: [-2.5, 1.5, 4.9], look: [-2.5, 1.1, 0] },
     draw: (t, _u, cam) => (
       <>
-        <Pool x={560} y={420} rx={260} ry={200} color="#ffb870" o={0.5} />
+        <Pool x={560} y={420} rx={240} ry={180} color="#ffb870" o={0.22} />
         <Anchored cam={cam} at={[-3.0, 0, 0.55]} h={1.55} canon={{ cx: 470, foot: 558, r: 52 }}>
         <g filter="url(#pvRimWarm)">
           <RomanFigure cx={470} cy={290} r={52} outfit="tunic" color={["#9A8A6A", "#887858"]} hair="tufts" hairColor="#4A3A30" turn={0.35}
@@ -203,6 +204,7 @@ const SHOTS: Shot[] = [
         </g>
         <GlowWord x={906} y={228} text="PROPERTY" size={48} t={t} at={0.9} />
         </Anchored>
+        <g filter="url(#pvFg)"><path d="M 1130 720 C 1090 620 1110 540 1170 520 C 1230 500 1290 560 1290 720 Z" fill="#24121a" /></g>
       </>
     ) },
   // S10 "the same as the furniture": insert, glowing labels on a stool, a jar and the baby
@@ -258,6 +260,7 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
           <RimDefs id="pvRimCool" dx={4} dy={-1} color="#BFD2FF" strength={0.85} halo={5} edge={1.8} />
           <filter id="pvGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           <filter id="pvPool" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40" /></filter>
+          <filter id="pvFg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" /></filter>
           <filter id="pvSoft"><feGaussianBlur stdDeviation="0.5" /></filter>
           <radialGradient id="pvVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.58" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#06030c" stopOpacity="0.5" /></radialGradient>
         </defs>

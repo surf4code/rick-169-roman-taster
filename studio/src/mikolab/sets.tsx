@@ -31,6 +31,30 @@ const Glow: React.FC<{ p: [number, number, number]; s: [number, number]; c: stri
   <mesh position={p} rotation={rot}><planeGeometry args={s} /><meshBasicMaterial color={c} toneMapped={false} /></mesh>
 );
 
+/** Painted light glued to a surface (canvas texture, additive): wall pools, moonlight patches.
+ *  kind "cone" = lamp throw on a wall (bright bottom, soft arch top); "patch" = soft rectangle (window light on the floor). */
+const LightDecal: React.FC<{ p: [number, number, number]; size: [number, number]; color: [number, number, number]; strength: number; kind: "cone" | "patch"; rot?: [number, number, number] }> = ({ p, size, color, strength, kind, rot }) => {
+  const tex = React.useMemo(() => {
+    const cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
+    const g = cv.getContext("2d")!;
+    const [r, gg, b] = color;
+    if (kind === "cone") {
+      const grd = g.createRadialGradient(128, 240, 10, 128, 240, 250);
+      grd.addColorStop(0, `rgba(${r},${gg},${b},${strength})`); grd.addColorStop(0.55, `rgba(${r},${gg},${b},${strength * 0.45})`); grd.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+      g.fillStyle = grd; g.beginPath(); g.moveTo(10, 256); g.bezierCurveTo(20, 80, 236, 80, 246, 256); g.closePath(); g.filter = "blur(6px)"; g.fill();
+    } else {
+      g.filter = "blur(14px)"; g.fillStyle = `rgba(${r},${gg},${b},${strength})`; g.fillRect(40, 40, 176, 176);
+    }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }, [color.join(), strength, kind]);
+  return (
+    <mesh position={p} rotation={rot}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial map={tex} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+};
+
 /** Amphora: lathe profile, terracotta */
 const Amphora: React.FC<{ p: [number, number, number]; s?: number; c?: string }> = ({ p, s = 1, c = "#9a5a3e" }) => {
   const g = React.useMemo(() => {
@@ -85,6 +109,25 @@ export const QuartersSet: React.FC<{ cam: SetCam; window?: string }> = ({ cam, w
       <B p={[-1.0, 0.62, 0]} s={[0.5, 0.16, 0.6]} c="#e0d2c0" />
       {[-1.2, 1.2].map((x) => <B key={x} p={[x, 0.12, 0]} s={[0.1, 0.24, 0.9]} c="#5e3426" />)}
     </group>
+    {/* painted light: lamp throw on the wall above the table, moonlight on the floor under the window */}
+    <LightDecal p={[-3.4, 1.9, 0.02]} size={[3.2, 2.6]} color={[255, 196, 130]} strength={0.55} kind="cone" />
+    <LightDecal p={[-2.0, 0.01, 1.8]} size={[2.2, 2.6]} color={[120, 140, 230]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0.25]} />
+    {/* rug, wall niche with a small lamp, hanging herbs, basket, stool */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.012, 2.3]}><planeGeometry args={[3.2, 1.6]} /><meshLambertMaterial color="#8a4a40" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.014, 2.3]}><planeGeometry args={[2.8, 1.25]} /><meshLambertMaterial color="#b8784a" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.016, 2.3]}><planeGeometry args={[2.5, 0.95]} /><meshLambertMaterial color="#8a4a40" /></mesh>
+    <group position={[0.2, 2.6, 0.02]}>
+      <B p={[0, 0, 0]} s={[0.7, 0.9, 0.04]} c="#4e3436" e={false} />
+      <mesh position={[0, 0.45, 0.01]}><circleGeometry args={[0.35, 24, 0, Math.PI]} /><meshLambertMaterial color="#4e3436" /></mesh>
+      <mesh position={[0, -0.3, 0.06]} scale={[1.4, 0.55, 1]}><sphereGeometry args={[0.09, 14, 10]} /><meshLambertMaterial color="#b07a4a" /></mesh>
+      <mesh position={[0.1, -0.22, 0.08]}><sphereGeometry args={[0.035, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>
+    </group>
+    <LightDecal p={[0.2, 2.45, 0.03]} size={[1.2, 1.2]} color={[255, 196, 130]} strength={0.4} kind="cone" />
+    {[1.55, 1.75, 1.95].map((x, i) => <mesh key={i} position={[x, 3.0 - i * 0.04, 0.12]}><coneGeometry args={[0.08, 0.42, 8]} /><meshLambertMaterial color={i % 2 ? "#6a7a3a" : "#7a8a44"} /></mesh>)}
+    <B p={[1.75, 3.25, 0.12]} s={[0.7, 0.04, 0.04]} c="#5e3426" />
+    <Cyl p={[-1.6, 0.22, 2.1]} r={0.3} r2={0.36} h={0.44} c="#a8844a" />
+    <Cyl p={[2.6, 0.26, 2.0]} r={0.22} h={0.06} c="#6a4030" />
+    {[[-0.15, -0.15], [0.15, -0.15], [0, 0.15]].map(([dx, dz], i) => <B key={i} p={[2.6 + dx, 0.12, 2.0 + dz]} s={[0.04, 0.24, 0.04]} c="#5e3426" e={false} />)}
     <Amphora p={[3.6, 0, 0.7]} s={1.1} />
     <Amphora p={[4.1, 0, 0.45]} s={0.8} c="#8a4a34" />
     {/* curtained doorway (right) */}

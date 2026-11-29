@@ -18,6 +18,7 @@ import { T05 } from "./mikolab/T05";
 import { T11 } from "./mikolab/T11";
 import { T08 } from "./mikolab/T08";
 import { T10 } from "./mikolab/T10";
+import { T01 } from "./mikolab/T01";
 import { Preview30Miko } from "./mikolab/Preview30Miko";
 import { SetTest } from "./compositions/SetTest";
 import { CharacterConsistencySheet } from "./compositions/CharacterConsistencySheet";
@@ -99,6 +100,7 @@ export const RemotionRoot: React.FC = () => (
     {/* MikoLab: frame recreations at the reference size */}
     <Composition id="Preview30Miko" component={Preview30Miko as any} durationInFrames={900} fps={30} width={1920} height={1080} />
     <Composition id="Preview30Miko-60fps" component={Preview30Miko as any} durationInFrames={1800} fps={60} width={1920} height={1080} />
+    <Composition id="MikoLab-T01" component={T01 as any} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="MikoLab-T10" component={T10 as any} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="MikoLab-T08" component={T08 as any} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="MikoLab-T11" component={T11 as any} durationInFrames={1} fps={30} width={1280} height={720} />
