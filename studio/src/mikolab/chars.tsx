@@ -13,7 +13,7 @@ const I = MK.ink;
 let _uid = 0;
 
 export type Brows = "flat" | "sad" | "raised" | "angry" | "none";
-export type Eyes = "half" | "open" | "closed" | "happy" | "lash";
+export type Eyes = "half" | "open" | "closed" | "happy" | "lash" | "none";
 export type Mouth = "flat" | "o" | "smile" | "frown" | "grin" | "none";
 export type HeadLight = {
   fill: [string, string];        // head colour on the lit side -> shadow side (scene-tinted)
@@ -62,6 +62,7 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
   };
   const eye = (side: -1 | 1) => {
     const x = fx + side * ex;
+    if (eyes === "none") return null;
     if (eyes === "closed") return <path key={side} d={`M ${x - erx} ${ey} Q ${x} ${ey + 0.06 * r} ${x + erx} ${ey}`} fill="none" stroke={ink} strokeWidth={lw * 0.75} strokeLinecap="round" />;
     if (eyes === "happy") return <path key={side} d={`M ${x - erx} ${ey + 0.03 * r} Q ${x} ${ey - 0.08 * r} ${x + erx} ${ey + 0.03 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.8} strokeLinecap="round" />;
     return (
