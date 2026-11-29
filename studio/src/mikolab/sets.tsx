@@ -161,6 +161,27 @@ export const CorridorSet: React.FC<{ cam: SetCam }> = ({ cam }) => (
         ))}
       </group>
     ))}
+    {/* frescoes on the side walls between columns, hanging lamps, a bench and potted plants (set density) */}
+    {[-1, 1].map((sd) => Array.from({ length: 8 }, (_, i) => (
+      <group key={`fr${sd}${i}`} position={[sd * 3.33, 2.2, 1.2 - i * 3.6]} rotation={[0, -sd * Math.PI / 2, 0]}>
+        <B p={[0, 0, 0]} s={[1.6, 1.4, 0.02]} c={i % 2 ? "#5a4870" : "#4e5a7a"} e="#1a1430" />
+        <B p={[0, 0, 0.012]} s={[1.3, 1.1, 0.01]} c={i % 2 ? "#7a6a8a" : "#6a7a8e"} e={false} />
+      </group>
+    )))}
+    {Array.from({ length: 6 }, (_, i) => (
+      <group key={"hl" + i} position={[0, 3.6, 1 - i * 5]}>
+        <B p={[0, 0.5, 0]} s={[0.02, 1.0, 0.02]} c="#1a1430" e={false} />
+        <mesh><sphereGeometry args={[0.12, 12, 10]} /><meshBasicMaterial color="#ffc070" toneMapped={false} /></mesh>
+      </group>
+    ))}
+    <B p={[-2.9, 0.4, -2]} s={[0.5, 0.12, 2.0]} c="#4a3a5a" />
+    {[-2.8, -1.2].map((z) => <B key={"bl" + z} p={[-2.9, 0.18, z]} s={[0.4, 0.36, 0.1]} c="#3a2e4a" e={false} />)}
+    {[[2.9, -5], [-2.9, -9], [2.9, -13]].map(([x, z], k) => (
+      <group key={"pp" + k} position={[x, 0, z]}>
+        <Cyl p={[0, 0.25, 0]} r={0.2} r2={0.26} h={0.5} c="#6a4a5a" />
+        <mesh position={[0, 0.8, 0]} scale={[0.4, 0.6, 0.4]}><sphereGeometry args={[1, 12, 10]} /><meshLambertMaterial color="#3e5a4a" /></mesh>
+      </group>
+    ))}
     <B p={[0, 2.2, -30]} s={[8, 4.6, 0.2]} c="#2a2448" e={false} />
     <Glow p={[0, 1.6, -29.8]} s={[2.0, 3.2]} c="#d8b890" />
     <mesh position={[0, 3.2, -29.79]}><circleGeometry args={[1.0, 32, 0, Math.PI]} /><meshBasicMaterial color="#d8b890" toneMapped={false} /></mesh>
@@ -176,6 +197,26 @@ export const HallSet: React.FC<{ cam: SetCam }> = ({ cam }) => (
     <B p={[0, 2.6, -0.05]} s={[16, 5.4, 0.1]} c="#5a2c30" e={false} />
     <B p={[0, 4.9, 0.05]} s={[16, 0.25, 0.1]} c="#b88a3a" e={false} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[20, 12]} /><meshLambertMaterial color="#4a2428" /></mesh>
+    {/* pilasters, a frieze band, floor tiles, steps, busts on plinths, potted palms (more dressing, Miko-style density) */}
+    {[-6.2, -1.5, 1.5, 6.2].map((x) => <B key={"pl" + x} p={[x, 2.4, 0.08]} s={[0.5, 4.8, 0.12]} c="#6a3438" />)}
+    <B p={[0, 4.55, 0.1]} s={[16, 0.3, 0.12]} c="#7a3a3c" e={false} />
+    {Array.from({ length: 12 }, (_, k) => <B key={"fr" + k} p={[-6.6 + k * 1.2, 4.55, 0.17]} s={[0.5, 0.12, 0.02]} c="#c89a3a" e={false} />)}
+    {Array.from({ length: 9 }, (_, k) => <B key={"ft" + k} p={[-8 + k * 2, 0.006, 4]} s={[0.03, 0.01, 8]} c="#3a1a1e" e={false} />)}
+    {Array.from({ length: 5 }, (_, k) => <B key={"fz" + k} p={[0, 0.006, 2 + k * 1.4]} s={[16, 0.01, 0.03]} c="#3a1a1e" e={false} />)}
+    <B p={[0, 0.08, 2.55]} s={[4.8, 0.16, 0.3]} c="#7a4a40" />
+    {[-3.8, 3.8].map((x) => (
+      <group key={"bu" + x} position={[x, 0, 0.8]}>
+        <B p={[0, 0.55, 0]} s={[0.5, 1.1, 0.5]} c="#9a8a86" />
+        <mesh position={[0, 1.35, 0]}><sphereGeometry args={[0.2, 16, 12]} /><meshLambertMaterial color="#d8ccc6" /></mesh>
+        <B p={[0, 1.18, 0]} s={[0.32, 0.18, 0.2]} c="#d0c4be" />
+      </group>
+    ))}
+    {[-5.4, 5.4].map((x) => (
+      <group key={"pa" + x} position={[x, 0, 2.2]}>
+        <Cyl p={[0, 0.3, 0]} r={0.25} r2={0.32} h={0.6} c="#9a5a3e" />
+        {[0, 1, 2, 3, 4].map((k) => <mesh key={k} position={[Math.cos(k * 1.26) * 0.3, 1.0, Math.sin(k * 1.26) * 0.3]} rotation={[Math.sin(k * 1.26) * 0.6, 0, -Math.cos(k * 1.26) * 0.6]}><coneGeometry args={[0.1, 0.9, 6]} /><meshLambertMaterial color="#4a6a3a" /></mesh>)}
+      </group>
+    ))}
     {/* banners */}
     {[-2.8, 2.8].map((x) => (
       <group key={x} position={[x, 3.2, 0.05]}>
