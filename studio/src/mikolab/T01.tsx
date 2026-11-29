@@ -52,25 +52,23 @@ export const Lamp: React.FC<{ p: V3 }> = ({ p }) => (
 
 const Courtyard: React.FC = () => (
   <>
-    <Rig cam={{ pos: [0, 0.45, 7.2], look: [0, 7.5, -9], fov: 76 }} />
+    <Rig cam={{ pos: [0, 0.45, 7.0], look: [0, 6.4, -5], fov: 72 }} />
     <ambientLight intensity={Math.PI} />
     <color attach="background" args={["#191246"]} />
     <mesh position={[-3.0, 30, -30]}><circleGeometry args={[1.8, 32]} /><meshBasicMaterial color="#4a3e71" toneMapped={false} /></mesh>
-    {/* back block (warm mauve) */}
-    <Facade pos={[0, 0, -9]} rotY={0} w={7.4} h={15} color="#745d77" cols={4} rows={7} seed={1} winW={1.0} winH={0.8} />
-    {/* set-back mid blocks (lighter, beige-mauve), seen edge-on */}
-    <Facade pos={[-3.7, 0, -4.5]} rotY={Math.PI / 2} w={9} h={16} color="#88768a" cols={4} rows={7} seed={2} winW={0.7} winH={1.0} />
-    <Facade pos={[3.7, 0, -4.5]} rotY={-Math.PI / 2} w={9} h={16} color="#7a6478" cols={4} rows={7} seed={3} winW={0.7} winH={1.0} />
-    {/* near blocks (lavender, big windows) closer to the camera, stepped out */}
-    <Facade pos={[-5.2, 0, 4.5]} rotY={Math.PI / 2} w={9} h={22} color="#55476f" cols={3} rows={7} seed={4} winW={1.4} winH={1.6} y0={1.2} />
-    <Facade pos={[5.2, 0, 4.5]} rotY={-Math.PI / 2} w={9} h={22} color="#594f7c" cols={3} rows={7} seed={5} winW={1.4} winH={1.6} y0={1.2} />
-    <mesh position={[-4.45, 11, 0]}><planeGeometry args={[1.5, 22]} /><meshLambertMaterial color="#9a8aa6" /></mesh>
-    <mesh position={[4.45, 11, 0]}><planeGeometry args={[1.5, 22]} /><meshLambertMaterial color="#8a7a9a" /></mesh>
+    {/* back block (warm mauve), close and wide */}
+    <Facade pos={[0, 0, -5.5]} rotY={0} w={7.2} h={11} color="#745d77" cols={4} rows={6} seed={1} winW={1.05} winH={0.85} />
+    {/* set-back mid blocks (lighter, beige-mauve), short and edge-on */}
+    <Facade pos={[-3.6, 0, -2.75]} rotY={Math.PI / 2} w={5.5} h={12} color="#88768a" cols={2} rows={6} seed={2} winW={0.6} winH={0.95} />
+    <Facade pos={[3.6, 0, -2.75]} rotY={-Math.PI / 2} w={5.5} h={12} color="#7a6478" cols={2} rows={6} seed={3} winW={0.6} winH={0.95} />
+    {/* near blocks (lavender, big windows) */}
+    <Facade pos={[-4.9, 0, 3.4]} rotY={Math.PI / 2} w={6.8} h={20} color="#55476f" cols={3} rows={7} seed={4} winW={1.25} winH={1.45} y0={1.1} />
+    <Facade pos={[4.9, 0, 3.4]} rotY={-Math.PI / 2} w={6.8} h={20} color="#594f7c" cols={3} rows={7} seed={5} winW={1.25} winH={1.45} y0={1.1} />
     {/* ground, lamps, trees, bushes */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -2]}><planeGeometry args={[30, 30]} /><meshLambertMaterial color="#61477f" /></mesh>
-    {[[-1.4, 0, -6], [1.4, 0, -6], [-2.6, 0, 3.0], [2.4, 0, 2.2]].map((p, i) => <Lamp key={i} p={p as V3} />)}
-    <Tree p={[-3.2, 0, 4.6]} s={0.9} c={["#57281c", "#7a3a2a", "#62394c", "#b8803a"]} />
-    <Tree p={[2.6, 0, -4.2]} s={0.55} c={["#4f4a49", "#6a7a3a", "#8a4a3a"]} />
+    {[[-1.2, 0, -3.8], [1.3, 0, -3.8], [-2.3, 0, 2.2], [2.6, 0, 1.6]].map((p, i) => <Lamp key={i} p={p as V3} />)}
+    <Tree p={[-3.3, 0, 3.6]} s={0.75} c={["#57281c", "#7a3a2a", "#62394c", "#b8803a"]} />
+    <Tree p={[2.4, 0, -2.6]} s={0.5} c={["#4f4a49", "#6a7a3a", "#8a4a3a"]} />
   </>
 );
 

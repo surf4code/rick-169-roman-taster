@@ -90,7 +90,7 @@ const MOM_HEAD = (t: number, base: Eyes = "lash") => ({ eyes: blink(t, 1, base),
 const SHOTS: Shot[] = [
   // S01 hook: wide quarters at night, mother cradling the baby, slow push; "YOU" pops over the baby
   // S00 Miko-style opening: establishing exterior from the ground, wide lens, slow tilt up; the place + year
-  { id: "S00", from: 0, to: 93, set: "rome", blur: 0.8, cam0: { pos: [0, 0.45, 7.6], look: [0, 6.6, -9], fov: 76 }, cam1: { pos: [0, 0.45, 7.0], look: [0, 7.6, -9], fov: 76 },
+  { id: "S00", from: 0, to: 93, set: "rome", blur: 0.8, cam0: { pos: [0, 0.45, 7.4], look: [0, 5.8, -5], fov: 72 }, cam1: { pos: [0, 0.45, 6.9], look: [0, 6.6, -5], fov: 72 },
     draw: (t) => (
       <>
         <GlowWord x={640} y={330} text="ROME" size={110} t={t} at={0.2} small="31 AD" />
@@ -278,8 +278,10 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
   const u = Math.min(1, t / dur);
   const p = shot.push ?? { s: 0, x: 640, y: 360 };
   const k = 1 + p.s * ss(u);
+  const whip = shot.id === "S04" ? Math.max(0, 1 - t / 0.25) : 0;
   return (
-    <AbsoluteFill style={{ background: "#000" }}>
+    <AbsoluteFill style={{ background: "#000", transform: whip ? `translateX(${-whip * whip * 140}px)` : undefined, filter: whip ? `url(#whipBlur)` : undefined }}>
+      {whip > 0 && <svg width={0} height={0} style={{ position: "absolute" }}><filter id="whipBlur"><feGaussianBlur stdDeviation={`${whip * 38} 0`} /></filter></svg>}
       <SetView shot={shot} u={u} W={W} H={H} />
       <svg width={W} height={H} viewBox="0 0 1280 720" style={{ position: "absolute", inset: 0 }}>
         <defs>
