@@ -10,6 +10,9 @@ import first30Miko from "./data/first30_miko.json";
 import { Match10 } from "./flat/Match10";
 import { Flat30 } from "./flat/Flat30";
 import { Preview30 } from "./flat/Preview30";
+import { Toon3DTest } from "./toon3d/Toon3DTest";
+import { T03 } from "./mikolab/T03";
+import { T06 } from "./mikolab/T06";
 import { SetTest } from "./compositions/SetTest";
 import { CharacterConsistencySheet } from "./compositions/CharacterConsistencySheet";
 
@@ -87,6 +90,10 @@ export const RemotionRoot: React.FC = () => (
       height={1080}
       defaultProps={{ plan: first30Miko }}
     />
+    {/* MikoLab: frame recreations at the reference size */}
+    <Composition id="MikoLab-T06" component={T06 as any} durationInFrames={1} fps={30} width={1280} height={720} />
+    <Composition id="MikoLab-T03" component={T03 as any} durationInFrames={1} fps={30} width={1280} height={720} />
+    <Composition id="Toon3DTest" component={Toon3DTest as any} durationInFrames={150} fps={30} width={1920} height={1080} />
     <Composition id="Preview30" component={Preview30 as any} durationInFrames={900} fps={30} width={1920} height={1080} />
     <Composition id="Preview30-60fps" component={Preview30 as any} durationInFrames={1800} fps={60} width={1920} height={1080} />
     <Composition id="Flat30" component={Flat30 as any} durationInFrames={900} fps={30} width={1920} height={1080} />
