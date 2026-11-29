@@ -296,7 +296,7 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
     const pole = side === 1 ? gPose.poleR : gPose.poleL;
     const S: [number, number] = [side * 40, -43 - gPose.shrug];
     const tip: [number, number] = [S[0] + side * tgt[0] * 1.55, S[1] + tgt[1] * 1.55];
-    const sol = solve2D(S, tip, 76, 68, [side * pole[0], pole[1]]);
+    const sol = solve2D(S, tip, 48, 44, [side * pole[0], pole[1]]); // fixed arm: upper 48 + fore 44; elbow solved from the hand target
     return { S, E: sol.E, W: sol.W };
   };
   const armFillC = outfit === "cuirass" ? "#D6A64E" : shirt;
@@ -305,7 +305,8 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
       <line x1={a[0]} y1={a[1]} x2={m[0]} y2={m[1]} stroke={INK} strokeWidth={w} strokeLinecap="round" />
       <line x1={m[0]} y1={m[1]} x2={b[0]} y2={b[1]} stroke={INK} strokeWidth={w - 2.5} strokeLinecap="round" />
       <line x1={a[0]} y1={a[1]} x2={m[0]} y2={m[1]} stroke={fillU} strokeWidth={w - 4.4} strokeLinecap="round" />
-      <line x1={m[0]} y1={m[1]} x2={b[0]} y2={b[1]} stroke={fillF} strokeWidth={w - 6.9} strokeLinecap="round" />
+      <line x1={m[0]} y1={m[1]} x2={b[0]} y2={b[1]} stroke={fillF} strokeWidth={w - 4.4} strokeLinecap="round" />
+      <circle cx={m[0]} cy={m[1]} r={(w - 4.4) / 2} fill={fillU} />
       {handR > 0 && <circle cx={b[0]} cy={b[1]} r={handR} fill={skin} stroke={INK} strokeWidth="2.2" />}
     </g>
   );
@@ -403,7 +404,7 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
         </>)}
         {show("armB") && layer === "all" && M && (() => {
           const a = mikoArm(-1);
-          return renderLimb2D(a.S, a.E, a.W, 24, armFillC, armFillC, 12.5);
+          return renderLimb2D(a.S, a.E, a.W, 21, armFillC, armFillC, 10.5);
         })()}
         {show("torso") && (<>
         {M && (
@@ -525,7 +526,7 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
         </>)}
         {show("armF") && layer === "all" && M && (() => {
           const a = mikoArm(1);
-          return renderLimb2D(a.S, a.E, a.W, 24, armFillC, armFillC, 12.5);
+          return renderLimb2D(a.S, a.E, a.W, 21, armFillC, armFillC, 10.5);
         })()}
         {show("head") && (<>
         {/* head */}
