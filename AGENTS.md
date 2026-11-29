@@ -10,7 +10,7 @@ READ FIRST: `docs/MIKO_BIBLE.md` (measured numbers + checklist) and `docs/miko-r
 3. SET BUILDER (cheap/free model OK): builds low-detail outlined sets in `studio/src/components/sets` and props in `components/props`.
 4. CHARACTER ANIMATOR (Claude): `CharacterSvg.tsx`, `CutoutCharacter.tsx`: face, rim light, gestures.
 5. RENDERER (script only): push `render-request.json`; GitHub Actions renders 60 fps and 30 fps.
-6. QA (a DIFFERENT agent from whoever made the shot): renders stills, runs `tools/pairdiff.py`, compares side by side with Miko frames, and writes PASS/FAIL against section 5 of the Bible. A FAIL means regenerate.
+6. QA (must LOOK at side-by-side sheets every render: `tools/side_by_side.py` + `docs/QA_VISUAL_CHECKLIST.md`; a DIFFERENT agent from whoever made the shot): renders stills, runs `tools/pairdiff.py`, compares side by side with Miko frames, and writes PASS/FAIL against section 5 of the Bible. A FAIL means regenerate.
 
 ## Hard rules
 - Do not touch another role's files without a note in `HANDOFF.md`.
