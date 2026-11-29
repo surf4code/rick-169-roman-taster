@@ -1,24 +1,50 @@
 # Antigravity prompt: Miko-style match loop (code only)
 
-You are the lead agent. Build the first 30 seconds of MY video in the Miko look, entirely by CODE (Remotion + SVG, three.js only for camera/depth effects). Do NOT use any video or image generation model, and never paste, trace or re-use frames of the Miko video in the output. The Miko video is a MEASUREMENT REFERENCE only.
+You are the lead agent. Rebuild the first 30 seconds of MY video so that it matches the Miko reference in EVERY respect, A to Z, entirely by CODE (Remotion + SVG/CSS; three.js only for depth, camera and lighting effects, and for a few 3D objects where a flat shape cannot work). Do NOT use any video or image generation model, and never paste, trace, crop or re-use frames of the Miko video. The Miko video is a MEASUREMENT REFERENCE only. My script, characters and story stay mine; the *look, camera, light, motion, timing and finish* must match Miko EVERY INCH.
 
-Inputs
-- Reference video (I will give you the path): the first 30 s of the Miko video. Also `docs/miko-ref/frames/*.jpg`, `docs/MIKO_BIBLE.md`, `docs/QA_VISUAL_CHECKLIST.md`, `AGENTS.md`.
-- My story/characters: `studio/src/data/first30_miko.json`, composition `Flat30` in `studio/src/flat/`. Keep my script text and my characters.
+## Inputs
+- Reference video (path given by me, first 30 s). Also `docs/miko-ref/frames/*.jpg`, `docs/MIKO_BIBLE.md`, `docs/QA_VISUAL_CHECKLIST.md`, `AGENTS.md`.
+- My project: `studio/src/data/first30_miko.json`, composition `Flat30` (`studio/src/flat/`, `studio/src/components/CharacterSvg.tsx`).
+- KEEP what I already approved: current eyes, curved brows, curved tapered arms, background style/blur. Change them only if MATCHER proves a measurable gap.
 
-Agents (hand off through files, one owner each)
-Director, Casting, Set Designer, Animator, Dialogue (as in AGENTS.md) AND a new agent: MATCHER.
+## Agents (hand off through files, one owner each)
+Director, Casting, Set Designer, Animator, Dialogue (see AGENTS.md) + MATCHER.
 
-MATCHER rules
-1. Cut both videos into 0.5 s windows (60 windows for 30 s). For each window, measure and compare MINE vs MIKO: shot size (character height / frame), camera move (direction, speed, ease), mean luminance and colour histogram, light direction + rim-light strength, background blur level, edge density, eye/brow shape and size relative to head, head-to-body ratio, hand size, shot length and cut rhythm, bokeh/glow presence.
-2. Score each window 0-100 per metric. Write `qa_out/match_report.md` with a table and side-by-side sheets (`tools/side_by_side.py`), and LOOK at every sheet.
-3. A window passes only if every metric is >= 99. Do NOT report success until ALL 60 windows pass. If any fail, list the exact windows + metrics, send them to the owning agent, rebuild, re-render, and run the whole comparison again. Repeat (max 15 rounds; if a metric is stuck, say which and why).
+## What must match (checklist A to Z, every item gets a score)
+A. Aspect, resolution, fps, letterbox bars, safe margins.
+B. Shot list: number of shots, exact cut times, shot length, cut rhythm, transitions (hard cut / fade / dip), shot size per shot (wide / medium / close / insert / over-shoulder), shot angle, which subject is in frame.
+C. Camera: push-in, pull-out, pan, tilt, drift, handheld sway; direction, speed, easing curve, start/end framing.
+D. Composition: subject position (rule of thirds), headroom, eye-line, foreground/mid/background layering, depth overlap, negative space.
+E. Backgrounds: room type, architecture, perspective, floor/wall split, horizon line, colour palette, texture/noise, number and kind of props, prop placement, set dressing density, blur amount per layer, parallax per layer.
+F. Lighting: key light direction, colour temperature, intensity, rim light on characters, window/lamp/torch glow, light shafts, shadows (direction, softness, length), ambient colour, contrast curve, black level, highlights, bloom, vignette, colour grade per shot (day/night).
+G. Depth of field: focus plane, blur radius on near/far layers, bokeh circles (size, count, colour, drift), focus pulls.
+H. Characters: head-to-body ratio, height in frame, body shapes and variety (adult, child, elder, guard), proportions, silhouette, outline weight and colour, fill colours and shading steps, skin tones, hair shapes (curved, tapered, layered), clothes (cut, folds, hems, sleeves, scarves, belts, patterns), accessories, shoes.
+I. Faces: eye shape/size/spacing, lids, catchlight, brows (curved, tapered, expressive), nose, mouth shapes per phoneme, cheeks/blush, expression range, blink timing and rate, head tilt.
+J. Hands and arms: simple short hands, fixed length, curved tapered arms, elbow bends, gesture poses, holding props.
+K. Body animation: idle breathing, weight shift, walk cycle, gesture timing, anticipation/overshoot, head turns, secondary motion (hair, cloth), easing.
+L. Lip sync and dialogue timing against the audio.
+M. Props: shapes, outlines, colours, scale vs characters, handling by characters, still-life inserts, hero props.
+N. Text and graphics: location/date tags, name plates, stamps ("PROPERTY"), fonts, weight, size, position, box style, animation in/out, timing.
+O. Particles/atmosphere: dust, motes, haze, smoke, fire flicker, light flicker.
+P. Colour: palette per shot, saturation, contrast, histogram, mood tint, day vs night.
+Q. Edge density and detail level (mine must not be busier or emptier than Miko).
+R. Motion energy: how much of the frame moves per frame (background motion, character motion).
+S. Audio sync: cut points vs narration beats, music/ambience level if present.
+T. Finishing: film grain, vignette, fades, sharpness, compression look.
+U. Consistency across shots: same character looks identical in every shot.
+V. Watermark: small "ansh" in the bottom-right corner (35-42% opacity, white) on MY video only, via a `Watermark` component.
+W. Curves not straight lines: eyebrows, hair, clothes, hems, sleeves, scarves, folds, tapered ends via bezier paths; some 3D objects (three.js) where depth is needed.
+X. Render settings and smoothness (60 fps, no jitter, no flicker).
+Y. Anything visible in Miko that is not listed here: add it to the list yourself and score it.
+Z. Overall impression: put both videos next to each other; a viewer must not be able to tell the style apart.
+
+## MATCHER rules
+1. Cut both videos into 0.5 s windows (60 windows for 30 s). For every window, measure and compare MINE vs MIKO on EVERY item above that is measurable (and eyeball the rest on side-by-side sheets).
+2. Score each window 0-100 per item. Write `qa_out/match_report.md` with the table, plus side-by-side sheets (`tools/side_by_side.py`). LOOK at every sheet, frame by frame.
+3. EVERY INCH MUST MATCH: a window passes only if every item >= 99. Report success only when ALL 60 windows pass. Otherwise list the exact windows + items, send them to the owning agent, rebuild, re-render, and run the whole comparison again. Repeat (max 15 rounds; if something is stuck, say which and why).
 4. MATCHER must be a different model from the builder and never edits code.
-5. Measuring the style is the target: same lighting, eyes, backgrounds, camera, rhythm. My own characters, story and props must stay mine (not copies of Miko's scenes).
+5. Style, camera, light, timing and finish are matched exactly. My characters, story and props stay mine (no copy of Miko's actual scenes or characters).
 
-Also
-- Curves, not straight lines: eyebrows, hair, cloth hems, sleeves, scarves are drawn with curved bezier paths with tapered ends, like Miko's.
-- Eyes: large oval, thick upper lid line, one clear catchlight, brows curved and tapered.
-- Add a small watermark text "ansh" in the bottom-right corner (35% opacity) via a `Watermark` component on MY video.
-- Model budget: cheap Gemini for simple/JSON/TSX work, stronger model for Animator/Director/QA. Ask before any task that would use >20% of the 5h limit.
+## Process rules
+- Model budget: cheap Gemini for simple/JSON/TSX work, stronger model for Animator/Director/MATCHER. Ask before any task that would use >20% of the 5h limit.
 - Do not render on GitHub until MATCHER passes. Commit to a branch and tell me the branch name.

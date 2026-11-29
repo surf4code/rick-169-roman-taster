@@ -33,7 +33,7 @@ export function quarters(t: number, night: boolean): SetOut {
   const wallTop = night ? "#35243A" : "#5A3B4A", wallBot = night ? "#2A1C2F" : "#4A3040";
   const bg = (
     <>
-      <Layer p={0.35} zk={0.4} blur={2.4}>
+      <Layer p={0.35} zk={0.4} blur={3.6}>
         <Wall y1={-300} y2={H} top={wallTop} bottom={wallBot} id="qWall" />
         <WallMarks y1={-300} y2={H - 140} />
         <rect x={-700} y={118} width={3320} height={10} fill={PAL.trim} stroke={INK} strokeWidth={4} />
@@ -71,6 +71,10 @@ export function quarters(t: number, night: boolean): SetOut {
   ];
   const light = (
     <>
+      <g style={{ mixBlendMode: "screen" }} opacity={night ? 0.2 : 0.55}>
+        <ellipse cx={500} cy={330} rx={240} ry={270} fill="url(#softGlow)" opacity={0.7} />
+        <ellipse cx={1320} cy={330} rx={240} ry={270} fill="url(#softGlow)" opacity={0.7} />
+      </g>
       {/* window light shafts onto floor + glow pools */}
       <g style={{ mixBlendMode: "screen" }} opacity={night ? 0.5 : 0.85}>
         <path d="M 440 470 L 570 470 L 900 1010 L 560 1010 Z" fill="url(#shaft)" opacity={0.55} />
@@ -98,7 +102,7 @@ export function corridor(t: number, night: boolean): SetOut {
   });
   const bg = (
     <>
-      <Layer p={0.22} zk={0.35} blur={2.4}>
+      <Layer p={0.22} zk={0.35} blur={3.6}>
         <Wall y1={-300} y2={H + 20} top={night ? "#2D2038" : "#5C4258"} bottom={night ? "#3A2538" : "#7A5260"} id="cFar" />
         {/* far arch with warm light */}
         <path d="M 820 560 L 820 380 A 140 140 0 0 1 1100 380 L 1100 560 Z" fill={PAL.stone} {...O} />
@@ -143,7 +147,7 @@ export function banquet(t: number, night: boolean): SetOut {
   const H = 600;
   const bg = (
     <>
-      <Layer p={0.3} zk={0.4} blur={2.4}>
+      <Layer p={0.3} zk={0.4} blur={3.6}>
         <Wall y1={-300} y2={H} top="#3B2641" bottom="#5C3A4C" id="bWall" />
         <WallMarks y1={-300} y2={H - 120} />
         <GreekKey y={150} />
@@ -189,6 +193,7 @@ export function banquet(t: number, night: boolean): SetOut {
   ];
   const light = (
     <g style={{ mixBlendMode: "screen" }} opacity={0.7}>
+      <ellipse cx={260} cy={420} rx={260} ry={300} fill="url(#softGlow)" opacity={0.6} /><ellipse cx={960} cy={420} rx={260} ry={300} fill="url(#softGlow)" opacity={0.6} /><ellipse cx={1660} cy={420} rx={260} ry={300} fill="url(#softGlow)" opacity={0.6} />
       <path d="M 90 300 L 430 300 L 760 1010 L 300 1010 Z" fill="url(#shaft)" opacity={0.35} />
       <path d="M 1500 300 L 1830 300 L 1660 1010 L 1210 1010 Z" fill="url(#shaft)" opacity={0.28} />
     </g>
@@ -283,7 +288,7 @@ export function courtyard(t: number, night: boolean): SetOut {
   }
   const bg = (
     <>
-      <Layer p={0.12} zk={0.2} blur={3}>
+      <Layer p={0.12} zk={0.2} blur={4.5}>
         <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8E6FA8" /><stop offset="0.55" stopColor="#E7A178" /><stop offset="1" stopColor="#F3C48A" /></linearGradient></defs>
         <rect x={-700} y={-300} width={3320} height={H + 300} fill="url(#sky)" />
         <circle cx={1280} cy={420} r={150} fill="#FFD9A0" opacity={0.55} />

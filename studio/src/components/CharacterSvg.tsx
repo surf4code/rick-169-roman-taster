@@ -300,13 +300,27 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
     return { S, E: sol.E, W: sol.W };
   };
   const armFillC = outfit === "cuirass" ? "#D6A64E" : shirt;
+  /** Curved, tapered limb ribbon (like Miko's sleeves): a quadratic bezier through the elbow, wider at the shoulder, slimmer at the wrist. */
+  const ribbon = (a: [number, number], m: [number, number], b: [number, number], w0: number, w1: number) => {
+    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const c = [m[0] + (m[0] - mid[0]) * 0.55, m[1] + (m[1] - mid[1]) * 0.55];
+    const L: string[] = [], R: string[] = [];
+    const N = 14;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, u = 1 - t;
+      const px = u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], py = u * u * a[1] + 2 * u * t * c[1] + t * t * b[1];
+      let tx = 2 * u * (c[0] - a[0]) + 2 * t * (b[0] - c[0]), ty = 2 * u * (c[1] - a[1]) + 2 * t * (b[1] - c[1]);
+      const n = Math.hypot(tx, ty) || 1; tx /= n; ty /= n;
+      const w = (w0 + (w1 - w0) * t) * (1 + 0.12 * Math.sin(Math.PI * t)) / 2;
+      L.push(`${(px - ty * w).toFixed(2)} ${(py + tx * w).toFixed(2)}`);
+      R.push(`${(px + ty * w).toFixed(2)} ${(py - tx * w).toFixed(2)}`);
+    }
+    return `M ${L.join(" L ")} L ${R.reverse().join(" L ")} Z`;
+  };
   const renderLimb2D = (a: [number, number], m: [number, number], b: [number, number], w: number, fillU: string, fillF: string, handR = 0) => (
     <g>
-      <line x1={a[0]} y1={a[1]} x2={m[0]} y2={m[1]} stroke={INK} strokeWidth={w} strokeLinecap="round" />
-      <line x1={m[0]} y1={m[1]} x2={b[0]} y2={b[1]} stroke={INK} strokeWidth={w - 2.5} strokeLinecap="round" />
-      <line x1={a[0]} y1={a[1]} x2={m[0]} y2={m[1]} stroke={fillU} strokeWidth={w - 4.4} strokeLinecap="round" />
-      <line x1={m[0]} y1={m[1]} x2={b[0]} y2={b[1]} stroke={fillF} strokeWidth={w - 4.4} strokeLinecap="round" />
-      <circle cx={m[0]} cy={m[1]} r={(w - 4.4) / 2} fill={fillU} />
+      <path d={ribbon(a, m, b, w - 1.5, w - 6.5)} fill={fillU} stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
+      <path d={ribbon(a, m, b, 5, 3)} fill="none" />
       {handR > 0 && <circle cx={b[0]} cy={b[1]} r={handR} fill={skin} stroke={INK} strokeWidth="2.2" />}
     </g>
   );
@@ -624,7 +638,19 @@ export const CharacterSvg: React.FC<CharacterSvgProps> = ({
             const effBrowLiftR = M ? Math.min(2.5, browLiftR) : browLiftR;
             const byL = M ? Math.max(-27, -24.5 + T.browY * 0.35 - effBrowLiftL) : -23 + T.browY - browLiftL;
             const byR = M ? Math.max(-27, -24.5 + T.browY * 0.35 - effBrowLiftR) : -23 + T.browY - browLiftR;
-            return (<>
+            const brow = (cx: number, y: number, side: number, deg: number) => {
+              const half = T.browLen / 2, th = T.browW * 1.25, arch = 3.4;
+              const x1 = cx - half, x2 = cx + half;
+              // outer end sags slightly, inner end rises: a real brow arc, filled & tapered at both ends
+              const yi = y - 0.4 * side * 0, yo = y + 1.6;
+              const xi = side < 0 ? x2 : x1, xo = side < 0 ? x1 : x2;
+              const d = `M ${xo} ${yo} Q ${cx} ${y - arch * 2 - 0.5} ${xi} ${yi} Q ${cx} ${y - arch * 2 + th} ${xo} ${yo} Z`;
+              return <path d={d} fill={INK} stroke={INK} strokeWidth="1.2" strokeLinejoin="round" transform={`rotate(${deg}, ${cx}, ${y})`} />;
+            };
+            return M ? (<>
+              {brow(-T.gap, byL, -1, pose.browLeftDeg + T.browTilt)}
+              {brow(T.gap, byR, 1, pose.browRightDeg + T.browTilt)}
+            </>) : (<>
               <line x1={-T.gap - T.browLen / 2} y1={byL} x2={-T.gap + T.browLen / 2} y2={byL} stroke={INK} strokeWidth={T.browW} strokeLinecap="round" transform={`rotate(${pose.browLeftDeg + T.browTilt}, ${-T.gap}, ${byL})`} />
               <line x1={T.gap - T.browLen / 2} y1={byR} x2={T.gap + T.browLen / 2} y2={byR} stroke={INK} strokeWidth={T.browW} strokeLinecap="round" transform={`rotate(${pose.browRightDeg + T.browTilt}, ${T.gap}, ${byR})`} />
             </>);

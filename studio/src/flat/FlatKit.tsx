@@ -232,6 +232,7 @@ export const Floor: React.FC<{ horizon: number; vp: number; c1: string; c2: stri
 export const Defs: React.FC = () => (
   <svg width={0} height={0} style={{ position: "absolute" }}>
     <defs>
+      <radialGradient id="softGlow"><stop offset="0" stopColor="#FFC27A" stopOpacity="0.9" /><stop offset="0.55" stopColor="#FFB36A" stopOpacity="0.25" /><stop offset="1" stopColor="#FFB36A" stopOpacity="0" /></radialGradient>
       <radialGradient id="torchGlow"><stop offset="0" stopColor="#FFB45A" stopOpacity="0.85" /><stop offset="0.45" stopColor="#FF8A3A" stopOpacity="0.25" /><stop offset="1" stopColor="#FF8A3A" stopOpacity="0" /></radialGradient>
       <linearGradient id="shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFD9A0" stopOpacity="0.55" /><stop offset="1" stopColor="#FFD9A0" stopOpacity="0" /></linearGradient>
       <clipPath id="floorClip"><rect x={-700} y={0} width={3320} height={1500} /></clipPath>

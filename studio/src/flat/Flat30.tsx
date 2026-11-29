@@ -117,13 +117,15 @@ export const Flat30: React.FC<{ plan?: any }> = () => {
 
   const idx = shots.indexOf(shot), D = 0.2;
   const fadeA = Math.max(idx > 0 ? 1 - clamp01(local / D) : 0, idx < shots.length - 1 ? clamp01((local - (dur - D)) / D) : 0);
-  const tint = night ? "rgba(70,40,110,0.28)" : "rgba(80,50,120,0.14)";
+  const tint = night ? "rgba(60,36,118,0.34)" : "rgba(66,44,124,0.22)";
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#120B18", overflow: "hidden" }}>
       <Defs />
+      <div style={{ position: "absolute", inset: 0, filter: "brightness(0.9) contrast(1.1) saturate(1.05)" }}>
       <Cam.Provider value={cam}>
         {setOut.bg}
+        <Layer p={0.2} blur={9}>{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (<circle key={i} cx={120 + i * 240 + Math.sin(t * 0.3 + i) * 26} cy={300 + ((i * 97) % 300)} r={44 + (i % 3) * 24} fill={i % 2 ? "#FFB36A" : "#9C7CD8"} opacity={(fr.dof ?? 1) > 1.5 ? 0.36 : 0.2} />))}</Layer>
         <Layer p={1}>{all.map((it, i) => <g key={i}>{it.node}</g>)}</Layer>
         <Layer p={0.9}>{setOut.light}</Layer>
         {fr.fg && <Layer p={1.5} zk={1.25} blur={14}>{fr.fg(t)}</Layer>}
@@ -132,13 +134,15 @@ export const Flat30: React.FC<{ plan?: any }> = () => {
       <div style={{ position: "absolute", inset: 0, background: tint, mixBlendMode: "multiply" }} />
       <div style={{ position: "absolute", inset: 0, background: night ? "radial-gradient(ellipse at 50% 70%, rgba(255,150,70,0.16), rgba(0,0,0,0) 60%)" : "radial-gradient(ellipse at 30% 25%, rgba(255,200,130,0.20), rgba(0,0,0,0) 55%)", mixBlendMode: "screen" }} />
       <Dust t={t} />
-      <Vignette strength={night ? 0.78 : 0.62} />
+      <Vignette strength={night ? 0.86 : 0.72} />
+      </div>
       {tags}
       {fr.stamp && (() => { const a = clamp01((local - fr.stamp.at) / 0.18); const pop = a < 1 ? 1.5 - 0.5 * a : 1; return a > 0 ? (<div style={{ position: "absolute", left: 960, top: 330, transform: `translate(-50%,-50%) rotate(-7deg) scale(${pop})`, opacity: a, padding: "10px 34px", border: "9px solid #D8353A", borderRadius: 14, boxShadow: "0 0 0 4px rgba(216,53,58,0.5) inset", color: "#D8353A", fontFamily: "Impact, Arial Black, sans-serif", fontWeight: 900, fontSize: 112, letterSpacing: 6, mixBlendMode: "normal" }}>{fr.stamp.text}</div>) : null; })()}
       {(shot.plates || []).map((pl: any, i: number) => (
         <MikoPlate key={i} text={pl.text} sub={pl.sub} frame={frame} appearFrame={Math.round((shot.start + pl.at) * fps)} fps={fps} fadeOutAt={Math.round((shot.end - 0.35) * fps)} />
       ))}
       {fadeA > 0 && <AbsoluteFill style={{ backgroundColor: "#07040A", opacity: fadeA * fadeA * (3 - 2 * fadeA) }} />}
+      <div style={{ position: "absolute", right: 44, bottom: 92, color: "rgba(255,255,255,0.42)", fontFamily: "Poppins, Inter, Arial, sans-serif", fontWeight: 700, fontSize: 34, letterSpacing: 3, textShadow: "0 2px 8px rgba(0,0,0,0.45)" }}>ansh</div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 70, background: "#000" }} />
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 70, background: "#000" }} />
     </AbsoluteFill>
