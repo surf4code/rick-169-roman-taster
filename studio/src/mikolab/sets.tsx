@@ -2,6 +2,7 @@ import React from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import { Edges } from "@react-three/drei";
+import { Facade, Tree } from "./T01";
 
 /**
  * Roman 3D sets built the way the Miko recreations taught me:
@@ -206,5 +207,37 @@ export const HallSet: React.FC<{ cam: SetCam }> = ({ cam }) => (
         <mesh position={[0, 1.25, 0]}><sphereGeometry args={[0.12, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshBasicMaterial color="#ffb050" toneMapped={false} /></mesh>
       </group>
     ))}
+  </>
+);
+
+
+/** Opening establishing shot: a Roman courtyard at night from the ground, wide lens (lesson from T01).
+ *  Ochre/terracotta plaster blocks, framed windows (some lit), torches on poles, a cypress and round trees. */
+export const RomeNightSet: React.FC<{ cam: SetCam }> = ({ cam }) => (
+  <>
+    <Rig cam={cam} />
+    <ambientLight intensity={Math.PI} />
+    <color attach="background" args={["#191246"]} />
+    <mesh position={[-3.0, 30, -30]}><circleGeometry args={[2.0, 32]} /><meshBasicMaterial color="#5a4e86" toneMapped={false} /></mesh>
+    <mesh position={[-3.0, 30, -29.9]}><circleGeometry args={[1.2, 32]} /><meshBasicMaterial color="#d8d0f0" toneMapped={false} /></mesh>
+    <Facade pos={[0, 0, -9]} rotY={0} w={7.4} h={13} color="#86606a" cols={4} rows={6} seed={11} winW={0.9} winH={1.0} />
+    <Facade pos={[-3.7, 0, -4.5]} rotY={Math.PI / 2} w={9} h={14} color="#9a7470" cols={4} rows={6} seed={12} winW={0.7} winH={1.0} />
+    <Facade pos={[3.7, 0, -4.5]} rotY={-Math.PI / 2} w={9} h={14} color="#8a6670" cols={4} rows={6} seed={13} winW={0.7} winH={1.0} />
+    <Facade pos={[-5.2, 0, 4.5]} rotY={Math.PI / 2} w={9} h={20} color="#5c4874" cols={3} rows={6} seed={14} winW={1.3} winH={1.5} y0={1.2} />
+    <Facade pos={[5.2, 0, 4.5]} rotY={-Math.PI / 2} w={9} h={20} color="#604c7a" cols={3} rows={6} seed={15} winW={1.3} winH={1.5} y0={1.2} />
+    {/* terracotta roof edges */}
+    <mesh position={[0, 13.15, -8.8]}><boxGeometry args={[7.8, 0.35, 0.6]} /><meshLambertMaterial color="#9a4a34" /></mesh>
+    <mesh position={[-4.45, 11, 0]}><planeGeometry args={[1.5, 22]} /><meshLambertMaterial color="#a08aa0" /></mesh>
+    <mesh position={[4.45, 11, 0]}><planeGeometry args={[1.5, 22]} /><meshLambertMaterial color="#8e7a98" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -2]}><planeGeometry args={[30, 30]} /><meshLambertMaterial color="#5e4670" /></mesh>
+    {/* torches */}
+    {([[-1.4, -6], [1.4, -6], [-2.6, 2.6], [2.4, 2.0]] as [number, number][]).map(([x, z], i) => (
+      <group key={i} position={[x, 0, z]}>
+        <mesh position={[0, 0.8, 0]}><cylinderGeometry args={[0.04, 0.05, 1.6, 10]} /><meshLambertMaterial color="#3a2a22" /></mesh>
+        <mesh position={[0, 1.7, 0]}><sphereGeometry args={[0.12, 12, 10]} /><meshBasicMaterial color="#ffb860" toneMapped={false} /></mesh>
+      </group>
+    ))}
+    <Tree p={[-3.4, 0, 2.6]} s={0.55} c={["#57281c", "#7a3a2a", "#62394c", "#b8803a"]} />
+    <mesh position={[2.9, 1.6, -3.2]} scale={[0.45, 1.6, 0.45]}><sphereGeometry args={[1, 16, 12]} /><meshLambertMaterial color="#3e4a34" /></mesh>
   </>
 );

@@ -17,7 +17,7 @@ const WIN_DARK = "#463868", WIN_LIT = "#D6A562", FRAME = "#A898BE";
 const lit = (a: number, b: number, c: number) => ((a * 73 + b * 31 + c * 17) % 7) < 2;
 
 /** a building face: plane + grid of framed windows, built in local space then placed with position/rotation */
-const Facade: React.FC<{ pos: V3; rotY: number; w: number; h: number; color: string; cols: number; rows: number; seed: number; winW: number; winH: number; y0?: number }> = ({ pos, rotY, w, h, color, cols, rows, seed, winW, winH, y0 = 0.9 }) => (
+export const Facade: React.FC<{ pos: V3; rotY: number; w: number; h: number; color: string; cols: number; rows: number; seed: number; winW: number; winH: number; y0?: number }> = ({ pos, rotY, w, h, color, cols, rows, seed, winW, winH, y0 = 0.9 }) => (
   <group position={pos} rotation={[0, rotY, 0]}>
     <mesh position={[0, h / 2, 0]}><planeGeometry args={[w, h]} /><meshLambertMaterial color={color} side={THREE.DoubleSide} /></mesh>
     <mesh position={[0, h + 0.08, 0.05]}><boxGeometry args={[w, 0.16, 0.2]} /><meshLambertMaterial color="#C8B8C8" /></mesh>
@@ -35,7 +35,7 @@ const Facade: React.FC<{ pos: V3; rotY: number; w: number; h: number; color: str
   </group>
 );
 
-const Tree: React.FC<{ p: V3; s: number; c: string[] }> = ({ p, s, c }) => (
+export const Tree: React.FC<{ p: V3; s: number; c: string[] }> = ({ p, s, c }) => (
   <group position={p} scale={s}>
     {[[0, 1.2, 0, 1.0], [-0.7, 0.8, 0.3, 0.75], [0.75, 0.9, 0.2, 0.8], [0.2, 1.8, -0.2, 0.7]].map(([x, y, z, r], i) => (
       <mesh key={i} position={[x, y, z]}><sphereGeometry args={[r, 20, 14]} /><meshLambertMaterial color={c[i % c.length]} /></mesh>
@@ -43,7 +43,7 @@ const Tree: React.FC<{ p: V3; s: number; c: string[] }> = ({ p, s, c }) => (
   </group>
 );
 
-const Lamp: React.FC<{ p: V3 }> = ({ p }) => (
+export const Lamp: React.FC<{ p: V3 }> = ({ p }) => (
   <group position={p}>
     <mesh position={[0, 0.7, 0]}><cylinderGeometry args={[0.04, 0.05, 1.4, 10]} /><meshLambertMaterial color="#2e2844" /></mesh>
     <mesh position={[0, 1.5, 0]}><boxGeometry args={[0.22, 0.28, 0.22]} /><meshLambertMaterial color="#3a3456" /><Edges color="#1a1430" /></mesh>

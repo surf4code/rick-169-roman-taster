@@ -4,7 +4,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { MK, Grain, RimDefs } from "./kit";
 import { Eyes } from "./chars";
 import { RomanFigure, RomanBust, Baby } from "./roman";
-import { QuartersSet, CorridorSet, HallSet, SetCam } from "./sets";
+import { QuartersSet, CorridorSet, HallSet, RomeNightSet, SetCam } from "./sets";
 
 /**
  * 30 s preview of "Why It Sucks to Be a Royal Food Taster" in the Miko look, built only from what the
@@ -39,7 +39,25 @@ const Anchored: React.FC<{ cam: SetCam; at: V3; h: number; canon: { cx: number; 
   return <g transform={`translate(${p.x} ${p.y}) scale(${k}) translate(${-canon.cx} ${-canon.foot})`}>{children}</g>;
 };
 
-type SetKind = "quarters" | "corridor" | "hall";
+/** Miko's signature light shaft: from the window down to the floor, cool moonlight with drifting dust motes. */
+const MoonShaft: React.FC<{ cam: SetCam; t: number; o?: number }> = ({ cam, t, o = 0.38 }) => {
+  const pts = ([[-2.95, 3.05, 0.05], [-1.65, 3.05, 0.05], [-0.2, 0, 2.9], [-1.9, 0, 2.5]] as V3[]).map((P) => project(cam, P));
+  const d = pts.map((p, i) => `${i ? "L" : "M"} ${p.x} ${p.y}`).join(" ") + " Z";
+  const motes = Array.from({ length: 14 }, (_, i) => {
+    const a = (i * 0.618) % 1, b = (i * 0.414 + 0.2) % 1;
+    const top = { x: lerp(pts[0].x, pts[1].x, a), y: lerp(pts[0].y, pts[1].y, a) }, bot = { x: lerp(pts[3].x, pts[2].x, a), y: lerp(pts[3].y, pts[2].y, a) };
+    const k = (b + t * 0.03 * (1 + (i % 3))) % 1;
+    return { x: lerp(top.x, bot.x, k) + Math.sin(t * 0.7 + i) * 6, y: lerp(top.y, bot.y, k), r: 1.6 + (i % 3) * 0.7 };
+  });
+  return (
+    <g style={{ mixBlendMode: "screen" }}>
+      <path d={d} fill="url(#pvShaftG)" opacity={o} filter="url(#pvShaftB)" />
+      {motes.map((m, i) => <circle key={i} cx={m.x} cy={m.y} r={m.r} fill="#E8ECFF" opacity={0.7} />)}
+    </g>
+  );
+};
+
+type SetKind = "quarters" | "corridor" | "hall" | "rome";
 type Shot = {
   id: string; from: number; to: number; set: SetKind; cam0: SetCam; cam1: SetCam; blur?: number; window?: string;
   /** 2D overlay for this shot: (local t, shot u 0..1) -> SVG in 1280x720 */
@@ -71,24 +89,31 @@ const MOM_HEAD = (t: number, base: Eyes = "lash") => ({ eyes: blink(t, 1, base),
 
 const SHOTS: Shot[] = [
   // S01 hook: wide quarters at night, mother cradling the baby, slow push; "YOU" pops over the baby
-  { id: "S01", from: 0, to: 179, set: "quarters", blur: 0.8, cam0: { pos: [0.2, 1.7, 8.6], look: [0.2, 1.45, 0] }, cam1: { pos: [0.15, 1.62, 7.7], look: [0.15, 1.42, 0] },
+  // S00 Miko-style opening: establishing exterior from the ground, wide lens, slow tilt up; the place + year
+  { id: "S00", from: 0, to: 93, set: "rome", blur: 0.8, cam0: { pos: [0, 0.45, 7.6], look: [0, 6.6, -9], fov: 76 }, cam1: { pos: [0, 0.45, 7.0], look: [0, 7.6, -9], fov: 76 },
+    draw: (t) => (
+      <>
+        <GlowWord x={640} y={330} text="ROME" size={110} t={t} at={0.2} small="31 AD" />
+      </>
+    ) },
+  { id: "S01", from: 93, to: 179, set: "quarters", blur: 0.8, cam0: { pos: [-0.35, 1.62, 6.7], look: [-0.35, 1.38, 0] }, cam1: { pos: [-0.42, 1.56, 5.9], look: [-0.42, 1.34, 0] },
     draw: (t, _u, cam) => (
       <>
         <Pool x={250} y={430} rx={220} ry={160} color="#ffb870" o={0.14} />
+        <MoonShaft cam={cam} t={t} />
         <Anchored cam={cam} at={[-1.2, 0, 1.6]} h={1.5} canon={{ cx: 470, foot: 588, r: 42 }}>
         <g filter="url(#pvRimWarm)" transform={`rotate(${Math.sin(t * 1.6) * 1.2} 470 590)`}>
           <RomanFigure cx={470} cy={372} r={42} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair={MOTHER.hair} hairColor={MOTHER.hairColor} turn={-0.25}
             head={MOM_HEAD(t)} armL={[[434, 436], [424, 486], [466, 498]]} armR={[[506, 436], [522, 478], [494, 498]]}
             holding={<Baby x={480} y={482} r={23} />} />
         </g>
-        <GlowWord x={560} y={455} text="YOU" size={38} t={t} at={1.0} />
+        <GlowWord x={560} y={455} text="YOU" size={38} t={t} at={0.35} />
         </Anchored>
         <g filter="url(#pvFg)"><path d="M 1150 720 C 1120 600 1150 520 1200 500 C 1260 480 1300 560 1290 720 Z" fill="#1a0e14" /></g>
-        <GlowWord x={220} y={128} text="ROME · 31 AD" size={36} t={t} at={0.3} />
       </>
     ) },
   // S02 "It isn't your mother": close-up, soft sad look down
-  { id: "S02", from: 179, to: 216, set: "quarters", blur: 6, cam0: { pos: [-1.2, 1.8, 4.2], look: [-1.6, 1.8, 0] }, cam1: { pos: [-1.2, 1.78, 4.0], look: [-1.6, 1.78, 0] }, push: { s: 0.03, x: 640, y: 400 },
+  { id: "S02", from: 179, to: 216, set: "quarters", blur: 8, cam0: { pos: [-1.2, 1.8, 4.2], look: [-1.6, 1.8, 0] }, cam1: { pos: [-1.2, 1.78, 4.0], look: [-1.6, 1.78, 0] }, push: { s: 0.03, x: 640, y: 400 },
     draw: (t) => (
       <>
         <Pool x={200} y={500} rx={300} ry={260} color="#ffb870" o={0.35} />
@@ -147,7 +172,7 @@ const SHOTS: Shot[] = [
       );
     } },
   // S06 "which makes you one too": baby in the cot, top light
-  { id: "S06", from: 426, to: 502, set: "quarters", blur: 5, cam0: { pos: [0.6, 2.4, 3.6], look: [0.6, 0.6, 0.6] }, cam1: { pos: [0.6, 2.3, 3.3], look: [0.6, 0.6, 0.6] }, push: { s: 0.05, x: 640, y: 420 },
+  { id: "S06", from: 426, to: 502, set: "quarters", blur: 6.5, cam0: { pos: [0.6, 2.4, 3.6], look: [0.6, 0.6, 0.6] }, cam1: { pos: [0.6, 2.3, 3.3], look: [0.6, 0.6, 0.6] }, push: { s: 0.05, x: 640, y: 420 },
     draw: (t) => (
       <>
         <Pool x={640} y={420} rx={330} ry={220} color="#ffc080" o={0.35} />
@@ -156,7 +181,7 @@ const SHOTS: Shot[] = [
       </>
     ) },
   // S07 "The Romans have a word for a baby like you: verna": mother bust holding the baby, word appears
-  { id: "S07", from: 502, to: 616, set: "quarters", blur: 5, cam0: { pos: [-0.6, 1.9, 4.6], look: [-0.9, 1.8, 0] }, cam1: { pos: [-0.6, 1.85, 4.2], look: [-0.9, 1.78, 0] }, push: { s: 0.04, x: 640, y: 420 },
+  { id: "S07", from: 502, to: 616, set: "quarters", blur: 7.5, cam0: { pos: [-0.6, 1.9, 4.6], look: [-0.9, 1.8, 0] }, cam1: { pos: [-0.6, 1.85, 4.2], look: [-0.9, 1.78, 0] }, push: { s: 0.04, x: 640, y: 420 },
     draw: (t) => (
       <>
         <Pool x={250} y={460} rx={300} ry={250} color="#ffb870" o={0.4} />
@@ -170,10 +195,11 @@ const SHOTS: Shot[] = [
       </>
     ) },
   // S08 "A slave born in the house": pull back, the whole little room
-  { id: "S08", from: 616, to: 692, set: "quarters", blur: 0.8, cam0: { pos: [0.4, 1.7, 7.0], look: [0.4, 1.45, 0] }, cam1: { pos: [0.45, 1.75, 8.2], look: [0.45, 1.5, 0] },
+  { id: "S08", from: 616, to: 692, set: "quarters", blur: 0.8, cam0: { pos: [-0.4, 1.6, 5.6], look: [-0.4, 1.38, 0] }, cam1: { pos: [-0.3, 1.66, 6.7], look: [-0.3, 1.42, 0] },
     draw: (t, _u, cam) => (
       <>
         <Pool x={250} y={430} rx={220} ry={160} color="#ffb870" o={0.14} />
+        <MoonShaft cam={cam} t={t} />
         <Anchored cam={cam} at={[-1.35, 0, 1.5]} h={1.5} canon={{ cx: 540, foot: 568, r: 38 }}>
         <g filter="url(#pvRimWarm)">
           <RomanFigure cx={540} cy={372} r={38} outfit={MOTHER.outfit} color={MOTHER.color} accent={MOTHER.accent} hair="bun" hairColor={MOTHER.hairColor} turn={-0.35}
@@ -219,7 +245,7 @@ const SHOTS: Shot[] = [
       </>
     ) },
   // S11 "Nobody asks what you think": baby looks up, alone
-  { id: "S11", from: 840, to: 900, set: "quarters", blur: 6, cam0: { pos: [0.6, 2.4, 3.3], look: [0.6, 0.6, 0.6] }, cam1: { pos: [0.6, 2.35, 3.1], look: [0.6, 0.6, 0.6] }, push: { s: 0.04, x: 640, y: 420 },
+  { id: "S11", from: 840, to: 900, set: "quarters", blur: 8, cam0: { pos: [0.6, 2.4, 3.3], look: [0.6, 0.6, 0.6] }, cam1: { pos: [0.6, 2.35, 3.1], look: [0.6, 0.6, 0.6] }, push: { s: 0.04, x: 640, y: 420 },
     draw: (t) => (
       <>
         <Pool x={640} y={420} rx={300} ry={200} color="#9aa8f0" o={0.25} />
@@ -234,10 +260,11 @@ const SetView: React.FC<{ shot: Shot; u: number; W: number; H: number }> = ({ sh
   const cam = camAt(shot, u);
   return (
     <div style={{ position: "absolute", inset: 0, filter: `blur(${(shot.blur ?? 1) * (W / 1280)}px) saturate(0.9)` }}>
-      <ThreeCanvas width={W} height={H} gl={{ antialias: true }} camera={{ fov: 32, near: 0.1, far: 80 }}>
+      <ThreeCanvas width={W} height={H} gl={{ antialias: true }} camera={{ fov: 32, near: 0.1, far: 140 }}>
         {shot.set === "quarters" && <QuartersSet cam={cam} window={shot.window} />}
         {shot.set === "corridor" && <CorridorSet cam={cam} />}
         {shot.set === "hall" && <HallSet cam={cam} />}
+        {shot.set === "rome" && <RomeNightSet cam={cam} />}
       </ThreeCanvas>
     </div>
   );
@@ -261,6 +288,8 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
           <filter id="pvGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           <filter id="pvPool" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40" /></filter>
           <filter id="pvFg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14" /></filter>
+          <filter id="pvShaftB" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12" /></filter>
+          <linearGradient id="pvShaftG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C8D0FF" /><stop offset="1" stopColor="#C8D0FF" stopOpacity="0.2" /></linearGradient>
           <filter id="pvSoft"><feGaussianBlur stdDeviation="0.5" /></filter>
           <radialGradient id="pvVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.58" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#06030c" stopOpacity="0.5" /></radialGradient>
         </defs>
