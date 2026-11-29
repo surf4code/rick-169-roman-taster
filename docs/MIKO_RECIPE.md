@@ -10,7 +10,10 @@ with `tools/mlab_compare.py` (mean abs diff, SSIM) and `tools/mlab_cells.py` / `
 | T05 mom close-up | 16.4 | 15.3 | 0.867 |
 | T06 kitchen wide | 42.8 | 16.7 | 0.752 |
 | T11 garage wide | 19.9 | 15.2 | 0.803 |
-| T12 doorway close-up | 11.3 | 10.4 | 0.876 |
+| T12 doorway close-up | 11.3 | 10.5 | 0.877 |
+| T08 bus rack focus | 24.8 | 19.2 | 0.769 |
+| T10 night hallway OTS | 19.4 | 15.9 | 0.732 |
+| T01 courtyard opening | 27.2 | ~28 (layout learned, score noisy) | 0.65 |
 
 ## 1. What Miko actually is
 - **Sets are 3D rooms** (true perspective, real depth blur), lit softly. **Characters are flat 2D** cut-outs placed in them.
@@ -46,3 +49,16 @@ with `tools/mlab_compare.py` (mean abs diff, SSIM) and `tools/mlab_cells.py` / `
 - `mikolab/roman.tsx`: RomanBust, RomanFigure (tunic / toga / stola / cuirass), RomanHair, Baby.
 - `mikolab/sets.tsx`: QuartersSet, CorridorSet, HallSet, each with any camera.
 - `mikolab/Preview30Miko.tsx`: the 30 s preview built only from the parts above.
+
+## 6. More lessons (second night)
+- **Anchor 2D characters to the 3D floor.** Project the foot point through the shot camera every frame and scale by
+  pixels-per-unit at that depth (`Anchored` in Preview30Miko). Without it, characters slide over furniture when the camera moves.
+- **Each character has its own depth blur** (T08): the foreground person is soft, the talkers are sharp.
+- **Over-the-shoulder** (T10): a dark, faceless, heavily blurred back-of-head frames the subject.
+- **Light belongs on surfaces**: lamp throw as a cone decal on the wall, window light as a patch on the floor
+  (canvas texture, additive). A big overlay glow reads as fog.
+- **Signature shaft**: a projected window->floor beam with slow dust motes.
+- **Opening**: exterior establishing shot from the ground with a wide lens (~72 deg), close back block, set-back side
+  blocks, near blocks with big tilted windows, place + year as a big glowing word. Then cut inside on the first voice pause.
+- **Whip-pan**: 0.25 s horizontal motion blur + slide into a new location.
+- Shots stay smooth at 60 fps: in-shot frame difference <= ~1 (cuts only on the voice pauses).
