@@ -11,6 +11,13 @@ WILLIAM STAFFORD = Iapetus (warm) · MIDWIFE = Sulafat · GEORGE (brother) = Umb
 
 ---
 
+## Cold open (hook)
+
+NARRATOR: Two kings will want you. One of them will name a warship after you.
+NARRATOR: Your own sister will take your king, your son, and your place in history.
+NARRATOR: And somehow, you're the one who wins.
+NARRATOR: This is why it sucks to be the King's mistress.
+
 ## Act 1: The investment (0:00 - 4:00)
 
 NARRATOR: You're born in a manor house in Norfolk, England, around the year 1500, in a room that smells of wood smoke and wet wool.

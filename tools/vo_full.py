@@ -5,9 +5,10 @@ import sys, os, re, json, time, subprocess
 sys.path.insert(0, os.path.dirname(__file__))
 from gemini import tts, tts_multi
 src, outdir = sys.argv[1], sys.argv[2]; os.makedirs(outdir, exist_ok=True)
+SPLIT = True   # one speaker per TTS call: keeps the narrator voice identical everywhere
 VOICE = {"NARRATOR": "Charon", "MARY": "Aoede", "ANNE": "Kore", "THOMAS": "Orus", "ELIZABETH": "Despina", "HENRY": "Alnilam",
          "FRANCIS": "Puck", "CATHERINE": "Gacrux", "WILLIAM CAREY": "Achird", "WILLIAM STAFFORD": "Iapetus", "MIDWIFE": "Sulafat", "GEORGE": "Umbriel"}
-DESC = {"NARRATOR": "a dry, wry, slightly sarcastic British storyteller, brisk pace, deadpan on jokes",
+DESC = {"NARRATOR": "a dry, wry, slightly sarcastic BRITISH (English RP accent) male storyteller, warm low voice, brisk steady pace, deadpan on jokes. Keep exactly the same British voice and accent throughout",
         "MARY": "a warm young Englishwoman, gentle, a little wry", "ANNE": "a sharp, clever young Englishwoman, cool and precise",
         "THOMAS": "a cold, clipped English nobleman", "ELIZABETH": "a strict aristocratic English mother", "HENRY": "a huge booming jovial English king",
         "FRANCIS": "a charming French king with a light French accent", "CATHERINE": "a dignified Spanish queen with a Spanish accent",
@@ -19,7 +20,7 @@ for l in open(src, encoding="utf-8"):
 chunks, cur, spk, words = [], [], set(), 0
 for i, (s, t) in enumerate(lines):
     w = len(t.split())
-    if cur and (len(spk | {s}) > 2 or words + w > 170):
+    if cur and (spk != {s} or words + w > 170 or (s != "NARRATOR" and SPLIT)):
         chunks.append(cur); cur, spk, words = [], set(), 0
     cur.append(i); spk.add(s); words += w
 if cur: chunks.append(cur)
