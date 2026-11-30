@@ -47,7 +47,7 @@ const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
   });
   const bubble = (it: typeof items[number]) => {
     if (!it.w.bubble) return null;
-    const bx = it.H.x + (it.k ? 1 : -1) * it.r * 2.4, by = it.H.y - it.r * 3.0, R = it.r * 1.45, a = ss((t - 0.3) / 0.3);
+    const R = Math.min(105, it.r * 1.45), wide = it.w.bubble === "husbands" ? 1.9 : 1.15, bx = Math.max(R * wide + 14, Math.min(1266 - R * wide, it.H.x + (it.k ? 1 : -1) * it.r * 2.4)), by = Math.max(R + 58, it.H.y - it.r * 3.0), a = ss((t - 0.3) / 0.3);
     if (a <= 0) return null;
     const head = (dx: number, kind: "duke" | "old" | "fat" | "hand", sc = 0.42) => (
       <g transform={`translate(${bx + dx * R} ${by + R * 0.08})`}>
