@@ -285,7 +285,7 @@ const INK_ = "#1c1424";
 const DEFAULT_LIGHT: Partial<Record<SetId, V3>> = { room: [2.6, 1.0, 0.6], hall_fr: [-6, 4.4, 0.2], hall_en: [-6, 4.4, 0.2], chapel: [0, 4, 0.1], abbey: [0, 7, 0.1], hever: [-30, 40, -60], calais: [-30, 40, -60], tower: [-30, 40, -60], rochford: [-30, 40, -60], manor: [18, 6, -110] };
 const DEFAULT_REST: Record<string, string> = { HENRY: "hips", MARY: "clasp", MARY_TEEN: "clasp", MARY_WIDOW: "clasp", ANNE: "hand_hip", ANNE_TEEN: "hand_hip", ANNE_QUEEN: "hand_hip",
   THOMAS: "hand_hip", CATHERINE: "pray", ELIZABETH: "clasp", FRANCIS: "hand_hip", CAREY: "clasp", STAFFORD: "hips", MIDWIFE: "clasp", ELIZABETH_I: "clasp", CROMWELL: "clasp", JANE: "clasp", LOUIS: "clasp", MARY_TUDOR: "clasp", BRANDON: "hips" };
-const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; turnFace?: number; gazeAuto?: [number, number]; obs?: Obstacle[]; isExtra?: boolean; light?: V3 }> = ({ a, cam, t, T, expr, talking, focusZ, seed, narr, listening, turnAuto, turnFace, gazeAuto, isExtra, light, obs }) => {
+const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; turnFace?: number; gazeAuto?: [number, number]; obs?: Obstacle[]; clearShot?: boolean; isExtra?: boolean; light?: V3 }> = ({ a, cam, t, T, expr, talking, focusZ, seed, narr, listening, turnAuto, turnFace, gazeAuto, isExtra, light, obs, clearShot }) => {
   const c = CAST[a.cast]; if (!c || a.hide) return null;
   const P = actorPos(a, T), pr = project(cam, P);
   if (pr.z < 0.3) return null;
@@ -340,7 +340,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
   }
   // props in front of this character (on the floor line between camera and feet) mask what they cover
   let maskEl: React.ReactNode = null, maskId: string | undefined;
-  if (obs && obs.length && !c.baby) {
+  if (obs && obs.length && !c.baby && !clearShot) {   // the subject of a close / two-shot is framed clear of foreground furniture
     const cx = cam.pos[0], cz = cam.pos[2];
     const front = obs.filter((o) => {
       if (o.plat && P[1] >= 0.25) return false;
@@ -506,7 +506,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
             if (tgt) { const p0 = project(cam, headPos(a, T)), p1 = project(cam, headPos(tgt, T)), dx = p1.x - p0.x, dy = p1.y - p0.y, Ld = Math.hypot(dx, dy) || 1; gazeAuto = [0.1 * dx / Ld, Math.max(-0.05, Math.min(0.06, 0.06 * dy / Ld))];
               if (L && L.speaker !== "NARRATOR" && (speaking || tgt === spk)) turnFace = Math.sign(dx) * 0.42; }
           }
-          return <ActorView key={a.id} obs={sceneObs} gazeAuto={gazeAuto} turnFace={turnFace} light={sc.light ?? DEFAULT_LIGHT[sc.set]} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
+          return <ActorView key={a.id} clearShot={!isExtra && (((b.frame.kind === "close" || b.frame.kind === "ots") && b.frame.a === a.id) || (b.frame.kind === "two" && (b.frame.a === a.id || b.frame.b === a.id)))} obs={sceneObs} gazeAuto={gazeAuto} turnFace={turnFace} light={sc.light ?? DEFAULT_LIGHT[sc.set]} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
         })}
         {b.overlay && b.overlay(t + tOff, cam, { ...ctx, dur: full ?? dur + tOff })}
         {b.word && (() => { const w = b.word!; const size = w.size ?? 72;

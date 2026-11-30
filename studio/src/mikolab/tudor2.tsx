@@ -111,6 +111,7 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
         </group>)}
       </group>)}
       <B p={[0, H + 0.05, 6]} s={[abbey ? 13.4 : 11, 0.1, 13]} c={stone2} e={false} />
+      <B p={[0, H / 2, 12.5]} s={[abbey ? 13.4 : 11, H, 0.1]} c={stone} e={false} />{/* west wall behind the pews: no void when the camera looks back */}
       {dark && [-1, 1].map((sd) => <LightDecal key={"cg" + sd} p={[sd * 1.0, 1.7, 0.1]} size={[2.6, 2.6]} color={[255, 190, 110]} strength={0.55} kind="cone" />)}
       {dark && <LightDecal p={[0, 0.065, 2.6]} size={[4, 3]} color={[255, 180, 100]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
       {/* stained-glass east window (pointed) */}

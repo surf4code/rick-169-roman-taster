@@ -247,8 +247,9 @@ export const ACT1: Scene[] = [
       { line: 19, atWord: "drawbridge", frame: { kind: "cam", cam: { pos: [3.2, 2.2, -8.5], look: [0, 1.6, -19.5], fov: 40 } }, move: "static", hide: ["dad"], word: { text: "DRAWBRIDGE", y: 150, size: 66 } },
       { line: 19, atWord: "mortgage", frame: { kind: "cam", cam: { pos: [1.5, 1.55, 7.6], look: [0.9, 1.35, 3.0], fov: 40 } }, act: { dad: [{ do: "read", prop: "letter" }, { do: "sweat", at: 0.9 }] }, expr: { dad: "worried" }, word: { text: "MORTGAGE", y: 150, size: 70 } },
     ] },
-  { id: "chapel5am", set: "chapel", setProps: { dark: true }, wide: { pos: [2.6, 1.35, 6.2], look: [1.05, 0.95, 2.9], fov: 36 },
-    actors: [{ id: "mum", cast: "ELIZABETH", at: [0.2, 0, 2.6], turn: -0.6, expr: "flat" }, { id: "mary", cast: "MARY_CHILD", at: [1.0, 0, 3.0], turn: -0.6, expr: "sleep" }, { id: "anne", cast: "ANNE_CHILD", at: [1.7, 0, 3.35], turn: -0.6, expr: "flat" }, { id: "george", cast: "GEORGE_CHILD", at: [2.35, 0, 3.7], turn: -0.6, expr: "sleep" }],
+  // the family prays in the aisle (mother at the altar step facing them); the camera looks down the aisle, so no pew blocks anyone
+  { id: "chapel5am", set: "chapel", setProps: { dark: true }, wide: { pos: [0.3, 1.5, 7.6], look: [-0.05, 0.95, 2.6], fov: 34 },
+    actors: [{ id: "mum", cast: "ELIZABETH", at: [-0.6, 0, 2.05], turn: 0.35, expr: "flat" }, { id: "mary", cast: "MARY_CHILD", at: [-0.25, 0, 2.75], turn: -0.2, expr: "sleep" }, { id: "anne", cast: "ANNE_CHILD", at: [0.3, 0, 3.25], turn: -0.2, expr: "flat" }, { id: "george", cast: "GEORGE_CHILD", at: [-0.2, 0, 3.8], turn: 0.1, expr: "sleep" }],
     beats: [
       { line: 20, act: { mum: "kneel", mary: "doze", anne: "pray", george: [{ do: "pray" }, { do: "yawn", at: 1.6 }] },  frame: { kind: "wide" }, label: "5 AM" },
       { line: 22, frame: { kind: "close", a: "mum", side: 0.2 }, word: { text: "RUNS THE HOUSE", y: 150, size: 46, at: 0.3 } },
