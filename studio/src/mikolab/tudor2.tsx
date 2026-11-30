@@ -86,22 +86,24 @@ export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english";
   );
 };
 
-export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean }> = ({ cam, abbey = false }) => {
+export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean }> = ({ cam, abbey = false, dark = false }) => {
   const stone = abbey ? "#cfc4b2" : "#b8ab98", stone2 = abbey ? "#b4a894" : "#9e927e";
   const H = abbey ? 12 : 7;
   return (
     <>
       <Rig cam={cam} />
-      <ambientLight intensity={Math.PI * 0.92} color="#f4eef8" />
+      <ambientLight intensity={Math.PI * (dark ? 0.42 : 0.92)} color={dark ? "#9aa4e0" : "#f4eef8"} />
       <color attach="background" args={["#100c14"]} />
       <B p={[0, H / 2, -0.05]} s={[22, H, 0.1]} c={stone} e={false} />
+      {dark && [-1, 1].map((sd) => <LightDecal key={"cg" + sd} p={[sd * 1.0, 1.7, 0.1]} size={[2.6, 2.6]} color={[255, 190, 110]} strength={0.55} kind="cone" />)}
+      {dark && <LightDecal p={[0, 0.013, 2.6]} size={[4, 3]} color={[255, 180, 100]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
       {/* stained-glass east window (pointed) */}
       <group position={[0, H * 0.55, 0.06]}>
         <mesh><planeGeometry args={[abbey ? 4 : 2.6, abbey ? 6 : 3.6]} /><meshBasicMaterial color="#1c100c" /></mesh>
-        {Array.from({ length: 24 }, (_, k) => { const cx = (k % 4) - 1.5, cy = Math.floor(k / 4) - 2.5, s = abbey ? 0.95 : 0.62; return <mesh key={k} position={[cx * s, cy * s, 0.01]}><planeGeometry args={[s * 0.9, s * 0.9]} /><meshBasicMaterial color={["#3a5ad0", "#c0303a", "#e8b040", "#3a9a5a", "#7a3ab0"][(k * 7) % 5]} toneMapped={false} /></mesh>; })}
+        {Array.from({ length: 24 }, (_, k) => { const cx = (k % 4) - 1.5, cy = Math.floor(k / 4) - 2.5, s = abbey ? 0.95 : 0.62; return <mesh key={k} position={[cx * s, cy * s, 0.01]}><planeGeometry args={[s * 0.9, s * 0.9]} /><meshBasicMaterial color={dark ? ["#1c2250", "#3a1830", "#2a2a40", "#183028", "#2a1840"][(k * 7) % 5] : ["#3a5ad0", "#c0303a", "#e8b040", "#3a9a5a", "#7a3ab0"][(k * 7) % 5]} toneMapped={false} /></mesh>; })}
         <mesh position={[0, (abbey ? 3 : 1.8) + 0.02, 0.02]}><circleGeometry args={[abbey ? 2 : 1.3, 32, 0, Math.PI]} /><meshBasicMaterial color="#e8b040" toneMapped={false} /></mesh>
       </group>
-      <LightDecal p={[0, 0.012, 4]} size={[5, 7]} color={[210, 180, 255]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />
+      {!dark && <LightDecal p={[0, 0.012, 4]} size={[5, 7]} color={[210, 180, 255]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
       {/* columns + arches down both sides */}
       {[-1, 1].map((sd) => Array.from({ length: 4 }, (_, k) => (
         <group key={`col${sd}${k}`} position={[sd * (abbey ? 4.5 : 3.6), 0, 1 + k * 2.4]}>

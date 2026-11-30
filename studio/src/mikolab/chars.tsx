@@ -39,9 +39,24 @@ export type HeadProps = {
   shape?: "round" | "egg" | "box";
   /** smooth eyelid closure 0..1 (blink) and pupil offset in units of r */
   lid?: number; gaze?: [number, number];
+  /** screen direction TOWARD the key light (unit-ish); the soft warm-grey shade falls on the far side and under the chin */
+  shade?: [number, number];
 };
 
-export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, eyeScale = 1, shape = "round", under, lid = 0, gaze = [0, 0] }) => {
+/** turn a quadratic brow stroke "M a Q c b" into a filled wedge: heavy at the inner end, tapering to a point outside */
+const browWedge = (d: string, bw: number) => {
+  const n = d.replace(/[MQ]/g, " ").trim().split(/\s+/).map(Number);
+  if (n.length < 6) return d;
+  const [ax, ay, cx, cy, bx, by] = n, pts: [number, number][] = [], back: [number, number][] = [];
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10, x = (1 - t) * (1 - t) * ax + 2 * (1 - t) * t * cx + t * t * bx, y = (1 - t) * (1 - t) * ay + 2 * (1 - t) * t * cy + t * t * by;
+    const dx = 2 * (1 - t) * (cx - ax) + 2 * t * (bx - cx), dy = 2 * (1 - t) * (cy - ay) + 2 * t * (by - cy), L = Math.hypot(dx, dy) || 1;
+    const w = bw * (0.12 + 1.15 * Math.pow(t, 0.8)) / 2;   // outer end (t=0) is the sharp tip, inner end (t=1) the heavy root
+    pts.push([x - (dy / L) * w, y + (dx / L) * w]); back.push([x + (dy / L) * w, y - (dx / L) * w]);
+  }
+  return "M " + [...pts, ...back.reverse()].map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" L ") + " Z";
+};
+export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, eyeScale = 1, shape = "round", under, lid = 0, gaze = [0, 0], shade = [-0.55, -0.75] }) => {
   const id = React.useMemo(() => `mh${_uid++}`, []);
   const lw = 0.07 * r;
   const fx = turn * r, fy = look * r;          // face offset
@@ -107,8 +122,17 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
         </linearGradient>
         <clipPath id={`${id}c`}>{shape === "egg" ? <path d={eggD} /> : shape === "box" ? <path d={boxD} /> : <circle cx={0} cy={0} r={r - lw / 2} />}</clipPath>
         <filter id={`${id}b`}><feGaussianBlur stdDeviation={0.012 * r} /></filter>
+        <radialGradient id={`${id}s`} cx={0.5 + shade[0] * 0.16} cy={0.5 + shade[1] * 0.16 - 0.05} r={0.62}>
+          <stop offset="0" stopColor="#FFFFFF" stopOpacity={0} /><stop offset="0.58" stopColor="#FFFFFF" stopOpacity={0} />
+          <stop offset="0.86" stopColor="#B9A79F" stopOpacity={0.32} /><stop offset="1" stopColor="#A8938A" stopOpacity={0.5} />
+        </radialGradient>
+        <linearGradient id={`${id}chin`} x1="0" y1="0" x2="0" y2="1"><stop offset="0.6" stopColor="#A8938A" stopOpacity={0} /><stop offset="1" stopColor="#A8938A" stopOpacity={0.38} /></linearGradient>
       </defs>
-      {shape !== "round" ? <path d={shape === "egg" ? eggD : boxD} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw} strokeLinejoin="round" /> : <circle cx={0} cy={0} r={r} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw} />}
+      {/* brush line: ink copy offset to the bottom-right makes the outline thick there, thin top-left */}
+      {(() => { const o = 0.045 * r; return shape !== "round" ? <path d={shape === "egg" ? eggD : boxD} transform={`translate(${o} ${o * 1.1})`} fill={ink} stroke={ink} strokeWidth={lw * 0.8} strokeLinejoin="round" /> : <circle cx={o} cy={o * 1.1} r={r + lw * 0.4} fill={ink} />; })()}
+      {shape !== "round" ? <path d={shape === "egg" ? eggD : boxD} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw * 0.75} strokeLinejoin="round" /> : <circle cx={0} cy={0} r={r} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw * 0.75} />}
+      {/* ball shading: white core, soft warm-grey falloff toward the rim away from the light, darker under the chin */}
+      <g clipPath={`url(#${id}c)`}><rect x={-1.1 * r} y={-1.1 * r} width={2.2 * r} height={2.2 * r} fill={`url(#${id}s)`} /><rect x={-1.1 * r} y={-1.1 * r} width={2.2 * r} height={2.2 * r} fill={`url(#${id}chin)`} /></g>
       {light.streak && (
         <g clipPath={`url(#${id}c)`}>
           <rect x={light.streak.x * r - ((light.streak.width ?? 0.19) * r) / 2} y={-r} width={(light.streak.width ?? 0.19) * r} height={2 * r} fill={light.streak.color} opacity={light.streak.opacity ?? 0.85} filter={`url(#${id}b)`} />
@@ -117,7 +141,7 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
       {under && <g clipPath={`url(#${id}c)`}><g transform={`scale(${r})`}>{under}</g></g>}
       {hair && <g transform={`scale(${r})`}>{hair}</g>}
       {curl && <path transform={`translate(${0.02 * r} ${-r}) scale(0.92) translate(0 ${r})`} d={`M 0 ${-r} C ${-0.09 * r} ${-1.07 * r} ${-0.13 * r} ${-1.14 * r} ${-0.08 * r} ${-1.22 * r} C ${-0.03 * r} ${-1.32 * r} ${0.16 * r} ${-1.3 * r} ${0.18 * r} ${-1.19 * r} C ${0.19 * r} ${-1.11 * r} ${0.06 * r} ${-1.08 * r} ${0.02 * r} ${-1.15 * r} C 0 ${-1.2 * r} ${0.07 * r} ${-1.24 * r} ${0.11 * r} ${-1.2 * r}`} fill="none" stroke={curl} strokeWidth={0.05 * r + 1.5} strokeLinecap="round" />}
-      {brows !== "none" && [-1, 1].map((sd) => <path key={"b" + sd} d={browPath(sd as -1 | 1)} fill="none" stroke={ink} strokeWidth={bw} strokeLinecap="round" />)}
+      {brows !== "none" && [-1, 1].map((sd) => <path key={"b" + sd} d={browWedge(browPath(sd as -1 | 1), bw)} fill={ink} />)}
       {eye(-1)}{eye(1)}
       {blush && [-1, 1].map((sd) => <ellipse key={"c" + sd} cx={fx + sd * 0.5 * r} cy={ey + 0.22 * r} rx={0.1 * r} ry={0.06 * r} fill="#F2A0B8" opacity={0.75} />)}
       <g transform={`translate(${fx} ${mouthY}) scale(${mouthScale}) translate(${-fx} ${-mouthY})`}>{mouthEl}</g>

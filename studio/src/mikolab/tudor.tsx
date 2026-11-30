@@ -185,7 +185,7 @@ const BedSleepers: React.FC<{ who: Sleeper[]; color?: string }> = ({ who, color 
       if (dz < -0.05 || dz > s.len + 0.15) continue;
       const u = Math.min(1, Math.max(0, dz / s.len));
       // body profile along the length: shoulders/chest, waist dip, hips, legs tapering to the feet
-      const prof = 0.1 * Math.exp(-Math.pow((u - 0.14) / 0.16, 2)) + 0.13 * Math.exp(-Math.pow((u - 0.42) / 0.2, 2)) + 0.085 * Math.exp(-Math.pow((u - 0.75) / 0.28, 2)) + 0.07 * Math.exp(-Math.pow((u - 0.97) / 0.06, 2));
+      const prof = 0.2 * Math.exp(-Math.pow((u - 0.16) / 0.16, 2)) + 0.23 * Math.exp(-Math.pow((u - 0.42) / 0.2, 2)) + 0.16 * Math.exp(-Math.pow((u - 0.72) / 0.25, 2)) + 0.14 * Math.exp(-Math.pow((u - 0.96) / 0.07, 2));
       const across = Math.exp(-Math.pow((x - s.x) / ws, 2));
       const belly = (s.belly ?? 0) * Math.exp(-Math.pow((u - 0.3) / 0.12, 2) - Math.pow((x - s.x) / (ws * 0.9), 2));
       y = Math.max(y, (prof * (s.breath ?? 1)) * across + belly);
@@ -211,7 +211,7 @@ const BedSleepers: React.FC<{ who: Sleeper[]; color?: string }> = ({ who, color 
     return g;
   }, [JSON.stringify(who), color]);
   React.useEffect(() => () => geo.dispose(), [geo]);
-  const ink = React.useMemo(() => hullMat(0.016), []);
+  const ink = React.useMemo(() => hullMat(0.011), []);
   const seam = (x: number) => {
     const pts: THREE.Vector3[] = [];
     for (let z = z0 + 0.24; z <= 1.3; z += 0.04) pts.push(new THREE.Vector3(x, 0.93 + height(x, z) + 0.006, z));
@@ -222,32 +222,26 @@ const BedSleepers: React.FC<{ who: Sleeper[]; color?: string }> = ({ who, color 
       <mesh geometry={geo}><meshLambertMaterial vertexColors side={THREE.DoubleSide} /></mesh>
       <mesh geometry={geo} material={ink} />
       {/* fold line of the turned-down sheet + quilt seams */}
-      {[-0.78, -0.26, 0.26, 0.78].map((x) => <mesh key={"sm" + x}><tubeGeometry args={[seam(x), 40, 0.009, 5, false]} /><meshBasicMaterial color="#5a141c" /></mesh>)}
+      {[-1.0, 1.0].map((x) => <mesh key={"sm" + x}><tubeGeometry args={[seam(x), 40, 0.006, 5, false]} /><meshBasicMaterial color="#7a1e28" /></mesh>)}
       <mesh><tubeGeometry args={[new THREE.CatmullRomCurve3(Array.from({ length: 30 }, (_, k) => { const x = -1.17 + (2.34 * k) / 29; return new THREE.Vector3(x, 0.93 + height(x, z0 + 0.2) + 0.008, z0 + 0.2); })), 60, 0.012, 5, false]} /><meshBasicMaterial color="#2a1a14" /></mesh>
       {/* shoulders peeking above the sheet + arms resting on the blanket */}
       {who.map((s, k) => {
         const ws = s.w ?? 1, hy = (x: number, z: number) => 0.93 + height(x, z);
         const arm = (sd: number) => {
-          const a = new THREE.Vector3(s.x + sd * 0.25 * ws, hy(s.x + sd * 0.25 * ws, z0 + 0.06) + 0.04, z0 + 0.06);
-          const e = new THREE.Vector3(s.x + sd * 0.33 * ws, hy(s.x + sd * 0.33 * ws, z0 + 0.36) + 0.05, z0 + 0.36);
-          const h = new THREE.Vector3(s.x + sd * 0.1 * ws, hy(s.x + sd * 0.1 * ws, z0 + 0.5) + 0.06, z0 + 0.5);
+          // one arm lies along the side, the other rests on the chest
+          const onChest = sd > 0;
+          const a = new THREE.Vector3(s.x + sd * 0.26 * ws, hy(s.x + sd * 0.26 * ws, z0 + 0.06) + 0.04, z0 + 0.06);
+          const e = onChest ? new THREE.Vector3(s.x + sd * 0.3 * ws, hy(s.x + sd * 0.3 * ws, z0 + 0.38) + 0.05, z0 + 0.38) : new THREE.Vector3(s.x + sd * 0.31 * ws, hy(s.x + sd * 0.31 * ws, z0 + 0.42) + 0.04, z0 + 0.42);
+          const h = onChest ? new THREE.Vector3(s.x + sd * 0.05 * ws, hy(s.x + sd * 0.05 * ws, z0 + 0.3) + 0.06, z0 + 0.3) : new THREE.Vector3(s.x + sd * 0.28 * ws, hy(s.x + sd * 0.28 * ws, z0 + 0.72) + 0.04, z0 + 0.72);
           return { curve: new THREE.CatmullRomCurve3([a, e, h]), hand: h };
         };
         return (
           <group key={"sl" + k}>
             <mesh position={[s.x, 1.0, z0 - 0.06]} scale={[0.3 * ws, 0.13, 0.12]}><sphereGeometry args={[1, 20, 12]} /><meshLambertMaterial color={s.gown} /></mesh>
             <mesh position={[s.x, 1.0, z0 - 0.06]} scale={[0.3 * ws, 0.13, 0.12]} material={ink}><sphereGeometry args={[1, 20, 12]} /></mesh>
-            {[-1, 1].map((sd) => {
-              const { curve, hand } = arm(sd);
-              return (
-                <group key={sd}>
-                  <mesh><tubeGeometry args={[curve, 24, 0.05 * ws, 10, false]} /><meshLambertMaterial color={s.gown} /></mesh>
-                  <mesh material={ink}><tubeGeometry args={[curve, 24, 0.05 * ws, 10, false]} /></mesh>
-                  <mesh position={hand}><sphereGeometry args={[0.062 * ws, 14, 10]} /><meshLambertMaterial color={s.skin ?? "#FFF0E6"} /></mesh>
-                  <mesh position={hand} material={ink}><sphereGeometry args={[0.062 * ws, 14, 10]} /></mesh>
-                </group>
-              );
-            })}
+            {(() => { const h = new THREE.Vector3(s.x + 0.12 * ws, 0.93 + height(s.x + 0.12 * ws, z0 + 0.12) + 0.05, z0 + 0.12); return (<group>
+              <mesh position={h}><sphereGeometry args={[0.065 * ws, 14, 10]} /><meshLambertMaterial color={s.skin ?? "#FFF0E6"} /></mesh>
+              <mesh position={h} material={ink}><sphereGeometry args={[0.065 * ws, 14, 10]} /></mesh></group>); })()}
           </group>
         );
       })}
@@ -255,10 +249,10 @@ const BedSleepers: React.FC<{ who: Sleeper[]; color?: string }> = ({ who, color 
   );
 };
 
-export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number; sleepers?: Sleeper[] }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0, sleepers }) => (
+export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number; sleepers?: Sleeper[]; dark?: boolean }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0, sleepers, dark = false }) => (
   <>
     <Rig cam={cam} />
-    <ambientLight intensity={Math.PI * 0.95} color="#fff0e4" />
+    <ambientLight intensity={Math.PI * (dark ? 0.5 : 0.95)} color={dark ? "#a8b4f0" : "#fff0e4"} />
     <color attach="background" args={["#1a1210"]} />
     {/* back wall: oak linenfold panelling below, plaster + timber above */}
     <B p={[0, 2.6, -0.05]} s={[16, 5.2, 0.1]} c="#b49a80" e={false} />
@@ -289,7 +283,7 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
       <B p={[0, 0.78, 0.05]} s={[2.3, 0.2, 2.5]} c="#e8dccc" />
       {!sleepers?.length && <B p={[0, 0.92, 0.35]} s={[2.32, 0.14, 1.8]} c="#8a2a30" />}
       {!!sleepers?.length && <BedSleepers who={sleepers} />}
-      <B p={[0, 0.98, -0.95]} s={[1.9, 0.22, 0.45]} c="#f2ece2" />
+      {[-0.48, 0.48].map((x) => <Puff key={"pl" + x} p={[x, 1.0, -0.92]} s={[0.46, 0.13, 0.24]} c="#F6F1E8" />)}
       {[[-1.15, -1.25], [1.15, -1.25], [-1.15, 1.25], [1.15, 1.25]].map(([x, z], k) => <C key={k} p={[x, 1.6, z]} r={0.08} h={3.2} c="#4a2a1a" />)}
       <B p={[0, 3.25, 0]} s={[2.6, 0.3, 2.8]} c="#7a2228" />
       <B p={[-1.22, 2.0, 0.6]} s={[0.08, 2.4, 1.0]} c="#8a2a30" />
@@ -317,9 +311,12 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     {/* two cradles by the fire */}
     {[[1.1, 2.1], [1.95, 2.55]].map(([x, z], k) => (
       <group key={"cr" + k} position={[x, 0, z]} rotation={[0, -0.35, 0]}>
-        <B p={[0, 0.32, 0]} s={[0.9, 0.42, 0.55]} c="#7a4a30" />
-        <B p={[-0.36, 0.62, 0]} s={[0.2, 0.42, 0.55]} c="#6a3e28" />
-        <B p={[0.05, 0.56, 0]} s={[0.6, 0.06, 0.45]} c="#e8dccc" e={false} />
+        <B p={[0, 0.28, 0]} s={[0.9, 0.3, 0.55]} c="#7a4a30" />
+        {[-1, 1].map((sd) => <B key={"cw" + sd} p={[0.02, 0.56, sd * 0.25]} s={[0.86, 0.3, 0.06]} c="#86563a" />)}
+        <B p={[0.42, 0.52, 0]} s={[0.06, 0.24, 0.55]} c="#86563a" />
+        <B p={[-0.36, 0.66, 0]} s={[0.2, 0.5, 0.55]} c="#6a3e28" />
+        <mesh position={[-0.3, 0.86, 0]} rotation={[Math.PI / 2, 0, Math.PI / 2]} scale={[1, 1, 0.9]}><cylinderGeometry args={[0.27, 0.27, 0.5, 16, 1, false, 0, Math.PI]} /><meshLambertMaterial color="#6a3e28" side={2} /></mesh>
+        <B p={[0.05, 0.47, 0]} s={[0.72, 0.06, 0.44]} c="#e8dccc" e={false} />
         <mesh position={[0, 0.08, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.4, 0.04, 6, 16, Math.PI]} /><meshLambertMaterial color="#5a3420" /></mesh>
       </group>
     ))}

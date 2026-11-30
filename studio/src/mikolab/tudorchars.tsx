@@ -90,7 +90,7 @@ const Arm: React.FC<{ pts: Pt[]; r: number; sleeve: string; sleeve2: string; cuf
       <circle cx={wr[0]} cy={wr[1]} r={(wide ? 0.2 : 0.15) * r} fill={cuff} stroke={ink} strokeWidth={lw * 0.8} />
       {prop && <g transform={`translate(${h[0]} ${h[1]}) rotate(${(Math.atan2(dy, dx) * 180) / Math.PI + propAngle})`}><Prop kind={prop} r={r} ink={ink} /></g>}
       {hand === "point" && (() => { const a = Math.atan2(dy, dx), fx = h[0] + Math.cos(a) * 0.3 * r, fy = h[1] + Math.sin(a) * 0.3 * r; return <g><path d={`M ${h[0]} ${h[1]} L ${fx} ${fy}`} stroke={ink} strokeWidth={0.17 * r} strokeLinecap="round" /><path d={`M ${h[0]} ${h[1]} L ${fx} ${fy}`} stroke={skin} strokeWidth={0.08 * r} strokeLinecap="round" /></g>; })()}
-      {hand === "fist" ? <circle cx={h[0]} cy={h[1]} r={0.15 * r} fill={skin} stroke={ink} strokeWidth={0.27 * 0.15 * r / 0.17 * 1.1} />
+      {hand === "fist" ? <circle cx={h[0]} cy={h[1]} r={0.16 * r} fill={skin} stroke={ink} strokeWidth={0.045 * r} />
         : <Mitten x={h[0]} y={h[1]} r={(hand === "open" || hand === "palmUp" ? 0.2 : 0.17) * r} fill={skin} ink={ink} arc={hand === "palmUp" ? 90 : sd < 0 ? 300 : 240} />}
     </g>
   );

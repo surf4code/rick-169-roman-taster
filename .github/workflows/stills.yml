@@ -1,0 +1,43 @@
+name: Stills on push (stills-request.json)
+# Renders check stills in the cloud (never on the T430). stills-request.json:
+#   {"composition": "KM-Act1", "scale": 0.5, "frames": [123, 456, ...], "strips": [[t0, ...6 frames], ...], "rerun": 1}
+on:
+  push:
+    paths:
+      - "stills-request.json"
+  workflow_dispatch:
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: studio
+        run: npm ci || npm install
+      - name: Render stills
+        working-directory: studio
+        run: |
+          python3 - << 'EOF'
+          import json, subprocess
+          r = json.load(open("../stills-request.json"))
+          frames = [str(f) for f in r.get("frames", [])]
+          for s in r.get("strips", []): frames += [str(f) for f in s]
+          subprocess.run(["node", "scripts/stills.mjs", r["composition"], "../out_stills", str(r.get("scale", 0.5)), *frames], check=True)
+          EOF
+      - name: Sheets
+        run: |
+          python3 - << 'EOF'
+          import json, subprocess, os
+          r = json.load(open("stills-request.json"))
+          for k, s in enumerate(r.get("strips", [])):
+              ins = sum([["-i", f"out_stills/f{int(f):04d}.png"] for f in s], [])
+              subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", "".join(f"[{i}]" for i in range(len(s))) + f"hstack={len(s)}[o]", "-map", "[o]", f"out_stills/strip_{k + 1}.png"])
+          print(sorted(os.listdir("out_stills")))
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stills
+          path: out_stills/

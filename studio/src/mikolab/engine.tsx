@@ -104,7 +104,7 @@ const envAt = (tl: Timeline, t: number) => tl.env[Math.max(0, Math.min(tl.env.le
 // ------------------------------------------------------------------ scene spec
 export type SetId = "manor" | "room" | "hall_fr" | "hall_en" | "chapel" | "abbey" | "hever" | "calais" | "tower" | "rochford" | "black";
 export type Actor = { id: string; cast: string; at: V3; turn?: number; expr?: string; hold?: "baby" | "babycry"; walk?: [V3, V3, number, number]; hide?: boolean; lying?: boolean;
-  rest?: string; loop?: "talk" | "drink" | "laugh" | "nod" | "fan" | "look" | "walk"; patrol?: [number, number, number];
+  gaze?: [number, number]; rest?: string; loop?: "talk" | "drink" | "laugh" | "nod" | "fan" | "look" | "walk"; patrol?: [number, number, number];
   __acts?: Act[]; __walks?: { s: number; dur: number; to: V3 }[] };
 export type ActSpec = string | { do: string; at?: number; dur?: number; to?: V3; walk?: number };
 export type Frame = { kind: "wide" } | { kind: "two"; a: string; b: string } | { kind: "close"; a: string; side?: number } | { kind: "ots"; a: string; over: string } | { kind: "cam"; cam: SetCam; cam1?: SetCam };
@@ -122,6 +122,8 @@ export type OverlayCtx = { head: (id: string) => { x: number; y: number; r: numb
 export type Scene = {
   id: string; set: SetId; setProps?: Record<string, unknown>; wide: SetCam; actors: Actor[]; beats: Beat[];
   sleepers?: Sleeper[]; door?: (T: number) => number;
+  /** key light position (world) for face shading; defaults per set */
+  light?: V3;
   /** background people: n figures scattered in area [x0,x1,z0,z1] (y = floor or `y`), turned toward `face` */
   extras?: { n: number; area: [number, number, number, number]; kind: "court" | "town" | "guards"; face?: [number, number]; seed?: number; expr?: string[]; y?: number }[];
 };
@@ -163,7 +165,7 @@ const crowdOf = (sc: Scene): Actor[] => {
 };
 
 // ------------------------------------------------------------------ framing from actor positions
-const headPos = (a: Actor, T: number): V3 => { const p = actorPos(a, T); const h = CAST[a.cast].h; return [p[0], p[1] + h * 0.837, p[2]]; };
+const headPos = (a: Actor, T: number): V3 => { const p = actorPos(a, T); const c = CAST[a.cast]; return [p[0], p[1] + c.h * (c.baby ? 0.3 : 0.837), p[2]]; };
 const actorPos = (a: Actor, T: number): V3 => {
   if (a.walk) return lerp3(a.walk[0], a.walk[1], ss((T - a.walk[2]) / Math.max(0.01, a.walk[3] - a.walk[2])));
   if (a.patrol) { const [x0, x1, sp] = a.patrol, L = Math.abs(x1 - x0) || 1, ph = ((T * sp) / L + hash(a.id.length * 7 + a.at[2]) * 2) % 2, k = ph < 1 ? ph : 2 - ph; return [x0 + (x1 - x0) * k, a.at[1], a.at[2]]; }
@@ -189,10 +191,31 @@ const frameCam = (sc: Scene, f: Frame, T: number): SetCam => {
     return { pos: [m[0], m[1] - 0.05, m[2] + d], look: [m[0], m[1] - 0.35, m[2]], fov: 36 };
   }
   // over the shoulder of `over`, looking at `a`
-  const a = headPos(A(f.a), T), o = headPos(A(f.over), T), dir = norm(sub(a, o));
-  return { pos: add(o, [-dir[0] * 1.1 + 0.35 * Math.sign(o[0] - a[0] || 1), 0.05, -dir[2] * 1.1 + 0.9]), look: lerp3(a, [a[0], a[1] - 0.25, a[2]], 0.5), fov: 34 };
+  const a = headPos(A(f.a), T), o = headPos(A(f.over), T);
+  // camera in front of the pair (toward +z), on the shoulder-actor's outer side: they stay at the frame edge
+  const sideSign = Math.sign(o[0] - a[0]) || 1, ra = CAST[A(f.a).cast].h * 0.163;
+  const pos: V3 = [o[0] + sideSign * 0.35, a[1] - ra * 0.3, Math.max(a[2], o[2]) + ra * 9.5];
+  return { pos, look: [a[0] + sideSign * ra * 0.6, a[1] - ra * 0.9, a[2]], fov: 34 };
 };
 
+/** safe frame: every subject head of a framed shot stays below the top bar and inside the sides (tilt / pull back until it does) */
+const safeFrame = (sc: Scene, f: Frame, cam: SetCam, T: number): SetCam => {
+  const ids = f.kind === "two" ? [f.a, f.b] : f.kind === "close" ? [f.a] : f.kind === "ots" ? [f.a] : sc.actors.filter((a) => !a.hide && !a.id.startsWith("x")).map((a) => a.id);
+  const subs = ids.map((id) => sc.actors.find((a) => a.id === id)).filter(Boolean) as Actor[];
+  if (!subs.length) return cam;
+  let c = { ...cam, pos: [...cam.pos] as V3, look: [...cam.look] as V3 };
+  for (let it = 0; it < 6; it++) {
+    let top = 1e9, left = 1e9, right = -1e9, ok = true;
+    for (const a of subs) { const h = headPos(a, T), p = project(c, h), r = p.ppu * CAST[a.cast].h * 0.163; if (p.z <= 0.2) { ok = false; break; } top = Math.min(top, p.y - r * 1.45); left = Math.min(left, p.x - r * 1.3); right = Math.max(right, p.x + r * 1.3); }
+    if (!ok) break;
+    const fixTop = top < 70, fixSide = left < 25 || right > 1255;
+    if (!fixTop && !fixSide) break;
+    const dir = norm(sub(c.look, c.pos));
+    if (fixTop) { const dy = (70 - top) / 360 * 0.6; c.look[1] += dy; c.pos[1] += dy * 0.5; }
+    if (fixSide) { c.pos = add(c.pos, [-dir[0] * 0.45, 0, -dir[2] * 0.45]); const mid = (left + right) / 2; if (Math.abs(mid - 640) > 60) { const side = norm(cross(dir, [0, 1, 0])); const k = (mid - 640) / 640 * 0.4; c.look = add(c.look, [side[0] * k, 0, side[2] * k]); c.pos = add(c.pos, [side[0] * k, 0, side[2] * k]); } }
+  }
+  return c;
+};
 /** second framing for long beats: wide -> two-shot, two -> close on the other, close -> two/wide, cam -> slight variation */
 const altFrame = (sc: Scene, f: Frame): Frame => {
   const main = sc.actors.filter((a) => !a.hide);
@@ -211,7 +234,7 @@ const SetView: React.FC<{ sc: Scene; cam: SetCam; t: number; T: number }> = ({ s
     case "room": return <TudorRoomSet cam={cam} fire={fire} door={sc.door ? sc.door(T) : 0} sleepers={sc.sleepers} {...p} />;
     case "hall_fr": return <CourtHallSet cam={cam} theme="french" {...p} />;
     case "hall_en": return <CourtHallSet cam={cam} theme="english" {...p} />;
-    case "chapel": return <ChapelSet cam={cam} />;
+    case "chapel": return <ChapelSet cam={cam} {...p} />;
     case "abbey": return <ChapelSet cam={cam} abbey />;
     case "hever": case "calais": case "tower": case "rochford": return <CastleExtSet cam={cam} kind={sc.set} {...p} />;
     default: return null;
@@ -231,14 +254,18 @@ const FX: React.FC<{ kind?: string; t: number }> = ({ kind, t }) => {
   }
 };
 const INK_ = "#1c1424";
-const DEFAULT_REST: Record<string, string> = { HENRY: "hips", MARY: "clasp", MARY_TEEN: "clasp", MARY_WIDOW: "clasp", ANNE: "arms_crossed", ANNE_TEEN: "hand_hip", ANNE_QUEEN: "hand_hip",
-  THOMAS: "hand_hip", CATHERINE: "pray", ELIZABETH: "clasp", FRANCIS: "hand_hip", CAREY: "clasp", STAFFORD: "hips", MIDWIFE: "clasp", ELIZABETH_I: "clasp", CROMWELL: "arms_crossed", JANE: "clasp", LOUIS: "clasp", MARY_TUDOR: "clasp", BRANDON: "hips" };
-const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; isExtra?: boolean }> = ({ a, cam, t, T, expr, talking, focusZ, seed, narr, listening, turnAuto, isExtra }) => {
+const DEFAULT_LIGHT: Partial<Record<SetId, V3>> = { room: [2.6, 1.0, 0.6], hall_fr: [-6, 4.4, 0.2], hall_en: [-6, 4.4, 0.2], chapel: [0, 4, 0.1], abbey: [0, 7, 0.1], hever: [-30, 40, -60], calais: [-30, 40, -60], tower: [-30, 40, -60], rochford: [-30, 40, -60], manor: [18, 6, -110] };
+const DEFAULT_REST: Record<string, string> = { HENRY: "hips", MARY: "clasp", MARY_TEEN: "clasp", MARY_WIDOW: "clasp", ANNE: "hand_hip", ANNE_TEEN: "hand_hip", ANNE_QUEEN: "hand_hip",
+  THOMAS: "hand_hip", CATHERINE: "pray", ELIZABETH: "clasp", FRANCIS: "hand_hip", CAREY: "clasp", STAFFORD: "hips", MIDWIFE: "clasp", ELIZABETH_I: "clasp", CROMWELL: "clasp", JANE: "clasp", LOUIS: "clasp", MARY_TUDOR: "clasp", BRANDON: "hips" };
+const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; isExtra?: boolean; light?: V3 }> = ({ a, cam, t, T, expr, talking, focusZ, seed, narr, listening, turnAuto, isExtra, light }) => {
   const c = CAST[a.cast]; if (!c || a.hide) return null;
   const P = actorPos(a, T), pr = project(cam, P);
   if (pr.z < 0.3) return null;
   const k = (c.h * pr.ppu) / 6.15 / 42;
   const walking = walkingAt(a, T);
+  // face light: screen direction from this head toward the scene's key light (window / fire / sun)
+  let lightDir: [number, number] = [-0.55, -0.75];
+  if (light) { const hp = project(cam, headPos(a, T)), lp = project(cam, light); if (lp.z > 0.05) { const dx = lp.x - hp.x, dy = lp.y - hp.y, L = Math.hypot(dx, dy) || 1; lightDir = [dx / L, dy / L]; } }
   // extras' loops become scheduled acts on a seeded rhythm
   let acts = a.__acts ?? [];
   let loopTalk = 0;
@@ -252,7 +279,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
   const e = { ...(EXPR[expr] ?? {}), ...(pose.expr ? EXPR[pose.expr] ?? {} : {}) };
   const baseMouth = (e.mouth ?? c.fig.head.mouth) as HeadProps["mouth"];
   const mouth: HeadProps["mouth"] = talking > 0.12 ? (talking > 0.45 ? "o" : "smile") : baseMouth;
-  const head = { ...c.fig.head, ...e, mouth, mouthScale: talking > 0.12 ? 0.75 + talking * 0.6 : 1, lid: e.eyes === "closed" || e.eyes === "squeeze" ? 0 : lidAt(t, seed), gaze: gazeAt(t, seed) } as Omit<HeadProps, "cx" | "cy" | "r">;
+  const head = { ...c.fig.head, ...e, shade: lightDir, mouth, mouthScale: talking > 0.12 ? 0.75 + talking * 0.6 : 1, lid: e.eyes === "closed" || e.eyes === "squeeze" ? 0 : lidAt(t, seed), gaze: a.gaze ?? gazeAt(t, seed) } as Omit<HeadProps, "cx" | "cy" | "r">;
   const dir = walking ? walkDir(a, T) : 0;
   const turn = Math.max(-0.65, Math.min(0.65, (walking && Math.abs(dir) > 0.002 ? Math.sign(dir) * 0.55 : a.turn ?? turnAuto ?? 0) + pose.turnAdd));
   const build = c.fig.build ?? 1;
@@ -264,9 +291,12 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
   const blurPx = focusZ === null ? 0 : Math.min(isExtra ? 3 : 7, Math.abs(pr.z - focusZ) * 2.2);
   const sq = pose.sq, dy = pose.dy * 42;
   return (
-    <g transform={`translate(${pr.x} ${pr.y}) scale(${k}) translate(-640 -556) translate(640 ${556 + dy}) scale(${1 / Math.sqrt(sq)} ${sq}) translate(-640 -556)`} style={blurPx > 0.4 ? { filter: `blur(${blurPx / k}px)` } : undefined}>
-      <g filter={isExtra ? undefined : "url(#eRim)"}>
-        {c.baby ? <Baby x={640} y={500} r={40} eyes="closed" cry={expr === "cry" ? 1 : 0} t={t} />
+    <g transform={`translate(${pr.x} ${pr.y}) scale(${k}) translate(-640 -556)`} style={blurPx > 0.4 ? { filter: `blur(${blurPx / k}px)` } : undefined}>
+    {!c.baby && <ellipse cx={640} cy={553} rx={58 * Math.sqrt(build) * (1 - Math.min(0.5, -pose.dy * 0.8))} ry={10} fill="#1a0e0a" opacity={0.3 * (1 - Math.min(0.6, -pose.dy))} />}
+    <g transform={`translate(640 ${556 + dy}) scale(${1 / Math.sqrt(sq)} ${sq}) translate(-640 -556)`}>
+      <g>
+        {c.baby ? <g><Baby x={640} y={492} r={40} eyes={expr === "cry" ? "closed" : "open"} lid={lidAt(t, seed)} cry={expr === "cry" ? 1 : 0} t={t} />
+</g>
           : <TudorFigure cx={640} cy={340} r={42} turn={turn} {...c.fig} head={head} stride={walking ? Math.sin(9 * t + 2 * seed) : 0}
               holding={hold ? <Baby x={640} y={452} r={20} eyes="closed" cry={a.hold === "babycry" ? 1 : 0} t={t} /> : undefined}
               armL={hold ? [[606, 397], [597, 432], [622, 452]] : arm(-1, pose.aL)} armR={hold ? [[674, 397], [683, 432], [658, 452]] : arm(1, pose.aR)}
@@ -274,6 +304,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
               handL={hold ? undefined : pose.handL} handR={hold ? undefined : pose.handR} propL={pose.propL} propR={pose.propR ?? (a.loop === "fan" ? "fan" : a.loop === "drink" ? "goblet" : undefined)} />}
         <FX kind={pose.fx} t={t} />
       </g>
+    </g>
     </g>
   );
 };
@@ -291,12 +322,12 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   const frame = useCurrentFrame();
   const { fps, width: W, height: H } = useVideoConfig();
   const t = frame / fps, T = t0 + t, b0 = sc.beats[bi], u = Math.min(1, t / dur);
-  const b: Beat = alt ? { ...b0, frame: altFrame(sc, b0.frame), word: undefined, overlay: b0.frame.kind === "cam" ? b0.overlay : undefined, label: undefined, move: undefined } : b0;
+  const b: Beat = alt ? { ...b0, frame: b0.frame.kind === "cam" ? b0.frame : altFrame(sc, b0.frame), word: undefined, label: undefined, move: b0.frame.kind === "cam" ? "push" : undefined } : b0;
   // expressions accumulate over the scene's beats
   const expr: Record<string, string> = {};
   sc.actors.forEach((a) => (expr[a.id] = a.expr ?? "neutral"));
   for (let k = 0; k <= bi; k++) Object.assign(expr, sc.beats[k].expr ?? {});
-  const cam0 = b.frame.kind === "cam" ? b.frame.cam : frameCam(sc, b.frame, T - t);
+  const cam0 = b.frame.kind === "cam" ? b.frame.cam : safeFrame(sc, b.frame, frameCam(sc, b.frame, T - t), T - t);
   const cam1 = b.frame.kind === "cam" ? (b.frame.cam1 ?? b.frame.cam) : cam0;
   const moves = ["push", "push", "pull", "arc"] as const;
   const move = b.move ?? (b.frame.kind === "wide" ? (bi % 2 ? "pull" : "push") : moves[(bi + sc.id.length) % moves.length]);
@@ -322,9 +353,27 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
     head: (id) => { const a = sc.actors.find((x) => x.id === id); if (!a) return null; const p = project(cam, headPos(a, T)); return { x: p.x, y: p.y, r: p.ppu * CAST[a.cast].h * 0.163 }; },
   };
   const crowd = React.useMemo(() => crowdOf(sc), [sc]);
-  const order = [...sc.actors, ...crowd].map((a) => ({ a, z: project(cam, actorPos(a, T)).z })).sort((p, q) => q.z - p.z);
+  const box = (a: Actor) => { const pf = project(cam, actorPos(a, T)), ph = project(cam, headPos(a, T)), r = ph.ppu * CAST[a.cast].h * 0.163; return { x: ph.x, hy: ph.y, r, fy: pf.y, z: pf.z }; };
+  const mainBoxes = sc.actors.filter((a) => !a.hide).map((a) => ({ a, b: box(a) }));
+  const culled = new Set<string>();
+  for (const x of [...sc.actors, ...crowd]) {
+    if (x.hide) continue;
+    const bx = box(x);
+    // never show a partial face: anyone (except the subject) whose head crosses the frame edge is dropped from the shot
+    if (x.id !== focusId && (bx.x - bx.r * 1.1 < 0 || bx.x + bx.r * 1.1 > 1280) && bx.z > 0.2) { culled.add(x.id); continue; }
+    for (const m of mainBoxes) {
+      if (m.a === x) continue;
+      const isFocus = m.a.id === focusId;
+      if (!isFocus && !x.id.startsWith("x")) continue;            // main actors only get culled for the focus
+      if (bx.z > m.b.z - 0.25) continue;                           // not in front
+      const halfW = bx.r * 1.35, faceTop = m.b.hy - m.b.r * 1.3, faceBot = m.b.hy + m.b.r * (isFocus ? 3.2 : 1.6);
+      const overlapX = Math.abs(bx.x - m.b.x) < halfW + m.b.r * 0.9, overlapY = bx.hy - bx.r * 1.3 < faceBot && bx.fy > faceTop;
+      if (overlapX && overlapY) { culled.add(x.id); break; }
+    }
+  }
+  const order = [...sc.actors, ...crowd].filter((a) => !culled.has(a.id)).map((a) => ({ a, z: project(cam, actorPos(a, T)).z })).sort((p, q) => q.z - p.z);
   return (
-    <AbsoluteFill style={{ background: "#000", transform: `scale(${punch})` }}>
+    <AbsoluteFill style={{ background: "#000" }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: "saturate(0.7) contrast(0.92) brightness(1.03)" }}>
       {sc.set !== "black" && (
         <div style={{ position: "absolute", inset: 0, filter: `blur(${(b.blur ?? (close ? 6 : 1.2)) * (W / 1280)}px) saturate(0.94)` }}>
           <ThreeCanvas width={W} height={H} gl={{ antialias: true }} camera={{ fov: 40, near: 0.1, far: 260 }}>
@@ -334,8 +383,9 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
       )}
       <svg width={W} height={H} viewBox="0 0 1280 720" style={{ position: "absolute", inset: 0 }}>
         <defs>
-          <RimDefs id="eRim" dx={4} dy={-2} color="#FFC878" strength={0.9} halo={5} edge={2.2} />
-          <filter id="eGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <RimDefs id="eRim" dx={3} dy={-2} color="#FFC878" strength={sc.setProps && (sc.setProps as Record<string, unknown>).dark ? 0.15 : 0.45} halo={1.5} edge={1.6} />
+          <filter id="eGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <linearGradient id="eStage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a0e14" stopOpacity={0.12} /><stop offset="0.22" stopColor="#1a0e14" stopOpacity={0} /><stop offset="0.66" stopColor="#1a0e14" stopOpacity={0} /><stop offset="1" stopColor="#1a0e14" stopOpacity={0.3} /></linearGradient>
           <radialGradient id="eVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.58" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#0a0408" stopOpacity="0.5" /></radialGradient>
         </defs>
         {order.map(({ a }) => {
@@ -347,16 +397,18 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           // autogaze: face the nearest main actor
           let turnAuto: number | undefined;
           if (!isExtra && a.turn === undefined) { const me = actorPos(a, T); let best: V3 | null = null, bd = 1e9; for (const o of sc.actors) { if (o === a || o.hide) continue; const q = actorPos(o, T), d = Math.hypot(q[0] - me[0], q[2] - me[2]); if (d < bd && d < 4.5) { bd = d; best = q; } } if (best) turnAuto = Math.max(-0.45, Math.min(0.45, (best[0] - me[0]) * 0.4)); }
-          return <ActorView key={a.id} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
+          return <ActorView key={a.id} light={sc.light ?? DEFAULT_LIGHT[sc.set]} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
         })}
         {b.overlay && b.overlay(t, cam, ctx)}
         {b.word && (() => { const w = b.word!; const anchor = w.anchor ? ctx.head(w.anchor) : null;
           return <GlowWord x={anchor ? anchor.x : w.x ?? 640} y={anchor ? anchor.y - anchor.r * 2.2 : w.y ?? 200} text={w.text} small={w.small} size={w.size ?? 72} t={t} at={w.at ?? 0.15} until={w.until} />; })()}
         {b.label && <text x={70} y={640} fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={30} fill="#FFFEFC" opacity={ss(t / 0.3)} filter="url(#eGlow)">{b.label}</text>}
+        <rect x={0} y={0} width={1280} height={720} fill="url(#eStage)" />
         <rect x={0} y={0} width={1280} height={720} fill="url(#eVig)" />
         <Grain seed={(frame % 6) + 1} amount={0.045} />
-        <rect x={0} y={0} width={1280} height={45} fill="#000" /><rect x={0} y={675} width={1280} height={45} fill="#000" />
       </svg>
+    </AbsoluteFill>
+      <svg width={W} height={H} viewBox="0 0 1280 720" style={{ position: "absolute", inset: 0 }}><rect x={0} y={0} width={1280} height={45} fill="#000" /><rect x={0} y={675} width={1280} height={45} fill="#000" /></svg>
     </AbsoluteFill>
   );
 };
