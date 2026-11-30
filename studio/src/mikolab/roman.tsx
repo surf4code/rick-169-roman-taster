@@ -57,6 +57,8 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
       return (
         <g>
           <path d="M -1.02 -0.05 C -1.1 -0.78 -0.62 -1.04 0 -1.04 C 0.62 -1.04 1.1 -0.78 1.02 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.02 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          {/* the cap itself replaces the top of the head: a soft crown down to the hair, so no bare head shows under the brim */}
+          <path d="M -1.05 -0.5 C -1.12 -0.98 -0.62 -1.12 0 -1.12 C 0.62 -1.12 1.12 -0.98 1.05 -0.5 Q 0.55 -0.7 0 -0.72 Q -0.55 -0.7 -1.05 -0.5 Z" fill="#15121C" stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
           <ellipse cx={0.05} cy={-0.92} rx={1.08} ry={0.2} fill="#15121C" stroke={I} strokeWidth={0.04} transform="rotate(-6 0 -0.92)" />
           <path d="M -0.55 -1.02 C -0.2 -1.22 0.35 -1.22 0.7 -1.02 L 0.6 -0.96 C 0.25 -1.1 -0.2 -1.1 -0.48 -0.98 Z" fill="#15121C" stroke={I} strokeWidth={0.035} transform="rotate(-6 0 -0.92)" />
           <circle cx={0.62} cy={-1.0} r={0.06} fill="#C9A24A" />
@@ -77,14 +79,17 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
         <g>
           <path d="M -1.12 0.9 L -1.08 -0.35 L 0 -1.38 L 1.08 -0.35 L 1.12 0.9 L 0.9 0.9 L 0.86 -0.2 L 0 -1.02 L -0.86 -0.2 L -0.9 0.9 Z" fill="#1E1626" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
           <path d="M -1.0 0.55 L -0.98 -0.3 L 0 -1.22 L 0.98 -0.3 L 1.0 0.55" fill="none" stroke="#C9A24A" strokeWidth={0.1} strokeLinejoin="round" />
-          {[-0.7, -0.35, 0.35, 0.7].map((x, i) => <circle key={i} cx={x} cy={-0.3 - (0.7 - Math.abs(x)) * 0.9} r={0.05} fill="#F4EEE4" stroke={I} strokeWidth={0.012} />)}
-          <path d={`M -0.84 -0.1 L 0 -0.9 L 0.84 -0.1 C 0.6 -0.42 0.3 -0.56 ${t} -0.58 C -0.3 -0.56 -0.6 -0.42 -0.84 -0.1 Z`} fill={color} stroke={I} strokeWidth={0.04} />
+          {[-0.7, -0.35, 0.35, 0.7].map((x, i) => <circle key={i} cx={x} cy={-0.3 - (0.98 - Math.abs(x)) * 0.94} r={0.05} fill="#F4EEE4" stroke={I} strokeWidth={0.012} />)}
+          <path d="M -0.9 0.1 L -0.88 -0.22 L 0 -1.06 L 0.88 -0.22 L 0.9 0.1 C 0.7 -0.2 0.4 -0.4 0 -0.42 C -0.4 -0.4 -0.7 -0.2 -0.9 0.1 Z" fill="#1E1626" stroke={I} strokeWidth={0.035} strokeLinejoin="round" />
+          <path d={`M -0.86 0.02 L -0.82 -0.2 L 0 -0.84 L 0.82 -0.2 L 0.86 0.02 C 0.62 -0.3 0.32 -0.5 ${t} -0.54 C -0.32 -0.5 -0.62 -0.3 -0.86 0.02 Z`} fill={color} stroke={I} strokeWidth={0.04} strokeLinejoin="round" />
         </g>
       );
     case "feathercap": // Francis I: black velvet cap, white plume, jewel
       return (
         <g>
           <path d="M -1.02 -0.05 C -1.1 -0.78 -0.62 -1.04 0 -1.04 C 0.62 -1.04 1.1 -0.78 1.02 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.02 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          {/* the cap itself replaces the top of the head: a soft crown down to the hair, so no bare head shows under the brim */}
+          <path d="M -1.05 -0.5 C -1.12 -0.98 -0.62 -1.12 0 -1.12 C 0.62 -1.12 1.12 -0.98 1.05 -0.5 Q 0.55 -0.7 0 -0.72 Q -0.55 -0.7 -1.05 -0.5 Z" fill="#15121C" stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
           <ellipse cx={0.05} cy={-0.95} rx={1.12} ry={0.22} fill="#15121C" stroke={I} strokeWidth={0.04} transform="rotate(-8 0 -0.92)" />
           <path d="M 0.45 -1.05 C 0.9 -1.5 1.4 -1.45 1.55 -1.1 C 1.25 -1.25 0.95 -1.2 0.7 -0.98 Z" fill="#F4F0E8" stroke={I} strokeWidth={0.035} strokeLinejoin="round" />
           <circle cx={0.5} cy={-1.02} r={0.08} fill="#C9A24A" stroke={I} strokeWidth={0.02} />
@@ -94,6 +99,8 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
       return (
         <g>
           <path d="M -1.02 -0.05 C -1.1 -0.78 -0.62 -1.04 0 -1.04 C 0.62 -1.04 1.1 -0.78 1.02 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.02 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          {/* the cap itself replaces the top of the head: a soft crown down to the hair, so no bare head shows under the brim */}
+          <path d="M -1.05 -0.5 C -1.12 -0.98 -0.62 -1.12 0 -1.12 C 0.62 -1.12 1.12 -0.98 1.05 -0.5 Q 0.55 -0.7 0 -0.72 Q -0.55 -0.7 -1.05 -0.5 Z" fill="#6A4A32" stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
           <path d="M -0.92 -0.62 C -0.7 -1.18 0.7 -1.18 0.92 -0.62 C 0.6 -0.78 -0.6 -0.78 -0.92 -0.62 Z" fill="#6A4A32" stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
         </g>
       );
