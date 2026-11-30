@@ -86,11 +86,11 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
 };
 
 /** Baby swaddled in a cream blanket: small round head, closed happy eyes. Base at (x, y), size = head radius. */
-export const Baby: React.FC<{ x: number; y: number; r: number; light?: [string, string]; eyes?: "closed" | "open" }> = ({ x, y, r, light = ["#FFF8F4", "#EEE4EE"], eyes = "closed" }) => (
+export const Baby: React.FC<{ x: number; y: number; r: number; light?: [string, string]; eyes?: "closed" | "open"; lid?: number; gaze?: [number, number] }> = ({ x, y, r, light = ["#FFF8F4", "#EEE4EE"], eyes = "closed", lid = 0, gaze }) => (
   <g>
     <path d={`M ${x - 1.25 * r} ${y + 0.2 * r} C ${x - 1.3 * r} ${y - 0.8 * r} ${x + 1.3 * r} ${y - 0.8 * r} ${x + 1.25 * r} ${y + 0.2 * r} C ${x + 1.1 * r} ${y + 1.4 * r} ${x - 1.1 * r} ${y + 1.4 * r} ${x - 1.25 * r} ${y + 0.2 * r} Z`} fill="#EADBC6" stroke={I} strokeWidth={0.08 * r} strokeLinejoin="round" />
     <path d={`M ${x - 0.9 * r} ${y + 0.5 * r} Q ${x} ${y + 0.9 * r} ${x + 0.9 * r} ${y + 0.4 * r}`} fill="none" stroke="#C7B39A" strokeWidth={0.07 * r} strokeLinecap="round" />
-    <MikoHead cx={x} cy={y - 0.55 * r} r={r * 0.82} brows="none" eyes={eyes} mouth="smile" mouthScale={0.7} blush curl="#c9a36a" light={{ fill: light }} />
+    <MikoHead cx={x} cy={y - 0.55 * r} r={r * 0.82} brows="none" eyes={eyes} lid={lid} gaze={gaze} mouth="smile" mouthScale={0.7} blush curl="#c9a36a" light={{ fill: light }} />
   </g>
 );
 

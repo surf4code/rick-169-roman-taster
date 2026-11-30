@@ -12,12 +12,50 @@ import { Rig, SetCam, LightDecal } from "./sets";
  */
 type V3 = [number, number, number];
 const EDGE = "#24140f";
-const B: React.FC<{ p: V3; s: V3; c: string; e?: boolean; rot?: V3 }> = ({ p, s, c, e = true, rot }) => (
-  <mesh position={p} rotation={rot}><boxGeometry args={s} /><meshLambertMaterial color={c} />{e && <Edges color={EDGE} threshold={20} />}</mesh>
-);
-const C: React.FC<{ p: V3; r: number; h: number; c: string; r2?: number; e?: boolean; seg?: number }> = ({ p, r, h, c, r2, e = true, seg = 20 }) => (
-  <mesh position={p}><cylinderGeometry args={[r2 ?? r, r, h, seg]} /><meshLambertMaterial color={c} />{e && <Edges color={EDGE} threshold={30} />}</mesh>
-);
+const InkW = React.createContext(0.018);
+const INK = "#1c100c";
+const B: React.FC<{ p: V3; s: V3; c: string; e?: boolean; rot?: V3 }> = ({ p, s, c, e = true, rot }) => {
+  const o = React.useContext(InkW);
+  return (
+    <group position={p} rotation={rot}>
+      <mesh><boxGeometry args={s} /><meshLambertMaterial color={c} />{e && <Edges color={EDGE} threshold={20} />}</mesh>
+      {e && <mesh><boxGeometry args={[s[0] + 2 * o, s[1] + 2 * o, s[2] + 2 * o]} /><meshBasicMaterial color={INK} side={THREE.BackSide} /></mesh>}
+    </group>
+  );
+};
+const C: React.FC<{ p: V3; r: number; h: number; c: string; r2?: number; e?: boolean; seg?: number }> = ({ p, r, h, c, r2, e = true, seg = 20 }) => {
+  const o = React.useContext(InkW);
+  return (
+    <group position={p}>
+      <mesh><cylinderGeometry args={[r2 ?? r, r, h, seg]} /><meshLambertMaterial color={c} />{e && <Edges color={EDGE} threshold={30} />}</mesh>
+      {e && <mesh><cylinderGeometry args={[(r2 ?? r) + o, r + o, h + 2 * o, seg]} /><meshBasicMaterial color={INK} side={THREE.BackSide} /></mesh>}
+    </group>
+  );
+};
+/** blob of foliage with an ink hull */
+const Puff: React.FC<{ p: V3; s: V3; c: string }> = ({ p, s, c }) => {
+  const o = React.useContext(InkW);
+  return (
+    <group position={p}>
+      <mesh scale={s}><sphereGeometry args={[1, 16, 12]} /><meshLambertMaterial color={c} /></mesh>
+      <mesh scale={[s[0] + o, s[1] + o, s[2] + o]}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color={INK} side={THREE.BackSide} /></mesh>
+    </group>
+  );
+};
+const GREENS = ["#3e5a44", "#4a6a4a", "#5a6a3e", "#46663c", "#557a4a"];
+/** a round English oak / elm: trunk + 3 foliage puffs */
+const Tree: React.FC<{ p: V3; k: number; sc?: number }> = ({ p, k, sc = 1 }) => {
+  const r = (i: number) => { const x = Math.sin((k * 7 + i) * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
+  const g = GREENS[k % GREENS.length], g2 = GREENS[(k + 2) % GREENS.length];
+  return (
+    <group position={p} scale={sc}>
+      <C p={[0, 0.9, 0]} r={0.2} r2={0.14} h={1.8} c="#4a3428" />
+      <Puff p={[0, 2.7, 0]} s={[1.55, 1.5, 1.55]} c={g} />
+      <Puff p={[-0.8 - r(1) * 0.3, 2.2, 0.3]} s={[0.95, 0.9, 0.95]} c={g2} />
+      <Puff p={[0.85 + r(2) * 0.3, 2.35, -0.2]} s={[1.0, 0.95, 1.0]} c={g} />
+    </group>
+  );
+};
 const Emit: React.FC<{ p: V3; s: [number, number]; c: string; rotY?: number }> = ({ p, s, c, rotY = 0 }) => (
   <mesh position={p} rotation={[0, rotY, 0]}><planeGeometry args={s} /><meshBasicMaterial color={c} toneMapped={false} /></mesh>
 );
@@ -45,7 +83,7 @@ export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
     <group position={p}>{[0, 1, 2, 3].map((k) => <B key={k} p={[0, k * 0.55 + 0.27, 0]} s={[w - k * (w / 4.5), 0.55, 0.6]} c={brick} />)}</group>
   );
   return (
-    <>
+    <InkW.Provider value={0.07}>
       <Rig cam={cam} />
       <ambientLight intensity={Math.PI * 0.78} color="#ffe6f0" />
       <color attach="background" args={["#5a4a88"]} />
@@ -82,18 +120,30 @@ export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
         <Leaded p={[0, 5.4, 4.03]} w={1.2} h={1.2} glow="#FFC878" />
         {[-9, 9].map((x, i) => [1.6, 4].map((y, j) => <Leaded key={`ww${i}${j}`} p={[x, y, 6.02]} w={1.4} h={1.4} glow={rnd(i * 3 + j) < 0.5 ? "#E8A860" : "#3a3a5a"} />))}
       </group>
-      {/* trees and hedges */}
-      {Array.from({ length: 16 }, (_, k) => {
-        const side = k % 2 ? 1 : -1, z = -6 - k * 4, x = side * (7 + rnd(k) * 10);
-        return (
-          <group key={"tr" + k} position={[x, 0, z]}>
-            <C p={[0, 0.8, 0]} r={0.18} h={1.6} c="#4a3428" e={false} />
-            <mesh position={[0, 2.6, 0]} scale={[1.6, 1.8, 1.6]}><sphereGeometry args={[1, 14, 10]} /><meshLambertMaterial color={["#3e5a44", "#4a6a4a", "#5a6a3e"][k % 3]} /></mesh>
-          </group>
-        );
+      {/* tree avenue along the drive (the drone flies between them), copses on both sides, a treeline on the horizon */}
+      {Array.from({ length: 22 }, (_, k) => {
+        const side = k % 2 ? 1 : -1, z = 34 - Math.floor(k / 2) * 5.2;
+        return <Tree key={"av" + k} k={k} p={[side * (4.2 + rnd(k) * 0.8), 0, z]} sc={0.95 + rnd(k + 9) * 0.25} />;
       })}
-      {[-1, 1].map((sd) => <B key={"hd" + sd} p={[sd * 2.2, 0.45, -8]} s={[0.8, 0.9, 20]} c="#3e5a3e" e={false} />)}
-    </>
+      {Array.from({ length: 46 }, (_, k) => {
+        const side = k % 2 ? 1 : -1, z = 40 - rnd(k + 3) * 90, x = side * (9 + rnd(k + 5) * 26);
+        return <Tree key={"cp" + k} k={k + 30} p={[x, 0, z]} sc={0.9 + rnd(k + 11) * 0.6} />;
+      })}
+      {Array.from({ length: 34 }, (_, k) => <Tree key={"hz" + k} k={k + 80} p={[-70 + k * 4.2 + rnd(k) * 2, 0, -52 - rnd(k + 1) * 10]} sc={1.3 + rnd(k + 2) * 0.6} />)}
+      {Array.from({ length: 18 }, (_, k) => {
+        const side = k % 2 ? 1 : -1;
+        return <Puff key={"bu" + k} p={[side * (1.9 + rnd(k) * 0.6), 0.35, 30 - Math.floor(k / 2) * 5.6 + 2.6]} s={[0.6, 0.5, 0.6]} c={GREENS[(k + 1) % 5]} />;
+      })}
+      {[-1, 1].map((sd) => <B key={"hd" + sd} p={[sd * 2.2, 0.45, -8]} s={[0.8, 0.9, 20]} c="#3e5a3e" />)}
+      {/* timber fence along the fields */}
+      {[-1, 1].map((sd) => (
+        <group key={"fe" + sd}>
+          {Array.from({ length: 14 }, (_, k) => <B key={k} p={[sd * 7.2, 0.5, 36 - k * 3]} s={[0.12, 1.0, 0.12]} c="#6a4a32" />)}
+          <B p={[sd * 7.2, 0.75, 16.5]} s={[0.06, 0.1, 39]} c="#7a5a3e" />
+          <B p={[sd * 7.2, 0.4, 16.5]} s={[0.06, 0.1, 39]} c="#7a5a3e" />
+        </group>
+      ))}
+    </InkW.Provider>
   );
 };
 

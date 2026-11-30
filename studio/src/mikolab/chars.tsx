@@ -37,9 +37,11 @@ export type HeadProps = {
   mouthDy?: number; mouthScale?: number; eyeScale?: number;
   /** round = the lead's circle head; egg = Miko's female head (wide cheeks, softly pointed chin) */
   shape?: "round" | "egg" | "box";
+  /** smooth eyelid closure 0..1 (blink) and pupil offset in units of r */
+  lid?: number; gaze?: [number, number];
 };
 
-export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, eyeScale = 1, shape = "round", under }) => {
+export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, eyeScale = 1, shape = "round", under, lid = 0, gaze = [0, 0] }) => {
   const id = React.useMemo(() => `mh${_uid++}`, []);
   const lw = 0.07 * r;
   const fx = turn * r, fy = look * r;          // face offset
@@ -67,14 +69,16 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
     if (eyes === "wink" && side === 1) return <path key={side} d={`M ${x - erx} ${ey + 0.01 * r} Q ${x} ${ey - 0.07 * r} ${x + erx} ${ey + 0.01 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.8} strokeLinecap="round" />;
     if (eyes === "squeeze") return <path key={side} d={`M ${x - side * erx} ${ey - 0.06 * r} L ${x + side * erx * 0.6} ${ey} L ${x - side * erx} ${ey + 0.06 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.75} strokeLinecap="round" strokeLinejoin="round" />;
     if (eyes === "shock") return (<g key={side}><ellipse cx={x} cy={ey} rx={erx * 1.25} ry={ery * 1.2} fill="#FFFFFF" stroke={ink} strokeWidth={lw * 0.6} /><circle cx={x} cy={ey} r={0.03 * r} fill={ink} /></g>);
-    if (eyes === "sly") return (<g key={side}><ellipse cx={x} cy={ey + 0.03 * r} rx={erx} ry={ery * 0.55} fill={ink} /><path d={`M ${x - 0.16 * r} ${ey - 0.02 * r} L ${x + 0.16 * r} ${ey - 0.02 * r}`} stroke={ink} strokeWidth={lw * 0.9} strokeLinecap="round" /></g>);
+    const k = 1 - Math.min(1, Math.max(0, lid)), gx = gaze[0] * r, gy = gaze[1] * r;
+    if (k < 0.14 && (eyes === "open" || eyes === "half" || eyes === "lash" || eyes === "sly")) return <path key={side} d={`M ${x - erx} ${ey + 0.03 * r} Q ${x} ${ey + 0.08 * r} ${x + erx} ${ey + 0.03 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.75} strokeLinecap="round" />;
+    if (eyes === "sly") return (<g key={side}><ellipse cx={x + gx} cy={ey + 0.03 * r + gy * 0.5} rx={erx} ry={ery * 0.55 * k} fill={ink} /><path d={`M ${x - 0.16 * r} ${ey - 0.02 * r} L ${x + 0.16 * r} ${ey - 0.02 * r}`} stroke={ink} strokeWidth={lw * 0.9} strokeLinecap="round" /></g>);
     if (eyes === "closed") return <path key={side} d={`M ${x - erx} ${ey} Q ${x} ${ey + 0.06 * r} ${x + erx} ${ey}`} fill="none" stroke={ink} strokeWidth={lw * 0.75} strokeLinecap="round" />;
     if (eyes === "happy") return <path key={side} d={`M ${x - erx} ${ey + 0.03 * r} Q ${x} ${ey - 0.08 * r} ${x + erx} ${ey + 0.03 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.8} strokeLinecap="round" />;
     return (
       <g key={side}>
-        <ellipse cx={x} cy={ey} rx={erx} ry={ery} fill={ink} />
-        <circle cx={x - 0.035 * r} cy={ey - 0.06 * r} r={0.028 * r} fill="#E8E8F2" />
-        {eyes === "half" && <path d={`M ${x - 0.155 * r} ${ey - 0.13 * r} L ${x + 0.155 * r} ${ey - 0.13 * r}`} stroke={ink} strokeWidth={lw * 0.85} strokeLinecap="round" />}
+        <ellipse cx={x + gx} cy={ey + gy + ery * (1 - k) * 0.55} rx={erx} ry={ery * k} fill={ink} />
+        {k > 0.55 && <circle cx={x + gx - 0.035 * r} cy={ey + gy - 0.06 * r * k} r={0.028 * r} fill="#E8E8F2" />}
+        {eyes === "half" && <path d={`M ${x - 0.155 * r} ${ey - 0.13 * r + (1 - k) * 0.2 * r} L ${x + 0.155 * r} ${ey - 0.13 * r + (1 - k) * 0.2 * r}`} stroke={ink} strokeWidth={lw * 0.85} strokeLinecap="round" />}
         {eyes === "lash" && <path d={`M ${x - erx * 0.9} ${ey - ery * 0.6} l ${-0.05 * r} ${-0.05 * r} M ${x + erx * 0.2} ${ey - ery * 0.95} l ${0.01 * r} ${-0.07 * r} M ${x + erx * 0.9} ${ey - ery * 0.6} l ${0.05 * r} ${-0.05 * r}`} stroke={ink} strokeWidth={lw * 0.35} strokeLinecap="round" />}
       </g>
     );
@@ -171,7 +175,7 @@ export const Mitten: React.FC<{ x: number; y: number; r: number; fill?: string; 
 
 /** Sleeve/arm as a thick tube with an ink outline through points (shoulder -> elbow -> wrist). */
 export const Sleeve: React.FC<{ pts: [number, number][]; w: number; fill: string; ink?: string }> = ({ pts, w, fill, ink = I }) => {
-  const d = pts.map((p, i) => `${i ? "L" : "M"} ${p[0]} ${p[1]}`).join(" ");
+  const d = pts.length === 3 ? `M ${pts[0][0]} ${pts[0][1]} Q ${pts[1][0]} ${pts[1][1]} ${pts[2][0]} ${pts[2][1]}` : pts.map((p, i) => `${i ? "L" : "M"} ${p[0]} ${p[1]}`).join(" ");
   return (
     <g>
       <path d={d} fill="none" stroke={ink} strokeWidth={w + 0.3 * w} strokeLinecap="round" strokeLinejoin="round" />

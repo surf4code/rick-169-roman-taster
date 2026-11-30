@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig, delayRender, continueRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { MK, Grain, RimDefs } from "./kit";
-import { Eyes, MikoHead, Beard } from "./chars";
+import { MikoHead, Beard, Sleeve, Mitten } from "./chars";
 import { RomanFigure, RomanBust, Baby, RomanHair } from "./roman";
 import { SetCam } from "./sets";
 import { TudorManorSet, TudorRoomSet } from "./tudor";
@@ -24,7 +24,22 @@ const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k 
 const easeOut = (x: number) => { const k = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - k, 3); };
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 const lerp3 = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
-const blink = (t: number, seed: number, base: Eyes): Eyes => ((t + seed * 1.37) % 3.4 > 3.28 ? "closed" : base);
+// smooth blink: lid closes in 80 ms, holds 40 ms, opens in 160 ms; each character has its own rhythm
+const lidAt = (t: number, seed: number) => {
+  const per = 2.9 + (seed % 5) * 0.37, x = ((t + seed * 1.37) % per) - (per - 0.3);
+  if (x < 0) return 0;
+  return x < 0.08 ? ss(x / 0.08) : x < 0.12 ? 1 : 1 - ss((x - 0.12) / 0.16);
+};
+const hash = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+// eyes dart to a new point every ~1-1.6 s with a quick ease-out saccade, then hold
+const gazeAt = (t: number, seed: number, amp = 0.05): [number, number] => {
+  const T = 1.05 + (seed % 3) * 0.28, v = (t + seed) / T, i = Math.floor(v);
+  const g = (k: number): [number, number] => [(hash(k * 3 + seed) - 0.5) * 2 * amp, (hash(k * 7 + seed * 2) - 0.5) * amp];
+  const a = g(i - 1), b = g(i), e = easeOut(Math.min(1, ((v - i) * T) / 0.14));
+  return [lerp(a[0], b[0], e), lerp(a[1], b[1], e)];
+};
+const EYE = (t: number, seed: number, amp?: number) => ({ lid: lidAt(t, seed), gaze: gazeAt(t, seed, amp) });
+const pulse = (t: number, at: number, w = 0.12) => ss(1 - Math.abs(t - at) / w);
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -60,10 +75,44 @@ const Pool: React.FC<{ x: number; y: number; rx: number; ry: number; color: stri
 
 // cast (library + Tudor outfits)
 const FATHER = { outfit: "doublet" as const, color: ["#2E3A30", "#243028"] as [string, string], accent: "#C9A24A", hair: "flatcap" as const, hairColor: "#15121C" };
-const FATHER_HEAD = (t: number, extra: object = {}) => ({ eyes: blink(t, 2, "half"), brows: "flat" as const, mouth: "flat" as const, curl: false as const, shape: "box" as const, under: <Beard color="#6a4a3a" seed={7} />, light: { fill: ["#FFF2E8", "#E6D6D6"] as [string, string], angle: 0 }, ...extra });
+const FATHER_HEAD = (t: number, extra: object = {}) => ({ eyes: "half" as const, ...EYE(t, 2), brows: "flat" as const, mouth: "flat" as const, curl: false as const, shape: "box" as const, under: <Beard color="#6a4a3a" seed={7} />, light: { fill: ["#FFF2E8", "#E6D6D6"] as [string, string], angle: 0 }, ...extra });
 const MIDWIFE = { outfit: "gown" as const, color: ["#8A6A54", "#7A5A46"] as [string, string], accent: "#E8DCCC", hair: "coif" as const };
 const GIRL_YOU = { outfit: "gown" as const, color: ["#6E8FB8", "#5C7AA6"] as [string, string], accent: "#E8DCCC", hair: "girl" as const, hairColor: "#7A4A2A" };
 const GIRL_ANNE = { outfit: "gown" as const, color: ["#7A3A4A", "#6A2E3E"] as [string, string], accent: "#E8DCCC", hair: "girl" as const, hairColor: "#22161A" };
+
+/** people lying in bed, tucked in (front-on, Miko style): shoulders, the blanket pulled up to the chest with a body bump
+ * under it for each person, the turned-down sheet, arms resting on top. Heads are drawn by the caller AFTER this
+ * (layer "body"), arms after the heads would cover the chin, so arms are part of this layer and sit below the chin line. */
+type Sleeper = { x: number; y: number; r: number; gown: string; skin?: string; seed: number };
+const TuckedIn: React.FC<{ who: Sleeper[]; t: number; depth?: number }> = ({ who, t, depth = 3.4 }) => {
+  const xs = who.map((w) => w.x), r0 = Math.max(...who.map((w) => w.r));
+  const x0 = Math.min(...xs) - 2.0 * r0, x1 = Math.max(...xs) + 2.0 * r0;
+  const sy = Math.max(...who.map((w) => w.y + 1.05 * w.r)), bot = sy + depth * r0, sw = Math.max(2.5, r0 * 0.06);
+  const breathe = (w: Sleeper) => Math.sin(t * 2.2 + w.seed) * 0.03 * w.r;
+  // blanket top edge with a bump per body
+  let top = `M ${x0} ${sy + 0.1 * r0}`;
+  who.forEach((w) => { top += ` L ${w.x - 1.5 * w.r} ${sy + 0.05 * r0} Q ${w.x} ${sy - 0.25 * w.r - breathe(w)} ${w.x + 1.5 * w.r} ${sy + 0.05 * r0}`; });
+  top += ` L ${x1} ${sy + 0.1 * r0}`;
+  return (<g>
+    {who.map((w) => <path key={"sh" + w.seed} d={`M ${w.x - 1.35 * w.r} ${sy + 0.2 * w.r} Q ${w.x - 1.3 * w.r} ${w.y + 0.62 * w.r} ${w.x} ${w.y + 0.6 * w.r} Q ${w.x + 1.3 * w.r} ${w.y + 0.62 * w.r} ${w.x + 1.35 * w.r} ${sy + 0.2 * w.r} Z`} fill={w.gown} stroke={I} strokeWidth={sw} strokeLinejoin="round" />)}
+    <path d={`${top} L ${x1 + 0.7 * r0} ${bot} L ${x0 - 0.7 * r0} ${bot} Z`} fill="#9A3038" stroke={I} strokeWidth={sw} strokeLinejoin="round" />
+    {who.map((w) => <path key={"fold" + w.seed} d={`M ${w.x - 0.9 * w.r} ${sy + 1.2 * w.r} Q ${w.x - 0.2 * w.r} ${sy + 2.0 * w.r} ${w.x - 0.5 * w.r} ${bot} M ${w.x + 1.0 * w.r} ${sy + 1.0 * w.r} Q ${w.x + 1.3 * w.r} ${sy + 2.2 * w.r} ${w.x + 0.9 * w.r} ${bot}`} fill="none" stroke="#6E1C24" strokeWidth={sw * 0.8} strokeLinecap="round" opacity={0.75} />)}
+    <path d={`${top.replace(/^M ([\d.-]+) ([\d.-]+)/, (_m, a, b) => `M ${a} ${+b - 0.32 * r0}`)} L ${x1} ${sy + 0.42 * r0} L ${x0} ${sy + 0.42 * r0} Z`} fill="#F2ECE2" stroke={I} strokeWidth={sw} strokeLinejoin="round" />
+    {who.map((w) => [-1, 1].map((sd) => {
+      const fid = sd > 0 ? Math.sin(t * 3 + w.seed) * 0.06 * w.r : 0;
+      const p0: [number, number] = [w.x + sd * 1.15 * w.r, w.y + 0.85 * w.r], p1: [number, number] = [w.x + sd * 1.45 * w.r, sy + 0.55 * w.r], p2: [number, number] = [w.x + sd * 0.6 * w.r + fid, sy + 0.45 * w.r];
+      return (<g key={w.seed + "a" + sd}><Sleeve pts={[p0, p1, p2]} w={0.42 * w.r} fill={w.gown} /><Mitten x={p2[0]} y={p2[1]} r={0.24 * w.r} fill={w.skin ?? "#FFF0E6"} arc={sd > 0 ? 200 : 340} /></g>);
+    }))}
+  </g>);
+};
+/** idle arm for a RomanFigure (canon space cx 640, cy 340, r 42): pose blends rest -> hands on hips; swing for walking */
+const figArm = (sd: -1 | 1, t: number, seed: number, hips = 0, swing = 0, turn = 0): [number, number][] => {
+  const r = 42, cx = 640 + turn * r * 0.12, top = 340 + 1.12 * r, edge = cx + sd * 0.78 * r, handY = 340 + 3.55 * r;
+  const idle = Math.sin(t * 1.8 + seed + sd) * 1.6, sw = swing * sd;
+  const rest: [number, number][] = [[edge - sd * 0.12 * r, top + 0.25 * r], [edge + sd * 0.05 * r + sw * 0.5, top + 1.2 * r], [edge + sd * 0.02 * r + sw + idle * 0.5, handY - 0.15 * r + idle]];
+  const hip: [number, number][] = [[edge - sd * 0.12 * r, top + 0.25 * r], [edge + sd * 0.42 * r, top + 0.85 * r], [edge - sd * 0.08 * r, top + 1.4 * r]];
+  return rest.map((q, k) => [lerp(q[0], hip[k][0], hips), lerp(q[1], hip[k][1], hips)] as [number, number]);
+};
 
 type Shot = { id: string; from: number; to: number; set: "manor" | "room"; path?: SetCam[]; cam0?: SetCam; cam1?: SetCam; ease?: "out" | "inout" | "static"; blur?: number; punch?: number;
   draw: (t: number, u: number, cam: SetCam) => React.ReactNode };
@@ -87,11 +136,13 @@ const SHOTS: Shot[] = [
   { id: "S2", from: 140, to: 249, set: "room", blur: 0.7, cam0: ROOM_WIDE0, cam1: { pos: [0.1, 1.7, 7.4], look: [0.1, 1.4, 0], fov: 40 }, ease: "out",
     draw: (t, _u, cam) => (<>
       <Pool x={860} y={400} rx={260} ry={200} color="#ffb070" o={0.18} />
-      {(() => { const m = project(cam, [-2.3, 1.2, 0.55]); return (
-        <g filter="url(#mRimWarm)" transform={`translate(${m.x} ${m.y}) rotate(-12)`}><MikoHead cx={0} cy={0} r={m.ppu * 0.2} eyes={blink(t, 5, "half")} brows="sad" mouth="flat" curl={false} shape="egg" light={{ fill: ["#FFF2EC", "#E8DCE2"] }} hair={<RomanHair kind="coif" />} /></g>); })()}
+      {(() => { const m = project(cam, [-2.3, 1.2, 0.55]); return (<>
+        <TuckedIn who={[{ x: m.x, y: m.y, r: m.ppu * 0.2, gown: "#E8DCCC", seed: 5 }]} t={t} depth={1.1} />
+        <g filter="url(#mRimWarm)" transform={`translate(${m.x} ${m.y}) rotate(-12)`}><MikoHead cx={0} cy={0} r={m.ppu * 0.2} eyes="half" {...EYE(t, 5)} brows="sad" mouth="flat" curl={false} shape="egg" light={{ fill: ["#FFF2EC", "#E8DCE2"] }} hair={<RomanHair kind="coif" />} /></g></>); })()}
       <Anchored cam={cam} at={[-0.7, 0, 2.2]} h={1.55} canon={{ cx: 640, foot: 556, r: 42 }}>
-        <g filter="url(#mRimWarm)"><RomanFigure cx={640} cy={340} r={42} turn={-0.4} {...MIDWIFE} head={{ eyes: blink(t, 3, "open"), brows: "raised", mouth: "smile", curl: false, shape: "egg", light: { fill: ["#FFF0E6", "#E8D8D6"] } }}
-          armL={[[606, 404], [590, 440], [614, 458]]} armR={[[674, 404], [690, 440], [666, 458]]} holding={<Baby x={640} y={446} r={20} />} /></g>
+        <g filter="url(#mRimWarm)"><RomanFigure cx={640} cy={340} r={42} turn={-0.4} {...MIDWIFE} head={{ eyes: "open" as const, ...EYE(t, 3), brows: "raised", mouth: "smile", curl: false, shape: "egg", light: { fill: ["#FFF0E6", "#E8D8D6"] } }}
+          armL={[[606, 404], [590, 440 + Math.sin(t * 3) * 2], [614 + Math.sin(t * 3) * 2, 458 + Math.sin(t * 3) * 2.5]]} armR={[[674, 404], [690, 440 + Math.sin(t * 3) * 2], [666 + Math.sin(t * 3) * 2, 458 + Math.sin(t * 3) * 2.5]]}
+          holding={<Baby x={640 + Math.sin(t * 3) * 2} y={446 + Math.sin(t * 3) * 2.5} r={20} />} /></g>
       </Anchored>
     </>) },
   // S3 8.31-9.86 "The midwife holds you up," close, baby raised into the firelight (punch-in)
@@ -99,8 +150,8 @@ const SHOTS: Shot[] = [
     draw: (t) => (<>
       <Pool x={900} y={420} rx={300} ry={260} color="#ffa860" o={0.25} />
       <g filter="url(#mRimWarm)">
-        {(() => { const lift = 50 * (1 - easeOut(t / 0.55)), bx = 640, by = 200 + lift; return (<g>
-          <RomanBust cx={640} cy={470} r={118} turn={0} {...MIDWIFE} head={{ eyes: blink(t, 3, "happy"), brows: "raised", mouth: "smile", mouthScale: 1.2, curl: false, shape: "egg", look: -0.25, light: { fill: ["#FFF0E6", "#E8D8D6"] } }} />
+        {(() => { const lift = 50 * (1 - easeOut(t / 0.55)), bx = 640 + Math.sin(t * 5) * 6 * ss(t / 0.6), by = 200 + lift + Math.sin(t * 10) * 3 * ss(t / 0.6); return (<g>
+          <RomanBust cx={640} cy={470} r={118} turn={0} {...MIDWIFE} head={{ eyes: "happy" as const, ...EYE(t, 3), brows: "raised", mouth: "smile", mouthScale: 1.2, curl: false, shape: "egg", look: -0.25, light: { fill: ["#FFF0E6", "#E8D8D6"] } }} />
           {[[-1, 540], [1, 740]].map(([sd, sx]) => {
             const d = `M ${sx} 640 C ${640 + sd * 190} 560 ${640 + sd * 175} ${by + 120} ${bx + sd * 66} ${by + 22}`;
             return (<g key={sd}><path d={d} stroke={I} strokeWidth={50} strokeLinecap="round" fill="none" /><path d={d} stroke="#8A6A54" strokeWidth={38} strokeLinecap="round" fill="none" /></g>);
@@ -118,7 +169,9 @@ const SHOTS: Shot[] = [
       const leave = ss((t - 1.6) / 1.2);
       return (<>
         <Anchored cam={cam} at={[5.9 + leave * 1.3, 0, 1.5 - leave * 1.25]} h={1.75} canon={{ cx: 640, foot: 556, r: 42 }}>
-          <g filter="url(#mRimWarm)" opacity={1 - ss((t - 2.5) / 0.3)}><RomanFigure cx={640} cy={340} r={42} turn={t < 1.4 ? -0.45 : 0.6} {...FATHER} head={FATHER_HEAD(t, { brows: t < 1.2 ? "raised" : "angry", mouth: t < 1.2 ? "o" : "frown", eyes: t < 1.2 ? "open" : "half" })} /></g>
+          <g filter="url(#mRimWarm)" opacity={1 - ss((t - 2.5) / 0.3)}><RomanFigure cx={640} cy={340} r={42} turn={lerp(-0.45, 0.6, ss((t - 1.3) / 0.35))} {...FATHER}
+            head={FATHER_HEAD(t, { brows: t < 1.2 ? "raised" : "angry", mouth: t < 1.2 ? "o" : "frown", eyes: t < 1.2 ? "open" : "half", lid: Math.max(lidAt(t, 2), pulse(t, 1.2)), gaze: [lerp(-0.06, 0.06, ss((t - 1.25) / 0.2)), 0] })}
+            armL={figArm(-1, t, 2, ss((t - 0.9) / 0.3) * (1 - ss((t - 1.5) / 0.25)), Math.sin(t * 9) * 7 * leave)} armR={figArm(1, t, 2, ss((t - 0.9) / 0.3) * (1 - ss((t - 1.5) / 0.25)), -Math.sin(t * 9) * 7 * leave)} /></g>
         </Anchored>
       </>);
     } },
@@ -126,7 +179,7 @@ const SHOTS: Shot[] = [
   { id: "S5", from: 386, to: 429, set: "room", blur: 9, punch: 0.08, cam0: { pos: [0.3, 1.2, 4.0], look: [0.6, 1.0, 1.0], fov: 38 }, cam1: { pos: [0.3, 1.2, 3.8], look: [0.6, 1.0, 1.0], fov: 38 }, ease: "out",
     draw: (t) => (<>
       <Pool x={640} y={420} rx={340} ry={260} color="#ffb070" o={0.25} />
-      <g filter="url(#mRimWarm)"><Baby x={640} y={470} r={150} eyes={t < 0.5 ? "closed" : "open"} /></g>
+      <g filter="url(#mRimWarm)"><Baby x={640} y={470} r={150} eyes="open" lid={Math.max(1 - ss((t - 0.35) / 0.22), lidAt(t, 4))} gaze={[0, lerp(0.06, 0, ss((t - 0.35) / 0.4))]} /></g>
       <GlowWord x={640} y={175} text="GIRL" size={120} t={t} at={0.12} />
     </>) },
   // S6 14.29-16.95 Thomas Boleyn at his desk with coins, pleased with himself
@@ -135,7 +188,7 @@ const SHOTS: Shot[] = [
       <Pool x={900} y={380} rx={200} ry={180} color="#ffc070" o={0.3} />
       <Anchored cam={cam} at={[4.3, 0, 2.15]} h={1.75} canon={{ cx: 640, foot: 556, r: 42 }}>
         <g filter="url(#mRimWarm)"><RomanFigure cx={640} cy={340} r={42} turn={0.35} {...FATHER} head={FATHER_HEAD(t, { eyes: "sly", mouth: "smirk", brows: "raised" })}
-          armR={[[672, 404], [700, 432], [720 + Math.sin(t * 7) * 3, 450]]} /></g>
+          armR={[[672, 404], [700, 432 + Math.sin(t * 5) * 1.5], [720 + Math.sin(t * 5) * 5, 450 + Math.cos(t * 5) * 2]]} armL={figArm(-1, t, 2, 1, 0, 0.35)} /></g>
       </Anchored>
       <GlowWord x={420} y={160} text="THOMAS BOLEYN" size={46} t={t} at={0.25} />
     </>) },
@@ -146,7 +199,7 @@ const SHOTS: Shot[] = [
       const tagIn = ss((t - 4.36) / 0.3), swing = Math.sin((t - 4.36) * 5) * 10 * Math.exp(-(t - 4.36) * 1.5);
       return (<>
         <Pool x={p.x + 260} y={p.y} rx={260} ry={200} color="#ffa860" o={0.28} />
-        <g filter="url(#mRimWarm)"><Baby x={p.x} y={p.y - p.ppu * 0.05} r={p.ppu * 0.15} eyes={(t + 1.3) % 3.4 > 3.28 ? "closed" : "open"} /></g>
+        <g filter="url(#mRimWarm)"><Baby x={p.x} y={p.y - p.ppu * 0.05} r={p.ppu * 0.15} eyes="open" {...EYE(t, 6, 0.04)} /></g>
         {tagIn > 0 && (
           <g transform={`translate(${p.x + 250} 45) rotate(${swing}) scale(${tagIn})`}>
             <path d="M 0 0 L 0 50" stroke="#E8DCC0" strokeWidth={4} transform="scale(1 3.6)" />
@@ -167,8 +220,8 @@ const SHOTS: Shot[] = [
       return (<>
         <Pool x={b.x + 200} y={b.y} rx={260} ry={200} color="#ffa860" o={0.25} />
         <g filter="url(#mRimWarm)">
-          <Baby x={a.x} y={a.y - a.ppu * 0.05} r={a.ppu * 0.15} eyes="open" />
-          <g transform={`translate(0 ${-20 * (1 - easeOut(t / 0.4))})`}><Baby x={b.x} y={b.y - b.ppu * 0.05} r={b.ppu * 0.15} eyes={t < 1.2 ? "closed" : "open"} /></g>
+          <Baby x={a.x} y={a.y - a.ppu * 0.05} r={a.ppu * 0.15} eyes="open" lid={lidAt(t, 4)} gaze={[lerp(0, 0.07, ss((t - 1.0) / 0.3)), 0]} />
+          <g transform={`translate(0 ${-20 * (1 - easeOut(t / 0.4))})`}><Baby x={b.x} y={b.y - b.ppu * 0.05} r={b.ppu * 0.15} eyes="open" lid={Math.max(1 - ss((t - 1.05) / 0.25), lidAt(t, 9))} /></g>
         </g>
         <GlowWord x={b.x} y={b.y - b.ppu * 0.45} text="ANNE" size={64} t={t} at={0.9} />
         <GlowWord x={a.x} y={a.y - a.ppu * 0.42} text="YOU" size={44} t={t} at={1.6} />
@@ -179,8 +232,9 @@ const SHOTS: Shot[] = [
     draw: (t, _u, cam) => {
       const L = project(cam, [-2.75, 1.12, 0.55]), R = project(cam, [-1.85, 1.12, 0.55]);
       return (<g filter="url(#mRimWarm)">
-        <g transform={`translate(${L.x} ${L.y}) rotate(-8)`}><MikoHead cx={0} cy={0} r={L.ppu * 0.2} eyes={blink(t, 7, "open")} brows="flat" mouth="flat" curl={false} light={{ fill: ["#FFF2EC", "#E8DCE2"] }} hair={<RomanHair kind="girl" color="#7A4A2A" />} /></g>
-        <g transform={`translate(${R.x} ${R.y}) rotate(8)`}><MikoHead cx={0} cy={0} r={R.ppu * 0.2} eyes={blink(t, 8, "sly")} brows="raised" mouth="smirk" curl={false} light={{ fill: ["#FFF2EC", "#E8DCE2"] }} hair={<RomanHair kind="girl" color="#22161A" />} /></g>
+        <TuckedIn who={[{ x: L.x, y: L.y, r: L.ppu * 0.2, gown: GIRL_YOU.color[0], seed: 7 }, { x: R.x, y: R.y, r: R.ppu * 0.2, gown: GIRL_ANNE.color[0], seed: 8 }]} t={t} />
+        <g transform={`translate(${L.x} ${L.y}) rotate(-8)`}><MikoHead cx={0} cy={0} r={L.ppu * 0.2} eyes="open" {...EYE(t, 7)} brows="flat" mouth="flat" curl={false} light={{ fill: ["#FFF2EC", "#E8DCE2"] }} hair={<RomanHair kind="girl" color="#7A4A2A" />} /></g>
+        <g transform={`translate(${R.x} ${R.y}) rotate(8)`}><MikoHead cx={0} cy={0} r={R.ppu * 0.2} eyes="sly" {...EYE(t, 8)} brows="raised" mouth="smirk" curl={false} light={{ fill: ["#FFF2EC", "#E8DCE2"] }} hair={<RomanHair kind="girl" color="#22161A" />} /></g>
         <GlowWord x={(L.x + R.x) / 2} y={L.y - L.ppu * 0.55} text="SHARE A BED" size={44} t={t} at={1.3} />
       </g>);
     } },
@@ -188,8 +242,10 @@ const SHOTS: Shot[] = [
   { id: "S10", from: 867, to: 897, set: "room", blur: 7, punch: 0.05, cam0: { pos: [-3.2, 1.9, 3.6], look: [-4.2, 2.4, 0], fov: 38 }, cam1: { pos: [-3.2, 1.9, 3.4], look: [-4.2, 2.4, 0], fov: 38 }, ease: "out",
     draw: (t) => (<g filter="url(#mRimCool)">
       <RomanBust cx={640} cy={410} r={130} turn={0.15} outfit="robe" color={["#2A2430", "#221E28"]} accent="#C9A24A" hair="flatcap" hairColor="#15121C"
-        head={{ eyes: "half", brows: "raised", mouth: "flat", curl: false, shape: "box", light: { fill: ["#F2EEF6", "#D8D2E2"] } }}
-        holding={<g transform={`rotate(-8 640 640)`}><rect x={560} y={590} width={170} height={110} rx={6} fill="#7A3A2A" stroke={I} strokeWidth={6} /><rect x={575} y={600} width={140} height={90} fill="#E8DCC0" /></g>} />
+        head={{ eyes: "half", brows: "raised", mouth: "flat", curl: false, shape: "box", light: { fill: ["#F2EEF6", "#D8D2E2"] }, ...EYE(t, 11, 0.04) }}
+        holding={<g transform={`translate(0 ${Math.sin(t * 4) * 3}) rotate(-8 640 640)`}><rect x={560} y={590} width={170} height={110} rx={6} fill="#7A3A2A" stroke={I} strokeWidth={6} /><rect x={575} y={600} width={140} height={90} fill="#E8DCC0" />
+          <Sleeve pts={[[470, 720], [500, 680], [556, 640]]} w={44} fill="#221E28" /><Mitten x={562} y={636} r={24} fill="#F2EEF6" arc={300} />
+          <Sleeve pts={[[810, 720], [790, 690], [734, 620 - ss(t / 0.5) * 18]]} w={44} fill="#221E28" /><Mitten x={728} y={616 - ss(t / 0.5) * 18} r={24} fill="#F2EEF6" arc={240} /></g>} />
     </g>) },
   // S11 29.90-31.69 "and eventually, a man." - a crowned silhouette fills the bright doorway, two small heads in the foreground
   { id: "S11", from: 897, to: 951, set: "room", blur: 2, cam0: { pos: [3.4, 1.35, 5.2], look: [7.2, 1.5, 0.2], fov: 40 }, cam1: { pos: [3.45, 1.35, 4.9], look: [7.2, 1.5, 0.2], fov: 40 }, ease: "out",
@@ -204,6 +260,8 @@ const SHOTS: Shot[] = [
             head={{ eyes: "none", brows: "none", mouth: "none", curl: false, shape: "box", ink: "#120E18", light: { fill: ["#1A1420", "#120E18"] } }} legs="#1A1420" /></g>
         </Anchored>
         <g filter="url(#mFg)">
+          <ellipse cx={250} cy={820} rx={190} ry={110} fill="#2a1e2a" stroke={I} strokeWidth={8} />
+          <ellipse cx={470} cy={850} rx={175} ry={100} fill="#2a1e2a" stroke={I} strokeWidth={8} />
           <MikoHead cx={250} cy={640} r={120} eyes="none" brows="none" mouth="none" curl={false} light={{ fill: ["#3a2a3a", "#2a1e2a"] }} hair={undefined} />
           <MikoHead cx={470} cy={680} r={110} eyes="none" brows="none" mouth="none" curl={false} light={{ fill: ["#3a2a3a", "#2a1e2a"] }} />
         </g>
@@ -213,7 +271,9 @@ const SHOTS: Shot[] = [
   { id: "S12", from: 951, to: 1038, set: "room", blur: 8, cam0: { pos: [-1.0, 1.4, 4.4], look: [-2.0, 1.4, 0.5], fov: 38 }, cam1: { pos: [-1.0, 1.4, 4.4], look: [-2.0, 1.4, 0.5], fov: 38 }, ease: "static",
     draw: (t) => (<>
       <Pool x={980} y={380} rx={280} ry={240} color="#ffa860" o={0.22} />
-      <g filter="url(#mRimWarm)"><RomanBust cx={640} cy={400} r={150} turn={-0.05} {...GIRL_YOU} head={{ eyes: blink(t, 9, "half"), brows: "flat", mouth: "flat", curl: false, shape: "egg", look: 0.02, light: { fill: ["#FFF2EC", "#E6DAE2"] } }} /></g>
+      <g filter="url(#mRimWarm)" transform={`translate(0 ${Math.sin(t * 2.1) * 2.5})`}><RomanBust cx={640} cy={380} r={140} turn={-0.05} {...GIRL_YOU}
+        arms={<g><Sleeve pts={[[505, 560], [560, 650], [700, 640]]} w={58} fill={GIRL_YOU.color[1]} /><Mitten x={712} y={632} r={30} fill="#FFF2EC" arc={200} />
+          <Sleeve pts={[[775, 560], [730, 655], [585, 650]]} w={58} fill={GIRL_YOU.color[0]} /><Mitten x={575} y={646} r={30} fill="#FFF2EC" arc={330} /></g>} head={{ eyes: "half" as const, ...EYE(t, 9), brows: "flat", mouth: "flat", curl: false, shape: "egg", look: 0.02, light: { fill: ["#FFF2EC", "#E6DAE2"] } }} /></g>
     </>) },
 ];
 
