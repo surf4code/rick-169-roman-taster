@@ -113,6 +113,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="KM-Act4" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 121, toLine: 156 }} calculateMetadata={kmMetadata} />
     <Composition id="KM-Act5" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 156, toLine: 182 }} calculateMetadata={kmMetadata} />
     <Composition id="KM-Act6" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 182, toLine: 211 }} calculateMetadata={kmMetadata} />
+    <Composition id="KM-8min" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 0, toLine: 99 }} calculateMetadata={kmMetadata} />
     <Composition id="KM-Full" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 0, toLine: 211 }} calculateMetadata={kmMetadata} />
     <Composition id="TudorCast" component={TudorCast} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="Mistress30" component={Mistress30 as any} durationInFrames={1038} fps={30} width={1920} height={1080} defaultProps={{ withAudio: false }} />
