@@ -27,7 +27,14 @@ export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english";
       {[-8, -4, 0, 4, 8].map((x) => <B key={"pil" + x} p={[x, 4, 0.12]} s={[0.5, 8, 0.3]} c={fr ? "#b8ab96" : "#a89278"} />)}
       {[-6, -2, 2, 6].map((x, i) => (i === 1 || i === 2)
         ? <group key={"tap" + x}><B p={[x, 3.4, 0.08]} s={[2.4, 3.6, 0.04]} c={hang} /><B p={[x, 3.4, 0.11]} s={[2.0, 3.2, 0.02]} c={hang2} e={false} />
-            {[0, 1, 2].map((r) => [0, 1].map((c) => <mesh key={`fl${r}${c}`} position={[x - 0.5 + c, 2.4 + r, 0.13]}><circleGeometry args={[0.16, fr ? 3 : 5]} /><meshBasicMaterial color={gold} /></mesh>))}</group>
+            {[0, 1, 2].map((r) => [0, 1].map((c) => (
+              <group key={`fl${r}${c}`} position={[x - 0.5 + c, 2.4 + r, 0.13]}>
+                {fr ? <>{/* fleur-de-lis: three petals + band */}<mesh position={[0, 0.07, 0]} scale={[0.45, 1, 1]}><circleGeometry args={[0.12, 16]} /><meshBasicMaterial color={gold} /></mesh>
+                  {[-1, 1].map((sd) => <mesh key={sd} position={[sd * 0.08, 0.02, 0]} rotation={[0, 0, sd * 0.6]} scale={[0.35, 0.9, 1]}><circleGeometry args={[0.1, 16]} /><meshBasicMaterial color={gold} /></mesh>)}
+                  <mesh position={[0, -0.05, 0.001]}><planeGeometry args={[0.2, 0.035]} /><meshBasicMaterial color={gold} /></mesh></>
+                : <>{/* Tudor rose: five white petals over red, gold heart */}{[0, 1, 2, 3, 4].map((k) => <mesh key={k} position={[Math.cos(k * 1.2566) * 0.08, Math.sin(k * 1.2566) * 0.08, 0]}><circleGeometry args={[0.075, 14]} /><meshBasicMaterial color="#B8202C" /></mesh>)}
+                  <mesh position={[0, 0, 0.001]}><circleGeometry args={[0.08, 14]} /><meshBasicMaterial color="#F2ECE2" /></mesh><mesh position={[0, 0, 0.002]}><circleGeometry args={[0.035, 10]} /><meshBasicMaterial color={gold} /></mesh></>}
+              </group>)))}</group>
         : <Leaded key={"win" + x} p={[x, 4.4, 0.06]} w={1.6} h={3.4} glow={fr ? "#cfe0ff" : "#ffe2b0"} />)}
       {/* beamed ceiling */}
       <B p={[0, 8.1, 3]} s={[22, 0.25, 7]} c="#3e2618" e={false} />
@@ -100,7 +107,10 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
       {/* stained-glass east window (pointed) */}
       <group position={[0, H * 0.55, 0.06]}>
         <mesh><planeGeometry args={[abbey ? 4 : 2.6, abbey ? 6 : 3.6]} /><meshBasicMaterial color="#1c100c" /></mesh>
-        {Array.from({ length: 24 }, (_, k) => { const cx = (k % 4) - 1.5, cy = Math.floor(k / 4) - 2.5, s = abbey ? 0.95 : 0.62; return <mesh key={k} position={[cx * s, cy * s, 0.01]}><planeGeometry args={[s * 0.9, s * 0.9]} /><meshBasicMaterial color={dark ? ["#1c2250", "#3a1830", "#2a2a40", "#183028", "#2a1840"][(k * 7) % 5] : ["#3a5ad0", "#c0303a", "#e8b040", "#3a9a5a", "#7a3ab0"][(k * 7) % 5]} toneMapped={false} /></mesh>; })}
+        {/* leaded glass: two lancets of small diamond panes in muted jewel tones, a saint's halo in each */}
+        {[-1, 1].map((sd) => Array.from({ length: 30 }, (_, k) => { const s = abbey ? 0.38 : 0.25, cx = sd * s * 2.6 + ((k % 3) - 1) * s * 1.02, cy = (Math.floor(k / 3) - 4.5) * s * 1.02; const pal = dark ? ["#1c2250", "#2a1c3a", "#22283e", "#1a2c2a"] : ["#3a5a9a", "#8a2a36", "#c8a048", "#3a7a5a", "#6a4a8a", "#2a4a7a"];
+          return <mesh key={`g${sd}${k}`} position={[cx, cy, 0.01]} rotation={[0, 0, Math.PI / 4]}><planeGeometry args={[s * 0.68, s * 0.68]} /><meshBasicMaterial color={pal[(k * 7 + (sd > 0 ? 3 : 0)) % pal.length]} toneMapped={false} /></mesh>; }))}
+        {[-1, 1].map((sd) => <mesh key={"halo" + sd} position={[sd * (abbey ? 1.0 : 0.65), (abbey ? 1.2 : 0.8), 0.015]}><circleGeometry args={[abbey ? 0.32 : 0.22, 20]} /><meshBasicMaterial color={dark ? "#4a4030" : "#e8c060"} toneMapped={false} /></mesh>)}
         <mesh position={[0, (abbey ? 3 : 1.8) + 0.02, 0.02]}><circleGeometry args={[abbey ? 2 : 1.3, 32, 0, Math.PI]} /><meshBasicMaterial color="#e8b040" toneMapped={false} /></mesh>
       </group>
       {!dark && <LightDecal p={[0, 0.012, 4]} size={[5, 7]} color={[210, 180, 255]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}

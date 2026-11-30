@@ -144,6 +144,7 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
       {brows !== "none" && [-1, 1].map((sd) => <path key={"b" + sd} d={browWedge(browPath(sd as -1 | 1), bw)} fill={ink} />)}
       {eye(-1)}{eye(1)}
       {blush && [-1, 1].map((sd) => <ellipse key={"c" + sd} cx={fx + sd * 0.5 * r} cy={ey + 0.22 * r} rx={0.1 * r} ry={0.06 * r} fill="#F2A0B8" opacity={0.75} />)}
+      {under && mouth !== "none" && mouth !== "flat" && <ellipse cx={fx + 0.03 * r} cy={mouthY} rx={0.2 * r * Math.min(1.4, mouthScale)} ry={0.13 * r * Math.min(1.4, mouthScale)} fill={light.fill[0]} />}
       <g transform={`translate(${fx} ${mouthY}) scale(${mouthScale}) translate(${-fx} ${-mouthY})`}>{mouthEl}</g>
       {extra && <g transform={`translate(${fx} 0) scale(${r})`}>{extra}</g>}
     </g>

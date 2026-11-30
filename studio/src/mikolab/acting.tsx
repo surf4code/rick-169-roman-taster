@@ -75,7 +75,10 @@ export const ACTIONS: Record<string, ActionDef> = {
   dance: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: ({ t, seed }) => { const s = Math.sin(t * 3.1 + seed), c = Math.sin(t * 1.55 + seed); return { aR: arms([0.71, 0.32 - 0.2 * c], [1.1 + 0.2 * s, -0.35 - 0.25 * c]), handR: "open", aL: arms([0.5, 0.5 + 0.2 * c], [0.9 - 0.3 * s, 0.6 + 0.3 * c]), handL: "open", dy: -0.1 * Math.max(0, s), lean: 9 * c, headTilt: 10 * c, headDx: 0.06 * c, sq: 1 + 0.03 * s, expr: "happy" }; } },
   knock: { inF: 6, holdF: 18, outF: 6, ease: "BO", pose: ({ lf }) => ({ aR: arms([0.63, 0.46], [0.95 + 0.12 * Math.sin((lf / 5) * Math.PI), -0.25]), handR: "fist" }) },
   ride: { inF: 6, holdF: INF, outF: 6, ease: "SS", pose: ({ t }) => ({ aL: arms([0.3, 0.7], [-0.3, 1.0]), aR: arms([0.3, 0.7], [-0.3, 1.0]), propR: "reins", dy: 0.05 * Math.abs(Math.sin(t * 9)) }) },
-  lean_over: { inF: 12, holdF: INF, outF: 10, ease: "SS", pose: ({ t, lf }) => { const k = Math.min(1, lf / 30), w = Math.sin(t * 2.2); return { aR: arms([0.62, 0.55 + 0.1 * k], [1.0 + 0.2 * k + 0.1 * w, 1.0 + 0.35 * k]), handR: "open", aL: arms([0.3, 0.7], [-0.4, 1.0]), pitch: 0.25 + 0.3 * k + 0.05 * Math.sin(t * 4.4), lean: -6 - 12 * k, headTilt: -10 - 6 * k + 4 * Math.sin(t * 4.4), headDy: 0.05 + 0.04 * Math.sin(t * 4.4) }; } },
+  lean_over: { inF: 12, holdF: INF, outF: 10, ease: "SS", pose: ({ t, lf }) => { const k = Math.min(1, lf / 30), w = Math.sin(t * 2.2); return { aR: arms([0.62, 0.55 + 0.1 * k], [1.0 + 0.2 * k + 0.1 * w, 1.0 + 0.35 * k]), handR: "open", aL: arms([0.3, 0.7], [-0.4, 1.0]), pitch: 0.12 + 0.16 * k + 0.04 * Math.sin(t * 4.4), lean: -3 - 4 * k, headTilt: -6 - 4 * k + 3 * Math.sin(t * 4.4), headDy: 0.04 + 0.03 * Math.sin(t * 4.4) }; } },
+  chin_up: { inF: 4, holdF: 30, outF: 10, ease: "BO", pose: () => ({ headDy: -0.05, headTilt: -10, lean: -4, sq: 1.03, aL: arms([0.21, 0.75], [0.12, 1.55]), aR: arms([0.21, 0.75], [0.12, 1.55]), expr: "shock" }) },
+  yawn: { inF: 8, holdF: 30, outF: 10, ease: "SS", pose: ({ lf }) => ({ aR: arms([-0.7, -0.1], [-0.55, -0.75]), handR: "open", headTilt: -12, expr: lf < 30 ? "yawn" : "sleep" }) },
+  doze: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ t }) => { const c = (t * 0.7) % 1, drop = c < 0.8 ? ss(c / 0.8) : 1 - ss((c - 0.8) / 0.06); return { headDy: 0.12 * drop, headTilt: -14 * drop, pitch: 0.1 * drop, expr: "sleep" }; } },
   sparkle: { inF: 4, holdF: 30, outF: 6, ease: "BO", pose: () => ({ headTilt: 6, expr: "love", fx: "sparkle" }) },
   sweat: { inF: 4, holdF: 30, outF: 6, ease: "SS", pose: () => ({ headTilt: -4, expr: "worried", fx: "sweat", shoulderDy: -0.04 }) },
 };
@@ -90,7 +93,7 @@ const BANK: { aR: [P2, P2]; handR: HandKind; lean: number; tilt: number }[] = [
 ];
 const OTHER: [P2, P2][] = [CLASP, HIPS, arms([0.21, 0.75], [0.09, 1.52])];
 
-export type Act = { s: number; do: string; dur?: number };     // s = absolute seconds
+export type Act = { s: number; do: string; dur?: number; prop?: PropKind };     // s = absolute seconds
 /** pose at absolute time T for an actor: rest/default + idle + (talk|narr bank) + scheduled acts */
 export const poseAt = (T: number, seed: number, acts: Act[], opts: { rest?: string; talking?: number; narr?: boolean; listening?: boolean; walking?: boolean; amp?: number }): Pose => {
   const t = T, f = T * 30, s = seed;
@@ -118,7 +121,7 @@ export const poseAt = (T: number, seed: number, acts: Act[], opts: { rest?: stri
         else if (lf < (def.ant ?? 0) + def.inF) { const u = (lf - (def.ant ?? 0)) / def.inF; w = def.ease === "BO" ? backOut(u) : def.ease === "EI" ? u * u : ss(u); }
         else if (lf < def.inF + hold) w = 1;
         else w = 1 - ss((lf - def.inF - hold) / def.outF);
-        const target = { ...p, ...def.pose({ lf, t, seed: s }) } as Pose;
+        const target = { ...p, ...def.pose({ lf, t, seed: s }), ...(a.prop ? { propR: a.prop } : {}) } as Pose;
         p = w >= 0 ? blend(p, target, Math.min(1.15, w)) : blend(p, { ...p, aR: [[p.aR[0][0] * 0.8, p.aR[0][1] + 0.1], [p.aR[1][0] * 0.8, p.aR[1][1] + 0.1]] }, -w * 5);
       }
     }

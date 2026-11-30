@@ -296,10 +296,10 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
       <B p={[0, 0.8, 0.31]} s={[1.5, 1.4, 0.05]} c="#1e1410" e={false} />
       <B p={[0, 2.7, 0.1]} s={[2.8, 0.25, 0.8]} c="#a89c92" />
       {/* flames: several soft tongues (outer orange, inner yellow) that flicker with `fire`, plus a glow disc */}
-      <mesh position={[0, 0.75, 0.33]}><circleGeometry args={[0.75, 32]} /><meshBasicMaterial color="#ff9a40" transparent opacity={0.35 * fire} toneMapped={false} /></mesh>
+      <mesh position={[0, 0.75, 0.42]}><circleGeometry args={[0.75, 32]} /><meshBasicMaterial color="#ff9a40" transparent opacity={0.35 * fire} toneMapped={false} /></mesh>
       {[[-0.28, 0.8, 0.9], [0, 1.15, 1.7], [0.27, 0.9, 2.6], [-0.12, 0.7, 3.4], [0.14, 0.75, 4.1]].map(([x, hgt, ph], k) => {
         const f = 1 + (fire - 1) * Math.sin(ph * 3.1) * 2.2;
-        return (<group key={"fl" + k} position={[x, 0.24, 0.37 + k * 0.004]}>
+        return (<group key={"fl" + k} position={[x, 0.24, 0.46 + k * 0.004]}>
           <mesh position={[0, 0.22 * hgt * f, 0]} scale={[0.16, 0.3 * hgt * f, 0.05]}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color="#ff8a30" toneMapped={false} /></mesh>
           <mesh position={[0, 0.16 * hgt * f, 0.02]} scale={[0.085, 0.18 * hgt * f, 0.05]}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color="#ffe08a" toneMapped={false} /></mesh>
         </group>);
@@ -316,8 +316,9 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
         <B p={[0.42, 0.52, 0]} s={[0.06, 0.24, 0.55]} c="#86563a" />
         <B p={[-0.36, 0.66, 0]} s={[0.2, 0.5, 0.55]} c="#6a3e28" />
         <mesh position={[-0.3, 0.86, 0]} rotation={[Math.PI / 2, 0, Math.PI / 2]} scale={[1, 1, 0.9]}><cylinderGeometry args={[0.27, 0.27, 0.5, 16, 1, false, 0, Math.PI]} /><meshLambertMaterial color="#6a3e28" side={2} /></mesh>
+        <mesh position={[-0.3, 0.86, 0]} rotation={[Math.PI / 2, 0, Math.PI / 2]} scale={[1.04, 1.04, 0.94]}><cylinderGeometry args={[0.27, 0.27, 0.5, 16, 1, false, 0, Math.PI]} /><meshBasicMaterial color="#1c100c" side={1} /></mesh>
         <B p={[0.05, 0.47, 0]} s={[0.72, 0.06, 0.44]} c="#e8dccc" e={false} />
-        <mesh position={[0, 0.08, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.4, 0.04, 6, 16, Math.PI]} /><meshLambertMaterial color="#5a3420" /></mesh>
+        <mesh position={[0, 0.13, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.4, 0.04, 6, 16, Math.PI]} /><meshLambertMaterial color="#5a3420" /></mesh>
       </group>
     ))}
     {/* the father's desk (far right): coins, ledger, candle */}
@@ -332,7 +333,7 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     </group>
     {/* chest + candle stand */}
     <B p={[-4.8, 0.3, 1.0]} s={[1.3, 0.6, 0.6]} c="#5a3420" />
-    <C p={[0.1, 0.8, 0.6]} r={0.05} h={1.6} c="#3a2a1e" e={false} />
+
     <mesh position={[0.1, 1.68, 0.6]}><sphereGeometry args={[0.05, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>
     {/* door (right side, father exits) */}
     {/* door: oak frame, a lit corridor behind the opening, the leaf swings into the room on its left hinge */}

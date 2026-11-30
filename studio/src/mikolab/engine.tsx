@@ -86,7 +86,7 @@ export const EXPR: Record<string, Partial<HeadProps>> = {
   sad: { eyes: "half", brows: "sad", mouth: "frown" }, cry: { eyes: "squeeze", brows: "sad", mouth: "o" }, shock: { eyes: "shock", brows: "raised", mouth: "o" },
   angry: { eyes: "half", brows: "angry", mouth: "frown" }, smug: { eyes: "sly", brows: "raised", mouth: "smirk" }, flat: { eyes: "half", brows: "flat", mouth: "flat" },
   worried: { eyes: "open", brows: "sad", mouth: "flat" }, love: { eyes: "lash", mouth: "smile", blush: true }, wink: { eyes: "wink", mouth: "smirk" },
-  dead: { eyes: "closed", brows: "flat", mouth: "flat" }, sleep: { eyes: "closed", mouth: "flat" },
+  dead: { eyes: "closed", brows: "flat", mouth: "flat" }, sleep: { eyes: "closed", mouth: "flat" }, yawn: { eyes: "squeeze", brows: "flat", mouth: "o", mouthScale: 1.6 },
 };
 
 // ------------------------------------------------------------------ data (timeline + mouth envelope)
@@ -106,7 +106,7 @@ export type SetId = "manor" | "room" | "hall_fr" | "hall_en" | "chapel" | "abbey
 export type Actor = { id: string; cast: string; at: V3; turn?: number; expr?: string; hold?: "baby" | "babycry"; walk?: [V3, V3, number, number]; hide?: boolean; lying?: boolean;
   gaze?: [number, number]; rest?: string; loop?: "talk" | "drink" | "laugh" | "nod" | "fan" | "look" | "walk"; patrol?: [number, number, number];
   __acts?: Act[]; __walks?: { s: number; dur: number; to: V3 }[] };
-export type ActSpec = string | { do: string; at?: number; dur?: number; to?: V3; walk?: number };
+export type ActSpec = string | { do: string; at?: number; dur?: number; to?: V3; walk?: number; prop?: import("./tudorchars").PropKind };
 export type Frame = { kind: "wide" } | { kind: "two"; a: string; b: string } | { kind: "close"; a: string; side?: number } | { kind: "ots"; a: string; over: string } | { kind: "cam"; cam: SetCam; cam1?: SetCam };
 export type Beat = {
   act?: Record<string, ActSpec | ActSpec[]>;  // actor id -> action(s) starting at this beat (at = seconds offset); {do:"walk", to, walk: seconds}
@@ -118,7 +118,7 @@ export type Beat = {
   overlay?: (t: number, cam: SetCam, ctx: OverlayCtx) => React.ReactNode;
   blur?: number;
 };
-export type OverlayCtx = { head: (id: string) => { x: number; y: number; r: number } | null; dur: number; T: number };
+export type OverlayCtx = { head: (id: string) => { x: number; y: number; r: number } | null; foot: (id: string) => { x: number; y: number; ppu: number } | null; dur: number; T: number };
 export type Scene = {
   id: string; set: SetId; setProps?: Record<string, unknown>; wide: SetCam; actors: Actor[]; beats: Beat[];
   sleepers?: Sleeper[]; door?: (T: number) => number;
@@ -351,6 +351,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   const ctx: OverlayCtx = {
     dur, T,
     head: (id) => { const a = sc.actors.find((x) => x.id === id); if (!a) return null; const p = project(cam, headPos(a, T)); return { x: p.x, y: p.y, r: p.ppu * CAST[a.cast].h * 0.163 }; },
+    foot: (id) => { const a = sc.actors.find((x) => x.id === id); if (!a) return null; const p = project(cam, actorPos(a, T)); return { x: p.x, y: p.y, ppu: p.ppu }; },
   };
   const crowd = React.useMemo(() => crowdOf(sc), [sc]);
   const box = (a: Actor) => { const pf = project(cam, actorPos(a, T)), ph = project(cam, headPos(a, T)), r = ph.ppu * CAST[a.cast].h * 0.163; return { x: ph.x, hy: ph.y, r, fy: pf.y, z: pf.z }; };
@@ -373,7 +374,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   }
   const order = [...sc.actors, ...crowd].filter((a) => !culled.has(a.id)).map((a) => ({ a, z: project(cam, actorPos(a, T)).z })).sort((p, q) => q.z - p.z);
   return (
-    <AbsoluteFill style={{ background: "#000" }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: "saturate(0.7) contrast(0.92) brightness(1.03)" }}>
+    <AbsoluteFill style={{ background: "#000" }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: "saturate(0.72) contrast(0.92) brightness(1.13)" }}>
       {sc.set !== "black" && (
         <div style={{ position: "absolute", inset: 0, filter: `blur(${(b.blur ?? (close ? 6 : 1.2)) * (W / 1280)}px) saturate(0.94)` }}>
           <ThreeCanvas width={W} height={H} gl={{ antialias: true }} camera={{ fov: 40, near: 0.1, far: 260 }}>
@@ -385,7 +386,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
         <defs>
           <RimDefs id="eRim" dx={3} dy={-2} color="#FFC878" strength={sc.setProps && (sc.setProps as Record<string, unknown>).dark ? 0.15 : 0.45} halo={1.5} edge={1.6} />
           <filter id="eGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-          <linearGradient id="eStage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a0e14" stopOpacity={0.12} /><stop offset="0.22" stopColor="#1a0e14" stopOpacity={0} /><stop offset="0.66" stopColor="#1a0e14" stopOpacity={0} /><stop offset="1" stopColor="#1a0e14" stopOpacity={0.3} /></linearGradient>
+          <linearGradient id="eStage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a0e14" stopOpacity={0.12} /><stop offset="0.22" stopColor="#1a0e14" stopOpacity={0} /><stop offset="0.66" stopColor="#1a0e14" stopOpacity={0} /><stop offset="1" stopColor="#1a0e14" stopOpacity={0.18} /></linearGradient>
           <radialGradient id="eVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.58" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#0a0408" stopOpacity="0.5" /></radialGradient>
         </defs>
         {order.map(({ a }) => {
@@ -431,7 +432,7 @@ const deriveScene = (sc: Scene, tl: Timeline, startOf: (b: Beat) => number): Sce
       for (const one of Array.isArray(spec) ? spec : [spec]) {
         const o = typeof one === "string" ? { do: one } : one;
         if (o.do === "walk" && o.to) (walks[id] ??= []).push({ s: s0 + (o.at ?? 0), dur: o.walk ?? 1.6, to: o.to });
-        else (acts[id] ??= []).push({ s: s0 + (o.at ?? 0), do: o.do, dur: o.dur });
+        else (acts[id] ??= []).push({ s: s0 + (o.at ?? 0), do: o.do, dur: o.dur, prop: o.prop });
       }
     }
     // keyword action for the shot's subject when the beat has none for them

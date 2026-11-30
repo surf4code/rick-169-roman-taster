@@ -37,7 +37,7 @@ export type TudorFigureProps = {
   handL?: HandKind; handR?: HandKind; propL?: PropKind; propR?: PropKind; propAngle?: number;
 };
 export type HandKind = "mitten" | "point" | "fist" | "open" | "palmUp";
-export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief";
+export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread";
 
 /** where the default arm joints are (exported so shots can animate arms consistently) */
 export const tudorArm = (sd: -1 | 1, cx: number, cy: number, r: number, build = 1, turn = 0): Pt[] => {
@@ -64,6 +64,9 @@ export const Prop: React.FC<{ kind: PropKind; r: number; ink?: string }> = ({ ki
     case "candle": return <g transform="rotate(-90)"><rect x={-0.08 * r} y={-0.7 * r} width={0.16 * r} height={0.7 * r} fill="#F2ECE0" stroke={ink} strokeWidth={lw} /><path d={`M 0 ${-0.95 * r} Q ${0.1 * r} ${-0.8 * r} 0 ${-0.72 * r} Q ${-0.1 * r} ${-0.8 * r} 0 ${-0.95 * r} Z`} fill="#FFC060" /></g>;
     case "sword": return <g transform="rotate(-90)"><rect x={-0.05 * r} y={-1.9 * r} width={0.1 * r} height={1.7 * r} fill="#D8DCE4" stroke={ink} strokeWidth={lw} /><rect x={-0.25 * r} y={-0.22 * r} width={0.5 * r} height={0.08 * r} fill="#C9A24A" stroke={ink} strokeWidth={lw * 0.7} /></g>;
     case "handkerchief": return <path d={`M 0 0 q ${0.3 * r} ${0.1 * r} ${0.2 * r} ${0.5 * r} q ${-0.2 * r} ${-0.05 * r} ${-0.35 * r} ${0.1 * r} Z`} fill="#F4F0E8" stroke={ink} strokeWidth={lw} />;
+    case "hoop": return <g transform="rotate(-80)"><circle cx={0} cy={-0.45 * r} r={0.42 * r} fill="#F2ECE0" stroke="#8a5a2a" strokeWidth={0.09 * r} /><path d={`M ${-0.15 * r} ${-0.5 * r} q ${0.1 * r} ${-0.15 * r} ${0.25 * r} ${0.05 * r}`} fill="none" stroke="#C0303A" strokeWidth={0.06 * r} /><circle cx={0} cy={-0.45 * r} r={0.42 * r} fill="none" stroke={ink} strokeWidth={lw * 0.6} /></g>;
+    case "lute": return <g transform="rotate(-125)"><ellipse cx={0} cy={0.35 * r} rx={0.55 * r} ry={0.7 * r} fill="#B8783A" stroke={ink} strokeWidth={lw} /><circle cx={0} cy={0.25 * r} r={0.15 * r} fill="#3a2418" /><rect x={-0.1 * r} y={-1.25 * r} width={0.2 * r} height={1.0 * r} fill="#8a5a2a" stroke={ink} strokeWidth={lw * 0.8} /><path d={`M ${-0.04 * r} ${-1.2 * r} L ${-0.04 * r} ${0.6 * r} M ${0.04 * r} ${-1.2 * r} L ${0.04 * r} ${0.6 * r}`} stroke="#F2E6C8" strokeWidth={0.015 * r} /></g>;
+    case "bread": return <g><ellipse cx={0} cy={-0.18 * r} rx={0.32 * r} ry={0.2 * r} fill="#C8904A" stroke={ink} strokeWidth={lw} /><path d={`M ${-0.15 * r} ${-0.26 * r} l ${0.1 * r} ${0.1 * r} M ${0.02 * r} ${-0.3 * r} l ${0.1 * r} ${0.1 * r}`} stroke="#8a5a2a" strokeWidth={lw * 0.6} /></g>;
     case "reins": return <path d={`M ${-0.1 * r} 0 Q ${0.6 * r} ${0.3 * r} ${1.2 * r} 0`} fill="none" stroke="#3a2418" strokeWidth={0.06 * r} />;
     default: return null;
   }
@@ -119,8 +122,8 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
     const sw = stride * sd * 0.35 * r, x0 = bx + sd * legX, x1 = x0 + sw;
     return (
       <g key={"leg" + sd}>
-        <path d={`M ${x0} ${hipY} L ${x1} ${foot - 0.12 * r}`} stroke={ink} strokeWidth={0.3 * r} strokeLinecap="round" />
-        <path d={`M ${x0} ${hipY} L ${x1} ${foot - 0.12 * r}`} stroke={legs} strokeWidth={0.18 * r} strokeLinecap="round" />
+        <path d={`M ${x0} ${hipY} L ${x1} ${foot - 0.12 * r}`} stroke={ink} strokeWidth={0.3 * r * Math.sqrt(k)} strokeLinecap="round" />
+        <path d={`M ${x0} ${hipY} L ${x1} ${foot - 0.12 * r}`} stroke={legs} strokeWidth={0.18 * r * Math.sqrt(k) * (k > 1.2 ? 1.25 : 1)} strokeLinecap="round" />
         <ellipse cx={x1 + sd * 0.06 * r} cy={foot - 0.06 * r} rx={0.2 * r} ry={0.1 * r} fill={shoes} stroke={ink} strokeWidth={lw * 0.8} />
       </g>
     );

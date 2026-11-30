@@ -1,0 +1,584 @@
+{
+ "vo": "vo_full.wav",
+ "dur": 1047.72,
+ "vo_gain_db": 3,
+ "fx_gain_db": -6,
+ "bed_gain_db": -3,
+ "beds": [
+  {
+   "f": "../../sfx_src/../music/m_sly.mp3",
+   "at": 0.0,
+   "ss": 0.0,
+   "len": 15.36,
+   "gain_db": -14,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_playful.mp3",
+   "at": 15.36,
+   "ss": 0.0,
+   "len": 188.76,
+   "gain_db": -16,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_sly.mp3",
+   "at": 204.12,
+   "ss": 30,
+   "len": 153.66,
+   "gain_db": -16,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_funny.mp3",
+   "at": 357.78,
+   "ss": 0.0,
+   "len": 28.26,
+   "gain_db": -16,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_quartet.mp3",
+   "at": 386.04,
+   "ss": 0.0,
+   "len": 136.52,
+   "gain_db": -16,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_renaissance.mp3",
+   "at": 522.56,
+   "ss": 0.0,
+   "len": 88.64,
+   "gain_db": -16,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_sly.mp3",
+   "at": 611.2,
+   "ss": 60,
+   "len": 75.42,
+   "gain_db": -16,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_knight.mp3",
+   "at": 686.62,
+   "ss": 0.0,
+   "len": 64.26,
+   "gain_db": -17,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_quartet.mp3",
+   "at": 750.88,
+   "ss": 40,
+   "len": 38.86,
+   "gain_db": -16,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_renaissance.mp3",
+   "at": 789.74,
+   "ss": 5,
+   "len": 93.94,
+   "gain_db": -16,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_funny.mp3",
+   "at": 883.68,
+   "ss": 40,
+   "len": 26.04,
+   "gain_db": -16,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_knight.mp3",
+   "at": 909.72,
+   "ss": 60,
+   "len": 50.92,
+   "gain_db": -17,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_knight.mp3",
+   "at": 968.02,
+   "ss": 120,
+   "len": 30.94,
+   "gain_db": -18,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/../music/m_renaissance.mp3",
+   "at": 998.96,
+   "ss": 20,
+   "len": 48.76,
+   "gain_db": -15,
+   "fadein": 1.2,
+   "fadeout": 1.2,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 19.33,
+   "ss": 0.0,
+   "len": 26.59,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 59.98,
+   "ss": 0.0,
+   "len": 28.46,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 122.14,
+   "ss": 0.0,
+   "len": 81.98,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 380.06,
+   "ss": 0.0,
+   "len": 5.98,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 409.58,
+   "ss": 0.0,
+   "len": 7.22,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 588.66,
+   "ss": 0.0,
+   "len": 12.54,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 686.62,
+   "ss": 0.0,
+   "len": 31.56,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 735.68,
+   "ss": 0.0,
+   "len": 26.42,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 781.44,
+   "ss": 0.0,
+   "len": 4.32,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 789.74,
+   "ss": 0.0,
+   "len": 8.44,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 869.96,
+   "ss": 0.0,
+   "len": 13.72,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 949.1,
+   "ss": 0.0,
+   "len": 4.7,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 988.64,
+   "ss": 0.0,
+   "len": 10.32,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 1042.0,
+   "ss": 0.0,
+   "len": 5.72,
+   "gain_db": 3,
+   "fadein": 0.4,
+   "fadeout": 0.4,
+   "loop": 6
+  },
+  {
+   "f": "../../sfx_src/mx_birds_morning.mp3",
+   "at": 0.0,
+   "ss": 3.0,
+   "len": 19.33,
+   "gain_db": 2,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_birds_morning.mp3",
+   "at": 88.44,
+   "ss": 3.0,
+   "len": 7.98,
+   "gain_db": 2,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_birds_morning.mp3",
+   "at": 543.14,
+   "ss": 3.0,
+   "len": 14.84,
+   "gain_db": 2,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_birds_morning.mp3",
+   "at": 883.68,
+   "ss": 3.0,
+   "len": 26.04,
+   "gain_db": 2,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_birds_morning.mp3",
+   "at": 909.72,
+   "ss": 3.0,
+   "len": 3.86,
+   "gain_db": 2,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_birds_morning.mp3",
+   "at": 979.9,
+   "ss": 3.0,
+   "len": 8.74,
+   "gain_db": 2,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_harbor_waves.mp3",
+   "at": 798.18,
+   "ss": 0.0,
+   "len": 45.52,
+   "gain_db": -8,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_crowd_talk.mp3",
+   "at": 45.92,
+   "ss": 5.0,
+   "len": 14.06,
+   "gain_db": -16,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_crowd_talk.mp3",
+   "at": 204.12,
+   "ss": 5.0,
+   "len": 25.32,
+   "gain_db": -16,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_crowd_talk.mp3",
+   "at": 286.96,
+   "ss": 5.0,
+   "len": 24.78,
+   "gain_db": -16,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_crowd_talk.mp3",
+   "at": 357.78,
+   "ss": 5.0,
+   "len": 16.74,
+   "gain_db": -16,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_crowd_talk.mp3",
+   "at": 416.8,
+   "ss": 5.0,
+   "len": 34.68,
+   "gain_db": -16,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_crowd_talk.mp3",
+   "at": 451.48,
+   "ss": 5.0,
+   "len": 27.02,
+   "gain_db": -16,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_crowd_talk.mp3",
+   "at": 522.56,
+   "ss": 5.0,
+   "len": 20.58,
+   "gain_db": -16,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_crowd_talk.mp3",
+   "at": 601.2,
+   "ss": 5.0,
+   "len": 7.6,
+   "gain_db": -16,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_crowd_talk.mp3",
+   "at": 771.24,
+   "ss": 5.0,
+   "len": 10.2,
+   "gain_db": -16,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_crowd_talk.mp3",
+   "at": 853.92,
+   "ss": 5.0,
+   "len": 16.04,
+   "gain_db": -16,
+   "fadein": 0.4,
+   "fadeout": 0.4
+  }
+ ],
+ "sfx": [
+  {
+   "f": "../../sfx_src/mx_whoosh_air.mp3",
+   "at": 0.0,
+   "gain_db": -10
+  },
+  {
+   "f": "../../sfx_src/mx_whoosh_cine.mp3",
+   "at": 18.83,
+   "gain_db": -12
+  },
+  {
+   "f": "../../sfx_src/px_newborn_cry.mp3",
+   "at": 23.24,
+   "gain_db": 5,
+   "ss": 5.8,
+   "len": 2.2100000000000017,
+   "fadeout": 0.3
+  },
+  {
+   "f": "../../sfx_src/mx_coin_bag.mp3",
+   "at": 34.96,
+   "gain_db": -5,
+   "af": "asetrate=48000*0.84,aresample=48000,lowpass=f=5000"
+  },
+  {
+   "f": "../../sfx_src/px_baby_cry_short.mp3",
+   "at": 37.12,
+   "gain_db": -11,
+   "len": 2.2,
+   "fadeout": 0.5
+  },
+  {
+   "f": "../../sfx_src/mx_men_laugh.mp3",
+   "at": 364.84,
+   "gain_db": -8,
+   "len": 3.5,
+   "fadeout": 0.8
+  },
+  {
+   "f": "../../sfx_src/mx_coins_clink.mp3",
+   "at": 440.78,
+   "gain_db": -3,
+   "af": "lowpass=f=6000"
+  },
+  {
+   "f": "../../sfx_src/mx_coins_handling.mp3",
+   "at": 482.82,
+   "gain_db": -5,
+   "af": "lowpass=f=6000"
+  },
+  {
+   "f": "../../sfx_src/mx_horse_neigh.mp3",
+   "at": 883.98,
+   "gain_db": -9
+  },
+  {
+   "f": "../../sfx_src/mx_woman_laugh.mp3",
+   "at": 901.32,
+   "gain_db": -10,
+   "len": 3.0,
+   "fadeout": 0.8
+  },
+  {
+   "f": "../../sfx_src/mx_raven.mp3",
+   "at": 923.24,
+   "gain_db": -8
+  },
+  {
+   "f": "../../sfx_src/mx_chickens.mp3",
+   "at": 984.32,
+   "gain_db": -8
+  },
+  {
+   "f": "../../sfx_src/mx_floor_creak2.mp3",
+   "at": 25.45,
+   "gain_db": -6
+  },
+  {
+   "f": "../../sfx_src/mx_steps_stone.mp3",
+   "at": 25.65,
+   "gain_db": -10,
+   "len": 2.2,
+   "fadeout": 0.5
+  },
+  {
+   "f": "../../sfx_src/mx_yawn.mp3",
+   "at": 98.02,
+   "gain_db": -8,
+   "len": 2.5,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_lute_strum.mp3",
+   "at": 125.54,
+   "gain_db": -10,
+   "len": 2.5,
+   "fadeout": 0.6
+  },
+  {
+   "f": "../../sfx_src/mx_lute_pluck.mp3",
+   "at": 146.78,
+   "gain_db": -6,
+   "len": 2.0,
+   "fadeout": 0.4
+  },
+  {
+   "f": "../../sfx_src/mx_lute_pluck.mp3",
+   "at": 149.32,
+   "gain_db": -4,
+   "len": 1.6,
+   "fadeout": 0.3,
+   "af": "asetrate=48000*0.8,aresample=48000"
+  },
+  {
+   "f": "../../sfx_src/mx_steps_stone.mp3",
+   "at": 190.3,
+   "gain_db": -9,
+   "len": 3.2,
+   "fadeout": 0.6
+  },
+  {
+   "f": "../../sfx_src/mx_door_open.mp3",
+   "at": 192.7,
+   "gain_db": -9
+  },
+  {
+   "f": "../../sfx_src/mx_door_slam.mp3",
+   "at": 193.7,
+   "gain_db": -12
+  },
+  {
+   "f": "../../sfx_src/mx_chime.mp3",
+   "at": 0.2,
+   "gain_db": -14
+  },
+  {
+   "f": "../../sfx_src/mx_whoosh_cine.mp3",
+   "at": 11.76,
+   "gain_db": -10
+  }
+ ]
+}
