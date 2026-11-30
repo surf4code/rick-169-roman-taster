@@ -106,7 +106,7 @@ export const warpNode = (node: React.ReactNode, phi: number): React.ReactNode =>
   if ((el.type as unknown) === React.Fragment) return <>{warpNode(el.props.children as React.ReactNode, phi)}</>;
   const p = el.props, np: Record<string, unknown> = {};
   if (typeof p.d === "string") np.d = warpPath(p.d, phi);
-  if (typeof p.cx === "number") { const cx = p.cx as number, cy = typeof p.cy === "number" ? (p.cy as number) : 0; np.cx = warpX(cx, phi); if (typeof p.rx === "number") np.rx = (p.rx as number) * warpS(Math.max(-0.95, Math.min(0.95, cx)), phi); void cy; }
+  if (typeof p.cx === "number") { const cx = p.cx as number, hw = typeof p.rx === "number" ? (p.rx as number) : typeof p.r === "number" ? (p.r as number) : 0; const x1 = warpX(cx - hw, phi), x2 = warpX(cx + hw, phi); np.cx = (x1 + x2) / 2; if (typeof p.rx === "number") np.rx = Math.max(0.01, (x2 - x1) / 2); }
   if (typeof p.x === "number" && typeof p.width === "number") { const x0 = p.x as number, w = p.width as number, a = warpX(x0, phi), b = warpX(x0 + w, phi); np.x = Math.min(a, b); np.width = Math.abs(b - a); }
   if (typeof p.transform === "string") np.transform = (p.transform as string).replace(/rotate\(([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)\)/g, (_m, a, x, y) => `rotate(${a} ${warpX(parseFloat(x), phi)} ${y})`);
   const kids = p.children as React.ReactNode;

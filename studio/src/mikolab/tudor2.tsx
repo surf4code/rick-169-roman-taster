@@ -171,8 +171,8 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
             <B p={[0, 0, 3]} s={[2.4, 0.25, 6]} c="#6a4a32" />
             {Array.from({ length: 7 }, (_, k) => <B key={"pl" + k} p={[0, 0.13, 0.4 + k * 0.85]} s={[2.3, 0.02, 0.05]} c="#3e2a1c" e={false} />)}
           </group>
-          {[-1.1, 1.1].map((x) => Array.from({ length: 9 }, (_, k) => { const f = (k + 0.5) / 9, a = -(1 - bridge) * 1.35, ex = 0.32 - 5.8 * Math.sin(a), ez = 3.5 + 5.8 * Math.cos(a);
-            return <mesh key={`ch${x}${k}`} position={[x, 3.4 + (ex - 3.4) * f, 3.5 + (ez - 3.5) * f]}><sphereGeometry args={[0.07, 6, 4]} /><meshLambertMaterial color="#2a2a30" /></mesh>; }))}
+          {bridge < 0.97 && [-1.1, 1.1].map((x) => Array.from({ length: 18 }, (_, k) => { const f = (k + 0.5) / 18, a = -(1 - bridge) * 1.35, ex = 0.32 - 5.8 * Math.sin(a), ez = 3.5 + 5.8 * Math.cos(a);
+            return <mesh key={`ch${x}${k}`} position={[x, 3.4 + (ex - 3.4) * f, 3.5 + (ez - 3.5) * f]}><sphereGeometry args={[0.085, 6, 4]} /><meshLambertMaterial color="#2a2a30" /></mesh>; }))}
           <Leaded p={[-1.4, 5.2, 3.42]} w={0.8} h={1.0} glow="#E8B070" /><Leaded p={[1.4, 5.2, 3.42]} w={0.8} h={1.0} glow="#3a3a5a" />
         </group>
       )}
