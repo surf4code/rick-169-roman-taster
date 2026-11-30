@@ -30,7 +30,14 @@ export type TudorFigureProps = {
   backHair?: string;
   /** pendant on a pearl necklace (e.g. Anne's famous "B") */
   pendant?: string;
+  /** acting rig: upper-body lean (deg, about the hip), forward bow 0..1, head tilt/offset (r), bent legs [knee, foot] relative to hip (r),
+   *  lower-body vertical squash about the waist (sit / kneel in a gown), hand shapes and props in the hands */
+  lean?: number; pitch?: number; headTilt?: number; headDx?: number; headDy?: number;
+  legL?: Pt[]; legR?: Pt[]; lowerSq?: number;
+  handL?: HandKind; handR?: HandKind; propL?: PropKind; propR?: PropKind; propAngle?: number;
 };
+export type HandKind = "mitten" | "point" | "fist" | "open" | "palmUp";
+export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief";
 
 /** where the default arm joints are (exported so shots can animate arms consistently) */
 export const tudorArm = (sd: -1 | 1, cx: number, cy: number, r: number, build = 1, turn = 0): Pt[] => {
@@ -38,7 +45,30 @@ export const tudorArm = (sd: -1 | 1, cx: number, cy: number, r: number, build = 
   return [[bx + sd * (sW - 0.13 * r), top + 0.2 * r], [bx + sd * (sW + 0.06 * r + (build - 1) * 0.3 * r), top + 0.95 * r], [bx + sd * (sW - 0.04 * r + (build - 1) * 0.32 * r), top + 1.72 * r]];
 };
 
-const Arm: React.FC<{ pts: Pt[]; r: number; sleeve: string; sleeve2: string; cuff: string; skin: string; puff: boolean; wide: boolean; sd: number; ink: string }> = ({ pts, r, sleeve, sleeve2, cuff, skin, puff, wide, sd, ink }) => {
+/** props drawn in hand space: origin at the hand, +x along the forearm direction (rotated by the caller) */
+export const Prop: React.FC<{ kind: PropKind; r: number; ink?: string }> = ({ kind, r, ink = I }) => {
+  const lw = 0.06 * r;
+  switch (kind) {
+    case "goblet": case "cup": return (<g transform="rotate(-90)">
+      <path d={`M ${-0.22 * r} ${-0.55 * r} L ${0.22 * r} ${-0.55 * r} Q ${0.2 * r} ${-0.18 * r} 0 ${-0.12 * r} Q ${-0.2 * r} ${-0.18 * r} ${-0.22 * r} ${-0.55 * r} Z`} fill={kind === "cup" ? "#E8E0D0" : "#D8AC3C"} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+      {kind === "goblet" && <><path d={`M 0 ${-0.12 * r} L 0 ${0.12 * r}`} stroke={ink} strokeWidth={0.09 * r} /><ellipse cx={0} cy={0.14 * r} rx={0.15 * r} ry={0.05 * r} fill="#D8AC3C" stroke={ink} strokeWidth={lw * 0.8} /></>}
+      <ellipse cx={0} cy={-0.55 * r} rx={0.22 * r} ry={0.06 * r} fill="#7A1E2A" stroke={ink} strokeWidth={lw * 0.7} /></g>);
+    case "letter": return <g transform="rotate(-80)"><rect x={-0.32 * r} y={-0.7 * r} width={0.64 * r} height={0.8 * r} rx={0.04 * r} fill="#F2E6C8" stroke={ink} strokeWidth={lw} />{[0.25, 0.4, 0.55].map((f) => <path key={f} d={`M ${-0.22 * r} ${(-0.7 + f) * r} L ${0.2 * r} ${(-0.7 + f) * r}`} stroke="#8a6a4a" strokeWidth={lw * 0.6} />)}</g>;
+    case "quill": return <g transform="rotate(-60)"><path d={`M 0 ${0.1 * r} L 0 ${-0.9 * r}`} stroke={ink} strokeWidth={lw} /><path d={`M 0 ${-0.25 * r} Q ${0.25 * r} ${-0.6 * r} 0 ${-1.0 * r} Q ${-0.12 * r} ${-0.6 * r} 0 ${-0.25 * r} Z`} fill="#F4F0E8" stroke={ink} strokeWidth={lw * 0.8} /></g>;
+    case "rose": return <g transform="rotate(-70)"><path d={`M 0 ${0.15 * r} L 0 ${-0.6 * r}`} stroke="#3a6a3a" strokeWidth={lw * 1.2} /><circle cx={0} cy={-0.7 * r} r={0.16 * r} fill="#C0303A" stroke={ink} strokeWidth={lw} /></g>;
+    case "book": return <g transform="rotate(-90)"><rect x={-0.4 * r} y={-0.55 * r} width={0.8 * r} height={0.55 * r} rx={0.04 * r} fill="#7A3A2A" stroke={ink} strokeWidth={lw} /><rect x={-0.34 * r} y={-0.5 * r} width={0.68 * r} height={0.45 * r} fill="#E8DCC0" /></g>;
+    case "crown": return <g transform="rotate(-90)"><path d={`M ${-0.4 * r} 0 L ${-0.4 * r} ${-0.35 * r} L ${-0.2 * r} ${-0.2 * r} L 0 ${-0.45 * r} L ${0.2 * r} ${-0.2 * r} L ${0.4 * r} ${-0.35 * r} L ${0.4 * r} 0 Z`} fill="#D8AC3C" stroke={ink} strokeWidth={lw} strokeLinejoin="round" /></g>;
+    case "fan": return <g transform="rotate(-70)"><path d={`M 0 0 L ${-0.45 * r} ${-0.6 * r} A ${0.75 * r} ${0.75 * r} 0 0 1 ${0.45 * r} ${-0.6 * r} Z`} fill="#F2D8E0" stroke={ink} strokeWidth={lw} strokeLinejoin="round" /></g>;
+    case "ring": return <circle cx={0} cy={-0.18 * r} r={0.1 * r} fill="none" stroke="#D8AC3C" strokeWidth={0.06 * r} />;
+    case "coin": return <circle cx={0} cy={-0.15 * r} r={0.13 * r} fill="#D8AC3C" stroke={ink} strokeWidth={lw} />;
+    case "candle": return <g transform="rotate(-90)"><rect x={-0.08 * r} y={-0.7 * r} width={0.16 * r} height={0.7 * r} fill="#F2ECE0" stroke={ink} strokeWidth={lw} /><path d={`M 0 ${-0.95 * r} Q ${0.1 * r} ${-0.8 * r} 0 ${-0.72 * r} Q ${-0.1 * r} ${-0.8 * r} 0 ${-0.95 * r} Z`} fill="#FFC060" /></g>;
+    case "sword": return <g transform="rotate(-90)"><rect x={-0.05 * r} y={-1.9 * r} width={0.1 * r} height={1.7 * r} fill="#D8DCE4" stroke={ink} strokeWidth={lw} /><rect x={-0.25 * r} y={-0.22 * r} width={0.5 * r} height={0.08 * r} fill="#C9A24A" stroke={ink} strokeWidth={lw * 0.7} /></g>;
+    case "handkerchief": return <path d={`M 0 0 q ${0.3 * r} ${0.1 * r} ${0.2 * r} ${0.5 * r} q ${-0.2 * r} ${-0.05 * r} ${-0.35 * r} ${0.1 * r} Z`} fill="#F4F0E8" stroke={ink} strokeWidth={lw} />;
+    case "reins": return <path d={`M ${-0.1 * r} 0 Q ${0.6 * r} ${0.3 * r} ${1.2 * r} 0`} fill="none" stroke="#3a2418" strokeWidth={0.06 * r} />;
+    default: return null;
+  }
+};
+const Arm: React.FC<{ pts: Pt[]; r: number; sleeve: string; sleeve2: string; cuff: string; skin: string; puff: boolean; wide: boolean; sd: number; ink: string; hand?: HandKind; prop?: PropKind; propAngle?: number }> = ({ pts, r, sleeve, sleeve2, cuff, skin, puff, wide, sd, ink, hand = "mitten", prop, propAngle = 0 }) => {
   const [s, e, h] = pts;
   const w1 = 0.31 * r, w2 = wide ? 0.36 * r : 0.26 * r, lw = 0.075 * r;
   const seg = (a: Pt, b: Pt, w: number, fill: string) => (
@@ -58,12 +88,15 @@ const Arm: React.FC<{ pts: Pt[]; r: number; sleeve: string; sleeve2: string; cuf
       {puff && <ellipse cx={s[0] + sd * 0.02 * r} cy={s[1] + 0.04 * r} rx={0.27 * r} ry={0.24 * r} fill={sleeve} stroke={ink} strokeWidth={lw} />}
       {puff && <path d={`M ${s[0] - 0.12 * r} ${s[1] - 0.12 * r} L ${s[0] - 0.08 * r} ${s[1] + 0.2 * r} M ${s[0] + 0.08 * r} ${s[1] - 0.14 * r} L ${s[0] + 0.1 * r} ${s[1] + 0.2 * r}`} stroke={cuff} strokeWidth={lw * 0.8} strokeLinecap="round" opacity={0.9} />}
       <circle cx={wr[0]} cy={wr[1]} r={(wide ? 0.2 : 0.15) * r} fill={cuff} stroke={ink} strokeWidth={lw * 0.8} />
-      <Mitten x={h[0]} y={h[1]} r={0.17 * r} fill={skin} ink={ink} arc={sd < 0 ? 300 : 240} />
+      {prop && <g transform={`translate(${h[0]} ${h[1]}) rotate(${(Math.atan2(dy, dx) * 180) / Math.PI + propAngle})`}><Prop kind={prop} r={r} ink={ink} /></g>}
+      {hand === "point" && (() => { const a = Math.atan2(dy, dx), fx = h[0] + Math.cos(a) * 0.3 * r, fy = h[1] + Math.sin(a) * 0.3 * r; return <g><path d={`M ${h[0]} ${h[1]} L ${fx} ${fy}`} stroke={ink} strokeWidth={0.17 * r} strokeLinecap="round" /><path d={`M ${h[0]} ${h[1]} L ${fx} ${fy}`} stroke={skin} strokeWidth={0.08 * r} strokeLinecap="round" /></g>; })()}
+      {hand === "fist" ? <circle cx={h[0]} cy={h[1]} r={0.15 * r} fill={skin} stroke={ink} strokeWidth={0.27 * 0.15 * r / 0.17 * 1.1} />
+        : <Mitten x={h[0]} y={h[1]} r={(hand === "open" || hand === "palmUp" ? 0.2 : 0.17) * r} fill={skin} ink={ink} arc={hand === "palmUp" ? 90 : sd < 0 ? 300 : 240} />}
     </g>
   );
 };
 
-export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#C9A24A", under = "#E8DCCC", legs = "#3a3040", shoes = "#2a1e1a", skin = "#FFF0E6", head, hair = "none", hairColor, build = 1, armL, armR, holding, stride = 0, ink = I, royal, backHair, pendant }) => {
+export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#C9A24A", under = "#E8DCCC", legs = "#3a3040", shoes = "#2a1e1a", skin = "#FFF0E6", head, hair = "none", hairColor, build = 1, armL, armR, holding, stride = 0, ink = I, royal, backHair, pendant, lean = 0, pitch = 0, headTilt = 0, headDx = 0, headDy = 0, legL, legR, lowerSq = 1, handL, handR, propL, propR, propAngle = 0 }) => {
   const k = build, lw = 0.075 * r, bx = cx + turn * r * 0.1;
   const sW = 0.78 * r * (0.86 + 0.14 * k);                 // half shoulder width
   const wW = 0.58 * r * k;                                  // half waist width
@@ -76,6 +109,13 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
   // legs (tubes) with optional stride
   const legX = 0.2 * r * Math.sqrt(k), hipY = waist + 0.45 * r;
   const leg = (sd: number) => {
+    const custom = sd < 0 ? legL : legR;
+    if (custom) {
+      const h0: Pt = [bx + sd * legX, hipY], kn: Pt = [h0[0] + sd * custom[0][0] * r, h0[1] + custom[0][1] * r], ft: Pt = [h0[0] + sd * custom[1][0] * r, h0[1] + custom[1][1] * r];
+      const d = `M ${h0[0]} ${h0[1]} L ${kn[0]} ${kn[1]} L ${ft[0]} ${ft[1]}`;
+      return (<g key={"leg" + sd}><path d={d} fill="none" stroke={ink} strokeWidth={0.3 * r} strokeLinecap="round" strokeLinejoin="round" /><path d={d} fill="none" stroke={legs} strokeWidth={0.18 * r} strokeLinecap="round" strokeLinejoin="round" />
+        <ellipse cx={ft[0] + sd * 0.06 * r} cy={ft[1] + 0.06 * r} rx={0.2 * r} ry={0.1 * r} fill={shoes} stroke={ink} strokeWidth={lw * 0.8} /></g>);
+    }
     const sw = stride * sd * 0.35 * r, x0 = bx + sd * legX, x1 = x0 + sw;
     return (
       <g key={"leg" + sd}>
@@ -89,7 +129,11 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
   const wide = outfit !== "doublet";
   const sleeve = fill1, sleeve2 = outfit === "gown" ? fill0 : fill1;
   const cuff = outfit === "robe" ? accent : "#F2ECE2";
-  const armProps = { r, sleeve, sleeve2, cuff, skin, puff: outfit !== "robe", wide, ink };
+  const armProps = { r, sleeve, sleeve2, cuff, skin, puff: outfit !== "robe", wide, ink, propAngle };
+  const far = Math.abs(turn) > 0.3 ? (turn > 0 ? -1 : 1) : 0;   // far arm goes behind the torso in 3/4 view
+  const armEl = (sd: -1 | 1) => <Arm key={"arm" + sd} pts={sd < 0 ? aL : aR} sd={sd} {...armProps} hand={sd < 0 ? handL : handR} prop={sd < 0 ? propL : propR} />;
+  const hipPivot = cy + 3.2 * r;
+  const upperT = `rotate(${lean} ${bx} ${hipPivot}) translate(0 ${waist * pitch * 0.22}) scale(1 ${1 - 0.22 * pitch})`;
 
   // lower body per outfit
   let lower: React.ReactNode = null, torsoDetail: React.ReactNode = null;
@@ -161,8 +205,10 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
   );
   return (
     <g>
-      {hairBack}
-      {lower}
+      <g transform={lowerSq !== 1 ? `translate(0 ${waist * (1 - lowerSq)}) scale(1 ${lowerSq})` : undefined}>{lower}</g>
+      <g transform={upperT}>
+      <g transform={`translate(${headDx * r} ${(headDy + pitch * 0.55) * r})`}>{hairBack}</g>
+      {far !== 0 && armEl(far as -1 | 1)}
       <path d={torso} fill={fill0} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
       {/* side shading of the torso (Miko: darker flank) */}
       <path d={`M ${bx + sW - 0.12 * r} ${top + 0.35 * r} C ${bx + sW - 0.1 * r + belly * 0.1} ${top + 0.9 * r} ${bx + wW + belly * 0.8 - 0.1 * r} ${waist - 0.5 * r} ${bx + wW - 0.06 * r} ${waist - 0.05 * r}`} fill="none" stroke={fill1} strokeWidth={0.16 * r} strokeLinecap="round" opacity={0.8} />
@@ -181,8 +227,8 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
         <path d={`M ${bx - 0.3 * r} ${top + 0.02 * r} Q ${bx} ${top + 0.34 * r} ${bx + 0.3 * r} ${top + 0.02 * r}`} fill="none" stroke="#F4EEE4" strokeWidth={0.05 * r} strokeDasharray={`${0.05 * r} ${0.03 * r}`} strokeLinecap="round" />
         <text x={bx} y={top + 0.36 * r} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={0.3 * r} fill="#D8AC3C" stroke={ink} strokeWidth={0.015 * r}>{pendant}</text>
       </g>)}
-      <Arm pts={aL} sd={-1} {...armProps} />
-      <Arm pts={aR} sd={1} {...armProps} />
+      {far !== -1 && armEl(-1)}
+      {far !== 1 && armEl(1)}
       {royal && (() => { const gW = sW + 0.28 * r; return (<g>
           {/* big fur collar over the shoulders */}
           <path d={`M ${bx - gW - 0.06 * r} ${top + 0.22 * r} Q ${bx - gW} ${top - 0.2 * r} ${bx - 0.3 * r} ${top - 0.12 * r} Q ${bx} ${top + 0.12 * r} ${bx + 0.3 * r} ${top - 0.12 * r} Q ${bx + gW} ${top - 0.2 * r} ${bx + gW + 0.06 * r} ${top + 0.22 * r} Q ${bx + gW - 0.2 * r} ${top + 0.42 * r} ${bx + 0.42 * r} ${top + 0.3 * r} Q ${bx} ${top + 0.42 * r} ${bx - 0.42 * r} ${top + 0.3 * r} Q ${bx - gW + 0.2 * r} ${top + 0.42 * r} ${bx - gW - 0.06 * r} ${top + 0.22 * r} Z`} fill={royal.fur} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
@@ -191,7 +237,8 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
           <circle cx={bx} cy={top + 0.68 * r} r={0.1 * r} fill={accent} stroke={ink} strokeWidth={lw * 0.5} />
       </g>); })()}
       {holding}
-      <MikoHead cx={cx} cy={cy} r={r} turn={turn} ink={ink} {...head} hair={hair !== "none" ? <RomanHair kind={hair} color={hairColor} turn={turn} /> : head.hair} />
+      <MikoHead cx={cx + headDx * r} cy={cy + (headDy + pitch * 0.55) * r} r={r} turn={turn} ink={ink} {...head} tilt={(head.tilt ?? 0) + headTilt + 15 * pitch * (turn >= 0 ? 1 : -1)} hair={hair !== "none" ? <RomanHair kind={hair} color={hairColor} turn={turn} /> : head.hair} />
+      </g>
     </g>
   );
 };
