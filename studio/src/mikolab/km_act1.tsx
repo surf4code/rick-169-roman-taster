@@ -92,7 +92,7 @@ const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
         </g>
       ))}
       {/* one arm resting on the quilt */}
-      {items.map((it) => <g key={"arm" + it.k}><path d={`M ${pt(it.armA)} Q ${pt(it.armE)} ${pt(it.armH)}`} fill="none" stroke={INKB} strokeWidth={it.r * 0.5} strokeLinecap="round" /><path d={`M ${pt(it.armA)} Q ${pt(it.armE)} ${pt(it.armH)}`} fill="none" stroke={LINEN} strokeWidth={it.r * 0.36} strokeLinecap="round" />
+      {false && items.map((it) => <g key={"arm" + it.k}><path d={`M ${pt(it.armA)} Q ${pt(it.armE)} ${pt(it.armH)}`} fill="none" stroke={INKB} strokeWidth={it.r * 0.5} strokeLinecap="round" /><path d={`M ${pt(it.armA)} Q ${pt(it.armE)} ${pt(it.armH)}`} fill="none" stroke={LINEN} strokeWidth={it.r * 0.36} strokeLinecap="round" />
         <circle cx={it.armH.x} cy={it.armH.y} r={it.r * 0.2} fill="#FFF0E6" stroke={INKB} strokeWidth={2.5} /></g>)}
       {items.map((it) => <g key={"bb" + it.k}>{bubble(it)}</g>)}
     </g>
@@ -213,8 +213,16 @@ export const ACT1: Scene[] = [
       { line: 18, act: { dad: "cheer" }, frame: { kind: "close", a: "dad", side: -0.2 }, expr: { dad: "grin" }, move: "punch" },
     ] },
   // ---------------------------------------------------------------- Hever (15-19)
-  { id: "hever", set: "hever", wide: { pos: [0, 2.2, 14], look: [0, 4, -24], fov: 44 }, actors: [],
-    beats: [{ line: 19, frame: { kind: "cam", cam: { pos: [-3, 2.4, 16], look: [0, 4, -24], fov: 46 }, cam1: { pos: [-1, 2.6, 8], look: [0, 4.2, -24], fov: 42 } }, word: { text: "HEVER CASTLE", small: "KENT", y: 160, size: 60, at: 0.3 } }] },
+  // "a small stone castle with a moat, a drawbridge, and a mortgage": one cut per item, each one SHOWN
+  { id: "hever", set: "hever", wide: { pos: [0, 2.2, 14], look: [0, 4, -24], fov: 44 },
+    door: (T) => (T < 93.75 ? 1 : ss((T - 93.95) / 0.9)),
+    actors: [{ id: "dad", cast: "THOMAS", at: [1.2, 0, 4.2], turn: -0.2, expr: "worried" }],
+    beats: [
+      { line: 19, frame: { kind: "cam", cam: { pos: [-3, 2.4, 16], look: [0, 4, -24], fov: 46 }, cam1: { pos: [-1, 2.6, 8], look: [0, 4.2, -24], fov: 42 } }, hide: ["dad"], word: { text: "HEVER CASTLE", small: "KENT", y: 160, size: 60 } },
+      { line: 19, atWord: "moat", frame: { kind: "cam", cam: { pos: [7.5, 1.4, -9.5], look: [3.5, 0.2, -19], fov: 42 }, cam1: { pos: [6.8, 1.3, -10.2], look: [3.0, 0.2, -19], fov: 42 } }, hide: ["dad"], word: { text: "MOAT", y: 150, size: 70 } },
+      { line: 19, atWord: "drawbridge", frame: { kind: "cam", cam: { pos: [3.2, 2.2, -8.5], look: [0, 1.6, -19.5], fov: 40 } }, move: "static", hide: ["dad"], word: { text: "DRAWBRIDGE", y: 150, size: 66 } },
+      { line: 19, atWord: "mortgage", frame: { kind: "cam", cam: { pos: [1.5, 1.55, 7.6], look: [0.9, 1.35, 3.0], fov: 40 } }, act: { dad: [{ do: "read", prop: "letter" }, { do: "sweat", at: 0.9 }] }, expr: { dad: "worried" }, word: { text: "MORTGAGE", y: 150, size: 70 } },
+    ] },
   { id: "chapel5am", set: "chapel", setProps: { dark: true }, wide: { pos: [2.6, 1.35, 6.2], look: [1.05, 0.95, 2.9], fov: 36 },
     actors: [{ id: "mum", cast: "ELIZABETH", at: [0.2, 0, 2.6], turn: -0.6, expr: "flat" }, { id: "mary", cast: "MARY_CHILD", at: [1.0, 0, 3.0], turn: -0.6, expr: "sleep" }, { id: "anne", cast: "ANNE_CHILD", at: [1.7, 0, 3.35], turn: -0.6, expr: "flat" }, { id: "george", cast: "GEORGE_CHILD", at: [2.35, 0, 3.7], turn: -0.6, expr: "sleep" }],
     beats: [
@@ -234,24 +242,32 @@ export const ACT1: Scene[] = [
     actors: [{ id: "mary", cast: "MARY_CHILD", at: [-1.1, 0, 2.8], turn: 0.3 }, { id: "anne", cast: "ANNE_CHILD", at: [0.3, 0, 2.8], turn: -0.3, expr: "smug" }, { id: "tutor", cast: "TUTOR", at: [-2.6, 0, 2.3], turn: 0.5, expr: "flat" }],
     beats: [
       { line: 24, act: { tutor: "point", mary: "clasp", anne: "clasp" },  frame: { kind: "wide" }, label: "5 YEARS OLD" },
-      { line: 24, at: 0.33, act: { mary: { do: "read", prop: "book" }, tutor: "nod" },  frame: { kind: "two", a: "mary", b: "tutor" }, expr: { mary: "worried" }, word: { text: "FRENCH", y: 150, size: 64, at: 0.05 } },
-      { line: 24, at: 0.42, act: { mary: "dance", anne: "dance" },  frame: { kind: "two", a: "mary", b: "anne" }, expr: { mary: "happy", anne: "happy" }, word: { text: "DANCING", y: 150, size: 64, at: 0.05 } },
-      { line: 24, at: 0.52, act: { anne: { do: "hold", prop: "hoop" } },  frame: { kind: "close", a: "anne", side: -0.2 }, expr: { anne: "smug" }, word: { text: "NEEDLEWORK", y: 150, size: 60, at: 0.05 } },
-      { line: 24, at: 0.65, act: { mary: "lute", tutor: "clap" },  frame: { kind: "two", a: "mary", b: "tutor" }, expr: { mary: "grin" }, word: { text: "THE LUTE", y: 150, size: 64, at: 0.05 } },
-      { line: 24, at: 0.76, act: { mary: [{ do: "curtsy", dur: 0.8 }, { do: "sweat", at: 0.9 }], anne: { do: "curtsy", dur: 1.4 } },  frame: { kind: "two", a: "mary", b: "anne" }, expr: { mary: "worried", anne: "smug" }, word: { text: "CURTSYING", small: "WITHOUT WOBBLING", y: 150, size: 60, at: 0.05 } },
-      { line: 25, act: { mary: "curtsy" },  frame: { kind: "close", a: "mary", side: 0.3 }, expr: { mary: "happy" } },
+      { line: 24, atWord: "French", act: { mary: { do: "read", prop: "book" }, tutor: "nod" },  frame: { kind: "two", a: "mary", b: "tutor" }, expr: { mary: "worried" }, word: { text: "FRENCH", y: 150, size: 64, at: 0.05 } },
+      { line: 24, atWord: "dancing", act: { mary: "dance", anne: "dance" },  frame: { kind: "two", a: "mary", b: "anne" }, expr: { mary: "happy", anne: "happy" }, word: { text: "DANCING", y: 150, size: 64, at: 0.05 } },
+      { line: 24, atWord: "needlework", act: { anne: { do: "hold", prop: "hoop" } },  frame: { kind: "close", a: "anne", side: -0.2 }, expr: { anne: "smug" }, word: { text: "NEEDLEWORK", y: 150, size: 60, at: 0.05 } },
+      { line: 24, atWord: "the", act: { mary: "lute", tutor: "clap" },  frame: { kind: "two", a: "mary", b: "tutor" }, expr: { mary: "grin" }, word: { text: "THE LUTE", y: 150, size: 64, at: 0.05 } },
+      { line: 24, atWord: "curtsy", act: { mary: [{ do: "curtsy", dur: 0.8 }, { do: "sweat", at: 0.9 }], anne: { do: "curtsy", dur: 1.4 } },  frame: { kind: "two", a: "mary", b: "anne" }, expr: { mary: "worried", anne: "smug" }, word: { text: "CURTSYING", small: "WITHOUT WOBBLING", y: 150, size: 60, at: 0.05 } },
       { line: 26, act: { anne: "hips" },  frame: { kind: "close", a: "anne", side: -0.3 }, move: "punch" },
       { line: 27, frame: { kind: "close", a: "anne" }, expr: { anne: "smug" }, overlay: (t, cam, c) => listWords(["THINNER", "QUICKER", "JUDGING YOU"], t, c.dur, 120) },
       { line: 28, act: { anne: "point", mary: "lute_up" },  frame: { kind: "ots", a: "anne", over: "mary" } },
       { line: 29, act: { mary: "lute_up" },  frame: { kind: "close", a: "mary" }, expr: { mary: "grin" }, },
       { line: 30, act: { anne: "facepalm" },  frame: { kind: "close", a: "anne" }, expr: { anne: "flat" }, move: "punch" },
     ] },
+  { id: "walkin", set: "hall_en", wide: { pos: [-0.5, 1.5, 7.0], look: [-0.5, 1.15, 2.8], fov: 42 },
+    extras: [{ n: 6, area: [-5, 5, 0.8, 1.8], kind: "court", face: [0, 3], seed: 431 }],
+    actors: [{ id: "mary", cast: "MARY_CHILD", at: [-3.4, 0, 3.1], expr: "smug" }, { id: "lord", cast: "COURTIER_A", at: [0.8, 0, 2.7], turn: -0.35, expr: "neutral" },
+      { id: "wife", cast: "COURTIER_B", at: [1.9, 0, 2.85], turn: 0.45, expr: "flat", gaze: [0.1, -0.02], loop: "fan" }],
+    beats: [
+      { line: 25, frame: { kind: "wide" }, act: { mary: [{ do: "walk", to: [-0.6, 0, 3.1], walk: 1.7, at: 0.05 }, { do: "chin_up", at: 0.1 }, { do: "curtsy", at: 1.9 }] }, word: { text: "WALK", small: "INTO A ROOM", y: 140, size: 60 } },
+      { line: 25, atWord: "notices", frame: { kind: "two", a: "lord", b: "mary" }, act: { lord: [{ do: "sparkle" }, { do: "bow", at: 0.6 }] }, expr: { lord: "love", mary: "smug" } },
+      { line: 25, atWord: "wife", frame: { kind: "close", a: "wife", side: 0.25 }, act: { wife: [{ do: "yawn", at: 0.1 }] }, expr: { wife: "flat" }, word: { text: "HIS WIFE", small: "DOESN'T", y: 150, size: 54 } },
+    ] },
   // ---------------------------------------------------------------- night whispers (27-29)
   { id: "night", set: "room", setProps: { window: "#2a3260", dark: true }, wide: { pos: [-1.15, 1.78, 3.35], look: [-2.42, 1.05, 0.95], fov: 38 }, actors: [],
     beats: [
-      { line: 31, frame: { kind: "wide" }, label: "NIGHT", overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: "open", mouth: "smile" }, { x: -1.85, hair: "#1A1218", eyes: "sly", whisper: true, talk: Math.abs(Math.sin(t * 9)) * 0.5, bubble: "husbands" }]) },
-      { line: 32, frame: { kind: "cam", cam: { pos: [-1.3, 1.72, 3.0], look: [-2.35, 1.12, 0.85], fov: 36 } }, overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", mouth: "smile", eyes: "happy" as never, bubble: "laugh" }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", bubble: "duke" }]) },
-      { line: 33, frame: { kind: "cam", cam: { pos: [-1.3, 1.72, 2.95], look: [-2.25, 1.12, 0.85], fov: 33 } }, move: "push", overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", brows: "angry", mouth: "frown", eyes: "open", gaze: [0.1, 0] }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", talk: Math.abs(Math.sin(t * 11)), gaze: [-0.1, 0] }]) },
+      { line: 31, frame: { kind: "cam", cam: { pos: [-1.5, 1.78, 3.35], look: [-2.75, 1.05, 0.95], fov: 38 }, cam1: { pos: [-0.95, 1.78, 3.35], look: [-2.1, 1.05, 0.95], fov: 38 } }, label: "NIGHT", overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: "open", mouth: "smile" }, { x: -1.85, hair: "#1A1218", eyes: "sly", whisper: true, talk: Math.abs(Math.sin(t * 9)) * 0.5, bubble: "husbands" }]) },
+      { line: 32, frame: { kind: "cam", cam: { pos: [-1.6, 1.72, 3.0], look: [-2.6, 1.12, 0.85], fov: 36 }, cam1: { pos: [-1.1, 1.72, 3.0], look: [-2.1, 1.12, 0.85], fov: 36 } }, overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", mouth: "smile", eyes: "happy" as never, bubble: "laugh" }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", bubble: "duke" }]) },
+      { line: 33, frame: { kind: "cam", cam: { pos: [-1.55, 1.72, 2.95], look: [-2.5, 1.12, 0.85], fov: 33 }, cam1: { pos: [-1.15, 1.72, 2.9], look: [-2.1, 1.12, 0.85], fov: 33 } }, overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", brows: "angry", mouth: "frown", eyes: "open", gaze: [0.1, 0] }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", talk: Math.abs(Math.sin(t * 11)), gaze: [-0.1, 0] }]) },
     ] },
   // ---------------------------------------------------------------- Anne goes first (30-36)
   { id: "anneleaves", set: "room", wide: { pos: [0.2, 1.5, 6.4], look: [0.2, 1.1, 2.6], fov: 40 }, door: () => 0.95,
@@ -262,7 +278,7 @@ export const ACT1: Scene[] = [
       { line: 36, act: { mary: "slump" },  frame: { kind: "close", a: "mary", side: 0.3 }, expr: { mary: "sad" }, move: "static" },
       { line: 37, act: { dad: "point" },  frame: { kind: "cam", cam: { pos: [-0.5, 1.45, 5.2], look: [-0.55, 1.15, 2.7], fov: 40 } }, expr: { dad: "flat", anne: "smug" } },
       { line: 37, at: 0.55, frame: { kind: "close", a: "dad" } },
-      { line: 38, act: { anne: [{ do: "walk", to: [7.2, 0, 0.6], walk: 3.2, at: 0.2 }, { do: "drag", at: 0.21 }], mary: "wave" },  frame: { kind: "cam", cam: { pos: [-0.7, 1.3, 4.9], look: [-1.0, 1.0, 2.6], fov: 40 } }, move: "static", expr: { mary: "sad", anne: "grin" } },
+      { line: 38, act: { anne: [{ do: "walk", to: [6.6, 0, 2.8], walk: 2.4, at: 0.2 }, { do: "drag", at: 0.21 }, { do: "walk", to: [7.2, 0, 0.6], walk: 1.0, at: 2.62 }, { do: "drag", at: 2.63 }], mary: "wave" },  frame: { kind: "cam", cam: { pos: [-0.7, 1.3, 4.9], look: [-1.0, 1.0, 2.6], fov: 40 } }, move: "static", expr: { mary: "sad", anne: "grin" } },
       { line: 38, at: 0.4, frame: { kind: "cam", cam: { pos: [2.2, 1.3, 5.0], look: [2.8, 1.0, 2.0], fov: 38 }, cam1: { pos: [5.0, 1.35, 4.6], look: [6.6, 1.05, 1.0], fov: 38 } } },
     ] },
   { id: "alone", set: "room", setProps: { window: "#2a3260", dark: true }, wide: { pos: [-1.35, 1.95, 3.55], look: [-2.45, 1.02, 1.0], fov: 40 }, actors: [],

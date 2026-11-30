@@ -143,7 +143,7 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
   );
 };
 
-export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "tower" | "rochford"; time?: "day" | "dusk" | "night" }> = ({ cam, kind, time = "day" }) => {
+export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "tower" | "rochford"; time?: "day" | "dusk" | "night"; bridge?: number; t?: number }> = ({ cam, kind, time = "day", bridge = 1, t = 0 }) => {
   const sky = time === "night" ? ["#141838", "#1c2148", "#262a58", "#33346a"] : time === "dusk" ? ["#4a3e7e", "#7a5890", "#b87a8a", "#ecb890"] : ["#6a9ad8", "#86b0e0", "#a6c6ea", "#cfe0f2"];
   const grass = kind === "calais" ? "#8a9a6a" : "#5a7a5a", stone = kind === "tower" ? "#d8d0c0" : kind === "calais" ? "#b8ac94" : "#a89a86";
   return (
@@ -163,7 +163,16 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
           {Array.from({ length: 9 }, (_, k) => <B key={"cr" + k} p={[-4.8 + k * 1.2, 6.3, -2 + 4]} s={[0.6, 0.6, 0.4]} c={stone} />)}
           {Array.from({ length: 4 }, (_, k) => <B key={"gc" + k} p={[-1.8 + k * 1.2, 8.3, 3.4]} s={[0.6, 0.6, 0.4]} c={stone} />)}
           <Emit p={[0, 1.6, 3.42]} s={[1.6, 3.0]} c="#2a1a14" />
-          <B p={[0, 0.25, 6.5]} s={[2.4, 0.3, 6]} c="#6a4a32" />
+          {/* the moat: ripples + lily pads */}
+          {Array.from({ length: 14 }, (_, k) => { const a = (k / 14) * Math.PI * 2, R = 9.2 + (k % 3) * 0.7; return <mesh key={"rp" + k} rotation={[-Math.PI / 2, 0, a]} position={[Math.cos(a) * R + Math.sin(t * 0.8 + k) * 0.15, 0.03, Math.sin(a) * R * 0.85 + 0.8]}><planeGeometry args={[1.1, 0.06]} /><meshBasicMaterial color="#9ab0d8" /></mesh>; })}
+          {[[-7.5, 6.2], [-8.6, 5.1], [7.8, 5.6], [8.8, 4.2], [-9.2, -3], [9.4, -1]].map(([x, z], k) => <mesh key={"ly" + k} rotation={[-Math.PI / 2, 0, k]} position={[x, 0.035, z]}><circleGeometry args={[0.38, 12, 0.3, 5.6]} /><meshLambertMaterial color="#5a8a4a" /></mesh>)}
+          {/* drawbridge on its hinge at the gate (bridge = 1 down, 0 raised), with chains to the gatehouse */}
+          <group position={[0, 0.32, 3.5]} rotation={[-(1 - bridge) * 1.35, 0, 0]}>
+            <B p={[0, 0, 3]} s={[2.4, 0.25, 6]} c="#6a4a32" />
+            {Array.from({ length: 7 }, (_, k) => <B key={"pl" + k} p={[0, 0.13, 0.4 + k * 0.85]} s={[2.3, 0.02, 0.05]} c="#3e2a1c" e={false} />)}
+          </group>
+          {[-1.1, 1.1].map((x) => Array.from({ length: 9 }, (_, k) => { const f = (k + 0.5) / 9, a = -(1 - bridge) * 1.35, ex = 0.32 - 5.8 * Math.sin(a), ez = 3.5 + 5.8 * Math.cos(a);
+            return <mesh key={`ch${x}${k}`} position={[x, 3.4 + (ex - 3.4) * f, 3.5 + (ez - 3.5) * f]}><sphereGeometry args={[0.07, 6, 4]} /><meshLambertMaterial color="#2a2a30" /></mesh>; }))}
           <Leaded p={[-1.4, 5.2, 3.42]} w={0.8} h={1.0} glow="#E8B070" /><Leaded p={[1.4, 5.2, 3.42]} w={0.8} h={1.0} glow="#3a3a5a" />
         </group>
       )}

@@ -56,10 +56,69 @@ const browWedge = (d: string, bw: number) => {
   }
   return "M " + [...pts, ...back.reverse()].map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" L ") + " Z";
 };
+
+/* ---------- 3/4 view: everything drawn on the head is wrapped around a ball ----------
+ * A point at x (unit head space) sits at angle th = asin(x) on the sphere. Turning the head by phi moves it to
+ * th + phi*cos(th): the centre of the face moves the most, the silhouette (th = +-90deg) stays put. So the near
+ * side gets squeezed (near eye narrow, near hair lock thin) and the back of the head opens up (more hair shows). */
+export const warpX = (x: number, phi: number, rho = 1.04) => {
+  if (!phi) return x;
+  const q = Math.max(-1, Math.min(1, x / rho)), th = Math.asin(q), ex = x - rho * q;
+  return rho * Math.sin(th + phi * Math.cos(th)) + ex;
+};
+export const warpS = (x: number, phi: number) => {
+  if (!phi) return 1;
+  const th = Math.asin(Math.max(-0.999, Math.min(0.999, x))), t2 = th + phi * Math.cos(th);
+  return Math.max(0.3, Math.min(1, (Math.cos(t2) / Math.max(0.2, Math.cos(th))) * (1 - phi * Math.sin(th))));
+};
+const NUM = /[MLCQSTHVZAmlcqsthvza]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g;
+export const warpPath = (d: string, phi: number) => {
+  if (!phi) return d;
+  const tk = d.match(NUM) ?? []; const out: string[] = []; let cmd = "M", buf: number[] = [], lastY = 0;
+  const per: Record<string, number> = { M: 2, L: 2, C: 6, Q: 4, S: 4, T: 2, H: 1, V: 1, A: 7 };
+  const flush = () => {
+    const n = per[cmd];
+    if (n === 2 || n === 4 || n === 6) { for (let i = 0; i + 1 < buf.length; i += 2) { buf[i] = warpX(buf[i], phi); lastY = buf[i + 1]; } }
+    else if (cmd === "A" && buf.length === 7) { buf[5] = warpX(buf[5], phi); lastY = buf[6]; }
+    else if (cmd === "H") buf[0] = warpX(buf[0], phi);
+    out.push(...buf.map((v) => +v.toFixed(3) + "")); buf = [];
+  };
+  for (const t of tk) {
+    if (/^[A-Za-z]$/.test(t)) { out.push(t); cmd = t; buf = []; if (t === "Z" || t === "z") continue; continue; }
+    buf.push(parseFloat(t));
+    const n = /[A-Z]/.test(cmd) ? per[cmd] : 0;
+    if (n && buf.length === n) { flush(); if (cmd === "M") cmd = "L"; }
+    else if (!n) { out.push(t); buf = []; }
+  }
+  void lastY;
+  return out.join(" ");
+};
+/** recursively wrap an SVG element tree (unit head space) around the ball; components marked `warpable` are expanded */
+export const warpNode = (node: React.ReactNode, phi: number): React.ReactNode => {
+  if (!phi || node === null || node === undefined || typeof node === "boolean" || typeof node === "string" || typeof node === "number") return node;
+  if (Array.isArray(node)) return node.map((n) => warpNode(n, phi));
+  if (!React.isValidElement(node)) return node;
+  const el = node as React.ReactElement<Record<string, unknown>>;
+  if (typeof el.type === "function") {
+    const fn = el.type as ((p: unknown) => React.ReactNode) & { warpable?: boolean };
+    return fn.warpable ? warpNode(fn(el.props), phi) : <g transform={`translate(${warpX(0, phi)} 0)`}>{el}</g>;
+  }
+  if ((el.type as unknown) === React.Fragment) return <>{warpNode(el.props.children as React.ReactNode, phi)}</>;
+  const p = el.props, np: Record<string, unknown> = {};
+  if (typeof p.d === "string") np.d = warpPath(p.d, phi);
+  if (typeof p.cx === "number") { const cx = p.cx as number, cy = typeof p.cy === "number" ? (p.cy as number) : 0; np.cx = warpX(cx, phi); if (typeof p.rx === "number") np.rx = (p.rx as number) * warpS(Math.max(-0.95, Math.min(0.95, cx)), phi); void cy; }
+  if (typeof p.x === "number" && typeof p.width === "number") { const x0 = p.x as number, w = p.width as number, a = warpX(x0, phi), b = warpX(x0 + w, phi); np.x = Math.min(a, b); np.width = Math.abs(b - a); }
+  if (typeof p.transform === "string") np.transform = (p.transform as string).replace(/rotate\(([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)\)/g, (_m, a, x, y) => `rotate(${a} ${warpX(parseFloat(x), phi)} ${y})`);
+  const kids = p.children as React.ReactNode;
+  return React.cloneElement(el, np, ...(kids === undefined ? [] : [warpNode(kids, phi)]).flat());
+};
+
 export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, eyeScale = 1, shape = "round", under, lid = 0, gaze = [0, 0], shade = [-0.55, -0.75] }) => {
   const id = React.useMemo(() => `mh${_uid++}`, []);
   const lw = 0.07 * r;
-  const fx = turn * r, fy = look * r;          // face offset
+  const phi = Math.max(-0.6, Math.min(0.6, turn * 0.85));
+  const W = (x: number) => warpX(x / r, phi) * r, Sx = (x: number) => warpS(x / r, phi);
+  const fx = W(0), fy = look * r;          // face offset (centre of the face, wrapped around the ball)
   const ex = 0.34 * r, ey = -0.01 * r + fy;    // eye centres (relative)
   const erx = 0.115 * r * eyeScale, ery = 0.16 * r * eyeScale;
   const browY = ey - 0.33 * r, bh = 0.18 * r, bw = 0.068 * r;
@@ -68,7 +127,7 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
   const boxD = `M ${-0.98 * r} ${-0.2 * r} C ${-1.0 * r} ${-0.95 * r} ${-0.6 * r} ${-1.08 * r} 0 ${-1.08 * r} C ${0.6 * r} ${-1.08 * r} ${1.0 * r} ${-0.95 * r} ${0.98 * r} ${-0.2 * r} L ${0.95 * r} ${0.55 * r} C ${0.92 * r} ${0.98 * r} ${0.6 * r} ${1.08 * r} 0 ${1.08 * r} C ${-0.6 * r} ${1.08 * r} ${-0.92 * r} ${0.98 * r} ${-0.95 * r} ${0.55 * r} Z`;
   const eggD = `M ${-1.0 * r} ${-0.1 * r} C ${-1.0 * r} ${0.35 * r} ${-0.55 * r} ${0.95 * r} ${-0.05 * r} ${1.0 * r} C ${0.55 * r} ${1.0 * r} ${1.02 * r} ${0.5 * r} ${1.0 * r} ${-0.1 * r} A ${r} ${r} 0 0 0 ${-1.0 * r} ${-0.1 * r} Z`;
   const browPath = (side: -1 | 1) => {
-    const x0 = fx + side * ex - bh, x1 = fx + side * ex + bh;
+    const bc = W(side * ex), bhs = bh * Sx(side * ex), x0 = bc - bhs, x1 = bc + bhs;
     const inner = side < 0 ? x1 : x0, outer = side < 0 ? x0 : x1;
     switch (brows) {
       case "sad": return `M ${outer} ${browY + 0.12 * r} Q ${outer + (inner - outer) * 0.78} ${browY - 0.09 * r} ${inner} ${browY - 0.07 * r}`;
@@ -138,14 +197,14 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
           <rect x={light.streak.x * r - ((light.streak.width ?? 0.19) * r) / 2} y={-r} width={(light.streak.width ?? 0.19) * r} height={2 * r} fill={light.streak.color} opacity={light.streak.opacity ?? 0.85} filter={`url(#${id}b)`} />
         </g>
       )}
-      {under && <g clipPath={`url(#${id}c)`}><g transform={`scale(${r})`}>{under}</g></g>}
-      {hair && <g transform={`scale(${r})`}>{hair}</g>}
+      {under && <g clipPath={`url(#${id}c)`}><g transform={`scale(${r})`}>{warpNode(under, phi)}</g></g>}
+      {hair && <g transform={`scale(${r})`}>{warpNode(hair, phi)}</g>}
       {curl && <path transform={`translate(${0.02 * r} ${-r}) scale(0.92) translate(0 ${r})`} d={`M 0 ${-r} C ${-0.09 * r} ${-1.07 * r} ${-0.13 * r} ${-1.14 * r} ${-0.08 * r} ${-1.22 * r} C ${-0.03 * r} ${-1.32 * r} ${0.16 * r} ${-1.3 * r} ${0.18 * r} ${-1.19 * r} C ${0.19 * r} ${-1.11 * r} ${0.06 * r} ${-1.08 * r} ${0.02 * r} ${-1.15 * r} C 0 ${-1.2 * r} ${0.07 * r} ${-1.24 * r} ${0.11 * r} ${-1.2 * r}`} fill="none" stroke={curl} strokeWidth={0.05 * r + 1.5} strokeLinecap="round" />}
       {brows !== "none" && [-1, 1].map((sd) => <path key={"b" + sd} d={browWedge(browPath(sd as -1 | 1), bw)} fill={ink} />)}
-      {eye(-1)}{eye(1)}
-      {blush && [-1, 1].map((sd) => <ellipse key={"c" + sd} cx={fx + sd * 0.5 * r} cy={ey + 0.22 * r} rx={0.1 * r} ry={0.06 * r} fill="#F2A0B8" opacity={0.75} />)}
+      {([-1, 1] as const).map((sd) => { const x = W(sd * ex), sc = Sx(sd * ex); return <g key={"e" + sd} transform={`translate(${x} 0) scale(${sc} 1) translate(${-(fx + sd * ex)} 0)`}>{eye(sd)}</g>; })}
+      {blush && [-1, 1].map((sd) => <ellipse key={"c" + sd} cx={W(sd * 0.5 * r)} cy={ey + 0.22 * r} rx={0.1 * r * Sx(sd * 0.5 * r)} ry={0.06 * r} fill="#F2A0B8" opacity={0.75} />)}
       {under && mouth !== "none" && mouth !== "flat" && <ellipse cx={fx + 0.03 * r} cy={mouthY} rx={0.2 * r * Math.min(1.4, mouthScale)} ry={0.13 * r * Math.min(1.4, mouthScale)} fill={light.fill[0]} />}
-      <g transform={`translate(${fx} ${mouthY}) scale(${mouthScale}) translate(${-fx} ${-mouthY})`}>{mouthEl}</g>
+      <g transform={`translate(${fx} ${mouthY}) scale(${mouthScale * Sx(0.03 * r)} ${mouthScale}) translate(${-fx} ${-mouthY})`}>{mouthEl}</g>
       {extra && <g transform={`translate(${fx} 0) scale(${r})`}>{extra}</g>}
     </g>
   );
@@ -334,3 +393,7 @@ export const CurlyHair: React.FC<{ color: string; ink?: string }> = ({ color, in
     </g>
   );
 };
+
+(Beard as unknown as { warpable: boolean }).warpable = true;
+(MomHair as unknown as { warpable: boolean }).warpable = true;
+(CurlyHair as unknown as { warpable: boolean }).warpable = true;

@@ -37,7 +37,7 @@ export type TudorFigureProps = {
   handL?: HandKind; handR?: HandKind; propL?: PropKind; propR?: PropKind; propAngle?: number;
 };
 export type HandKind = "mitten" | "point" | "fist" | "open" | "palmUp";
-export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread" | "purse" | "trunk" | "luteup";
+export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread" | "purse" | "trunk" | "luteup" | "luteN";
 
 /** where the default arm joints are (exported so shots can animate arms consistently) */
 export const tudorArm = (sd: -1 | 1, cx: number, cy: number, r: number, build = 1, turn = 0): Pt[] => {
@@ -47,7 +47,7 @@ export const tudorArm = (sd: -1 | 1, cx: number, cy: number, r: number, build = 
 
 /** props drawn in hand space: origin at the hand, +x along the forearm direction (rotated by the caller) */
 /** these props keep their own world orientation (they hang or rest), the rest follow the forearm */
-export const WORLD_PROPS: PropKind[] = ["lute", "purse", "trunk", "luteup"];
+export const WORLD_PROPS: PropKind[] = ["lute", "purse", "trunk", "luteup", "luteN"];
 export const Prop: React.FC<{ kind: PropKind; r: number; ink?: string; sd?: number }> = ({ kind, r, ink = I, sd = 1 }) => {
   const lw = 0.06 * r;
   switch (kind) {
@@ -81,6 +81,7 @@ export const Prop: React.FC<{ kind: PropKind; r: number; ink?: string; sd?: numb
         <rect x={0.3 * r} y={-0.16 * r} width={0.08 * r} height={0.32 * r} fill="#4a2a14" />
         {[-0.05, 0, 0.05].map((y) => <path key={y} d={`M ${0.34 * r} ${y * r} L ${-2.05 * r} ${y * r}`} stroke="#F4ECD8" strokeWidth={0.014 * r} />)}
       </g>; }
+    case "luteN": return <g transform={`rotate(24) translate(${1.95 * r} 0)`}><Prop kind="lute" r={r} ink={ink} sd={1} /></g>;
     case "luteup": return <g transform="rotate(200)"><Prop kind="lute" r={r} ink={ink} sd={sd} /></g>;
     case "purse": return <g>{/* leather money purse sitting in the hand, drawstring + a coin peeking out */}
       <path d={`M ${-0.34 * r} ${-0.12 * r} Q ${-0.48 * r} ${-0.62 * r} 0 ${-0.68 * r} Q ${0.48 * r} ${-0.62 * r} ${0.34 * r} ${-0.12 * r} Q 0 ${0.02 * r} ${-0.34 * r} ${-0.12 * r} Z`} fill="#A8784A" stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
@@ -275,7 +276,7 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
           <circle cx={bx} cy={top + 0.68 * r} r={0.1 * r} fill={accent} stroke={ink} strokeWidth={lw * 0.5} />
       </g>); })()}
       {holding}
-      <MikoHead cx={cx + headDx * r} cy={cy + (headDy + pitch * 0.55) * r} r={r} turn={turn} ink={ink} {...head} tilt={(head.tilt ?? 0) + headTilt + 15 * pitch * (turn >= 0 ? 1 : -1)} hair={hair !== "none" ? <RomanHair kind={hair} color={hairColor} turn={turn} /> : head.hair} />
+      <MikoHead cx={cx + headDx * r} cy={cy + (headDy + pitch * 0.55) * r} r={r} turn={turn} ink={ink} {...head} tilt={(head.tilt ?? 0) + headTilt + 15 * pitch * (turn >= 0 ? 1 : -1)} hair={hair !== "none" ? <RomanHair kind={hair} color={hairColor} /> : head.hair} />
       {far !== -1 && atFace(-1) && armEl(-1)}
       {far !== 1 && atFace(1) && armEl(1)}
       </g>

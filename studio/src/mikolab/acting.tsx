@@ -59,9 +59,9 @@ export const ACTIONS: Record<string, ActionDef> = {
   hold: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.52, 0.58], [-0.25, 0.7 + 0.01 * Math.sin(lf * 0.2)]), headTilt: 3 }) },
   give: { inF: 10, holdF: 10, outF: 10, ease: "BO", pose: () => ({ aR: arms([0.52, 0.58], [1.3, 0.55]), handR: "open", lean: 6, headTilt: 4 }) },
   // lute held across the body: far hand on the neck, near hand strumming the bowl
-  lute: { inF: 10, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aL: arms([0.55, 0.45], [1.05, 0.15]), handL: "fist", aR: arms([0.42, 0.72], [-0.1 + 0.05 * Math.sin(lf * 0.9), 1.12 + 0.07 * Math.sin(lf * 0.9)]), propR: "lute", headTilt: -9, headDy: 0.03, lean: -2 }) },
+  lute: { inF: 10, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aL: arms([0.55, 0.45], [1.05, 0.15]), handL: "fist", propL: "luteN", aR: arms([0.45, 0.62], [-0.52 + 0.05 * Math.sin(lf * 1.1), 0.98 + 0.06 * Math.sin(lf * 1.1)]), handR: "mitten", headTilt: -9 + 3 * Math.sin(lf * 0.25), headDy: 0.03, lean: -2 }) },
   // ...and upside down (the joke): bowl hugged at the chest, the neck pointing at the floor
-  lute_up: { inF: 10, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.42, 0.62], [-0.15 + 0.05 * Math.sin(lf * 0.9), 0.55]), aL: arms([0.35, 0.72], [-0.45, 0.95]), propR: "luteup", headTilt: 9, lean: 2, expr: "grin" }) },
+  lute_up: { inF: 10, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.42, 0.62], [-0.15, 0.55]), aL: arms([0.35, 0.72], [-0.45 + 0.04 * Math.sin(lf * 1.2), 0.95 + 0.04 * Math.sin(lf * 1.2)]), propR: "luteup", headTilt: 9 + 4 * Math.sin(lf * 0.3), lean: 2, expr: "grin" }) },
   // dragging a trunk by its handle: arm back and low, body leaning forward against the weight
   drag: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aL: arms([0.42, 0.72], [0.82, 1.38 + 0.03 * Math.sin(lf * 0.6)]), handL: "fist", propL: "trunk", lean: 7, headTilt: -4, expr: "grin" }) },
   // a purse offered on the open palm
@@ -150,8 +150,8 @@ export const poseAt = (T: number, seed: number, acts: Act[], opts: { rest?: stri
   if (opts.walking) {
     const ph = 9 * t + 2 * s, sw = Math.sin(ph - 0.3);
     // an arm carrying something heavy (trunk, lute) keeps its pose; free arms swing
-    if (p.propL !== "trunk" && p.propR !== "lute" && p.propR !== "luteup") p.aL = [[0.21 + 0.25 * sw, 0.75], [0.09 + 0.55 * sw, 1.48]];
-    if (p.propR !== "lute" && p.propR !== "purse") p.aR = [[0.21 - 0.25 * sw, 0.75], [0.09 - 0.55 * sw, 1.48]];
+    if (p.propL !== "trunk" && p.propL !== "luteN" && p.propR !== "luteup") p.aL = [[0.21 + 0.25 * sw, 0.75], [0.09 + 0.55 * sw, 1.48]];
+    if (p.propL !== "luteN" && p.propR !== "purse") p.aR = [[0.21 - 0.25 * sw, 0.75], [0.09 - 0.55 * sw, 1.48]];
     p.lean += 3; p.dy += -0.07 * Math.abs(Math.sin(ph)); p.sq *= 1 + 0.018 * Math.cos(2 * ph + 0.4);
   }
   return p;

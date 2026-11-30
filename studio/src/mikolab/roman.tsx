@@ -209,3 +209,5 @@ export const RomanFigure: React.FC<{
     </g>
   );
 };
+
+(RomanHair as unknown as { warpable: boolean }).warpable = true;
