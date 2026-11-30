@@ -112,7 +112,8 @@ const envAt = (tl: Timeline, t: number) => tl.env[Math.max(0, Math.min(tl.env.le
 // ------------------------------------------------------------------ scene spec
 export type SetId = "manor" | "room" | "hall_fr" | "hall_en" | "chapel" | "abbey" | "hever" | "calais" | "tower" | "rochford" | "black";
 export type Actor = { id: string; cast: string; at: V3; turn?: number; expr?: string; hold?: "baby" | "babycry"; walk?: [V3, V3, number, number]; hide?: boolean; lying?: boolean;
-  gaze?: [number, number]; rest?: string; loop?: "talk" | "drink" | "laugh" | "nod" | "fan" | "look" | "walk"; patrol?: [number, number, number];
+  gaze?: [number, number]; rest?: string; exit?: { x0: number; x1: number; y1: number; z: number };   // walks out through this doorway: drawn only inside the opening once past it
+  loop?: "talk" | "drink" | "laugh" | "nod" | "fan" | "look" | "walk"; patrol?: [number, number, number];
   __acts?: Act[]; __walks?: { s: number; dur: number; to: V3 }[] };
 export type ActSpec = string | { do: string; at?: number; dur?: number; to?: V3; walk?: number; prop?: import("./tudorchars").PropKind };
 export type Frame = { kind: "wide" } | { kind: "two"; a: string; b: string } | { kind: "close"; a: string; side?: number } | { kind: "ots"; a: string; over: string } | { kind: "cam"; cam: SetCam; cam1?: SetCam };
@@ -120,7 +121,7 @@ export type Beat = {
   act?: Record<string, ActSpec | ActSpec[]>;  // actor id -> action(s) starting at this beat (at = seconds offset); {do:"walk", to, walk: seconds}
   line: number; at?: number;              // start at line `line` (+ `at` fraction of that line's duration)
   atWord?: string;                         // ...or cut exactly when the narrator says this word (whisper word timestamps)
-  frame: Frame; move?: "push" | "static" | "pull" | "punch";
+  frame: Frame; move?: "push" | "static" | "pull" | "punch" | "panR" | "panL" | "tiltD" | "tiltU" | "arc";
   expr?: Record<string, string>;           // actor id -> expression from this beat on
   word?: { text: string; small?: string; x?: number; y?: number; size?: number; at?: number; anchor?: string; until?: number };
   label?: string;                          // age / time label bottom-left
@@ -282,7 +283,7 @@ const INK_ = "#1c1424";
 const DEFAULT_LIGHT: Partial<Record<SetId, V3>> = { room: [2.6, 1.0, 0.6], hall_fr: [-6, 4.4, 0.2], hall_en: [-6, 4.4, 0.2], chapel: [0, 4, 0.1], abbey: [0, 7, 0.1], hever: [-30, 40, -60], calais: [-30, 40, -60], tower: [-30, 40, -60], rochford: [-30, 40, -60], manor: [18, 6, -110] };
 const DEFAULT_REST: Record<string, string> = { HENRY: "hips", MARY: "clasp", MARY_TEEN: "clasp", MARY_WIDOW: "clasp", ANNE: "hand_hip", ANNE_TEEN: "hand_hip", ANNE_QUEEN: "hand_hip",
   THOMAS: "hand_hip", CATHERINE: "pray", ELIZABETH: "clasp", FRANCIS: "hand_hip", CAREY: "clasp", STAFFORD: "hips", MIDWIFE: "clasp", ELIZABETH_I: "clasp", CROMWELL: "clasp", JANE: "clasp", LOUIS: "clasp", MARY_TUDOR: "clasp", BRANDON: "hips" };
-const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; gazeAuto?: [number, number]; isExtra?: boolean; light?: V3 }> = ({ a, cam, t, T, expr, talking, focusZ, seed, narr, listening, turnAuto, gazeAuto, isExtra, light }) => {
+const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; turnFace?: number; gazeAuto?: [number, number]; isExtra?: boolean; light?: V3 }> = ({ a, cam, t, T, expr, talking, focusZ, seed, narr, listening, turnAuto, turnFace, gazeAuto, isExtra, light }) => {
   const c = CAST[a.cast]; if (!c || a.hide) return null;
   const P = actorPos(a, T), pr = project(cam, P);
   if (pr.z < 0.3) return null;
@@ -303,10 +304,10 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
   const pose: Pose = poseAt(T, seed, acts, { rest: a.rest ?? (isExtra ? undefined : DEFAULT_REST[a.cast]), talking: talking > 0 ? 1 : loopTalk, narr, listening, walking, amp: isExtra ? 0.6 : 1 });
   const e = { ...(EXPR[expr] ?? {}), ...(pose.expr ? EXPR[pose.expr] ?? {} : {}) };
   const baseMouth = (e.mouth ?? c.fig.head.mouth) as HeadProps["mouth"];
-  const mouth: HeadProps["mouth"] = talking > 0.12 ? (talking > 0.45 ? "o" : "smile") : baseMouth;
-  const head = { ...c.fig.head, ...e, shade: lightDir, mouth, mouthScale: talking > 0.12 ? 0.75 + talking * 0.6 : 1, lid: e.eyes === "closed" || e.eyes === "squeeze" ? 0 : lidAt(t, seed), gaze: a.gaze ?? (gazeAuto ? (() => { const g = gazeAt(t, seed); return [gazeAuto[0] + g[0] * 0.25, gazeAuto[1] + g[1] * 0.25] as [number, number]; })() : gazeAt(t, seed)) } as Omit<HeadProps, "cx" | "cy" | "r">;
+  const mouth: HeadProps["mouth"] = talking > 0.06 ? "talk" : baseMouth;
+  const head = { ...c.fig.head, ...e, shade: lightDir, mouth, mouthScale: 1, mouthOpen: Math.min(1, talking * 1.6), lid: e.eyes === "closed" || e.eyes === "squeeze" ? 0 : lidAt(t, seed), gaze: a.gaze ?? (gazeAuto ? (() => { const g = gazeAt(t, seed); return [gazeAuto[0] + g[0] * 0.25, gazeAuto[1] + g[1] * 0.25] as [number, number]; })() : gazeAt(t, seed)) } as Omit<HeadProps, "cx" | "cy" | "r">;
   const dir = walking ? walkDir(a, T) : 0;
-  const turn = Math.max(-0.65, Math.min(0.65, (walking && Math.abs(dir) > 0.002 ? Math.sign(dir) * 0.55 : a.turn ?? turnAuto ?? 0) + pose.turnAdd));
+  const turn = Math.max(-0.65, Math.min(0.65, (walking && Math.abs(dir) > 0.002 ? Math.sign(dir) * 0.55 : turnFace ?? a.turn ?? turnAuto ?? 0) + pose.turnAdd));
   const build = c.fig.build ?? 1;
   const arm = (sd: -1 | 1, j: [[number, number], [number, number]]): [number, number][] => {
     const S = tudorArm(sd, 640, 340, 42, build, turn)[0], Sy = S[1] + pose.shoulderDy * 42;
@@ -328,7 +329,14 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
         <path d={`M ${q[0].x} ${q[0].y + lw * 1.6} L ${q[1].x} ${q[1].y + lw * 1.6}`} stroke="#a0704a" strokeWidth={lw * 1.2} /></g>;
     }
   }
-  return (<>
+  // leaving through a doorway: once at/behind the door plane, only what is inside the opening can be seen
+  let clip: string | undefined, clipEl: React.ReactNode = null;
+  if (a.exit && P[2] < a.exit.z + 0.3) {
+    const q = [project(cam, [a.exit.x0, 0, a.exit.z]), project(cam, [a.exit.x1, 0, a.exit.z]), project(cam, [a.exit.x1, a.exit.y1, a.exit.z]), project(cam, [a.exit.x0, a.exit.y1, a.exit.z])];
+    clip = `ex_${a.id}`;
+    clipEl = <defs><clipPath id={clip}><path d={`M ${q.map((v) => `${v.x} ${v.y}`).join(" L ")} Z`} /></clipPath></defs>;
+  }
+  return (<>{clipEl}<g clipPath={clip ? `url(#${clip})` : undefined}>
     <g transform={`translate(${pr.x} ${pr.y}) scale(${k}) translate(-640 -556)`} style={blurPx > 0.4 ? { filter: `blur(${blurPx / k}px)` } : undefined}>
     {!c.baby && <ellipse cx={640} cy={553} rx={58 * Math.sqrt(build) * (1 - Math.min(0.5, -pose.dy * 0.8))} ry={10} fill="#1a0e0a" opacity={0.3 * (1 - Math.min(0.6, -pose.dy))} />}
     <g transform={`translate(640 ${556 + dy}) scale(${1 / Math.sqrt(sq)} ${sq}) translate(-640 -556)`}>
@@ -344,7 +352,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
       </g>
     </g>
     </g>
-    {lip}</>
+    </g>{lip}</>
   );
 };
 export const GlowWord: React.FC<{ x: number; y: number; text: string; size: number; t: number; at: number; small?: string; until?: number }> = ({ x, y, text, size, t, at, small, until }) => {
@@ -357,7 +365,7 @@ export const GlowWord: React.FC<{ x: number; y: number; text: string; size: numb
   );
 };
 
-const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur: number; alt?: boolean }> = ({ sc, bi, tl, t0, dur, alt }) => {
+const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur: number; alt?: boolean; tOff?: number }> = ({ sc, bi, tl, t0, dur, alt, tOff = 0 }) => {
   const frame = useCurrentFrame();
   const { fps, width: W, height: H } = useVideoConfig();
   const t = frame / fps, T = t0 + t, b0 = sc.beats[bi], u = Math.min(1, t / dur);
@@ -368,8 +376,9 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   for (let k = 0; k <= bi; k++) Object.assign(expr, sc.beats[k].expr ?? {});
   const cam0 = b.frame.kind === "cam" ? b.frame.cam : safeFrame(sc, b.frame, frameCam(sc, b.frame, T - t), T - t);
   const cam1 = b.frame.kind === "cam" ? (b.frame.cam1 ?? b.frame.cam) : cam0;
-  const moves = ["push", "push", "pull", "arc"] as const;
-  const move = b.move ?? (b.frame.kind === "wide" ? (bi % 2 ? "pull" : "push") : moves[(bi + sc.id.length) % moves.length]);
+  const moves = ["push", "panR", "pull", "tiltD", "panL", "arc", "push", "tiltU"] as const;
+  const wides = ["panR", "push", "panL", "pull", "tiltD"] as const;
+  const move = b.move ?? (b.frame.kind === "wide" ? wides[(bi + sc.id.length + (alt ? 2 : 0)) % wides.length] : moves[(bi * 3 + sc.id.length + (alt ? 1 : 0)) % moves.length]);
   let cam: SetCam;
   if (b.frame.kind === "cam" && b.frame.cam1) cam = { pos: lerp3(cam0.pos, cam1.pos, easeOut(u * 1.4)), look: lerp3(cam0.look, cam1.look, easeOut(u * 1.4)), fov: lerp(cam0.fov ?? 36, cam1.fov ?? 36, easeOut(u * 1.4)) };
   else {
@@ -378,11 +387,16 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
     const e = ss(Math.pow(u, 0.8));
     const amt = move === "static" ? 0.006 * dist * dur : move === "pull" ? -0.035 * dist * Math.min(dur, 5) : move === "arc" ? 0.012 * dist * Math.min(dur, 5) : 0.03 * dist * Math.min(dur, 5);
     const side = norm(cross(dir, [0, 1, 0])), arcAmt = move === "arc" ? 0.06 * dist * Math.min(dur, 5) * (sc.id.length % 2 ? 1 : -1) : 0;
-    cam = { ...cam0, pos: add(cam0.pos, [dir[0] * amt * e + side[0] * arcAmt * e, dir[1] * amt * e, dir[2] * amt * e + side[2] * arcAmt * e]) };
+    if (move === "panR" || move === "panL" || move === "tiltD" || move === "tiltU") {
+      // truck / pedestal: camera and its aim slide together, centred on the framed position (subject stays in the middle on average)
+      const k = (e - 0.5) * 0.075 * dist * Math.min(dur, 4.5) * (move === "panL" || move === "tiltU" ? -1 : 1);
+      const off: V3 = move === "panR" || move === "panL" ? [side[0] * k, 0, side[2] * k] : [0, -k * 0.6, 0];
+      cam = { ...cam0, pos: add(cam0.pos, off), look: add(cam0.look, off) };
+    } else cam = { ...cam0, pos: add(cam0.pos, [dir[0] * amt * e + side[0] * arcAmt * e, dir[1] * amt * e, dir[2] * amt * e + side[2] * arcAmt * e]) };
   }
   const punch = move === "punch" ? 1 + 0.07 * easeOut(t / 0.3) : 1;
   const L = lineAt(tl, T);
-  const env = envAt(tl, T);
+  const env = (envAt(tl, T - 1 / 30) + 2 * envAt(tl, T) + envAt(tl, T + 1 / 30)) / 4;
   const focusId = b.frame.kind === "close" || b.frame.kind === "ots" ? b.frame.a : b.frame.kind === "two" ? b.frame.a : null;
   const focusA = focusId ? sc.actors.find((a) => a.id === focusId) : null;
   const focusZ = focusA ? project(cam, actorPos(focusA, T)).z : null;
@@ -446,16 +460,17 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           let turnAuto: number | undefined;
           if (!isExtra && a.turn === undefined) { const me = actorPos(a, T); let best: V3 | null = null, bd = 1e9; for (const o of sc.actors) { if (o === a || o.hide) continue; const q = actorPos(o, T), d = Math.hypot(q[0] - me[0], q[2] - me[2]); if (d < bd && d < 4.5) { bd = d; best = q; } } if (best) turnAuto = Math.max(-0.45, Math.min(0.45, (best[0] - me[0]) * 0.4)); }
           // eye contact: in dialogue everyone looks at the speaker (the speaker at the nearest listener); in narration a subject looks at whoever is beside them
-          let gazeAuto: [number, number] | undefined;
+          let gazeAuto: [number, number] | undefined, turnFace: number | undefined;
           if (!isExtra && !a.gaze) {
             const me = actorPos(a, T), spk = L && L.speaker !== "NARRATOR" ? sc.actors.find((o) => !o.hide && !bh.has(o.id) && CAST[o.cast]?.speaker === L.speaker) : undefined;
             let tgt = spk && spk !== a ? spk : undefined, bd = 1e9;
             if (!tgt) for (const o of sc.actors) { if (o === a || o.hide || bh.has(o.id) || culled.has(o.id)) continue; const q = actorPos(o, T), d = Math.hypot(q[0] - me[0], q[2] - me[2]); if (d < bd && d < (L && L.speaker !== "NARRATOR" ? 6 : 3)) { bd = d; tgt = o; } }
-            if (tgt) { const p0 = project(cam, headPos(a, T)), p1 = project(cam, headPos(tgt, T)), dx = p1.x - p0.x, dy = p1.y - p0.y, Ld = Math.hypot(dx, dy) || 1; gazeAuto = [0.1 * dx / Ld, Math.max(-0.05, Math.min(0.06, 0.06 * dy / Ld))]; }
+            if (tgt) { const p0 = project(cam, headPos(a, T)), p1 = project(cam, headPos(tgt, T)), dx = p1.x - p0.x, dy = p1.y - p0.y, Ld = Math.hypot(dx, dy) || 1; gazeAuto = [0.1 * dx / Ld, Math.max(-0.05, Math.min(0.06, 0.06 * dy / Ld))];
+              if (L && L.speaker !== "NARRATOR" && (speaking || tgt === spk)) turnFace = Math.sign(dx) * 0.42; }
           }
-          return <ActorView key={a.id} gazeAuto={gazeAuto} light={sc.light ?? DEFAULT_LIGHT[sc.set]} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
+          return <ActorView key={a.id} gazeAuto={gazeAuto} turnFace={turnFace} light={sc.light ?? DEFAULT_LIGHT[sc.set]} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
         })}
-        {b.overlay && b.overlay(t, cam, ctx)}
+        {b.overlay && b.overlay(t + tOff, cam, { ...ctx, dur: dur + tOff })}
         {b.word && (() => { const w = b.word!; const size = w.size ?? 72;
           // placed once per shot (opening camera) so the word never jumps between spots
           const bx0 = boxAt(cam0, t0), anA = w.anchor ? sc.actors.find((x) => x.id === w.anchor) : undefined, anB = anA ? bx0(anA) : null;
@@ -470,7 +485,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           const [x, y] = cands.find(([cx, cy]) => !hits(cx, cy)) ?? [x0, 130];
           const spoken = wordTime(tl, b.line, w.text, t0 - 0.3); const at = spoken !== null && spoken - t0 < dur - 0.3 ? Math.max(0.03, spoken - t0 - 0.06) : w.at ?? 0.15;
           return <GlowWord x={x} y={y} text={w.text} small={w.small} size={size} t={t} at={at} until={w.until} />; })()}
-        {b.label && <text x={70} y={640} fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={30} fill="#FFFEFC" opacity={ss(t / 0.3)} filter="url(#eGlow)">{b.label}</text>}
+        {b.label && <text x={1225} y={100} textAnchor="end" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={38} fill="#FFFEFC" opacity={ss(t / 0.3)} filter="url(#eGlow)">{b.label}</text>}
         <rect x={0} y={0} width={1280} height={720} fill="url(#eStage)" />
         <rect x={0} y={0} width={1280} height={720} fill="url(#eVig)" />
         <Grain seed={(frame % 6) + 1} amount={0.045} />
@@ -524,12 +539,12 @@ export const SceneReel: React.FC<{ scenes: Scene[]; timeline: string; fromLine?:
   flat.sort((a, b) => a.s - b.s);
   flat[0].s = 0;
   const from = fromLine > 0 ? Math.max(0, tl.lines[fromLine].s - 0.12) : 0, to = toLine < tl.lines.length ? tl.lines[toLine].s - 0.12 : tl.duration;
-  const items0 = flat.map((f, k) => ({ ...f, e: k + 1 < flat.length ? flat[k + 1].s : tl.duration }));
+  const items0 = flat.map((f, k) => ({ ...f, e: k + 1 < flat.length ? flat[k + 1].s : tl.duration, off: 0 as number | undefined }));
   // split beats longer than 4.2 s into two framings (Miko cuts every ~2.5 s)
   const items: typeof items0 = [];
   for (const f of items0) {
     const d = f.e - f.s;
-    if (d > 4.2 && f.sc.set !== "black") { const m = f.s + d * 0.55; items.push({ ...f, e: m }, { ...f, s: m, alt: true }); } else items.push(f);
+    if (d > 4.2 && f.sc.set !== "black") { const m = f.s + d * 0.55; items.push({ ...f, e: m }, { ...f, s: m, alt: true, off: m - f.s }); } else items.push(f);
   }
   const shown = items.filter((f) => f.e > from && f.s < to);
   return (
@@ -541,7 +556,7 @@ export const SceneReel: React.FC<{ scenes: Scene[]; timeline: string; fromLine?:
         if (f1 <= f0) return null;
         return (
           <Sequence key={f.sc.id + f.bi + (f.alt ? "a" : "")} from={f0} durationInFrames={f1 - f0}>
-            <BeatView sc={f.sc} bi={f.bi} tl={tl} t0={s} dur={e - s} alt={f.alt} />
+            <BeatView sc={f.sc} bi={f.bi} tl={tl} t0={s} dur={e - s} alt={f.alt} tOff={f.alt ? f.off ?? 0 : 0} />
           </Sequence>
         );
       })}

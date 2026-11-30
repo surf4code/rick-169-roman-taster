@@ -29,17 +29,21 @@ const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
     const roll = (who.length > 1 ? (k ? 12 : -12) : 6) + (w.roll ?? 0);
     const breathe = Math.sin(t * 2.2 + k * 1.3) * 0.012;
     // body mound under the quilt: left/right edges along the body, peak along the spine
-    const zs = [0.9, 1.15, 1.45, 1.75, 0.8 + len], hw = [0.34, 0.33, 0.29, 0.24, 0.2];
-    const Lp = zs.map((z, i) => P(w.x - hw[i], Y + 0.02, z)), Rp = zs.map((z, i) => P(w.x + hw[i], Y + 0.02, z)), Sp = zs.map((z, i) => P(w.x, Y + 0.2 - i * 0.02 + breathe, z));
+    const zs = [0.84, 1.02, 1.25, 1.48, 1.7, 1.9, 0.8 + len], hw = [0.36, 0.34, 0.3, 0.31, 0.25, 0.2, 0.2];
+    const hgt = [0.2, 0.26, 0.22, 0.24, 0.17, 0.13, 0.19];          // shoulders, chest, waist, hips, knees, shins, toes up
+    const Lp = zs.map((z, i) => P(w.x - hw[i], Y + 0.01, z)), Rp = zs.map((z, i) => P(w.x + hw[i], Y + 0.01, z)), Sp = zs.map((z, i) => P(w.x, Y + hgt[i] + (i < 3 ? breathe * 2 : 0), z));
     const mid = (a: { x: number; y: number }, b: { x: number; y: number }) => `${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2).toFixed(1)}`;
     const smooth = (ps: { x: number; y: number }[]) => ps.slice(1, -1).map((q, i) => `Q ${pt(q)} ${mid(q, ps[i + 2])}`).join(" ");
     const Rr = [...Rp].reverse();
-    const mound = `M ${pt(Lp[0])} ${smooth(Lp)} L ${pt(Lp[4])} Q ${pt(P(w.x, Y + 0.16, zs[4] + 0.16))} ${pt(Rp[4])} ${smooth(Rr)} L ${pt(Rp[0])} Z`;
-    const ridge = "M " + Sp.slice(1).map(pt).join(" L ");
+    const n = zs.length - 1, Sr = [...Sp].reverse(), toe = P(w.x, Y + 0.1, zs[n] + 0.14);
+    const mound = `M ${pt(Lp[0])} ${smooth(Lp)} L ${pt(Lp[n])} Q ${pt(toe)} ${pt(Rp[n])} ${smooth(Rr)} L ${pt(Rp[0])} Z`;
+    const leftHalf = `M ${pt(Lp[0])} ${smooth(Lp)} L ${pt(Lp[n])} Q ${pt(toe)} ${pt(Sp[n])} ${smooth(Sr)} L ${pt(Sp[0])} Z`;
+    const rightHalf = `M ${pt(Sp[0])} ${smooth(Sp)} L ${pt(Sp[n])} Q ${pt(toe)} ${pt(Rp[n])} ${smooth(Rr)} L ${pt(Rp[0])} Z`;
+    const ridge = `M ${pt(Sp[0])} ${smooth(Sp)} L ${pt(Sp[n])}`;
     const pil = P(w.x, 1.14, 0.42);
     const sh = P(w.x, 1.08, 0.74);
     const armA = P(w.x + 0.22, Y + 0.1, 0.98), armE = P(w.x + 0.3, Y + 0.12, 1.2), armH = P(w.x + 0.12, Y + 0.14, 1.36);
-    return { w, k, H, r, roll, mound, ridge, pil, sh, armA, armE, armH };
+    return { w, k, H, r, roll, mound, leftHalf, rightHalf, ridge, pil, sh, armA, armE, armH };
   });
   const bubble = (it: typeof items[number]) => {
     if (!it.w.bubble) return null;
@@ -71,7 +75,12 @@ const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
       {/* quilt: top + front drape, one mound per sleeper */}
       <path d={`M ${pt(A)} L ${pt(Bq)} L ${pt(C)} L ${pt(E)} L ${pt(F)} L ${pt(Dq)} Z`} fill={QUILT} stroke={INKB} strokeWidth={lw} strokeLinejoin="round" />
       <path d={`M ${pt(Dq)} L ${pt(C)}`} stroke="#7A1E28" strokeWidth={lw * 1.4} />
-      {items.map((it) => <g key={"m" + it.k}><path d={it.mound} fill="#A8333D" stroke="#7A1E28" strokeWidth={lw * 0.6} strokeLinejoin="round" opacity={0.85} /><path d={it.ridge} fill="none" stroke="#C85058" strokeWidth={lw * 1.2} strokeLinecap="round" opacity={0.35} /></g>)}
+      {items.map((it) => <g key={"m" + it.k}>
+        <path d={it.mound} fill="#7E1E28" opacity={0.55} transform={`translate(${lw * 1.6} ${lw * 1.2})`} />{/* soft shadow beside the body */}
+        <path d={it.leftHalf} fill="#9A2A34" />
+        <path d={it.rightHalf} fill="#C04650" />
+        <path d={it.ridge} fill="none" stroke="#D8646C" strokeWidth={lw * 1.4} strokeLinecap="round" opacity={0.8} />
+        <path d={it.mound} fill="none" stroke={INKB} strokeWidth={lw * 0.8} strokeLinejoin="round" opacity={0.85} /></g>)}
       {/* turned-down sheet across the shoulders */}
       {(() => { const s0 = P(X0, Y + 0.05, Ztop + 0.02), s1 = P(X1, Y + 0.05, Ztop + 0.02), s2 = P(X1, Y + 0.045, Ztop + 0.1), s3 = P(X0, Y + 0.045, Ztop + 0.1);
         const bumps = items.map((it) => { const q = P(it.w.x, Y + 0.13, Ztop + 0.04); return `Q ${pt(q)} `; });
@@ -182,8 +191,8 @@ export const ACT1: Scene[] = [
   { id: "anneborn", set: "room", wide: { pos: [2.55, 1.45, 4.25], look: [1.75, 0.7, 2.6], fov: 36 },
     actors: [{ id: "mary", cast: "TODDLER_MARY", at: [1.35, 0, 3.15], turn: 0.5, expr: "worried", gaze: [0.07, 0.05] }, { id: "anne", cast: "BABY", at: [1.97, 0.5, 2.55], expr: "cry" }],
     beats: [{ line: 9, frame: { kind: "wide" }, blur: 0.4, move: "push", word: { text: "ANNE", anchor: "anne", size: 56, at: 0.4 } }] },
-  { id: "sharebed", set: "room", wide: { pos: [-1.15, 1.78, 3.35], look: [-2.42, 1.05, 0.95], fov: 38 }, actors: [],
-    beats: [{ line: 10, frame: { kind: "wide" }, word: { text: "SHARE A BED", y: 150, size: 44, at: 0.3 },
+  { id: "sharebed", set: "room", wide: { pos: [-2.3, 2.85, 3.55], look: [-2.3, 0.95, 1.4], fov: 44 }, actors: [],
+    beats: [{ line: 10, frame: { kind: "cam", cam: { pos: [-2.3, 2.85, 3.55], look: [-2.3, 0.95, 1.4], fov: 44 }, cam1: { pos: [-2.3, 2.45, 3.35], look: [-2.3, 1.0, 1.1], fov: 42 } }, word: { text: "SHARE A BED", y: 150, size: 44, at: 0.3 },
       overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A" }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk" }]) }] },
   { id: "nobody", set: "room", wide: ROOM_WIDE, actors: [{ id: "mary", cast: "MARY_CHILD", at: [-1.4, 0, 2.6], expr: "flat" }],
     beats: [{ line: 11, frame: { kind: "close", a: "mary", side: 0 }, move: "static", blur: 8 }] },
@@ -265,24 +274,39 @@ export const ACT1: Scene[] = [
   // ---------------------------------------------------------------- night whispers (27-29)
   { id: "night", set: "room", setProps: { window: "#2a3260", dark: true }, wide: { pos: [-1.15, 1.78, 3.35], look: [-2.42, 1.05, 0.95], fov: 38 }, actors: [],
     beats: [
-      { line: 31, frame: { kind: "cam", cam: { pos: [-1.5, 1.78, 3.35], look: [-2.75, 1.05, 0.95], fov: 38 }, cam1: { pos: [-0.95, 1.78, 3.35], look: [-2.1, 1.05, 0.95], fov: 38 } }, label: "NIGHT", overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: "open", mouth: "smile" }, { x: -1.85, hair: "#1A1218", eyes: "sly", whisper: true, talk: Math.abs(Math.sin(t * 9)) * 0.5, bubble: "husbands" }]) },
-      { line: 32, frame: { kind: "cam", cam: { pos: [-1.6, 1.72, 3.0], look: [-2.6, 1.12, 0.85], fov: 36 }, cam1: { pos: [-1.1, 1.72, 3.0], look: [-2.1, 1.12, 0.85], fov: 36 } }, overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", mouth: "smile", eyes: "happy" as never, bubble: "laugh" }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", bubble: "duke" }]) },
-      { line: 33, frame: { kind: "cam", cam: { pos: [-1.55, 1.72, 2.95], look: [-2.5, 1.12, 0.85], fov: 33 }, cam1: { pos: [-1.15, 1.72, 2.9], look: [-2.1, 1.12, 0.85], fov: 33 } }, overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", brows: "angry", mouth: "frown", eyes: "open", gaze: [0.1, 0] }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", talk: Math.abs(Math.sin(t * 11)), gaze: [-0.1, 0] }]) },
+      // wide from the foot of the bed, sliding left -> right
+      { line: 31, frame: { kind: "cam", cam: { pos: [-1.6, 1.8, 3.4], look: [-2.8, 1.05, 0.95], fov: 38 }, cam1: { pos: [-1.0, 1.8, 3.4], look: [-2.15, 1.05, 0.95], fov: 38 } }, label: "NIGHT",
+        overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: "open", mouth: "smile" }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk" }]) },
+      // "a heavy wool blanket": top-down, tilting down the bed over both bodies
+      { line: 31, atWord: "blanket", frame: { kind: "cam", cam: { pos: [-2.3, 2.85, 3.55], look: [-2.3, 0.95, 1.45], fov: 44 }, cam1: { pos: [-2.3, 2.7, 3.25], look: [-2.3, 0.95, 1.2], fov: 44 } },
+        overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: "open", mouth: "flat" }, { x: -1.85, hair: "#1A1218", eyes: "half", mouth: "flat" }]) },
+      // "whispering about the husbands": side angle, right -> left
+      { line: 31, atWord: "whispering", frame: { kind: "cam", cam: { pos: [-0.35, 1.6, 1.75], look: [-2.2, 1.1, 0.75], fov: 38 }, cam1: { pos: [-0.5, 1.6, 2.15], look: [-2.45, 1.1, 0.75], fov: 38 } },
+        overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: "open", mouth: "smile", gaze: [0.1, 0] }, { x: -1.85, hair: "#1A1218", eyes: "sly", whisper: true, talk: Math.abs(Math.sin(t * 9)) * 0.5, bubble: "husbands", gaze: [-0.1, 0] }]) },
+      // "Anne wants a duke": close on Anne, push in
+      { line: 32, frame: { kind: "cam", cam: { pos: [-1.6, 1.5, 2.25], look: [-1.95, 1.2, 0.6], fov: 34 }, cam1: { pos: [-1.65, 1.48, 2.0], look: [-1.95, 1.2, 0.6], fov: 34 } },
+        overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: "open", mouth: "flat", gaze: [0.1, 0] }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", bubble: "duke" }]) },
+      // "You want someone who laughs at your jokes": close on Mary, tilt down
+      { line: 32, atWord: "You", frame: { kind: "cam", cam: { pos: [-2.75, 1.62, 2.2], look: [-2.7, 1.25, 0.6], fov: 34 }, cam1: { pos: [-2.75, 1.5, 2.15], look: [-2.7, 1.15, 0.6], fov: 34 } },
+        overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", mouth: "smile", eyes: "happy" as never, bubble: "laugh" }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", gaze: [-0.1, 0] }]) },
+      // "Then you'll marry a fool": two-shot from the other side, left -> right
+      { line: 33, frame: { kind: "cam", cam: { pos: [-3.9, 1.6, 2.0], look: [-2.1, 1.1, 0.75], fov: 36 }, cam1: { pos: [-3.7, 1.6, 2.35], look: [-1.9, 1.1, 0.75], fov: 36 } },
+        overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", brows: "angry", mouth: "frown", eyes: "open", gaze: [0.1, 0] }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", talk: Math.abs(Math.sin(t * 11)), gaze: [-0.1, 0] }]) },
     ] },
   // ---------------------------------------------------------------- Anne goes first (30-36)
   { id: "anneleaves", set: "room", wide: { pos: [0.2, 1.5, 6.4], look: [0.2, 1.1, 2.6], fov: 40 }, door: () => 0.95,
-    actors: [{ id: "dad", cast: "THOMAS", at: [0.45, 0, 2.55], turn: -0.5 }, { id: "anne", cast: "ANNE_CHILD", at: [-1.55, 0, 3.0], turn: 0.4, expr: "happy" }, { id: "mary", cast: "MARY_CHILD", at: [-0.6, 0, 2.95], turn: 0.4 }],
+    actors: [{ id: "dad", cast: "THOMAS", at: [0.45, 0, 2.55], turn: -0.5 }, { id: "anne", cast: "ANNE_CHILD", at: [-1.55, 0, 3.0], turn: 0.4, expr: "happy", exit: { x0: 6.72, x1: 7.68, y1: 2.28, z: 0.08 } }, { id: "mary", cast: "MARY_CHILD", at: [-0.6, 0, 2.95], turn: 0.4 }],
     beats: [
       { line: 34, frame: { kind: "wide" }, label: "12 YEARS OLD" },
       { line: 35, act: { anne: "cheer" },  frame: { kind: "close", a: "anne", side: -0.3 }, expr: { anne: "grin" }, word: { text: "MARGARET OF AUSTRIA", small: "THE NETHERLANDS", y: 150, size: 46, at: 0.3 } },
       { line: 36, act: { mary: "slump" },  frame: { kind: "close", a: "mary", side: 0.3 }, expr: { mary: "sad" }, move: "static" },
       { line: 37, act: { dad: "point" },  frame: { kind: "cam", cam: { pos: [-0.5, 1.45, 5.2], look: [-0.55, 1.15, 2.7], fov: 40 } }, expr: { dad: "flat", anne: "smug" } },
       { line: 37, at: 0.55, frame: { kind: "close", a: "dad" } },
-      { line: 38, act: { anne: [{ do: "walk", to: [6.6, 0, 2.8], walk: 2.4, at: 0.2 }, { do: "drag", at: 0.21 }, { do: "walk", to: [7.2, 0, 0.6], walk: 1.0, at: 2.62 }, { do: "drag", at: 2.63 }], mary: "wave" },  frame: { kind: "cam", cam: { pos: [-0.7, 1.3, 4.9], look: [-1.0, 1.0, 2.6], fov: 40 } }, move: "static", expr: { mary: "sad", anne: "grin" } },
+      { line: 38, act: { anne: [{ do: "walk", to: [6.6, 0, 2.8], walk: 2.4, at: 0.2 }, { do: "drag", at: 0.21 }, { do: "walk", to: [7.2, 0, 0.6], walk: 1.0, at: 2.62 }, { do: "drag", at: 2.63 }, { do: "walk", to: [7.2, 0, -1.1], walk: 0.9, at: 3.64 }, { do: "drag", at: 3.65 }], mary: "wave" },  frame: { kind: "cam", cam: { pos: [-0.7, 1.3, 4.9], look: [-1.0, 1.0, 2.6], fov: 40 } }, move: "static", expr: { mary: "sad", anne: "grin" } },
       { line: 38, at: 0.4, frame: { kind: "cam", cam: { pos: [2.2, 1.3, 5.0], look: [2.8, 1.0, 2.0], fov: 38 }, cam1: { pos: [5.0, 1.35, 4.6], look: [6.6, 1.05, 1.0], fov: 38 } } },
     ] },
   { id: "alone", set: "room", setProps: { window: "#2a3260", dark: true }, wide: { pos: [-1.35, 1.95, 3.55], look: [-2.45, 1.02, 1.0], fov: 40 }, actors: [],
-    beats: [{ line: 39, frame: { kind: "wide" }, move: "pull", overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: "open", mouth: "frown", brows: "sad", gaze: [0.1, 0.02], roll: 10 }]) }] },
+    beats: [{ line: 39, frame: { kind: "cam", cam: { pos: [-2.6, 2.4, 2.4], look: [-2.5, 1.0, 1.0], fov: 38 }, cam1: { pos: [-2.6, 2.8, 3.45], look: [-2.4, 1.0, 1.2], fov: 44 } }, overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: "open", mouth: "frown", brows: "sad", gaze: [0.1, 0.02], roll: 10 }]) }] },
   { id: "use", set: "room", wide: ROOM_WIDE, actors: [{ id: "dad", cast: "THOMAS", at: [4.3, 0, 2.15], turn: 0.35, expr: "smug" }],
     beats: [{ line: 40, frame: { kind: "close", a: "dad", side: -0.3 }, label: "13 YEARS OLD", move: "punch" }] },
 ];

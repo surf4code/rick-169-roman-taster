@@ -14,7 +14,7 @@ let _uid = 0;
 
 export type Brows = "flat" | "sad" | "raised" | "angry" | "none";
 export type Eyes = "half" | "open" | "closed" | "happy" | "lash" | "none" | "wink" | "squeeze" | "shock" | "sly";
-export type Mouth = "flat" | "o" | "smile" | "frown" | "grin" | "none" | "teeth" | "laugh" | "smirk" | "tongue" | "grit";
+export type Mouth = "flat" | "o" | "smile" | "frown" | "grin" | "none" | "teeth" | "laugh" | "smirk" | "tongue" | "grit" | "talk";
 export type HeadLight = {
   fill: [string, string];        // head colour on the lit side -> shadow side (scene-tinted)
   angle?: number;                // gradient direction in degrees (0 = left->right)
@@ -34,7 +34,7 @@ export type HeadProps = {
   /** extra stuff in face space after the face (e.g. toothbrush), local coords in units of r */
   extra?: React.ReactNode;
   /** mouth offset (units of r) and size multiplier */
-  mouthDy?: number; mouthScale?: number; eyeScale?: number;
+  mouthDy?: number; mouthScale?: number; mouthOpen?: number; eyeScale?: number;
   /** round = the lead's circle head; egg = Miko's female head (wide cheeks, softly pointed chin) */
   shape?: "round" | "egg" | "box";
   /** smooth eyelid closure 0..1 (blink) and pupil offset in units of r */
@@ -114,7 +114,7 @@ export const warpNode = (node: React.ReactNode, phi: number): React.ReactNode =>
   return React.cloneElement(el, np, ...(kids === undefined ? [] : [warpNode(kids, phi)]).flat());
 };
 
-export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, eyeScale = 1, shape = "round", under, lid = 0, gaze = [0, 0], shade = [-0.55, -0.75] }) => {
+export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, mouthOpen = 0, eyeScale = 1, shape = "round", under, lid = 0, gaze = [0, 0], shade = [-0.55, -0.75] }) => {
   const id = React.useMemo(() => `mh${_uid++}`, []);
   const lw = 0.07 * r;
   const phi = Math.max(-0.6, Math.min(0.6, turn * 0.85));
@@ -162,6 +162,11 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
     const x = fx + 0.03 * r;
     switch (mouth) {
       case "o": return <ellipse cx={x} cy={mouthY - 0.02 * r} rx={0.1 * r} ry={0.115 * r} fill="#3C0B24" stroke={ink} strokeWidth={lw * 0.5} />;
+      case "talk": { // speech: the opening follows the voice (0..1): closed line -> small oval -> wide open with tongue
+        const o = Math.max(0, Math.min(1, mouthOpen)), w = (0.1 + 0.07 * o) * r, h = (0.025 + 0.17 * o) * r;
+        if (o < 0.12) return <path d={`M ${x - 0.11 * r} ${mouthY} Q ${x} ${mouthY + 0.03 * r} ${x + 0.11 * r} ${mouthY}`} fill="none" stroke={ink} strokeWidth={lw * 0.6} strokeLinecap="round" />;
+        return (<g><path d={`M ${x - w} ${mouthY - 0.02 * r} Q ${x} ${mouthY - 0.02 * r - h * 0.25} ${x + w} ${mouthY - 0.02 * r} Q ${x + w * 0.9} ${mouthY - 0.02 * r + h} ${x} ${mouthY - 0.02 * r + h} Q ${x - w * 0.9} ${mouthY - 0.02 * r + h} ${x - w} ${mouthY - 0.02 * r} Z`} fill="#3C0B24" stroke={ink} strokeWidth={lw * 0.5} strokeLinejoin="round" />
+          {o > 0.4 && <ellipse cx={x} cy={mouthY - 0.02 * r + h * 0.75} rx={w * 0.5} ry={h * 0.22} fill="#E86A7A" />}</g>); }
       case "smile": return <path d={`M ${x - 0.12 * r} ${mouthY - 0.03 * r} Q ${x} ${mouthY + 0.08 * r} ${x + 0.12 * r} ${mouthY - 0.03 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.6} strokeLinecap="round" />;
       case "grin": return <path d={`M ${x - 0.14 * r} ${mouthY - 0.04 * r} Q ${x} ${mouthY + 0.16 * r} ${x + 0.14 * r} ${mouthY - 0.04 * r} Z`} fill="#3C0B24" stroke={ink} strokeWidth={lw * 0.55} strokeLinejoin="round" />;
       case "frown": return <path d={`M ${x - 0.1 * r} ${mouthY + 0.03 * r} Q ${x} ${mouthY - 0.05 * r} ${x + 0.1 * r} ${mouthY + 0.03 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.6} strokeLinecap="round" />;
