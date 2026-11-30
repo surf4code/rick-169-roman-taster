@@ -77,10 +77,10 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
     case "gable": // English gable hood (Queen Catherine): pointed pentagon frame, jewelled lappets, dark veil
       return (
         <g>
-          <path d="M -1.12 0.9 L -1.08 -0.35 L 0 -1.38 L 1.08 -0.35 L 1.12 0.9 L 0.9 0.9 L 0.86 -0.2 L 0 -1.02 L -0.86 -0.2 L -0.9 0.9 Z" fill="#1E1626" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
-          <path d="M -1.0 0.55 L -0.98 -0.3 L 0 -1.22 L 0.98 -0.3 L 1.0 0.55" fill="none" stroke="#C9A24A" strokeWidth={0.1} strokeLinejoin="round" />
-          {[-0.7, -0.35, 0.35, 0.7].map((x, i) => <circle key={i} cx={x} cy={-0.3 - (0.98 - Math.abs(x)) * 0.94} r={0.05} fill="#F4EEE4" stroke={I} strokeWidth={0.012} />)}
-          <path d="M -0.9 0.1 L -0.88 -0.22 L 0 -1.06 L 0.88 -0.22 L 0.9 0.1 C 0.7 -0.2 0.4 -0.4 0 -0.42 C -0.4 -0.4 -0.7 -0.2 -0.9 0.1 Z" fill="#1E1626" stroke={I} strokeWidth={0.035} strokeLinejoin="round" />
+          <path d="M -1.17 0.9 L -1.17 -0.4 L 0 -1.52 L 1.17 -0.4 L 1.17 0.9 L 0.92 0.9 L 0.9 -0.24 L 0 -1.1 L -0.9 -0.24 L -0.92 0.9 Z" fill="#1E1626" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -1.05 0.55 L -1.04 -0.33 L 0 -1.31 L 1.04 -0.33 L 1.05 0.55" fill="none" stroke="#C9A24A" strokeWidth={0.1} strokeLinejoin="round" />
+          {[-0.7, -0.35, 0.35, 0.7].map((x, i) => <circle key={i} cx={x} cy={-0.33 - (1.04 - Math.abs(x)) * 0.94} r={0.05} fill="#F4EEE4" stroke={I} strokeWidth={0.012} />)}
+          <path d="M -0.94 0.1 L -0.92 -0.24 L 0 -1.12 L 0.92 -0.24 L 0.94 0.1 C 0.7 -0.2 0.4 -0.4 0 -0.42 C -0.4 -0.4 -0.7 -0.2 -0.9 0.1 Z" fill="#1E1626" stroke={I} strokeWidth={0.035} strokeLinejoin="round" />
           <path d={`M -0.86 0.02 L -0.82 -0.2 L 0 -0.84 L 0.82 -0.2 L 0.86 0.02 C 0.62 -0.3 0.32 -0.5 ${t} -0.54 C -0.32 -0.5 -0.62 -0.3 -0.86 0.02 Z`} fill={color} stroke={I} strokeWidth={0.04} strokeLinejoin="round" />
         </g>
       );
