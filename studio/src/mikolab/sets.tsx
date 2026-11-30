@@ -112,11 +112,11 @@ export const QuartersSet: React.FC<{ cam: SetCam; window?: string }> = ({ cam, w
     </group>
     {/* painted light: lamp throw on the wall above the table, moonlight on the floor under the window */}
     <LightDecal p={[-3.4, 1.9, 0.02]} size={[3.2, 2.6]} color={[255, 196, 130]} strength={0.55} kind="cone" />
-    <LightDecal p={[-2.0, 0.01, 1.8]} size={[2.2, 2.6]} color={[120, 140, 230]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0.25]} />
+    <LightDecal p={[-2.0, 0.05, 1.8]} size={[2.2, 2.6]} color={[120, 140, 230]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0.25]} />
     {/* rug, wall niche with a small lamp, hanging herbs, basket, stool */}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.012, 2.3]}><planeGeometry args={[3.2, 1.6]} /><meshLambertMaterial color="#8a4a40" /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.014, 2.3]}><planeGeometry args={[2.8, 1.25]} /><meshLambertMaterial color="#b8784a" /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.016, 2.3]}><planeGeometry args={[2.5, 0.95]} /><meshLambertMaterial color="#8a4a40" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.06, 2.3]}><planeGeometry args={[3.2, 1.6]} /><meshLambertMaterial color="#8a4a40" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.07, 2.3]}><planeGeometry args={[2.8, 1.25]} /><meshLambertMaterial color="#b8784a" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.08, 2.3]}><planeGeometry args={[2.5, 0.95]} /><meshLambertMaterial color="#8a4a40" /></mesh>
     <group position={[0.2, 2.6, 0.02]}>
       <B p={[0, 0, 0]} s={[0.7, 0.9, 0.04]} c="#4e3436" e={false} />
       <mesh position={[0, 0.45, 0.01]}><circleGeometry args={[0.35, 24, 0, Math.PI]} /><meshLambertMaterial color="#4e3436" /></mesh>

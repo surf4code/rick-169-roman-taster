@@ -116,9 +116,9 @@ export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
       <mesh position={[18, 4, -109]}><circleGeometry args={[4, 32]} /><meshBasicMaterial color="#ffe0b0" toneMapped={false} /></mesh>
       {/* fields, path, moat */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -20]}><planeGeometry args={[300, 300]} /><meshLambertMaterial color="#5a7a5a" /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}><planeGeometry args={[2.4, 60]} /><meshLambertMaterial color="#9a8a70" /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, -30]}><planeGeometry args={[40, 26]} /><meshLambertMaterial color="#6a7aa8" /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, -31]}><planeGeometry args={[34, 20]} /><meshLambertMaterial color="#5a7a5a" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.1, 0]}><planeGeometry args={[2.4, 60]} /><meshLambertMaterial color="#9a8a70" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.15, -30]}><planeGeometry args={[40, 26]} /><meshLambertMaterial color="#6a7aa8" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.25, -31]}><planeGeometry args={[34, 20]} /><meshLambertMaterial color="#5a7a5a" /></mesh>
       <B p={[0, 0.35, -19]} s={[2.6, 0.3, 4]} c={stone} />
       {/* manor: central block + two wings, crow-stepped gables, chimneys, leaded windows (upper middle one is the birth room, lit) */}
       <group position={[0, 0, -31]}>
@@ -277,12 +277,12 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     <B p={[0, 5.15, 4]} s={[16, 0.1, 9]} c="#4e3020" e={false} />
     {/* floor boards + rush mat */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 4]}><planeGeometry args={[18, 10]} /><meshLambertMaterial color="#5e3c2a" /></mesh>
-    {Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-8 + k * 0.55, 0.004, 4]} s={[0.02, 0.005, 10]} c="#3e2618" e={false} />)}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.01, 2.6]}><planeGeometry args={[4.2, 2.6]} /><meshLambertMaterial color="#a8945e" /></mesh>
+    {Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-8 + k * 0.55, 0.012, 4]} s={[0.02, 0.02, 10]} c="#3e2618" e={false} />)}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.05, 2.6]}><planeGeometry args={[4.2, 2.6]} /><meshLambertMaterial color="#a8945e" /></mesh>
     {/* diamond-pane window (dawn) + its light on the floor */}
     <Leaded p={[-4.2, 2.9, 0.05]} w={1.5} h={1.9} glow={window} />
     <B p={[-4.2, 1.85, 0.25]} s={[1.9, 0.12, 0.5]} c="#8a7058" />
-    <LightDecal p={[-3.6, 0.012, 2.4]} size={[2.4, 2.8]} color={[150, 170, 240]} strength={0.3} kind="patch" rot={[-Math.PI / 2, 0, 0.35]} />
+    <LightDecal p={[-3.6, 0.06, 2.4]} size={[2.4, 2.8]} color={[150, 170, 240]} strength={0.3} kind="patch" rot={[-Math.PI / 2, 0, 0.35]} />
     {/* tapestry */}
     <B p={[-0.6, 3.25, 0.1]} s={[2.4, 1.6, 0.03]} c="#7a3438" />
     <B p={[-0.6, 3.25, 0.12]} s={[2.0, 1.25, 0.02]} c="#4a5a6a" e={false} />
@@ -317,7 +317,7 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
       <B p={[0, 0.16, 0.36]} s={[1.0, 0.12, 0.2]} c="#3a2418" e={false} />
     </group>
     <LightDecal p={[2.6, 1.6, 0.04]} size={[4.6, 3.6]} color={[255, 170, 90]} strength={0.45} kind="cone" />
-    <LightDecal p={[2.6, 0.013, 1.8]} size={[3.6, 2.6]} color={[255, 160, 80]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />
+    <LightDecal p={[2.6, 0.065, 1.8]} size={[3.6, 2.6]} color={[255, 160, 80]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />
     {/* breakfast trestle table: bread, a jug of small ale, wooden cups, a candle */}
     {breakfast && <group position={[0.3, 0, 1.45]}>
       <B p={[0, 0.74, 0]} s={[2.6, 0.08, 0.95]} c="#8a5a36" />
@@ -366,7 +366,7 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
       {[-0.6, 0, 0.6].map((y) => <B key={"db" + y} p={[0.5, y, 0.06]} s={[0.9, 0.08, 0.02]} c="#3e2618" e={false} />)}
       <mesh position={[0.85, 0, 0.07]}><sphereGeometry args={[0.04, 8, 6]} /><meshBasicMaterial color="#C9A24A" /></mesh>
     </group>
-    {door > 0.02 && <LightDecal p={[7.2, 0.014, 1.2]} size={[1.6 * door + 0.2, 2.4]} color={[255, 220, 160]} strength={0.5 * door} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
+    {door > 0.02 && <LightDecal p={[7.2, 0.07, 1.2]} size={[1.6 * door + 0.2, 2.4]} color={[255, 220, 160]} strength={0.5 * door} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
   </>
 );
 

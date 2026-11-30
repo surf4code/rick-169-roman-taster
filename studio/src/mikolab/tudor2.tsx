@@ -41,9 +41,9 @@ export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english";
       {[-7, -3.5, 0, 3.5, 7].map((x) => <B key={"bm" + x} p={[x, 7.85, 3]} s={[0.35, 0.35, 7]} c="#4e3020" />)}
       {/* floor: chequer (french) or boards (english) + long carpet */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[24, 12]} /><meshLambertMaterial color={floorA} /></mesh>
-      {fr && Array.from({ length: 12 * 6 }, (_, k) => { const i = k % 12, j = Math.floor(k / 12); return (i + j) % 2 ? <mesh key={"tl" + k} rotation={[-Math.PI / 2, 0, 0]} position={[-11 + i * 2 + 1, 0.004, j * 2 + 1]}><planeGeometry args={[2, 2]} /><meshLambertMaterial color={floorB} /></mesh> : null; })}
+      {fr && Array.from({ length: 12 * 6 }, (_, k) => { const i = k % 12, j = Math.floor(k / 12); return (i + j) % 2 ? <mesh key={"tl" + k} rotation={[-Math.PI / 2, 0, 0]} position={[-11 + i * 2 + 1, 0.02, j * 2 + 1]}><planeGeometry args={[2, 2]} /><meshLambertMaterial color={floorB} /></mesh> : null; })}
       {!fr && Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-11 + k * 0.75, 0.004, 5]} s={[0.02, 0.005, 12]} c="#3e2618" e={false} />)}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 4.5]}><planeGeometry args={[3.2, 9]} /><meshLambertMaterial color={fr ? "#3a5aa0" : "#a02a34"} /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 4.5]}><planeGeometry args={[3.2, 9]} /><meshLambertMaterial color={fr ? "#3a5aa0" : "#a02a34"} /></mesh>
       {/* window light on the floor */}
       {[-6, 6].map((x) => <LightDecal key={"wl" + x} p={[x * 0.8, 0.012, 3.2]} size={[2.8, 4.2]} color={fr ? [190, 210, 255] : [255, 220, 170]} strength={0.32} kind="patch" rot={[-Math.PI / 2, 0, x > 0 ? -0.3 : 0.3]} />)}
       {/* candle chandeliers */}
@@ -112,7 +112,7 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
       </group>)}
       <B p={[0, H + 0.05, 6]} s={[abbey ? 13.4 : 11, 0.1, 13]} c={stone2} e={false} />
       {dark && [-1, 1].map((sd) => <LightDecal key={"cg" + sd} p={[sd * 1.0, 1.7, 0.1]} size={[2.6, 2.6]} color={[255, 190, 110]} strength={0.55} kind="cone" />)}
-      {dark && <LightDecal p={[0, 0.013, 2.6]} size={[4, 3]} color={[255, 180, 100]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
+      {dark && <LightDecal p={[0, 0.065, 2.6]} size={[4, 3]} color={[255, 180, 100]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
       {/* stained-glass east window (pointed) */}
       <group position={[0, H * 0.55, 0.06]}>
         <mesh><planeGeometry args={[abbey ? 4 : 2.6, abbey ? 6 : 3.6]} /><meshBasicMaterial color="#1c100c" /></mesh>
@@ -122,7 +122,7 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
         {[-1, 1].map((sd) => <mesh key={"halo" + sd} position={[sd * (abbey ? 1.0 : 0.65), (abbey ? 1.2 : 0.8), 0.015]}><circleGeometry args={[abbey ? 0.32 : 0.22, 20]} /><meshBasicMaterial color={dark ? "#4a4030" : "#e8c060"} toneMapped={false} /></mesh>)}
         <mesh position={[0, (abbey ? 3 : 1.8) + 0.02, 0.02]}><circleGeometry args={[abbey ? 2 : 1.3, 32, 0, Math.PI]} /><meshBasicMaterial color="#e8b040" toneMapped={false} /></mesh>
       </group>
-      {!dark && <LightDecal p={[0, 0.012, 4]} size={[5, 7]} color={[210, 180, 255]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
+      {!dark && <LightDecal p={[0, 0.06, 4]} size={[5, 7]} color={[210, 180, 255]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
       {/* columns + arches down both sides */}
       {[-1, 1].map((sd) => Array.from({ length: 4 }, (_, k) => (
         <group key={`col${sd}${k}`} position={[sd * (abbey ? 4.5 : 3.6), 0, 1 + k * 2.4]}>
@@ -131,7 +131,7 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
         </group>
       )))}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[24, 14]} /><meshLambertMaterial color={abbey ? "#9a8e7c" : "#7e7262"} /></mesh>
-      {abbey && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 5]}><planeGeometry args={[2.6, 12]} /><meshLambertMaterial color="#9a2a34" /></mesh>}
+      {abbey && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 5]}><planeGeometry args={[2.6, 12]} /><meshLambertMaterial color="#9a2a34" /></mesh>}
       {/* altar with candles + cross */}
       <B p={[0, 0.55, 0.8]} s={[2.6, 1.1, 0.9]} c="#e8e0d0" />
       <B p={[0, 1.12, 0.8]} s={[2.7, 0.06, 1.0]} c="#D8AC3C" e={false} />
@@ -155,8 +155,8 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -20]}><planeGeometry args={[300, 300]} /><meshLambertMaterial color={grass} /></mesh>
       {kind === "hever" && (
         <group position={[0, 0, -24]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}><planeGeometry args={[26, 22]} /><meshLambertMaterial color="#6a7aa8" /></mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, -1]}><planeGeometry args={[17, 14]} /><meshLambertMaterial color={grass} /></mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.1, 0]}><planeGeometry args={[26, 22]} /><meshLambertMaterial color="#6a7aa8" /></mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.2, -1]}><planeGeometry args={[17, 14]} /><meshLambertMaterial color={grass} /></mesh>
           <B p={[0, 3, -2]} s={[12, 6, 8]} c={stone} />
           {[-6, 6].map((x) => <C key={x} p={[x, 3.6, 2]} r={1.1} h={7.2} c={stone} seg={10} />)}
           <B p={[0, 4, 2.4]} s={[5, 8, 2]} c={stone} />
@@ -164,8 +164,8 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
           {Array.from({ length: 4 }, (_, k) => <B key={"gc" + k} p={[-1.8 + k * 1.2, 8.3, 3.4]} s={[0.6, 0.6, 0.4]} c={stone} />)}
           <Emit p={[0, 1.6, 3.42]} s={[1.6, 3.0]} c="#2a1a14" />
           {/* the moat: ripples + lily pads */}
-          {Array.from({ length: 14 }, (_, k) => { const a = (k / 14) * Math.PI * 2, R = 9.2 + (k % 3) * 0.7; return <mesh key={"rp" + k} rotation={[-Math.PI / 2, 0, a]} position={[Math.cos(a) * R + Math.sin(t * 0.8 + k) * 0.15, 0.03, Math.sin(a) * R * 0.85 + 0.8]}><planeGeometry args={[1.1, 0.06]} /><meshBasicMaterial color="#9ab0d8" /></mesh>; })}
-          {[[-7.5, 6.2], [-8.6, 5.1], [7.8, 5.6], [8.8, 4.2], [-9.2, -3], [9.4, -1]].map(([x, z], k) => <mesh key={"ly" + k} rotation={[-Math.PI / 2, 0, k]} position={[x, 0.035, z]}><circleGeometry args={[0.38, 12, 0.3, 5.6]} /><meshLambertMaterial color="#5a8a4a" /></mesh>)}
+          {Array.from({ length: 14 }, (_, k) => { const a = (k / 14) * Math.PI * 2, R = 9.2 + (k % 3) * 0.7; return <mesh key={"rp" + k} rotation={[-Math.PI / 2, 0, a]} position={[Math.cos(a) * R + Math.sin(t * 0.8 + k) * 0.15, 0.15, Math.sin(a) * R * 0.85 + 0.8]}><planeGeometry args={[1.1, 0.06]} /><meshBasicMaterial color="#9ab0d8" /></mesh>; })}
+          {[[-7.5, 6.2], [-8.6, 5.1], [7.8, 5.6], [8.8, 4.2], [-9.2, -3], [9.4, -1]].map(([x, z], k) => <mesh key={"ly" + k} rotation={[-Math.PI / 2, 0, k]} position={[x, 0.175, z]}><circleGeometry args={[0.38, 12, 0.3, 5.6]} /><meshLambertMaterial color="#5a8a4a" /></mesh>)}
           {/* drawbridge on its hinge at the gate (bridge = 1 down, 0 raised), with chains to the gatehouse */}
           <group position={[0, 0.32, 3.5]} rotation={[-(1 - bridge) * 1.35, 0, 0]}>
             <B p={[0, 0, 3]} s={[2.4, 0.25, 6]} c="#6a4a32" />
@@ -178,7 +178,7 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
       )}
       {kind === "calais" && (
         <group position={[0, 0, -26]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, -14]}><planeGeometry args={[300, 30]} /><meshLambertMaterial color="#4a6a98" /></mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.15, -14]}><planeGeometry args={[300, 30]} /><meshLambertMaterial color="#4a6a98" /></mesh>
           <B p={[0, 2.5, 0]} s={[40, 5, 2.4]} c={stone} />
           {Array.from({ length: 20 }, (_, k) => <B key={"cr" + k} p={[-19 + k * 2, 5.3, 0.8]} s={[1, 0.6, 0.6]} c={stone} />)}
           {[-12, 0, 12].map((x) => <group key={x}><C p={[x, 4, 0]} r={1.6} h={8} c={stone} seg={10} /><mesh position={[x, 8.6, 0]}><coneGeometry args={[1.8, 1.4, 10]} /><meshLambertMaterial color="#5a3a3a" /></mesh></group>)}
@@ -195,8 +195,8 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
       {kind === "tower" && (
         <group position={[0, 0, -28]}>
           {/* Tower Green: lawn + cobbled paths */}
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 10]}><planeGeometry args={[30, 18]} /><meshLambertMaterial color="#6a8a5a" /></mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 10]}><planeGeometry args={[3.2, 18]} /><meshLambertMaterial color="#a8a090" /></mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.1, 10]}><planeGeometry args={[30, 18]} /><meshLambertMaterial color="#6a8a5a" /></mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.15, 10]}><planeGeometry args={[3.2, 18]} /><meshLambertMaterial color="#a8a090" /></mesh>
           {/* curtain wall with battlements + round drum towers, left and right */}
           {[-1, 1].map((sd) => (
             <group key={"cw" + sd}>
