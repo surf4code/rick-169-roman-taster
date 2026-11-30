@@ -110,16 +110,16 @@ export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
       <fog attach="fog" args={["#8a6a98", 30, 120]} />
       {/* dawn sky: graded bands, purple top to peach horizon */}
       {["#4a3e7e", "#5e4a8a", "#7a5890", "#9a6890", "#b87a8a", "#d89a88", "#ecb890"].map((c, k) => (
-        <mesh key={"sky" + k} position={[0, 46 - k * 7, -140]}><planeGeometry args={[400, 7.4]} /><meshBasicMaterial color={c} fog={false} /></mesh>
+        <mesh key={"sky" + k} position={[0, 46 - k * 7, -140]}><planeGeometry args={[400, 7.4, 120, 13]} /><meshBasicMaterial color={c} fog={false} /></mesh>
       ))}
       {/* dawn sky glow + low sun */}
       <mesh position={[18, 6, -110]}><circleGeometry args={[30, 32]} /><meshBasicMaterial color="#e8a68a" toneMapped={false} transparent opacity={0.55} /></mesh>
       <mesh position={[18, 4, -109]}><circleGeometry args={[4, 32]} /><meshBasicMaterial color="#ffe0b0" toneMapped={false} /></mesh>
       {/* fields, path, moat */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -20]}><planeGeometry args={[300, 300]} /><meshLambertMaterial color="#5a7a5a" /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.1, 0]}><planeGeometry args={[2.4, 60]} /><meshLambertMaterial color="#9a8a70" /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.15, -30]}><planeGeometry args={[40, 26]} /><meshLambertMaterial color="#6a7aa8" /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.25, -31]}><planeGeometry args={[34, 20]} /><meshLambertMaterial color="#5a7a5a" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -20]}><planeGeometry args={[300, 300, 120, 120]} /><meshLambertMaterial color="#5a7a5a" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.1, 0]}><planeGeometry args={[2.4, 60, 4, 100]} /><meshLambertMaterial color="#9a8a70" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.15, -30]}><planeGeometry args={[40, 26, 67, 44]} /><meshLambertMaterial color="#6a7aa8" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.25, -31]}><planeGeometry args={[34, 20, 57, 34]} /><meshLambertMaterial color="#5a7a5a" /></mesh>
       <B p={[0, 0.35, -19]} s={[2.6, 0.3, 4]} c={stone} />
       {/* manor: central block + two wings, crow-stepped gables, chimneys, leaded windows (upper middle one is the birth room, lit) */}
       <group position={[0, 0, -31]}>
@@ -278,8 +278,8 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     {/* ceiling so wide or low shots never see the void */}
     <B p={[0, 5.15, 4]} s={[16, 0.1, 9]} c="#4e3020" e={false} />
 {!DBG.includes("floor") && <>    {/* floor boards + rush mat */}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 4]}><planeGeometry args={[18, 10]} /><meshLambertMaterial color="#5e3c2a" /></mesh>
-    {Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-8 + k * 0.55, 0.012, 4]} s={[0.02, 0.02, 10]} c="#3e2618" e={false} />)}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 4]}><planeGeometry args={[18, 10, 30, 17]} /><meshLambertMaterial color="#5e3c2a" /></mesh>
+    {Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-8 + k * 0.55, 0.012, 3.4]} s={[0.02, 0.02, 8]} c="#3e2618" e={false} />)}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.05, 2.6]}><planeGeometry args={[4.2, 2.6]} /><meshLambertMaterial color="#a8945e" /></mesh>
 </>}
     {!DBG.includes("window") && <>    {/* diamond-pane window (dawn) + its light on the floor */}

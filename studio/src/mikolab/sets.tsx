@@ -75,7 +75,7 @@ export const QuartersSet: React.FC<{ cam: SetCam; window?: string }> = ({ cam, w
     <B p={[0, 2.2, -0.05]} s={[14, 4.6, 0.1]} c="#6e5052" e={false} />
     <B p={[0, 0.45, 0.02]} s={[14, 0.9, 0.04]} c="#5a3a3c" e={false} />
     <B p={[0, 0.92, 0.05]} s={[14, 0.06, 0.08]} c="#7a5a50" e={false} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[20, 10]} /><meshLambertMaterial color="#4e3236" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[20, 10, 34, 17]} /><meshLambertMaterial color="#4e3236" /></mesh>
     <B p={[0, 4.35, 1.5]} s={[14, 0.25, 0.3]} c="#3a2228" />
     <B p={[-7, 2.2, 3]} s={[0.1, 4.6, 6]} c="#5c4044" e={false} />
     {/* arched window */}
@@ -144,7 +144,7 @@ export const CorridorSet: React.FC<{ cam: SetCam }> = ({ cam }) => (
     <Rig cam={cam} />
     <ambientLight intensity={Math.PI} />
     <color attach="background" args={["#141024"]} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -12]}><planeGeometry args={[8, 40]} /><meshLambertMaterial color="#3a3456" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -12]}><planeGeometry args={[8, 40, 14, 67]} /><meshLambertMaterial color="#3a3456" /></mesh>
     {/* floor tile lines */}
     {Array.from({ length: 22 }, (_, i) => <B key={"t" + i} p={[0, 0.005, 4 - i * 1.6]} s={[6.4, 0.01, 0.03]} c="#2a2644" e={false} />)}
     <B p={[0, 4.6, -12]} s={[8, 0.2, 40]} c="#18142a" e={false} />
@@ -196,7 +196,7 @@ export const HallSet: React.FC<{ cam: SetCam }> = ({ cam }) => (
     <color attach="background" args={["#1a0c10"]} />
     <B p={[0, 2.6, -0.05]} s={[16, 5.4, 0.1]} c="#5a2c30" e={false} />
     <B p={[0, 4.9, 0.05]} s={[16, 0.25, 0.1]} c="#b88a3a" e={false} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[20, 12]} /><meshLambertMaterial color="#4a2428" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[20, 12, 34, 20]} /><meshLambertMaterial color="#4a2428" /></mesh>
     {/* pilasters, a frieze band, floor tiles, steps, busts on plinths, potted palms (more dressing, Miko-style density) */}
     {[-6.2, -1.5, 1.5, 6.2].map((x) => <B key={"pl" + x} p={[x, 2.4, 0.08]} s={[0.5, 4.8, 0.12]} c="#6a3438" />)}
     <B p={[0, 4.55, 0.1]} s={[16, 0.3, 0.12]} c="#7a3a3c" e={false} />
@@ -267,10 +267,10 @@ export const RomeNightSet: React.FC<{ cam: SetCam }> = ({ cam }) => (
     <Facade pos={[-4.9, 0, 3.4]} rotY={Math.PI / 2} w={6.8} h={14} color="#5c4874" cols={3} rows={4} seed={14} winW={1.2} winH={1.4} y0={1.1} />
     <Facade pos={[4.9, 0, 3.4]} rotY={-Math.PI / 2} w={6.8} h={14} color="#604c7a" cols={3} rows={4} seed={15} winW={1.2} winH={1.4} y0={1.1} />
     {/* terracotta roof edges */}
-    <mesh position={[-4.25, 6, 0.0]}><planeGeometry args={[1.32, 12]} /><meshLambertMaterial color="#a88080" /></mesh>
-    <mesh position={[4.25, 6, 0.0]}><planeGeometry args={[1.32, 12]} /><meshLambertMaterial color="#987278" /></mesh>
+    <mesh position={[-4.25, 6, 0.0]}><planeGeometry args={[1.32, 12, 3, 20]} /><meshLambertMaterial color="#a88080" /></mesh>
+    <mesh position={[4.25, 6, 0.0]}><planeGeometry args={[1.32, 12, 3, 20]} /><meshLambertMaterial color="#987278" /></mesh>
     <mesh position={[0, 11.15, -5.3]}><boxGeometry args={[7.6, 0.35, 0.6]} /><meshLambertMaterial color="#9a4a34" /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -2]}><planeGeometry args={[30, 30]} /><meshLambertMaterial color="#5e4670" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -2]}><planeGeometry args={[30, 30, 50, 50]} /><meshLambertMaterial color="#5e4670" /></mesh>
     {/* torches */}
     {([[-1.2, -3.8], [1.3, -3.8], [-2.3, 2.2], [2.6, 1.6]] as [number, number][]).map(([x, z], i) => (
       <group key={i} position={[x, 0, z]}>
