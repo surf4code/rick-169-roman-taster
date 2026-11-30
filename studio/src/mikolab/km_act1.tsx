@@ -68,7 +68,7 @@ const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
       {/* quilt: top + front drape, one mound per sleeper */}
       <path d={`M ${pt(A)} L ${pt(Bq)} L ${pt(C)} L ${pt(E)} L ${pt(F)} L ${pt(Dq)} Z`} fill={QUILT} stroke={INKB} strokeWidth={lw} strokeLinejoin="round" />
       <path d={`M ${pt(Dq)} L ${pt(C)}`} stroke="#7A1E28" strokeWidth={lw * 1.4} />
-      {items.map((it) => <g key={"m" + it.k}><path d={it.mound} fill={QUILT2} stroke={INKB} strokeWidth={lw * 0.9} strokeLinejoin="round" /><path d={it.ridge} fill="none" stroke="#C85058" strokeWidth={lw * 1.2} strokeLinecap="round" opacity={0.35} /></g>)}
+      {items.map((it) => <g key={"m" + it.k}><path d={it.mound} fill="#A8333D" stroke="#7A1E28" strokeWidth={lw * 0.6} strokeLinejoin="round" opacity={0.85} /><path d={it.ridge} fill="none" stroke="#C85058" strokeWidth={lw * 1.2} strokeLinecap="round" opacity={0.35} /></g>)}
       {/* turned-down sheet across the shoulders */}
       {(() => { const s0 = P(X0, Y + 0.05, Ztop + 0.02), s1 = P(X1, Y + 0.05, Ztop + 0.02), s2 = P(X1, Y + 0.045, Ztop + 0.1), s3 = P(X0, Y + 0.045, Ztop + 0.1);
         const bumps = items.map((it) => { const q = P(it.w.x, Y + 0.13, Ztop + 0.04); return `Q ${pt(q)} `; });
@@ -116,7 +116,7 @@ export const ACT1: Scene[] = [
           <defs><linearGradient id="hsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6a9ad8" /><stop offset="1" stopColor="#d8e6f2" /></linearGradient>
             <linearGradient id="hsSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a6a9a" /><stop offset="1" stopColor="#1e3e66" /></linearGradient></defs>
           <rect x={0} y={0} width={1280} height={720} fill="url(#hsSky)" />
-          {[[180, 150, 1], [900, 110, 1.3], [1150, 210, 0.8]].map(([cx, cy, k], n) => <g key={"cl" + n} transform={`translate(${cx + t * 6} ${cy}) scale(${k})`}><path d="M -90 20 Q -100 -15 -60 -18 Q -50 -50 -5 -42 Q 25 -65 55 -35 Q 95 -35 92 20 Z" fill="#F6F4F2" stroke={INK} strokeWidth={4} strokeLinejoin="round" /></g>)}
+          {[[150, 215, 1], [1090, 235, 1.2], [1180, 95, 0.7]].map(([cx, cy, k], n) => <g key={"cl" + n} transform={`translate(${cx + t * 6} ${cy}) scale(${k})`}><path d="M -90 20 Q -100 -15 -60 -18 Q -50 -50 -5 -42 Q 25 -65 55 -35 Q 95 -35 92 20 Z" fill="#F6F4F2" stroke={INK} strokeWidth={4} strokeLinejoin="round" /></g>)}
           <path d="M 0 395 L 160 380 L 260 392 L 330 372 L 420 395 Z" fill="#7a8a6a" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
           <rect x={0} y={392} width={1280} height={330} fill="url(#hsSea)" />
           {Array.from({ length: 14 }, (_, k) => { const wy = 420 + k * 22, ph = t * 1.4 + k; return <path key={"wv" + k} d={`M ${-60 + ((k * 97 + ph * 30) % 180)} ${wy} q 22 -10 44 0 q 22 -10 44 0 M ${520 + ((k * 61 + ph * 25) % 200)} ${wy + 8} q 22 -10 44 0 M ${980 + ((k * 43 + ph * 20) % 160)} ${wy} q 22 -10 44 0 q 22 -10 44 0`} fill="none" stroke="#9ec0e0" strokeWidth={3} strokeLinecap="round" opacity={0.7} />; })}
