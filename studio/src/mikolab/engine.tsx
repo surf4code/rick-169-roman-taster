@@ -120,7 +120,7 @@ export type Scene = {
 };
 
 // ------------------------------------------------------------------ framing from actor positions
-const headPos = (a: Actor, T: number): V3 => { const p = actorPos(a, T); const h = CAST[a.cast].h; return [p[0], h * 0.837, p[2]]; };
+const headPos = (a: Actor, T: number): V3 => { const p = actorPos(a, T); const h = CAST[a.cast].h; return [p[0], p[1] + h * 0.837, p[2]]; };
 const actorPos = (a: Actor, T: number): V3 => a.walk ? lerp3(a.walk[0], a.walk[1], ss((T - a.walk[2]) / Math.max(0.01, a.walk[3] - a.walk[2]))) : a.at;
 const frameCam = (sc: Scene, f: Frame, T: number): SetCam => {
   const A = (id: string) => sc.actors.find((x) => x.id === id)!;

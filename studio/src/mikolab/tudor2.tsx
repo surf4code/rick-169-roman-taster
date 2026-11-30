@@ -175,7 +175,7 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
             <B p={[0, 0.3, 3.0]} s={[1.4, 0.15, 0.9]} c="#4a3426" />
           </group>
           {/* crowd silhouettes */}
-          {Array.from({ length: 26 }, (_, k) => <Puff key={"cw" + k} p={[-9 + rnd(k) * 18, 0.9, 16 + rnd(k + 3) * 6]} s={[0.35, 0.9, 0.35]} c={time === "night" ? "#1a1424" : "#3a3048"} />)}
+          {Array.from({ length: 30 }, (_, k) => <Puff key={"cw" + k} p={[-7 + rnd(k) * 14, 0.55, 4.2 + rnd(k + 3) * 4]} s={[0.22, 0.55, 0.22]} c={time === "night" ? "#1a1424" : "#3a3048"} />)}
         </group>
       )}
       {kind === "rochford" && (
