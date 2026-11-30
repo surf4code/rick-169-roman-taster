@@ -21,10 +21,10 @@ for kind in ("beds", "sfx"):
     for i, c in enumerate(cfg[kind]):
         ins += ["-i", P(c["f"])]; chain(c, n, f"{kind[0]}{i}"); n += 1
 nb, ns = len(cfg["beds"]), len(cfg["sfx"])
-chains.append(f"[0:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={cfg['dur']},asplit=2[vo][vosc]")
-chains.append("".join(f"[b{i}]" for i in range(nb)) + f"amix=inputs={nb}:normalize=0[beds]")
-chains.append("[beds][vosc]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[bedsd]")
-chains.append("".join(f"[s{i}]" for i in range(ns)) + f"amix=inputs={ns}:normalize=0[fx]")
+chains.append(f"[0:a]aresample=48000,aformat=channel_layouts=stereo,volume={cfg.get('vo_gain_db', 0)}dB,apad=whole_dur={cfg['dur']},asplit=2[vo][vosc]")
+chains.append("".join(f"[b{i}]" for i in range(nb)) + f"amix=inputs={nb}:normalize=0,volume={cfg.get('bed_gain_db', 0)}dB[beds]")
+chains.append("[beds][vosc]sidechaincompress=threshold=0.02:ratio=10:attack=15:release=400[bedsd]")
+chains.append("".join(f"[s{i}]" for i in range(ns)) + f"amix=inputs={ns}:normalize=0,volume={cfg.get('fx_gain_db', 0)}dB[fx]")
 chains.append(f"[vo][bedsd][fx]amix=inputs=3:normalize=0,atrim=duration={cfg['dur']},alimiter=limit=0.89[out]")
 cmd = ["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(chains), "-map", "[out]", "-ar", "48000", "-c:a", "pcm_s16le", out]
 subprocess.run(cmd, check=True); print("mixed", out)

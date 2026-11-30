@@ -61,16 +61,31 @@ const Emit: React.FC<{ p: V3; s: [number, number]; c: string; rotY?: number }> =
 );
 const rnd = (i: number) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
 
+/** diamond lattice clipped to the pane: returns [midX, midY, length, angle] for each lead strip (never leaves the window) */
+const latticeSegs = (w: number, h: number): [number, number, number, number][] => {
+  const out: [number, number, number, number][] = [];
+  for (const a of [0.6, -0.6]) {
+    const dx = -Math.sin(a), dy = Math.cos(a), step = w / 5;
+    for (let c = -w - h; c <= w + h; c += step) {
+      // line through (c, 0) with direction (dx, dy); clip s so that |x| <= w/2, |y| <= h/2
+      let s0 = -1e9, s1 = 1e9;
+      const clip = (p0: number, d: number, lo: number, hi: number) => {
+        if (Math.abs(d) < 1e-9) { if (p0 < lo || p0 > hi) { s0 = 1; s1 = 0; } return; }
+        const u0 = (lo - p0) / d, u1 = (hi - p0) / d; s0 = Math.max(s0, Math.min(u0, u1)); s1 = Math.min(s1, Math.max(u0, u1));
+      };
+      clip(c, dx, -w / 2, w / 2); clip(0, dy, -h / 2, h / 2);
+      if (s1 - s0 > 0.02) { const sm = (s0 + s1) / 2; out.push([c + dx * sm, dy * sm, s1 - s0, a]); }
+    }
+  }
+  return out;
+};
 /** leaded window: frame + glowing pane + diamond lattice lines */
 const Leaded: React.FC<{ p: V3; w: number; h: number; glow: string; rotY?: number; frame?: string }> = ({ p, w, h, glow, rotY = 0, frame = "#4a3424" }) => (
   <group position={p} rotation={[0, rotY, 0]}>
     <B p={[0, 0, 0]} s={[w + 0.16, h + 0.16, 0.06]} c={frame} />
     <Emit p={[0, 0, 0.04]} s={[w, h]} c={glow} />
-    {Array.from({ length: 7 }, (_, k) => (
-      <group key={k}>
-        <mesh position={[-w / 2 + (w / 6) * k, 0, 0.05]} rotation={[0, 0, 0.6]}><planeGeometry args={[0.015, h * 1.4]} /><meshBasicMaterial color="#3a2a22" /></mesh>
-        <mesh position={[-w / 2 + (w / 6) * k, 0, 0.05]} rotation={[0, 0, -0.6]}><planeGeometry args={[0.015, h * 1.4]} /><meshBasicMaterial color="#3a2a22" /></mesh>
-      </group>
+    {latticeSegs(w, h).map(([mx, my, len, a], k) => (
+      <mesh key={k} position={[mx, my, 0.05]} rotation={[0, 0, a]}><planeGeometry args={[Math.max(0.015, w * 0.012), len]} /><meshBasicMaterial color="#3a2a22" /></mesh>
     ))}
     <B p={[0, 0, 0.06]} s={[0.05, h, 0.03]} c={frame} e={false} />
   </group>
@@ -147,7 +162,7 @@ export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
   );
 };
 
-export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string }> = ({ cam, fire = 1, window = "#8fa4d8" }) => (
+export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0 }) => (
   <>
     <Rig cam={cam} />
     <ambientLight intensity={Math.PI * 0.95} color="#fff0e4" />
@@ -229,8 +244,15 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     <C p={[0.1, 0.8, 0.6]} r={0.05} h={1.6} c="#3a2a1e" e={false} />
     <mesh position={[0.1, 1.68, 0.6]}><sphereGeometry args={[0.05, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>
     {/* door (right side, father exits) */}
+    {/* door: oak frame, a lit corridor behind the opening, the leaf swings into the room on its left hinge */}
     <B p={[7.2, 1.3, 0.04]} s={[1.4, 2.6, 0.06]} c="#4a2e1e" />
-    <Emit p={[7.2, 1.3, 0.08]} s={[1.0, 2.2]} c="#2a1a14" />
+    <Emit p={[7.2, 1.2, 0.075]} s={[1.0, 2.2]} c={door > 0.02 ? "#FFE2B0" : "#2a1a14"} />
+    <group position={[6.7, 1.2, 0.1]} rotation={[0, door * 1.75, 0]}>
+      <B p={[0.5, 0, 0.025]} s={[1.0, 2.2, 0.05]} c="#5e3a24" />
+      {[-0.6, 0, 0.6].map((y) => <B key={"db" + y} p={[0.5, y, 0.06]} s={[0.9, 0.08, 0.02]} c="#3e2618" e={false} />)}
+      <mesh position={[0.85, 0, 0.07]}><sphereGeometry args={[0.04, 8, 6]} /><meshBasicMaterial color="#C9A24A" /></mesh>
+    </group>
+    {door > 0.02 && <LightDecal p={[7.2, 0.014, 1.2]} size={[1.6 * door + 0.2, 2.4]} color={[255, 220, 160]} strength={0.5 * door} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
   </>
 );
 

@@ -39,27 +39,27 @@
   {
    "f": "../../sfx_src/mx_whoosh_cine.mp3",
    "at": 4.1,
-   "gain_db": -4
+   "gain_db": -10
   },
   {
    "f": "../../sfx_src/px_newborn_cry.mp3",
    "at": 8.45,
    "ss": 5.8,
    "len": 4.3,
-   "gain_db": 14,
+   "gain_db": 5,
    "fadein": 0.05,
    "fadeout": 0.6
   },
   {
    "f": "../../sfx_src/mx_door_creak_close.mp3",
    "at": 11.05,
-   "gain_db": -8,
+   "gain_db": -14,
    "af": "lowpass=f=4500"
   },
   {
    "f": "../../sfx_src/mx_floor_creak.mp3",
    "at": 11.35,
-   "gain_db": -2
+   "gain_db": -8
   },
   {
    "f": "../../sfx_src/mx_whoosh_cine.mp3",
@@ -100,14 +100,17 @@
    "f": "../../sfx_src/px_sting_suspense.mp3",
    "at": 29.9,
    "len": 4.6,
-   "gain_db": -6,
+   "gain_db": -13,
    "fadeout": 1.2
   },
   {
    "f": "../../sfx_src/mx_gasp_female2.mp3",
    "at": 31.22,
-   "gain_db": -14,
+   "gain_db": -19,
    "af": "aecho=0.8:0.6:45|90:0.22|0.12"
   }
- ]
+ ],
+ "vo_gain_db": 3,
+ "fx_gain_db": -7,
+ "bed_gain_db": -5
 }

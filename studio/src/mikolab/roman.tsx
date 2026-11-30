@@ -86,11 +86,12 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
 };
 
 /** Baby swaddled in a cream blanket: small round head, closed happy eyes. Base at (x, y), size = head radius. */
-export const Baby: React.FC<{ x: number; y: number; r: number; light?: [string, string]; eyes?: "closed" | "open"; lid?: number; gaze?: [number, number] }> = ({ x, y, r, light = ["#FFF8F4", "#EEE4EE"], eyes = "closed", lid = 0, gaze }) => (
+export const Baby: React.FC<{ x: number; y: number; r: number; light?: [string, string]; eyes?: "closed" | "open"; lid?: number; gaze?: [number, number]; cry?: number; t?: number }> = ({ x, y, r, light = ["#FFF8F4", "#EEE4EE"], eyes = "closed", lid = 0, gaze, cry = 0, t = 0 }) => (
   <g>
     <path d={`M ${x - 1.25 * r} ${y + 0.2 * r} C ${x - 1.3 * r} ${y - 0.8 * r} ${x + 1.3 * r} ${y - 0.8 * r} ${x + 1.25 * r} ${y + 0.2 * r} C ${x + 1.1 * r} ${y + 1.4 * r} ${x - 1.1 * r} ${y + 1.4 * r} ${x - 1.25 * r} ${y + 0.2 * r} Z`} fill="#EADBC6" stroke={I} strokeWidth={0.08 * r} strokeLinejoin="round" />
     <path d={`M ${x - 0.9 * r} ${y + 0.5 * r} Q ${x} ${y + 0.9 * r} ${x + 0.9 * r} ${y + 0.4 * r}`} fill="none" stroke="#C7B39A" strokeWidth={0.07 * r} strokeLinecap="round" />
-    <MikoHead cx={x} cy={y - 0.55 * r} r={r * 0.82} brows="none" eyes={eyes} lid={lid} gaze={gaze} mouth="smile" mouthScale={0.7} blush curl="#c9a36a" light={{ fill: light }} />
+    <MikoHead cx={x} cy={y - 0.55 * r} r={r * 0.82} brows={cry > 0.5 ? "sad" : "none"} eyes={cry > 0.5 ? "squeeze" : eyes} lid={lid} gaze={gaze} mouth={cry > 0.5 ? "laugh" : "smile"} mouthScale={cry > 0.5 ? 0.75 + 0.18 * Math.abs(Math.sin(t * 9)) : 0.7} blush curl="#c9a36a" light={{ fill: light }} />
+    {cry > 0.5 && [-1, 1].map((sd) => { const k = ((t * 1.6 + (sd > 0 ? 0.5 : 0)) % 1); return <path key={"tear" + sd} d={`M ${x + sd * 0.34 * r} ${y - 0.5 * r + k * 0.5 * r} q ${sd * 0.07 * r} ${0.12 * r} 0 ${0.19 * r} q ${-sd * 0.07 * r} ${-0.07 * r} 0 ${-0.19 * r} Z`} fill="#9FD4FF" stroke={I} strokeWidth={0.03 * r} opacity={1 - k} />; })}
   </g>
 );
 
@@ -98,15 +99,16 @@ export const Baby: React.FC<{ x: number; y: number; r: number; light?: [string, 
 export const RomanBust: React.FC<{
   cx: number; cy: number; r: number; turn?: number; outfit: Outfit; color: [string, string]; accent?: string;
   head: Omit<HeadProps, "cx" | "cy" | "r">; hair?: HairKind; hairColor?: string; bottom?: number;
-  arms?: React.ReactNode; holding?: React.ReactNode;
-}> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#7A3B9A", head, hair = "none", hairColor, bottom = 720, arms, holding }) => {
+  arms?: React.ReactNode; holding?: React.ReactNode; build?: number;
+}> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#7A3B9A", head, hair = "none", hairColor, bottom = 720, arms, holding, build = 1 }) => {
   const id = React.useMemo(() => `rb${_u++}`, []);
   const lw = 0.065 * r, sh = cy + 1.05 * r, nx = cx + turn * r * 0.4;
-  const L = cx - 1.12 * r, R = cx + 1.12 * r;
+  const L = cx - 1.12 * r * build, R = cx + 1.12 * r * build;
   return (
     <g>
       <defs><linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={color[0]} /><stop offset="1" stopColor={color[1]} /></linearGradient></defs>
       <path d={`M ${L} ${bottom} C ${L - 0.02 * r} ${sh + 0.5 * r} ${L + 0.08 * r} ${sh + 0.18 * r} ${L + 0.32 * r} ${sh + 0.1 * r} C ${L + 0.5 * r} ${sh + 0.04 * r} ${nx - 0.6 * r} ${sh} ${nx - 0.42 * r} ${sh} L ${nx + 0.42 * r} ${sh} C ${nx + 0.6 * r} ${sh} ${R - 0.5 * r} ${sh + 0.04 * r} ${R - 0.32 * r} ${sh + 0.1 * r} C ${R - 0.08 * r} ${sh + 0.18 * r} ${R + 0.02 * r} ${sh + 0.5 * r} ${R} ${bottom} Z`} fill={`url(#${id}g)`} stroke={I} strokeWidth={lw} strokeLinejoin="round" />
+      {[-1, 1].map((sd) => { const x = sd < 0 ? L + 0.42 * r * build : R - 0.42 * r * build; return <path key={"seam" + sd} d={`M ${x + sd * 0.02 * r} ${sh + 0.1 * r} C ${x - sd * 0.08 * r} ${sh + 0.45 * r} ${x - sd * 0.06 * r} ${sh + 0.8 * r} ${x - sd * 0.02 * r} ${bottom}`} fill="none" stroke={I} strokeWidth={lw * 0.75} strokeLinecap="round" />; })}
       {outfit === "toga" && <path d={`M ${nx - 0.55 * r} ${sh + 0.02 * r} L ${R - 0.2 * r} ${bottom}`} stroke={accent} strokeWidth={0.16 * r} />}
       {outfit === "toga" && <path d={`M ${nx - 0.7 * r} ${sh + 0.1 * r} C ${nx - 0.2 * r} ${sh + 0.5 * r} ${nx + 0.3 * r} ${sh + 0.9 * r} ${R - 0.35 * r} ${bottom}`} fill="none" stroke={I} strokeWidth={lw * 0.5} opacity={0.5} />}
       {outfit === "gown" && <path d={`M ${nx - 0.42 * r} ${sh + 0.02 * r} L ${nx - 0.38 * r} ${sh + 0.36 * r} L ${nx + 0.38 * r} ${sh + 0.36 * r} L ${nx + 0.42 * r} ${sh + 0.02 * r}`} fill={head.light.fill[0]} stroke={accent} strokeWidth={0.07 * r} strokeLinejoin="round" />}
@@ -127,13 +129,13 @@ export const RomanBust: React.FC<{
 export const RomanFigure: React.FC<{
   cx: number; cy: number; r: number; turn?: number; outfit: Outfit; color: [string, string]; accent?: string;
   head: Omit<HeadProps, "cx" | "cy" | "r">; hair?: HairKind; hairColor?: string; legs?: string;
-  armL?: [number, number][]; armR?: [number, number][]; holding?: React.ReactNode; cloak?: string;
-}> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#7A3B9A", head, hair = "none", hairColor, legs = "#F0E6EE", armL, armR, holding, cloak }) => {
+  armL?: [number, number][]; armR?: [number, number][]; holding?: React.ReactNode; cloak?: string; build?: number;
+}> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#7A3B9A", head, hair = "none", hairColor, legs = "#F0E6EE", armL, armR, holding, cloak, build = 1 }) => {
   const id = React.useMemo(() => `rf${_u++}`, []);
   const lw = 0.075 * r, t = turn * r;
-  const top = cy + 1.12 * r, hem = outfit === "stola" || outfit === "toga" || outfit === "gown" || outfit === "robe" ? cy + 4.95 * r : cy + 3.5 * r, hw = 0.78 * r, foot = cy + 5.15 * r;
+  const top = cy + 1.12 * r, hem = outfit === "stola" || outfit === "toga" || outfit === "gown" || outfit === "robe" ? cy + 4.95 * r : cy + 3.5 * r, hw = 0.78 * r * build, foot = cy + 5.15 * r;
   const L = cx - hw + t * 0.12, R = cx + hw + t * 0.12;
-  const flare = outfit === "gown" ? 0.55 * r : outfit === "stola" || outfit === "toga" || outfit === "robe" ? 0.3 * r : 0.12 * r;
+  const flare = (outfit === "gown" ? 0.55 * r : outfit === "stola" || outfit === "toga" || outfit === "robe" ? 0.3 * r : 0.12 * r) * build + (build > 1.1 ? (build - 1) * 0.6 * r : 0);
   const handY = cy + 3.55 * r;
   const aL = armL ?? [[L + 0.12 * r, top + 0.25 * r], [L - 0.05 * r, top + 1.2 * r], [L + 0.02 * r, handY - 0.15 * r]];
   const aR = armR ?? [[R - 0.12 * r, top + 0.25 * r], [R + 0.05 * r, top + 1.2 * r], [R + 0.02 * r, handY - 0.15 * r]];
@@ -153,6 +155,7 @@ export const RomanFigure: React.FC<{
         </g>
       ))}
       <path d={`M ${L - flare} ${hem} L ${L + 0.02 * r} ${top + 0.35 * r} C ${L + 0.04 * r} ${top + 0.05 * r} ${L + 0.25 * r} ${top} ${L + 0.45 * r} ${top} L ${R - 0.45 * r} ${top} C ${R - 0.25 * r} ${top} ${R - 0.04 * r} ${top + 0.05 * r} ${R - 0.02 * r} ${top + 0.35 * r} L ${R + flare} ${hem} Z`} fill={`url(#${id}g)`} stroke={I} strokeWidth={lw} strokeLinejoin="round" />
+      {build > 1.12 && <path d={`M ${L + 0.15 * r} ${cy + 2.2 * r} Q ${cx + t * 0.12} ${cy + 3.05 * r + (build - 1) * 0.8 * r} ${R - 0.15 * r} ${cy + 2.2 * r}`} fill="none" stroke={I} strokeWidth={lw * 0.55} strokeLinecap="round" opacity={0.55} />}
       {(outfit === "tunic" || outfit === "cuirass") && <rect x={L} y={cy + 2.55 * r} width={R - L} height={0.18 * r} fill={outfit === "cuirass" ? "#6A3A1A" : "#7A4A2E"} stroke={I} strokeWidth={lw * 0.6} />}
       {outfit === "toga" && <path d={`M ${L + 0.2 * r} ${top + 0.05 * r} L ${R + flare * 0.6} ${hem - 0.1 * r}`} stroke={accent} strokeWidth={0.18 * r} />}
       {outfit === "gown" && <><path d={`M ${cx - 0.42 * r + t * 0.25} ${top + 0.02 * r} L ${cx - 0.38 * r + t * 0.25} ${top + 0.38 * r} L ${cx + 0.38 * r + t * 0.25} ${top + 0.38 * r} L ${cx + 0.42 * r + t * 0.25} ${top + 0.02 * r}`} fill={head.light.fill[0]} stroke={accent} strokeWidth={0.07 * r} strokeLinejoin="round" /><path d={`M ${L + 0.05 * r} ${cy + 2.6 * r} Q ${cx} ${cy + 2.75 * r} ${R - 0.05 * r} ${cy + 2.6 * r}`} fill="none" stroke={accent} strokeWidth={0.08 * r} /><path d={`M ${cx + t * 0.2} ${cy + 2.7 * r} L ${cx - 0.3 * r} ${hem} L ${cx + 0.3 * r} ${hem} Z`} fill={accent} opacity={0.55} /></>}
