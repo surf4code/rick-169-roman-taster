@@ -1,4 +1,5 @@
 import React from "react";
+import { getInputProps } from "remotion";
 import * as THREE from "three";
 import { Edges } from "@react-three/drei";
 import { Rig, SetCam, LightDecal } from "./sets";
@@ -249,6 +250,7 @@ const BedSleepers: React.FC<{ who: Sleeper[]; color?: string }> = ({ who, color 
   );
 };
 
+const DBG = String((getInputProps() as Record<string, unknown>).dbg ?? "");
 export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number; sleepers?: Sleeper[]; dark?: boolean; breakfast?: boolean }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0, sleepers, dark = false, breakfast = false }) => (
   <>
     <Rig cam={cam} />
@@ -275,19 +277,21 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     {[2.5, 3.2, 3.9].map((z) => <B key={"tp" + z} p={[7.75, 3.55, z]} s={[0.02, 1.2, 0.18]} c="#c8a048" e={false} />)}
     {/* ceiling so wide or low shots never see the void */}
     <B p={[0, 5.15, 4]} s={[16, 0.1, 9]} c="#4e3020" e={false} />
-    {/* floor boards + rush mat */}
+{!DBG.includes("floor") && <>    {/* floor boards + rush mat */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 4]}><planeGeometry args={[18, 10]} /><meshLambertMaterial color="#5e3c2a" /></mesh>
     {Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-8 + k * 0.55, 0.012, 4]} s={[0.02, 0.02, 10]} c="#3e2618" e={false} />)}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.05, 2.6]}><planeGeometry args={[4.2, 2.6]} /><meshLambertMaterial color="#a8945e" /></mesh>
-    {/* diamond-pane window (dawn) + its light on the floor */}
+</>}
+    {!DBG.includes("window") && <>    {/* diamond-pane window (dawn) + its light on the floor */}
     <Leaded p={[-4.2, 2.9, 0.05]} w={1.5} h={1.9} glow={window} />
     <B p={[-4.2, 1.85, 0.25]} s={[1.9, 0.12, 0.5]} c="#8a7058" />
     <LightDecal p={[-3.6, 0.06, 2.4]} size={[2.4, 2.8]} color={[150, 170, 240]} strength={0.3} kind="patch" rot={[-Math.PI / 2, 0, 0.35]} />
-    {/* tapestry */}
+</>}
+        {/* tapestry */}
     <B p={[-0.6, 3.25, 0.1]} s={[2.4, 1.6, 0.03]} c="#7a3438" />
     <B p={[-0.6, 3.25, 0.12]} s={[2.0, 1.25, 0.02]} c="#4a5a6a" e={false} />
     <mesh position={[-0.6, 3.2, 0.14]}><circleGeometry args={[0.35, 24]} /><meshBasicMaterial color="#c8a04a" /></mesh>
-    {/* four-poster bed with red curtains (left) */}
+{!DBG.includes("bed") && <>    {/* four-poster bed with red curtains (left) */}
     <group position={[-2.3, 0, 1.4]}>
       <B p={[0, 0.45, 0]} s={[2.4, 0.5, 2.6]} c="#5a3420" />
       <B p={[0, 0.78, 0.05]} s={[2.3, 0.2, 2.5]} c="#e8dccc" />
@@ -300,7 +304,8 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
       <B p={[1.22, 2.0, -0.6]} s={[0.08, 2.4, 1.0]} c="#8a2a30" />
       <B p={[0, 2.0, -1.32]} s={[2.4, 2.4, 0.06]} c="#7a2228" />
     </group>
-    {/* stone fireplace (right) with fire; its glow painted on the wall + floor */}
+</>}
+    {!DBG.includes("fire") && <>    {/* stone fireplace (right) with fire; its glow painted on the wall + floor */}
     <group position={[2.6, 0, 0.3]}>
       <B p={[0, 1.3, 0]} s={[2.4, 2.6, 0.6]} c="#9a9088" />
       <B p={[0, 0.8, 0.31]} s={[1.5, 1.4, 0.05]} c="#1e1410" e={false} />
@@ -318,7 +323,8 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     </group>
     <LightDecal p={[2.6, 1.6, 0.04]} size={[4.6, 3.6]} color={[255, 170, 90]} strength={0.45} kind="cone" />
     <LightDecal p={[2.6, 0.065, 1.8]} size={[3.6, 2.6]} color={[255, 160, 80]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />
-    {/* breakfast trestle table: bread, a jug of small ale, wooden cups, a candle */}
+</>}
+        {/* breakfast trestle table: bread, a jug of small ale, wooden cups, a candle */}
     {breakfast && <group position={[0.3, 0, 1.45]}>
       <B p={[0, 0.74, 0]} s={[2.6, 0.08, 0.95]} c="#8a5a36" />
       {[-1, 1].map((sd) => <B key={"tl" + sd} p={[sd * 1.05, 0.36, 0]} s={[0.1, 0.72, 0.7]} c="#6a4228" />)}
@@ -330,7 +336,7 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
       <C p={[-1.1, 0.95, -0.2]} r={0.035} h={0.3} c="#f2ece0" e={false} />
       <mesh position={[-1.1, 1.13, -0.2]}><sphereGeometry args={[0.04, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>
     </group>}
-    {/* two cradles by the fire */}
+{!DBG.includes("cradle") && <>    {/* two cradles by the fire */}
     {[[1.1, 2.1], [1.95, 2.55]].map(([x, z], k) => (
       <group key={"cr" + k} position={[x, 0, z]} rotation={[0, -0.35, 0]}>
         <B p={[0, 0.28, 0]} s={[0.9, 0.3, 0.55]} c="#7a4a30" />
@@ -343,7 +349,8 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
         <mesh position={[0, 0.13, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.4, 0.04, 6, 16, Math.PI]} /><meshLambertMaterial color="#5a3420" /></mesh>
       </group>
     ))}
-    {/* the father's desk (far right): coins, ledger, candle */}
+</>}
+        {/* the father's desk (far right): coins, ledger, candle */}
     <group position={[5.2, 0, 1.6]}>
       <B p={[0, 0.78, 0]} s={[1.8, 0.1, 0.9]} c="#6a3e26" />
       {[[-0.8, -0.38], [0.8, -0.38], [-0.8, 0.38], [0.8, 0.38]].map(([x, z], k) => <B key={k} p={[x, 0.38, z]} s={[0.08, 0.76, 0.08]} c="#4a2a1a" />)}

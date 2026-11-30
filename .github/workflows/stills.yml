@@ -23,11 +23,11 @@ jobs:
           GL: swangle
         run: |
           python3 - << 'EOF'
-          import json, subprocess
+          import json, subprocess, os
           r = json.load(open("../stills-request.json"))
           frames = [str(f) for f in r.get("frames", [])]
           for s in r.get("strips", []): frames += [str(f) for f in s]
-          subprocess.run(["node", "scripts/stills.mjs", r["composition"], "../out_stills", str(r.get("scale", 0.5)), *frames], check=True)
+          subprocess.run(["node", "scripts/stills.mjs", r["composition"], "../out_stills", str(r.get("scale", 0.5)), *frames], check=True, env={**os.environ, "DBG": ",".join(r.get("dbg", [""]))})
           EOF
       - uses: actions/upload-artifact@v4
         if: always()
