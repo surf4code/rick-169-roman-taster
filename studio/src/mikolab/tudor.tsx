@@ -249,11 +249,11 @@ const BedSleepers: React.FC<{ who: Sleeper[]; color?: string }> = ({ who, color 
   );
 };
 
-export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number; sleepers?: Sleeper[]; dark?: boolean }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0, sleepers, dark = false }) => (
+export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number; sleepers?: Sleeper[]; dark?: boolean; breakfast?: boolean }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0, sleepers, dark = false, breakfast = false }) => (
   <>
     <Rig cam={cam} />
     <ambientLight intensity={Math.PI * (dark ? 0.5 : 0.95)} color={dark ? "#a8b4f0" : "#fff0e4"} />
-    <color attach="background" args={["#1a1210"]} />
+    <color attach="background" args={["#6a4c38"]} />
     {/* back wall: oak linenfold panelling below, plaster + timber above */}
     <B p={[0, 2.6, -0.05]} s={[16, 5.2, 0.1]} c="#b49a80" e={false} />
     <B p={[0, 1.15, 0.02]} s={[16, 2.3, 0.06]} c="#6a4630" e={false} />
@@ -264,7 +264,17 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     <B p={[0, 4.95, 1.5]} s={[16, 0.25, 3]} c="#3e2618" e={false} />
     {[-5, -1.5, 2, 5.5].map((x) => <B key={"cb" + x} p={[x, 4.75, 2]} s={[0.3, 0.3, 6]} c="#4e3020" />)}
     {/* side wall left */}
-    <B p={[-7.5, 2.6, 3]} s={[0.1, 5.2, 6]} c="#a48a72" e={false} />
+    <B p={[-7.5, 2.6, 4]} s={[0.1, 5.2, 9]} c="#a48a72" e={false} />
+    <B p={[-7.44, 1.15, 4]} s={[0.04, 2.3, 9]} c="#6a4630" e={false} />
+    {/* side wall right (no black void when the camera turns): panelling + a hanging tapestry */}
+    <B p={[7.9, 2.6, 4]} s={[0.1, 5.2, 9]} c="#a48a72" e={false} />
+    <B p={[7.84, 1.15, 4]} s={[0.04, 2.3, 9]} c="#6a4630" e={false} />
+    <B p={[7.82, 2.35, 4]} s={[0.08, 0.12, 9]} c="#4e3020" e={false} />
+    <B p={[7.8, 3.55, 3.2]} s={[0.04, 1.9, 2.6]} c="#7a2a2e" e={false} />
+    <B p={[7.77, 3.55, 3.2]} s={[0.03, 1.5, 2.2]} c="#3a5a4a" e={false} />
+    {[2.5, 3.2, 3.9].map((z) => <B key={"tp" + z} p={[7.75, 3.55, z]} s={[0.02, 1.2, 0.18]} c="#c8a048" e={false} />)}
+    {/* ceiling so wide or low shots never see the void */}
+    <B p={[0, 5.15, 4]} s={[16, 0.1, 9]} c="#4e3020" e={false} />
     {/* floor boards + rush mat */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 4]}><planeGeometry args={[18, 10]} /><meshLambertMaterial color="#5e3c2a" /></mesh>
     {Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-8 + k * 0.55, 0.004, 4]} s={[0.02, 0.005, 10]} c="#3e2618" e={false} />)}
@@ -308,6 +318,18 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     </group>
     <LightDecal p={[2.6, 1.6, 0.04]} size={[4.6, 3.6]} color={[255, 170, 90]} strength={0.45} kind="cone" />
     <LightDecal p={[2.6, 0.013, 1.8]} size={[3.6, 2.6]} color={[255, 160, 80]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />
+    {/* breakfast trestle table: bread, a jug of small ale, wooden cups, a candle */}
+    {breakfast && <group position={[0.3, 0, 1.45]}>
+      <B p={[0, 0.74, 0]} s={[2.6, 0.08, 0.95]} c="#8a5a36" />
+      {[-1, 1].map((sd) => <B key={"tl" + sd} p={[sd * 1.05, 0.36, 0]} s={[0.1, 0.72, 0.7]} c="#6a4228" />)}
+      <B p={[0, 0.2, 0]} s={[2.0, 0.08, 0.08]} c="#6a4228" />
+      <B p={[0, 0.79, 0]} s={[2.5, 0.01, 0.6]} c="#E8DCC4" e={false} />
+      {[-0.8, -0.1, 0.65].map((x, k) => <mesh key={"lf" + k} position={[x, 0.86, 0.05 * k]} scale={[0.22, 0.1, 0.14]}><sphereGeometry args={[1, 16, 10]} /><meshLambertMaterial color="#C8904A" /></mesh>)}
+      {[-0.45, 0.25, 0.95].map((x, k) => <C key={"cp" + k} p={[x, 0.86, 0.22]} r={0.06} h={0.14} c="#9a6a40" />)}
+      <C p={[0.0, 0.93, -0.18]} r={0.11} h={0.3} c="#b8a888" />
+      <C p={[-1.1, 0.95, -0.2]} r={0.035} h={0.3} c="#f2ece0" e={false} />
+      <mesh position={[-1.1, 1.13, -0.2]}><sphereGeometry args={[0.04, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>
+    </group>}
     {/* two cradles by the fire */}
     {[[1.1, 2.1], [1.95, 2.55]].map(([x, z], k) => (
       <group key={"cr" + k} position={[x, 0, z]} rotation={[0, -0.35, 0]}>

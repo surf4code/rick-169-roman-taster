@@ -100,8 +100,17 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
     <>
       <Rig cam={cam} />
       <ambientLight intensity={Math.PI * (dark ? 0.42 : 0.92)} color={dark ? "#9aa4e0" : "#f4eef8"} />
-      <color attach="background" args={["#100c14"]} />
+      <color attach="background" args={[dark ? "#2a2634" : "#6e6458"]} />
       <B p={[0, H / 2, -0.05]} s={[22, H, 0.1]} c={stone} e={false} />
+      {/* side walls + vault: the nave is closed, never a black void at the frame edge */}
+      {[-1, 1].map((sd) => <group key={"sw" + sd}>
+        <B p={[sd * (abbey ? 6.6 : 5.4), H / 2, 6]} s={[0.1, H, 13]} c={stone} e={false} />
+        {Array.from({ length: 4 }, (_, k) => <group key={"lw" + k}>
+          <B p={[sd * (abbey ? 6.54 : 5.34), H * 0.52, 2.2 + k * 2.4]} s={[0.03, H * 0.3, 0.9]} c="#1c100c" e={false} />
+          <B p={[sd * (abbey ? 6.5 : 5.3), H * 0.52, 2.2 + k * 2.4]} s={[0.02, H * 0.27, 0.72]} c={dark ? "#2a3050" : "#7a98c8"} e={false} />
+        </group>)}
+      </group>)}
+      <B p={[0, H + 0.05, 6]} s={[abbey ? 13.4 : 11, 0.1, 13]} c={stone2} e={false} />
       {dark && [-1, 1].map((sd) => <LightDecal key={"cg" + sd} p={[sd * 1.0, 1.7, 0.1]} size={[2.6, 2.6]} color={[255, 190, 110]} strength={0.55} kind="cone" />)}
       {dark && <LightDecal p={[0, 0.013, 2.6]} size={[4, 3]} color={[255, 180, 100]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
       {/* stained-glass east window (pointed) */}

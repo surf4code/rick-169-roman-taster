@@ -69,7 +69,7 @@ export const CAST: Record<string, CastDef> = {
   LOUIS: { h: 1.68, speaker: "LOUIS", fig: { outfit: "doublet", build: 1.1, color: ["#2A4A8A", "#1E3A72"], accent: "#E8C860", legs: "#E8DCCC", royal: { gown: "#1E2A5A", fur: "#E8E0D0" }, hair: "crown", hairColor: "#D8D8D8", head: { eyes: "half", brows: "sad", mouth: "o", curl: false, shape: "box", under: beard("#D8D4CC", 2), light: SKIN } } },
   MARY_TUDOR: { h: 1.6, speaker: "MARY_TUDOR", fig: { outfit: "gown", build: 0.9, color: ["#E8D8B0", "#D0BE90"], accent: "#D8AC3C", under: "#FFF4E0", hair: "frenchhood", hairColor: "#E0B060", backHair: "#E0B060", head: { eyes: "lash", brows: "flat", mouth: "smile", blush: true, curl: false, shape: "egg", light: LADY } } },
   BRANDON: { h: 1.82, speaker: "BRANDON", fig: { outfit: "doublet", build: 1.15, color: ["#4A2A5A", "#3A2048"], accent: "#D8AC3C", legs: "#2a2a34", hair: "flatcap", hairColor: "#3a2418", head: { eyes: "happy", brows: "flat", mouth: "grin", curl: false, shape: "box", under: beard("#5a3a2a", 9), light: SKIN } } },
-  FRANCIS: { h: 1.85, speaker: "FRANCIS", fig: { outfit: "doublet", build: 1.0, color: ["#2A4A8A", "#1E3A72"], accent: "#E8C860", legs: "#E8DCCC", hair: "feathercap", hairColor: "#1A1218", head: { eyes: "sly", brows: "raised", mouth: "smirk", curl: false, shape: "egg", under: beard("#2a1e1a", 11), light: SKIN } } },
+  FRANCIS: { h: 1.85, speaker: "FRANCIS", fig: { outfit: "doublet", build: 1.0, color: ["#2A4A8A", "#1E3A72"], accent: "#E8C860", legs: "#E8DCCC", hair: "crown", hairColor: "#1A1218", head: { eyes: "sly", brows: "raised", mouth: "smirk", curl: false, shape: "egg", under: beard("#2a1e1a", 11), light: SKIN } } },
   CATHERINE: { h: 1.55, speaker: "CATHERINE", fig: { outfit: "gown", build: 1.15, color: ["#6A1A2A", "#561420"], accent: "#D8AC3C", under: "#2A1A24", hair: "gable", hairColor: "#5A3A2A", pendant: "+", head: { eyes: "half", brows: "sad", mouth: "flat", curl: false, shape: "egg", light: LADY } } },
   HENRY: { h: 1.9, speaker: "HENRY", fig: { outfit: "doublet", build: 1.42, color: ["#7A1E2A", "#5E1620"], accent: "#D8AC3C", legs: "#F2ECE2", royal: { gown: "#3A2A4A", fur: "#C9A27A" }, hair: "crown", hairColor: "#C8955A", head: { eyes: "half", brows: "flat", mouth: "grin", curl: false, shape: "box", under: beard("#C8955A", 3), light: SKIN } } },
   CAREY: { h: 1.72, speaker: "WILLIAM CAREY", fig: { outfit: "doublet", build: 0.95, color: ["#5A6070", "#4A5060"], accent: "#D8D8E0", legs: "#2a2a34", hair: "flatcap", hairColor: "#3A2A20", head: { eyes: "open", brows: "raised", mouth: "flat", curl: false, shape: "box", light: SKIN } } },
@@ -117,6 +117,7 @@ export type Beat = {
   label?: string;                          // age / time label bottom-left
   overlay?: (t: number, cam: SetCam, ctx: OverlayCtx) => React.ReactNode;
   blur?: number;
+  hide?: string[];                         // actor ids left out of this beat only (e.g. a stray arm in a close-up)
 };
 export type OverlayCtx = { head: (id: string) => { x: number; y: number; r: number } | null; foot: (id: string) => { x: number; y: number; ppu: number } | null; dur: number; T: number };
 export type Scene = {
@@ -290,7 +291,20 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
   const hold = !!a.hold;
   const blurPx = focusZ === null ? 0 : Math.min(isExtra ? 3 : 7, Math.abs(pr.z - focusZ) * 2.2);
   const sq = pose.sq, dy = pose.dy * 42;
-  return (
+  // a baby in a room cradle sits INSIDE it: redraw the cradle's near side wall over the bundle's lower half
+  let lip: React.ReactNode = null;
+  if (c.baby && P[1] > 0.3) {
+    const cr = ([[1.1, 2.1], [1.95, 2.55]] as const).find(([x, z]) => Math.hypot(P[0] - x, P[2] - z) < 0.35);
+    if (cr) {
+      const ca = Math.cos(-0.35), sa = Math.sin(-0.35);
+      const W = (lx: number, ly: number, lz: number) => project(cam, [cr[0] + lx * ca + lz * sa, ly, cr[1] - lx * sa + lz * ca]);
+      const q = [W(-0.41, 0.71, 0.28), W(0.45, 0.71, 0.28), W(0.45, 0.4, 0.28), W(-0.41, 0.4, 0.28)];
+      const lw = Math.max(2, q[0].ppu * 0.012);
+      lip = <g><path d={`M ${q.map((v) => `${v.x} ${v.y}`).join(" L ")} Z`} fill="#86563a" stroke="#1c100c" strokeWidth={lw} strokeLinejoin="round" />
+        <path d={`M ${q[0].x} ${q[0].y + lw * 1.6} L ${q[1].x} ${q[1].y + lw * 1.6}`} stroke="#a0704a" strokeWidth={lw * 1.2} /></g>;
+    }
+  }
+  return (<>
     <g transform={`translate(${pr.x} ${pr.y}) scale(${k}) translate(-640 -556)`} style={blurPx > 0.4 ? { filter: `blur(${blurPx / k}px)` } : undefined}>
     {!c.baby && <ellipse cx={640} cy={553} rx={58 * Math.sqrt(build) * (1 - Math.min(0.5, -pose.dy * 0.8))} ry={10} fill="#1a0e0a" opacity={0.3 * (1 - Math.min(0.6, -pose.dy))} />}
     <g transform={`translate(640 ${556 + dy}) scale(${1 / Math.sqrt(sq)} ${sq}) translate(-640 -556)`}>
@@ -306,6 +320,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
       </g>
     </g>
     </g>
+    {lip}</>
   );
 };
 export const GlowWord: React.FC<{ x: number; y: number; text: string; size: number; t: number; at: number; small?: string; until?: number }> = ({ x, y, text, size, t, at, small, until }) => {
@@ -355,7 +370,8 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   };
   const crowd = React.useMemo(() => crowdOf(sc), [sc]);
   const box = (a: Actor) => { const pf = project(cam, actorPos(a, T)), ph = project(cam, headPos(a, T)), r = ph.ppu * CAST[a.cast].h * 0.163; return { x: ph.x, hy: ph.y, r, fy: pf.y, z: pf.z }; };
-  const mainBoxes = sc.actors.filter((a) => !a.hide).map((a) => ({ a, b: box(a) }));
+  const bh = new Set(b.hide ?? []);
+  const mainBoxes = sc.actors.filter((a) => !a.hide && !bh.has(a.id)).map((a) => ({ a, b: box(a) }));
   const culled = new Set<string>();
   for (const x of [...sc.actors, ...crowd]) {
     if (x.hide) continue;
@@ -372,7 +388,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
       if (overlapX && overlapY) { culled.add(x.id); break; }
     }
   }
-  const order = [...sc.actors, ...crowd].filter((a) => !culled.has(a.id)).map((a) => ({ a, z: project(cam, actorPos(a, T)).z })).sort((p, q) => q.z - p.z);
+  const order = [...sc.actors, ...crowd].filter((a) => !culled.has(a.id) && !bh.has(a.id)).map((a) => ({ a, z: project(cam, actorPos(a, T)).z })).sort((p, q) => q.z - p.z);
   return (
     <AbsoluteFill style={{ background: "#000" }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: "saturate(0.72) contrast(0.92) brightness(1.13)" }}>
       {sc.set !== "black" && (
@@ -387,7 +403,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           <RimDefs id="eRim" dx={3} dy={-2} color="#FFC878" strength={sc.setProps && (sc.setProps as Record<string, unknown>).dark ? 0.15 : 0.45} halo={1.5} edge={1.6} />
           <filter id="eGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           <linearGradient id="eStage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a0e14" stopOpacity={0.12} /><stop offset="0.22" stopColor="#1a0e14" stopOpacity={0} /><stop offset="0.66" stopColor="#1a0e14" stopOpacity={0} /><stop offset="1" stopColor="#1a0e14" stopOpacity={0.18} /></linearGradient>
-          <radialGradient id="eVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.58" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#0a0408" stopOpacity="0.5" /></radialGradient>
+          <radialGradient id="eVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.66" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#0a0408" stopOpacity="0.28" /></radialGradient>
         </defs>
         {order.map(({ a }) => {
           const isExtra = a.id.startsWith("x");
@@ -401,8 +417,16 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           return <ActorView key={a.id} light={sc.light ?? DEFAULT_LIGHT[sc.set]} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
         })}
         {b.overlay && b.overlay(t, cam, ctx)}
-        {b.word && (() => { const w = b.word!; const anchor = w.anchor ? ctx.head(w.anchor) : null;
-          return <GlowWord x={anchor ? anchor.x : w.x ?? 640} y={anchor ? anchor.y - anchor.r * 2.2 : w.y ?? 200} text={w.text} small={w.small} size={w.size ?? 72} t={t} at={w.at ?? 0.15} until={w.until} />; })()}
+        {b.word && (() => { const w = b.word!; const anchor = w.anchor ? ctx.head(w.anchor) : null; const size = w.size ?? 72;
+          const faces = order.filter(({ a }) => !a.hide).map(({ a }) => box(a)).filter((f) => f.z > 0.2 && f.r > 6);
+          const hw = Math.min(600, w.text.length * size * 0.3 + 10), top = size * 0.85, bot = size * (w.small ? 0.65 : 0.25);
+          const hits = (x: number, y: number) => y - top < 52 || y + bot > 668 || faces.some((f) => Math.abs(f.x - x) < hw + f.r * 1.15 && y + bot > f.hy - f.r * 1.45 && y - top < f.hy + f.r * 1.25);
+          const x0 = Math.max(hw + 20, Math.min(1260 - hw, anchor ? anchor.x : w.x ?? 640));
+          const cands: [number, number][] = [[x0, anchor ? anchor.y - anchor.r * 2.2 : w.y ?? 200]];
+          const hiFace = faces.length ? Math.min(...faces.map((f) => f.hy - f.r * 1.5)) : 400;
+          cands.push([x0, hiFace - bot - 8], [x0, 130], [x0, 640], [640, 130], [640, 640], [hw + 30, 130], [1250 - hw, 130]);
+          const [x, y] = cands.find(([cx, cy]) => !hits(cx, cy)) ?? [x0, 130];
+          return <GlowWord x={x} y={y} text={w.text} small={w.small} size={size} t={t} at={w.at ?? 0.15} until={w.until} />; })()}
         {b.label && <text x={70} y={640} fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={30} fill="#FFFEFC" opacity={ss(t / 0.3)} filter="url(#eGlow)">{b.label}</text>}
         <rect x={0} y={0} width={1280} height={720} fill="url(#eStage)" />
         <rect x={0} y={0} width={1280} height={720} fill="url(#eVig)" />

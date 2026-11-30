@@ -37,7 +37,7 @@ export type TudorFigureProps = {
   handL?: HandKind; handR?: HandKind; propL?: PropKind; propR?: PropKind; propAngle?: number;
 };
 export type HandKind = "mitten" | "point" | "fist" | "open" | "palmUp";
-export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread";
+export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread" | "purse" | "trunk" | "luteup";
 
 /** where the default arm joints are (exported so shots can animate arms consistently) */
 export const tudorArm = (sd: -1 | 1, cx: number, cy: number, r: number, build = 1, turn = 0): Pt[] => {
@@ -46,7 +46,9 @@ export const tudorArm = (sd: -1 | 1, cx: number, cy: number, r: number, build = 
 };
 
 /** props drawn in hand space: origin at the hand, +x along the forearm direction (rotated by the caller) */
-export const Prop: React.FC<{ kind: PropKind; r: number; ink?: string }> = ({ kind, r, ink = I }) => {
+/** these props keep their own world orientation (they hang or rest), the rest follow the forearm */
+export const WORLD_PROPS: PropKind[] = ["lute", "purse", "trunk", "luteup"];
+export const Prop: React.FC<{ kind: PropKind; r: number; ink?: string; sd?: number }> = ({ kind, r, ink = I, sd = 1 }) => {
   const lw = 0.06 * r;
   switch (kind) {
     case "goblet": case "cup": return (<g transform="rotate(-90)">
@@ -65,7 +67,38 @@ export const Prop: React.FC<{ kind: PropKind; r: number; ink?: string }> = ({ ki
     case "sword": return <g transform="rotate(-90)"><rect x={-0.05 * r} y={-1.9 * r} width={0.1 * r} height={1.7 * r} fill="#D8DCE4" stroke={ink} strokeWidth={lw} /><rect x={-0.25 * r} y={-0.22 * r} width={0.5 * r} height={0.08 * r} fill="#C9A24A" stroke={ink} strokeWidth={lw * 0.7} /></g>;
     case "handkerchief": return <path d={`M 0 0 q ${0.3 * r} ${0.1 * r} ${0.2 * r} ${0.5 * r} q ${-0.2 * r} ${-0.05 * r} ${-0.35 * r} ${0.1 * r} Z`} fill="#F4F0E8" stroke={ink} strokeWidth={lw} />;
     case "hoop": return <g transform="rotate(-80)"><circle cx={0} cy={-0.45 * r} r={0.42 * r} fill="#F2ECE0" stroke="#8a5a2a" strokeWidth={0.09 * r} /><path d={`M ${-0.15 * r} ${-0.5 * r} q ${0.1 * r} ${-0.15 * r} ${0.25 * r} ${0.05 * r}`} fill="none" stroke="#C0303A" strokeWidth={0.06 * r} /><circle cx={0} cy={-0.45 * r} r={0.42 * r} fill="none" stroke={ink} strokeWidth={lw * 0.6} /></g>;
-    case "lute": return <g transform="rotate(-125)"><ellipse cx={0} cy={0.35 * r} rx={0.55 * r} ry={0.7 * r} fill="#B8783A" stroke={ink} strokeWidth={lw} /><circle cx={0} cy={0.25 * r} r={0.15 * r} fill="#3a2418" /><rect x={-0.1 * r} y={-1.25 * r} width={0.2 * r} height={1.0 * r} fill="#8a5a2a" stroke={ink} strokeWidth={lw * 0.8} /><path d={`M ${-0.04 * r} ${-1.2 * r} L ${-0.04 * r} ${0.6 * r} M ${0.04 * r} ${-1.2 * r} L ${0.04 * r} ${0.6 * r}`} stroke="#F2E6C8" strokeWidth={0.015 * r} /></g>;
+    case "lute": { // pear-shaped bowl at the strumming hand, neck up and across the body to the other hand, pegbox bent back
+      const pear = `M ${0.62 * r} 0 C ${0.62 * r} ${0.5 * r} ${0.15 * r} ${0.62 * r} ${-0.2 * r} ${0.42 * r} C ${-0.42 * r} ${0.3 * r} ${-0.5 * r} ${0.12 * r} ${-0.5 * r} 0 C ${-0.5 * r} ${-0.12 * r} ${-0.42 * r} ${-0.3 * r} ${-0.2 * r} ${-0.42 * r} C ${0.15 * r} ${-0.62 * r} ${0.62 * r} ${-0.5 * r} ${0.62 * r} 0 Z`;
+      return <g transform={`scale(${sd} 1) rotate(24) translate(${0.1 * r} ${0.05 * r})`}>
+        <rect x={-2.05 * r} y={-0.09 * r} width={1.65 * r} height={0.18 * r} rx={0.04 * r} fill="#6a3e1e" stroke={ink} strokeWidth={lw * 0.8} />
+        {[-1.95, -1.75, -1.55].map((x) => <path key={x} d={`M ${x * r} ${-0.09 * r} l 0 ${0.18 * r}`} stroke="#C8B48A" strokeWidth={0.02 * r} />)}
+        <path d={`M ${-2.05 * r} ${-0.08 * r} L ${-2.45 * r} ${0.22 * r} L ${-2.36 * r} ${0.3 * r} L ${-2.0 * r} ${0.08 * r} Z`} fill="#5a3218" stroke={ink} strokeWidth={lw * 0.7} strokeLinejoin="round" />
+        {[0.32, 0.6, 0.88].map((k) => <circle key={k} cx={(-2.05 - k * 0.38) * r} cy={(-0.06 + k * 0.3) * r} r={0.035 * r} fill="#F2E6C8" />)}
+        <path d={pear} fill="#C88A44" stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+        {[-0.25, 0, 0.25].map((y) => <path key={y} d={`M ${0.55 * r} ${y * 0.9 * r} Q ${0.1 * r} ${y * 1.6 * r} ${-0.45 * r} ${y * 0.7 * r}`} fill="none" stroke="#A86A30" strokeWidth={0.02 * r} />)}
+        <circle cx={-0.05 * r} cy={0} r={0.17 * r} fill="#3a2418" stroke="#8a5a2a" strokeWidth={0.03 * r} />
+        <circle cx={-0.05 * r} cy={0} r={0.09 * r} fill="none" stroke="#C8904A" strokeWidth={0.02 * r} strokeDasharray={`${0.03 * r} ${0.025 * r}`} />
+        <rect x={0.3 * r} y={-0.16 * r} width={0.08 * r} height={0.32 * r} fill="#4a2a14" />
+        {[-0.05, 0, 0.05].map((y) => <path key={y} d={`M ${0.34 * r} ${y * r} L ${-2.05 * r} ${y * r}`} stroke="#F4ECD8" strokeWidth={0.014 * r} />)}
+      </g>; }
+    case "luteup": return <g transform="rotate(200)"><Prop kind="lute" r={r} ink={ink} sd={sd} /></g>;
+    case "purse": return <g>{/* leather money purse sitting in the hand, drawstring + a coin peeking out */}
+      <path d={`M ${-0.34 * r} ${-0.12 * r} Q ${-0.48 * r} ${-0.62 * r} 0 ${-0.68 * r} Q ${0.48 * r} ${-0.62 * r} ${0.34 * r} ${-0.12 * r} Q 0 ${0.02 * r} ${-0.34 * r} ${-0.12 * r} Z`} fill="#A8784A" stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+      <path d={`M ${-0.16 * r} ${-0.66 * r} L ${-0.2 * r} ${-0.84 * r} L ${0.2 * r} ${-0.84 * r} L ${0.16 * r} ${-0.66 * r}`} fill="#9A6A3E" stroke={ink} strokeWidth={lw * 0.8} strokeLinejoin="round" />
+      <path d={`M ${-0.2 * r} ${-0.7 * r} Q 0 ${-0.6 * r} ${0.2 * r} ${-0.7 * r}`} fill="none" stroke="#5a3218" strokeWidth={0.04 * r} />
+      <ellipse cx={0.1 * r} cy={-0.88 * r} rx={0.12 * r} ry={0.05 * r} fill="#E8C050" stroke={ink} strokeWidth={lw * 0.6} />
+      <path d={`M ${-0.22 * r} ${-0.4 * r} q ${0.06 * r} ${-0.12 * r} ${0.14 * r} ${-0.16 * r}`} fill="none" stroke="#C8986A" strokeWidth={0.04 * r} strokeLinecap="round" /></g>;
+    case "trunk": { // travelling chest dragged by its end handle, trailing away from the body, one end lifted
+      const w = 1.9 * r, h = 1.05 * r;
+      return <g transform={`scale(${sd} 1) rotate(14)`}>
+        <path d={`M 0 0 L ${0.12 * r} ${0.22 * r}`} stroke="#3a2418" strokeWidth={0.08 * r} strokeLinecap="round" />
+        <g transform={`translate(${0.12 * r} ${0.22 * r})`}>
+          <rect x={0} y={-0.1 * r} width={w} height={h} rx={0.08 * r} fill="#8A3A2A" stroke={ink} strokeWidth={lw} />
+          <path d={`M 0 ${0.08 * r} Q ${w / 2} ${-0.42 * r} ${w} ${0.08 * r} L ${w} ${-0.04 * r} Q ${w / 2} ${-0.52 * r} 0 ${-0.04 * r} Z`} fill="#9A4A32" stroke={ink} strokeWidth={lw * 0.8} />
+          <path d={`M 0 ${0.12 * r} L ${w} ${0.12 * r}`} stroke={ink} strokeWidth={lw * 0.7} />
+          {[0.28, 0.72].map((k) => <rect key={k} x={k * w - 0.07 * r} y={-0.28 * r} width={0.14 * r} height={h + 0.18 * r} fill="#D8AC3C" stroke={ink} strokeWidth={lw * 0.5} />)}
+          <rect x={w / 2 - 0.1 * r} y={0.02 * r} width={0.2 * r} height={0.22 * r} rx={0.03 * r} fill="#E8C050" stroke={ink} strokeWidth={lw * 0.5} />
+        </g></g>; }
     case "bread": return <g><ellipse cx={0} cy={-0.18 * r} rx={0.32 * r} ry={0.2 * r} fill="#C8904A" stroke={ink} strokeWidth={lw} /><path d={`M ${-0.15 * r} ${-0.26 * r} l ${0.1 * r} ${0.1 * r} M ${0.02 * r} ${-0.3 * r} l ${0.1 * r} ${0.1 * r}`} stroke="#8a5a2a" strokeWidth={lw * 0.6} /></g>;
     case "reins": return <path d={`M ${-0.1 * r} 0 Q ${0.6 * r} ${0.3 * r} ${1.2 * r} 0`} fill="none" stroke="#3a2418" strokeWidth={0.06 * r} />;
     default: return null;
@@ -91,7 +124,7 @@ const Arm: React.FC<{ pts: Pt[]; r: number; sleeve: string; sleeve2: string; cuf
       {puff && <ellipse cx={s[0] + sd * 0.02 * r} cy={s[1] + 0.04 * r} rx={0.27 * r} ry={0.24 * r} fill={sleeve} stroke={ink} strokeWidth={lw} />}
       {puff && <path d={`M ${s[0] - 0.12 * r} ${s[1] - 0.12 * r} L ${s[0] - 0.08 * r} ${s[1] + 0.2 * r} M ${s[0] + 0.08 * r} ${s[1] - 0.14 * r} L ${s[0] + 0.1 * r} ${s[1] + 0.2 * r}`} stroke={cuff} strokeWidth={lw * 0.8} strokeLinecap="round" opacity={0.9} />}
       <circle cx={wr[0]} cy={wr[1]} r={(wide ? 0.2 : 0.15) * r} fill={cuff} stroke={ink} strokeWidth={lw * 0.8} />
-      {prop && <g transform={`translate(${h[0]} ${h[1]}) rotate(${(Math.atan2(dy, dx) * 180) / Math.PI + propAngle})`}><Prop kind={prop} r={r} ink={ink} /></g>}
+      {prop && <g transform={`translate(${h[0]} ${h[1]}) rotate(${WORLD_PROPS.includes(prop) ? 0 : (Math.atan2(dy, dx) * 180) / Math.PI + propAngle})`}><Prop kind={prop} r={r} ink={ink} sd={sd} /></g>}
       {hand === "point" && (() => { const a = Math.atan2(dy, dx), fx = h[0] + Math.cos(a) * 0.3 * r, fy = h[1] + Math.sin(a) * 0.3 * r; return <g><path d={`M ${h[0]} ${h[1]} L ${fx} ${fy}`} stroke={ink} strokeWidth={0.17 * r} strokeLinecap="round" /><path d={`M ${h[0]} ${h[1]} L ${fx} ${fy}`} stroke={skin} strokeWidth={0.08 * r} strokeLinecap="round" /></g>; })()}
       {hand === "fist" ? <circle cx={h[0]} cy={h[1]} r={0.16 * r} fill={skin} stroke={ink} strokeWidth={0.045 * r} />
         : <Mitten x={h[0]} y={h[1]} r={(hand === "open" || hand === "palmUp" ? 0.2 : 0.17) * r} fill={skin} ink={ink} arc={hand === "palmUp" ? 90 : sd < 0 ? 300 : 240} />}
