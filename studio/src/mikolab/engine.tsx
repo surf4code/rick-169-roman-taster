@@ -108,7 +108,7 @@ export type Beat = {
   line: number; at?: number;              // start at line `line` (+ `at` fraction of that line's duration)
   frame: Frame; move?: "push" | "static" | "pull" | "punch";
   expr?: Record<string, string>;           // actor id -> expression from this beat on
-  word?: { text: string; small?: string; x?: number; y?: number; size?: number; at?: number; anchor?: string };
+  word?: { text: string; small?: string; x?: number; y?: number; size?: number; at?: number; anchor?: string; until?: number };
   label?: string;                          // age / time label bottom-left
   overlay?: (t: number, cam: SetCam, ctx: OverlayCtx) => React.ReactNode;
   blur?: number;
@@ -128,8 +128,8 @@ const frameCam = (sc: Scene, f: Frame, T: number): SetCam => {
   if (f.kind === "cam") return f.cam;
   if (f.kind === "close") {
     const a = A(f.a), h = headPos(a, T), r = CAST[a.cast].h * 0.163, sd = f.side ?? (a.turn ?? 0) * -0.6;
-    const d = r * 7.2;
-    return { pos: [h[0] + sd * d * 0.35, h[1] - r * 0.25, h[2] + d], look: [h[0], h[1] - r * 0.7, h[2]], fov: 34 };
+    const d = r * 8.0;
+    return { pos: [h[0] + sd * d * 0.35, h[1] - r * 0.2, h[2] + d], look: [h[0], h[1] - r * 0.95, h[2]], fov: 34 };
   }
   if (f.kind === "two") {
     const a = headPos(A(f.a), T), b = headPos(A(f.b), T), m = lerp3(a, b, 0.5), sep = Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -241,7 +241,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
         })}
         {b.overlay && b.overlay(t, cam, ctx)}
         {b.word && (() => { const w = b.word!; const anchor = w.anchor ? ctx.head(w.anchor) : null;
-          return <GlowWord x={anchor ? anchor.x : w.x ?? 640} y={anchor ? anchor.y - anchor.r * 2.2 : w.y ?? 200} text={w.text} small={w.small} size={w.size ?? 72} t={t} at={w.at ?? 0.15} />; })()}
+          return <GlowWord x={anchor ? anchor.x : w.x ?? 640} y={anchor ? anchor.y - anchor.r * 2.2 : w.y ?? 200} text={w.text} small={w.small} size={w.size ?? 72} t={t} at={w.at ?? 0.15} until={w.until} />; })()}
         {b.label && <text x={70} y={640} fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={30} fill="#FFFEFC" opacity={ss(t / 0.3)} filter="url(#eGlow)">{b.label}</text>}
         <rect x={0} y={0} width={1280} height={720} fill="url(#eVig)" />
         <Grain seed={(frame % 6) + 1} amount={0.045} />

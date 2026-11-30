@@ -24,7 +24,7 @@ const bedHeads = (cam: SetCam, t: number, who: { x: number; hair: string; eyes?:
     })}
   </g>
 );
-const listWords = (items: string[], t: number, dur: number, x = 960) => (
+const listWords = (items: string[], t: number, dur: number, x = 860) => (
   <g>{items.map((w, k) => { const at = (k / items.length) * dur * 0.85, a = ss((t - at) / 0.15); return a > 0 ? <text key={w} x={x} y={200 + k * 62} fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={44} fill="#FFFEFC" opacity={a} filter="url(#eGlow)">- {w}</text> : null; })}</g>
 );
 
@@ -32,7 +32,7 @@ export const ACT1: Scene[] = [
   // ---------------------------------------------------------------- the birth (lines 0-2)
   { id: "drone", set: "manor", wide: { pos: [0, 3.2, 30], look: [0, 4.0, -30], fov: 55 }, actors: [],
     beats: [{ line: 0, frame: { kind: "cam", cam: { pos: [0, 3.4, 30], look: [0, 4.2, -30], fov: 55 }, cam1: { pos: [0, 5.4, -24.5], look: [0, 5.4, -28], fov: 40 } }, blur: 0.5,
-      word: { text: "NORFOLK, ENGLAND", small: "AROUND 1500", y: 250, size: 64, at: 0.5 } }] },
+      word: { text: "NORFOLK, ENGLAND", small: "AROUND 1500", y: 250, size: 64, at: 0.5, until: 2.6 } }] },
   { id: "birthroom", set: "room", wide: ROOM_WIDE, sleepers: [{ x: 0, len: 1.8, belly: 0.11, w: 1.15, gown: "#E8DCCC" }],
     door: (T) => 0,
     actors: [
@@ -98,7 +98,7 @@ export const ACT1: Scene[] = [
       { line: 19, at: 0.6, frame: { kind: "close", a: "mary" }, expr: { mary: "worried" }, move: "static" },
     ] },
   // ---------------------------------------------------------------- lessons (20-26)
-  { id: "lessons", set: "room", wide: ROOM_WIDE,
+  { id: "lessons", set: "room", wide: { pos: [-0.4, 1.35, 5.6], look: [-0.4, 0.95, 2.6], fov: 40 },
     actors: [{ id: "mary", cast: "MARY_CHILD", at: [-1.1, 0, 2.8], turn: 0.3 }, { id: "anne", cast: "ANNE_CHILD", at: [0.3, 0, 2.8], turn: -0.3, expr: "smug" }],
     beats: [
       { line: 20, frame: { kind: "wide" }, overlay: (t, cam, c) => listWords(["FRENCH", "DANCING", "NEEDLEWORK", "THE LUTE", "CURTSYING"], t, c.dur) },
@@ -121,8 +121,8 @@ export const ACT1: Scene[] = [
       { line: 29, frame: { kind: "cam", cam: { pos: [-1.95, 1.4, 2.0], look: [-1.85, 1.15, 0.66], fov: 34 } }, move: "punch", overlay: (t, cam) => bedHeads(cam, t, [{ x: -2.75, hair: "#8A4A2A" }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", talk: Math.abs(Math.sin(t * 11)) }]) },
     ] },
   // ---------------------------------------------------------------- Anne goes first (30-36)
-  { id: "anneleaves", set: "room", wide: ROOM_WIDE, door: (T) => 0,
-    actors: [{ id: "dad", cast: "THOMAS", at: [4.2, 0, 2.2], turn: -0.5 }, { id: "anne", cast: "ANNE_CHILD", at: [1.4, 0, 2.7], turn: 0.4, expr: "happy" }, { id: "mary", cast: "MARY_CHILD", at: [0.2, 0, 2.7], turn: 0.4 }],
+  { id: "anneleaves", set: "room", wide: { pos: [0.2, 1.5, 6.4], look: [0.2, 1.1, 2.6], fov: 40 }, door: (T) => 0,
+    actors: [{ id: "dad", cast: "THOMAS", at: [1.5, 0, 2.5], turn: -0.5 }, { id: "anne", cast: "ANNE_CHILD", at: [-0.1, 0, 2.8], turn: 0.4, expr: "happy" }, { id: "mary", cast: "MARY_CHILD", at: [-1.0, 0, 2.8], turn: 0.4 }],
     beats: [
       { line: 30, frame: { kind: "wide" }, label: "12 YEARS OLD" },
       { line: 31, frame: { kind: "close", a: "anne", side: -0.3 }, expr: { anne: "grin" }, word: { text: "MARGARET OF AUSTRIA", small: "THE NETHERLANDS", y: 150, size: 46, at: 0.3 } },
