@@ -56,7 +56,7 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
     case "flatcap": // Tudor bonnet: black flat cap, slight tilt, short dark hair under
       return (
         <g>
-          <path d="M -1.0 -0.05 C -1.04 -0.6 -0.6 -0.92 0 -0.92 C 0.6 -0.92 1.04 -0.6 1.0 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.0 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -1.02 -0.05 C -1.1 -0.78 -0.62 -1.04 0 -1.04 C 0.62 -1.04 1.1 -0.78 1.02 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.02 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
           <ellipse cx={0.05} cy={-0.92} rx={1.08} ry={0.2} fill="#15121C" stroke={I} strokeWidth={0.04} transform="rotate(-6 0 -0.92)" />
           <path d="M -0.55 -1.02 C -0.2 -1.22 0.35 -1.22 0.7 -1.02 L 0.6 -0.96 C 0.25 -1.1 -0.2 -1.1 -0.48 -0.98 Z" fill="#15121C" stroke={I} strokeWidth={0.035} transform="rotate(-6 0 -0.92)" />
           <circle cx={0.62} cy={-1.0} r={0.06} fill="#C9A24A" />
@@ -84,7 +84,7 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
     case "feathercap": // Francis I: black velvet cap, white plume, jewel
       return (
         <g>
-          <path d="M -1.0 -0.05 C -1.04 -0.6 -0.6 -0.92 0 -0.92 C 0.6 -0.92 1.04 -0.6 1.0 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.0 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -1.02 -0.05 C -1.1 -0.78 -0.62 -1.04 0 -1.04 C 0.62 -1.04 1.1 -0.78 1.02 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.02 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
           <ellipse cx={0.05} cy={-0.95} rx={1.12} ry={0.22} fill="#15121C" stroke={I} strokeWidth={0.04} transform="rotate(-8 0 -0.92)" />
           <path d="M 0.45 -1.05 C 0.9 -1.5 1.4 -1.45 1.55 -1.1 C 1.25 -1.25 0.95 -1.2 0.7 -0.98 Z" fill="#F4F0E8" stroke={I} strokeWidth={0.035} strokeLinejoin="round" />
           <circle cx={0.5} cy={-1.02} r={0.08} fill="#C9A24A" stroke={I} strokeWidth={0.02} />
@@ -93,7 +93,7 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
     case "soldiercap": // William Stafford: plain brown felt cap over short hair
       return (
         <g>
-          <path d="M -1.0 -0.05 C -1.04 -0.6 -0.6 -0.92 0 -0.92 C 0.6 -0.92 1.04 -0.6 1.0 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.0 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -1.02 -0.05 C -1.1 -0.78 -0.62 -1.04 0 -1.04 C 0.62 -1.04 1.1 -0.78 1.02 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.02 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
           <path d="M -0.92 -0.62 C -0.7 -1.18 0.7 -1.18 0.92 -0.62 C 0.6 -0.78 -0.6 -0.78 -0.92 -0.62 Z" fill="#6A4A32" stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
         </g>
       );
