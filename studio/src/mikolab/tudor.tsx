@@ -15,12 +15,14 @@ type V3 = [number, number, number];
 const EDGE = "#24140f";
 export const InkW = React.createContext(0.018);
 const INK = "#1c100c";
+/** big faces are split into ~0.8 m tiles: the cloud renderer (SwiftShader) gets depth wrong on huge triangles crossing the near plane */
+const sg = (n: number) => Math.min(40, Math.max(1, Math.ceil(Math.abs(n) / 0.8)));
 export const B: React.FC<{ p: V3; s: V3; c: string; e?: boolean; rot?: V3 }> = ({ p, s, c, e = true, rot }) => {
   const o = React.useContext(InkW);
   return (
     <group position={p} rotation={rot}>
-      <mesh><boxGeometry args={s} /><meshLambertMaterial color={c} />{e && <Edges color={EDGE} threshold={20} />}</mesh>
-      {e && <mesh><boxGeometry args={[s[0] + 2 * o, s[1] + 2 * o, s[2] + 2 * o]} /><meshBasicMaterial color={INK} side={THREE.BackSide} /></mesh>}
+      <mesh><boxGeometry args={[s[0], s[1], s[2], sg(s[0]), sg(s[1]), sg(s[2])]} /><meshLambertMaterial color={c} />{e && <Edges color={EDGE} threshold={20} />}</mesh>
+      {e && <mesh><boxGeometry args={[s[0] + 2 * o, s[1] + 2 * o, s[2] + 2 * o, sg(s[0]), sg(s[1]), sg(s[2])]} /><meshBasicMaterial color={INK} side={THREE.BackSide} /></mesh>}
     </group>
   );
 };
