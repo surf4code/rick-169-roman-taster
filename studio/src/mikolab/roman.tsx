@@ -11,7 +11,7 @@ const I = MK.ink;
 let _u = 0;
 
 export type Outfit = "tunic" | "toga" | "stola" | "cuirass" | "doublet" | "gown" | "robe";
-export type HairKind = "short" | "tufts" | "laurel" | "bun" | "helmet" | "none" | "frenchhood" | "coif" | "flatcap" | "crown" | "girl";
+export type HairKind = "short" | "tufts" | "laurel" | "bun" | "helmet" | "none" | "frenchhood" | "coif" | "flatcap" | "crown" | "girl" | "gable" | "feathercap" | "soldiercap" | "parted";
 
 /** hair in unit head space (r = 1, centre 0,0) */
 export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number }> = ({ kind, color = "#3a2a2a", turn = 0 }) => {
@@ -40,7 +40,7 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
     case "frenchhood": // Tudor lady: dark hair parted, crescent hood with a pearl band, black veil behind
       return (
         <g>
-          <path d="M -1.08 0.25 C -1.25 -0.6 -0.75 -1.32 0 -1.32 C 0.75 -1.32 1.25 -0.6 1.08 0.25 L 1.15 0.9 L 0.92 0.9 L 0.88 0.1 Z" fill="#1E1626" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -1.12 0.95 L -1.1 0.0 C -1.25 -0.85 -0.7 -1.34 0 -1.34 C 0.7 -1.34 1.25 -0.85 1.1 0.0 L 1.12 0.95 L 0.9 0.95 L 0.93 0.0 C 1.0 -0.72 0.6 -1.1 0 -1.1 C -0.6 -1.1 -1.0 -0.72 -0.93 0.0 L -0.9 0.95 Z" fill="#1E1626" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
           <path d={`M -0.98 -0.05 C -1.0 -0.75 -0.5 -1.08 0 -1.08 C 0.5 -1.08 1.0 -0.75 0.98 -0.05 C 0.8 -0.45 0.42 -0.62 ${t} -0.6 C -0.42 -0.62 -0.8 -0.45 -0.98 -0.05 Z`} fill={color} stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
           <path d="M -1.06 -0.2 C -0.9 -1.18 0.9 -1.18 1.06 -0.2" fill="none" stroke="#C9A24A" strokeWidth={0.12} strokeLinecap="round" />
           {[-0.85, -0.55, -0.2, 0.2, 0.55, 0.85].map((x, i) => <circle key={i} cx={x} cy={-0.98 + Math.abs(x) * 0.62 + (Math.abs(x) > 0.7 ? 0.1 : 0)} r={0.045} fill="#F4EEE4" stroke={I} strokeWidth={0.012} />)}
@@ -72,6 +72,39 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
       );
     case "girl": // little girl: hair parted, two short side locks
       return <path d={`M -1.04 0.2 C -1.12 -0.8 -0.6 -1.2 0 -1.2 C 0.6 -1.2 1.12 -0.8 1.04 0.2 C 0.96 0.32 0.9 0.3 0.88 0.15 C 0.86 -0.3 0.55 -0.6 ${0.05 + t} -0.66 C -0.5 -0.6 -0.86 -0.3 -0.88 0.15 C -0.9 0.3 -0.96 0.32 -1.04 0.2 Z`} fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />;
+    case "gable": // English gable hood (Queen Catherine): pointed pentagon frame, jewelled lappets, dark veil
+      return (
+        <g>
+          <path d="M -1.12 0.9 L -1.08 -0.35 L 0 -1.38 L 1.08 -0.35 L 1.12 0.9 L 0.9 0.9 L 0.86 -0.2 L 0 -1.02 L -0.86 -0.2 L -0.9 0.9 Z" fill="#1E1626" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -1.0 0.55 L -0.98 -0.3 L 0 -1.22 L 0.98 -0.3 L 1.0 0.55" fill="none" stroke="#C9A24A" strokeWidth={0.1} strokeLinejoin="round" />
+          {[-0.7, -0.35, 0.35, 0.7].map((x, i) => <circle key={i} cx={x} cy={-0.3 - (0.7 - Math.abs(x)) * 0.9} r={0.05} fill="#F4EEE4" stroke={I} strokeWidth={0.012} />)}
+          <path d={`M -0.84 -0.1 L 0 -0.9 L 0.84 -0.1 C 0.6 -0.42 0.3 -0.56 ${t} -0.58 C -0.3 -0.56 -0.6 -0.42 -0.84 -0.1 Z`} fill={color} stroke={I} strokeWidth={0.04} />
+        </g>
+      );
+    case "feathercap": // Francis I: black velvet cap, white plume, jewel
+      return (
+        <g>
+          <path d="M -1.0 -0.05 C -1.04 -0.6 -0.6 -0.92 0 -0.92 C 0.6 -0.92 1.04 -0.6 1.0 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.0 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <ellipse cx={0.05} cy={-0.95} rx={1.12} ry={0.22} fill="#15121C" stroke={I} strokeWidth={0.04} transform="rotate(-8 0 -0.92)" />
+          <path d="M 0.45 -1.05 C 0.9 -1.5 1.4 -1.45 1.55 -1.1 C 1.25 -1.25 0.95 -1.2 0.7 -0.98 Z" fill="#F4F0E8" stroke={I} strokeWidth={0.035} strokeLinejoin="round" />
+          <circle cx={0.5} cy={-1.02} r={0.08} fill="#C9A24A" stroke={I} strokeWidth={0.02} />
+        </g>
+      );
+    case "soldiercap": // William Stafford: plain brown felt cap over short hair
+      return (
+        <g>
+          <path d="M -1.0 -0.05 C -1.04 -0.6 -0.6 -0.92 0 -0.92 C 0.6 -0.92 1.04 -0.6 1.0 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.0 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -0.92 -0.62 C -0.7 -1.18 0.7 -1.18 0.92 -0.62 C 0.6 -0.78 -0.6 -0.78 -0.92 -0.62 Z" fill="#6A4A32" stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
+        </g>
+      );
+    case "parted": // grown-up lady, bare head: hair parted in the middle, smooth crown, soft waves at the temples
+      return (
+        <g>
+          <path d={`M -1.08 0.35 C -1.22 -0.75 -0.62 -1.24 0 -1.24 C 0.62 -1.24 1.22 -0.75 1.08 0.35 C 1.0 0.5 0.9 0.45 0.9 0.2 C 0.88 -0.3 0.6 -0.62 ${0.04 + t} -0.68 C -0.6 -0.62 -0.88 -0.3 -0.9 0.2 C -0.9 0.45 -1.0 0.5 -1.08 0.35 Z`} fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d={`M ${0.04 + t} -0.68 L ${0.02 + t * 0.5} -1.2`} stroke={I} strokeWidth={0.035} opacity={0.55} />
+          <path d="M -0.95 -0.2 Q -0.75 -0.5 -0.55 -0.62 M 0.95 -0.2 Q 0.75 -0.5 0.55 -0.62" fill="none" stroke="#FFFFFF" strokeWidth={0.05} strokeLinecap="round" opacity={0.25} />
+        </g>
+      );
     case "helmet":
       return (
         <g>

@@ -23,6 +23,7 @@ import { T02 } from "./mikolab/T02";
 import { ExpressionSheet } from "./mikolab/ExpressionSheet";
 import { Mistress30 } from "./mikolab/Mistress30";
 import { TudorCast } from "./mikolab/TudorCast";
+import { TudorCastAdults } from "./mikolab/TudorCastAdults";
 import { Preview30Miko } from "./mikolab/Preview30Miko";
 import { SetTest } from "./compositions/SetTest";
 import { CharacterConsistencySheet } from "./compositions/CharacterConsistencySheet";
@@ -104,6 +105,7 @@ export const RemotionRoot: React.FC = () => (
     {/* MikoLab: frame recreations at the reference size */}
     <Composition id="Preview30Miko" component={Preview30Miko as any} durationInFrames={900} fps={30} width={1920} height={1080} />
     <Composition id="Preview30Miko-60fps" component={Preview30Miko as any} durationInFrames={1800} fps={60} width={1920} height={1080} />
+    <Composition id="TudorCastAdults" component={TudorCastAdults} durationInFrames={1} fps={30} width={1400} height={720} />
     <Composition id="TudorCast" component={TudorCast} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="Mistress30" component={Mistress30 as any} durationInFrames={1038} fps={30} width={1920} height={1080} defaultProps={{ withAudio: false }} />
     <Composition id="Mistress30-60fps" component={Mistress30 as any} durationInFrames={2076} fps={60} width={1920} height={1080} defaultProps={{ withAudio: false }} />

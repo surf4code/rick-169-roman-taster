@@ -26,6 +26,10 @@ export type TudorFigureProps = {
   ink?: string;
   /** king: open overgown with fur collar over the doublet */
   royal?: { gown: string; fur: string };
+  /** long hair falling behind the shoulders (colour) for grown-up beauties */
+  backHair?: string;
+  /** pendant on a pearl necklace (e.g. Anne's famous "B") */
+  pendant?: string;
 };
 
 /** where the default arm joints are (exported so shots can animate arms consistently) */
@@ -59,7 +63,7 @@ const Arm: React.FC<{ pts: Pt[]; r: number; sleeve: string; sleeve2: string; cuf
   );
 };
 
-export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#C9A24A", under = "#E8DCCC", legs = "#3a3040", shoes = "#2a1e1a", skin = "#FFF0E6", head, hair = "none", hairColor, build = 1, armL, armR, holding, stride = 0, ink = I, royal }) => {
+export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#C9A24A", under = "#E8DCCC", legs = "#3a3040", shoes = "#2a1e1a", skin = "#FFF0E6", head, hair = "none", hairColor, build = 1, armL, armR, holding, stride = 0, ink = I, royal, backHair, pendant }) => {
   const k = build, lw = 0.075 * r, bx = cx + turn * r * 0.1;
   const sW = 0.78 * r * (0.86 + 0.14 * k);                 // half shoulder width
   const wW = 0.58 * r * k;                                  // half waist width
@@ -152,8 +156,12 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
     torsoDetail = <g>{[-1, 1].map((sd) => <path key={sd} d={`M ${bx + sd * 0.3 * r} ${top + 0.02 * r} L ${bx + sd * 0.14 * r} ${waist}`} stroke={accent} strokeWidth={0.12 * r} />)}</g>;
   }
 
+  const hairBack = backHair && (
+    <path d={`M ${cx - 0.98 * r + turn * r * 0.3} ${cy - 0.1 * r} C ${cx - 1.25 * r} ${cy + 1.2 * r} ${cx - 1.15 * r} ${cy + 2.0 * r} ${cx - 0.95 * r} ${cy + 2.5 * r} Q ${cx - 0.82 * r} ${cy + 2.38 * r} ${cx - 0.72 * r} ${cy + 2.55 * r} Q ${cx - 0.6 * r} ${cy + 2.35 * r} ${cx - 0.45 * r} ${cy + 2.2 * r} L ${cx + 0.45 * r} ${cy + 2.2 * r} Q ${cx + 0.6 * r} ${cy + 2.35 * r} ${cx + 0.72 * r} ${cy + 2.55 * r} Q ${cx + 0.82 * r} ${cy + 2.38 * r} ${cx + 0.95 * r} ${cy + 2.5 * r} C ${cx + 1.15 * r} ${cy + 2.0 * r} ${cx + 1.25 * r} ${cy + 1.2 * r} ${cx + 0.98 * r + turn * r * 0.3} ${cy - 0.1 * r} Z`} fill={backHair} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+  );
   return (
     <g>
+      {hairBack}
       {lower}
       <path d={torso} fill={fill0} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
       {/* side shading of the torso (Miko: darker flank) */}
@@ -169,6 +177,10 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
         </g>);
       })()}
       {neck}
+      {pendant && (<g>
+        <path d={`M ${bx - 0.3 * r} ${top + 0.02 * r} Q ${bx} ${top + 0.34 * r} ${bx + 0.3 * r} ${top + 0.02 * r}`} fill="none" stroke="#F4EEE4" strokeWidth={0.05 * r} strokeDasharray={`${0.05 * r} ${0.03 * r}`} strokeLinecap="round" />
+        <text x={bx} y={top + 0.36 * r} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={0.3 * r} fill="#D8AC3C" stroke={ink} strokeWidth={0.015 * r}>{pendant}</text>
+      </g>)}
       <Arm pts={aL} sd={-1} {...armProps} />
       <Arm pts={aR} sd={1} {...armProps} />
       {royal && (() => { const gW = sW + 0.28 * r; return (<g>
