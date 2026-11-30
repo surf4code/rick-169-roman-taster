@@ -284,10 +284,10 @@ export const ACT1: Scene[] = [
       { line: 31, atWord: "whispering", frame: { kind: "cam", cam: { pos: [-0.35, 1.6, 1.75], look: [-2.2, 1.1, 0.75], fov: 38 }, cam1: { pos: [-0.5, 1.6, 2.15], look: [-2.45, 1.1, 0.75], fov: 38 } },
         overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: "open", mouth: "smile", gaze: [0.1, 0] }, { x: -1.85, hair: "#1A1218", eyes: "sly", whisper: true, talk: Math.abs(Math.sin(t * 9)) * 0.5, bubble: "husbands", gaze: [-0.1, 0] }]) },
       // "Anne wants a duke": close on Anne, push in
-      { line: 32, frame: { kind: "cam", cam: { pos: [-1.6, 1.5, 2.25], look: [-1.95, 1.2, 0.6], fov: 34 }, cam1: { pos: [-1.65, 1.48, 2.0], look: [-1.95, 1.2, 0.6], fov: 34 } },
+      { line: 32, frame: { kind: "cam", cam: { pos: [-1.7, 1.62, 3.4], look: [-1.95, 1.22, 0.6], fov: 21 }, cam1: { pos: [-1.75, 1.6, 3.25], look: [-1.95, 1.22, 0.6], fov: 19 } },
         overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: "open", mouth: "flat", gaze: [0.1, 0] }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", bubble: "duke" }]) },
       // "You want someone who laughs at your jokes": close on Mary, tilt down
-      { line: 32, atWord: "You", frame: { kind: "cam", cam: { pos: [-2.75, 1.62, 2.2], look: [-2.7, 1.25, 0.6], fov: 34 }, cam1: { pos: [-2.75, 1.5, 2.15], look: [-2.7, 1.15, 0.6], fov: 34 } },
+      { line: 32, atWord: "You", frame: { kind: "cam", cam: { pos: [-2.75, 1.75, 3.4], look: [-2.72, 1.3, 0.6], fov: 21 }, cam1: { pos: [-2.75, 1.62, 3.4], look: [-2.72, 1.18, 0.6], fov: 21 } },
         overlay: (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", mouth: "smile", eyes: "happy" as never, bubble: "laugh" }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", gaze: [-0.1, 0] }]) },
       // "Then you'll marry a fool": two-shot from the other side, left -> right
       { line: 33, frame: { kind: "cam", cam: { pos: [-3.9, 1.6, 2.0], look: [-2.1, 1.1, 0.75], fov: 36 }, cam1: { pos: [-3.7, 1.6, 2.35], look: [-1.9, 1.1, 0.75], fov: 36 } },

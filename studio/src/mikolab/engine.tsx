@@ -417,6 +417,8 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
     const mainBoxes = sc.actors.filter((a) => !a.hide && !bh.has(a.id)).map((a) => ({ a, b: bx0(a) }));
     for (const x of [...sc.actors, ...crowd]) {
       if (x.hide) continue;
+      // someone walking during this shot (entering / leaving) is never dropped from it
+      if (!x.id.startsWith("x") && (x.__walks ?? []).some((w) => w.s < t0 + dur && w.s + w.dur > t0)) continue;
       const bx = bx0(x);
       if (x.id !== focusId && (bx.x - bx.r * 1.1 < 0 || bx.x + bx.r * 1.1 > 1280) && bx.z > 0.2) { out.add(x.id); continue; }
       for (const m of mainBoxes) {
