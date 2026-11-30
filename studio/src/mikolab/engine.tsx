@@ -376,9 +376,12 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   for (let k = 0; k <= bi; k++) Object.assign(expr, sc.beats[k].expr ?? {});
   const cam0 = b.frame.kind === "cam" ? b.frame.cam : safeFrame(sc, b.frame, frameCam(sc, b.frame, T - t), T - t);
   const cam1 = b.frame.kind === "cam" ? (b.frame.cam1 ?? b.frame.cam) : cam0;
-  const moves = ["push", "panR", "pull", "tiltD", "panL", "arc", "push", "tiltU"] as const;
-  const wides = ["panR", "push", "panL", "pull", "tiltD"] as const;
-  const move = b.move ?? (b.frame.kind === "wide" ? wides[(bi + sc.id.length + (alt ? 2 : 0)) % wides.length] : moves[(bi * 3 + sc.id.length + (alt ? 1 : 0)) % moves.length]);
+  // zoom alternates: beat N pushes in, beat N+1 pulls out (with a pan/tilt flavour); a split shot's 2nd half reverses its 1st half
+  const IN = ["push", "tiltD", "panR"] as const, OUT = ["pull", "tiltU", "panL"] as const;
+  const OPP: Record<string, string> = { push: "pull", pull: "push", panR: "panL", panL: "panR", tiltD: "tiltU", tiltU: "tiltD", arc: "pull", static: "static", punch: "pull" };
+  const fam = (bi + sc.id.length) % 2 === 0 ? IN : OUT;
+  const base = b0.move ?? fam[Math.floor(bi / 2) % 3];
+  const move = (alt ? OPP[base] ?? "pull" : base) as NonNullable<Beat["move"]>;
   let cam: SetCam;
   if (b.frame.kind === "cam" && b.frame.cam1) cam = { pos: lerp3(cam0.pos, cam1.pos, easeOut(u * 1.4)), look: lerp3(cam0.look, cam1.look, easeOut(u * 1.4)), fov: lerp(cam0.fov ?? 36, cam1.fov ?? 36, easeOut(u * 1.4)) };
   else {

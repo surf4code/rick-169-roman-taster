@@ -62,6 +62,8 @@ export const ACTIONS: Record<string, ActionDef> = {
   lute: { inF: 10, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aL: arms([0.55, 0.45], [1.05, 0.15]), handL: "fist", propL: "luteN", aR: arms([0.45, 0.62], [-0.52 + 0.05 * Math.sin(lf * 1.1), 0.98 + 0.06 * Math.sin(lf * 1.1)]), handR: "mitten", headTilt: -9 + 3 * Math.sin(lf * 0.25), headDy: 0.03, lean: -2 }) },
   // ...and upside down (the joke): bowl hugged at the chest, the neck pointing at the floor
   lute_up: { inF: 10, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.42, 0.62], [-0.15, 0.55]), aL: arms([0.35, 0.72], [-0.45 + 0.04 * Math.sin(lf * 1.2), 0.95 + 0.04 * Math.sin(lf * 1.2)]), propR: "luteup", headTilt: 9 + 4 * Math.sin(lf * 0.3), lean: 2, expr: "grin" }) },
+  // a wink to the camera: face turns to us, one eye shuts, head tilts
+  wink: { inF: 6, holdF: INF, outF: 8, ease: "BO", pose: () => ({ expr: "wink", headTilt: 10, turnAdd: 0.35, lean: 3, aR: arms([0.6, 0.2], [0.45, -0.35]), handR: "point" }) },
   // dragging a trunk by its handle: arm back and low, body leaning forward against the weight
   drag: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aL: arms([0.42, 0.72], [0.82, 1.38 + 0.03 * Math.sin(lf * 0.6)]), handL: "fist", propL: "trunk", lean: 7, headTilt: -4, expr: "grin" }) },
   // a purse offered on the open palm

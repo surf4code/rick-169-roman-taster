@@ -113,6 +113,7 @@ const listWords = (items: string[], t: number, dur: number, x = 900) => (
 
 Object.assign(CAST, {
   TODDLER_MARY: { h: 0.78, speaker: "MARY", fig: { outfit: "gown", build: 0.95, color: ["#6E8FB8", "#5C7AA6"], accent: "#E8DCCC", under: "#C8D6EA", hair: "girl", hairColor: "#8A4A2A", head: { eyes: "open", brows: "raised", mouth: "o", curl: false, shape: "round", light: { fill: LADY } } } },
+  PRIEST: { h: 1.72, speaker: "PRIEST", fig: { outfit: "robe", build: 1.1, color: ["#F2ECE2", "#E2DACE"], accent: "#C9A24A", legs: "#2a2a34", hair: "short", hairColor: "#9A8A7A", head: { eyes: "half", brows: "raised", mouth: "flat", curl: false, shape: "egg", light: { fill: ["#FFF2E8", "#E6D6D6"] } } } },
   TUTOR: { h: 1.72, speaker: "TUTOR", fig: { outfit: "robe", build: 0.9, color: ["#2A2430", "#221E28"], accent: "#C9A24A", legs: "#1e1a22", hair: "flatcap", hairColor: "#15121C", head: { eyes: "half", brows: "raised", mouth: "flat", curl: false, shape: "box", light: { fill: ["#FFF2E8", "#E6D6D6"] } } } },
 });
 export const ACT1: Scene[] = [
@@ -205,11 +206,23 @@ export const ACT1: Scene[] = [
       { line: 12, at: 0.55, frame: { kind: "cam", cam: { pos: [0.6, 1.6, 4.6], look: [0.55, 1.45, 1.4], fov: 38 } }, act: { dad: [{ do: "nod" }, { do: "nod", at: 0.7 }, { do: "nod", at: 1.4 }], king: "present" }, expr: { dad: "grin" } },
       { line: 13, act: { dad: "present" },  frame: { kind: "close", a: "dad" }, expr: { dad: "smug" }, overlay: (t, cam, c) => listWords(["FRENCH", "NAMES", "PROMOTIONS"], t, c.dur) },
     ] },
+  // "that's why your father married her": the wedding, 5 s; in the last 2 s he winks at us
+  { id: "wedding_parents", set: "chapel", wide: { pos: [0, 1.5, 6.2], look: [0, 1.2, 2.0], fov: 34 },
+    extras: [{ n: 8, area: [-3.2, 3.2, 3.4, 5.2], kind: "court", face: [0, 1.5], seed: 151 }],
+    actors: [{ id: "mum", cast: "ELIZABETH", at: [-0.5, 0, 2.3], turn: 0.4, expr: "love" }, { id: "dad", cast: "THOMAS", at: [0.5, 0, 2.3], turn: -0.35, expr: "smug" },
+      { id: "priest", cast: "PRIEST", at: [0, 0, 1.45], expr: "flat" }],
+    beats: [
+      { line: 15, frame: { kind: "cam", cam: { pos: [0, 1.5, 6.2], look: [0, 1.2, 2.0], fov: 34 }, cam1: { pos: [0.15, 1.42, 4.3], look: [0.2, 1.22, 2.0], fov: 34 } },
+        act: { priest: [{ do: "present", at: 0.3 }, { do: "pray", at: 1.6 }], mum: [{ do: "clasp" }], dad: [{ do: "give", prop: "ring", at: 0.6 }, { do: "wink", at: 2.75 }] },
+        overlay: (t, cam, c) => { const m = c.head("mum"), d = c.head("dad"); if (!m || !d) return null; const k = ss((t - 1.1) / 0.4);
+          return k > 0 ? <g opacity={k}>{[0, 1, 2].map((i) => <path key={i} transform={`translate(${(m.x + d.x) / 2 + (i - 1) * m.r * 0.7} ${Math.min(m.y, d.y) - m.r * (1.7 + i % 2 * 0.3) - t * 8}) scale(${m.r / 60})`} d="M 0 8 C -14 -4 -8 -16 0 -8 C 8 -16 14 -4 0 8 Z" fill="#E8506A" stroke={INK} strokeWidth={3} />)}</g> : null; } },
+    ] },
   { id: "parents", set: "room", wide: ROOM_WIDE,
     actors: [{ id: "mum", cast: "ELIZABETH", at: [-0.6, 0, 2.4], turn: 0.3, expr: "flat" }, { id: "dad", cast: "THOMAS", at: [0.9, 0, 2.4], turn: -0.3, expr: "smug" }, { id: "baby", cast: "BABY", at: [1.97, 0.5, 2.55], hide: true }],
     beats: [
       { line: 14, frame: { kind: "close", a: "mum" }, word: { text: "THE HOWARDS", y: 150, size: 54, at: 0.3 } },
-      { line: 15, act: { dad: { do: "purse", at: 2.3 }, mum: { do: "chin_up", at: 4.6 } },  frame: { kind: "two", a: "mum", b: "dad" }, overlay: (t, cam, c) => { const b = c.head("mum"); if (!b) return null; const kb = ss((t - c.dur * 0.6) / 0.35), land = backOutS((t - c.dur * 0.6) / 0.35);
+      { line: 15, atWord: "generations", act: { dad: { do: "purse" } }, frame: { kind: "close", a: "dad", side: -0.2 }, expr: { dad: "smug" }, word: { text: "MERCHANTS", y: 150, size: 60 } },
+      { line: 15, atWord: "Howards", act: { mum: { do: "chin_up", at: 0.6 } }, frame: { kind: "close", a: "mum", side: 0.2 }, expr: { mum: "smug" }, word: { text: "LORDS", y: 150, size: 70 }, overlay: (t, cam, c) => { const b = c.head("mum"); if (!b) return null; const kb = ss((t - 0.35) / 0.35), land = backOutS((t - 0.35) / 0.35);
         return kb > 0 ? <g transform={`translate(${b.x} ${b.y - b.r * 1.12 - (1 - land) * b.r * 1.4})`} opacity={kb}>{/* the Howards' ducal coronet, set on her hood */}
             <path d={`M ${-b.r * 0.62} 0 L ${-b.r * 0.62} ${-b.r * 0.3} L ${-b.r * 0.32} ${-b.r * 0.1} L 0 ${-b.r * 0.42} L ${b.r * 0.32} ${-b.r * 0.1} L ${b.r * 0.62} ${-b.r * 0.3} L ${b.r * 0.62} 0 Q 0 ${b.r * 0.12} ${-b.r * 0.62} 0 Z`} fill="#D8AC3C" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
             {[-0.32, 0, 0.32].map((x) => <circle key={x} cx={x * b.r} cy={-b.r * 0.02} r={b.r * 0.06} fill="#B21E2E" />)}</g> : null; } },

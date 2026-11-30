@@ -174,6 +174,24 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
           {bridge < 0.97 && [-1.1, 1.1].map((x) => Array.from({ length: 18 }, (_, k) => { const f = (k + 0.5) / 18, a = -(1 - bridge) * 1.35, ex = 0.32 - 5.8 * Math.sin(a), ez = 3.5 + 5.8 * Math.cos(a);
             return <mesh key={`ch${x}${k}`} position={[x, 3.4 + (ex - 3.4) * f, 3.5 + (ez - 3.5) * f]}><sphereGeometry args={[0.085, 6, 4]} /><meshLambertMaterial color="#2a2a30" /></mesh>; }))}
           <Leaded p={[-1.4, 5.2, 3.42]} w={0.8} h={1.0} glow="#E8B070" /><Leaded p={[1.4, 5.2, 3.42]} w={0.8} h={1.0} glow="#3a3a5a" />
+          {/* --- detail pass: stone courses, more windows, arrow slits, tower crenels, portcullis, inner Tudor house roofs + chimneys, banner, hedges, path --- */}
+          {Array.from({ length: 6 }, (_, k) => <B key={"sc" + k} p={[0, 0.8 + k * 0.95, 2.02]} s={[11.9, 0.04, 0.02]} c="#8e8270" e={false} />)}
+          {Array.from({ length: 7 }, (_, k) => <B key={"gc2" + k} p={[0, 0.9 + k * 1.05, 3.43]} s={[4.9, 0.035, 0.02]} c="#8e8270" e={false} />)}
+          {[[-4.2, 3.4], [-2.6, 3.4], [2.6, 3.4], [4.2, 3.4], [-3.4, 1.5], [3.4, 1.5]].map(([x, y], k) => <Leaded key={"lw" + k} p={[x, y, 2.03]} w={0.7} h={0.9} glow={k % 3 === 0 ? "#E8B070" : "#3a3a5a"} />)}
+          {[-1.6, 1.6].map((x) => <Leaded key={"gw" + x} p={[x, 3.2, 3.43]} w={0.55} h={0.8} glow="#3a3a5a" />)}
+          {[-6, 6].map((x) => [1.8, 3.6, 5.4].map((y) => <B key={`as${x}${y}`} p={[x, y, 3.12]} s={[0.12, 0.6, 0.04]} c="#2a2220" e={false} />))}
+          {[-6, 6].map((x) => Array.from({ length: 8 }, (_, k) => { const a = (k / 8) * Math.PI * 2; return <B key={`tc${x}${k}`} p={[x + Math.cos(a) * 1.05, 7.45, 2 + Math.sin(a) * 1.05]} s={[0.42, 0.5, 0.42]} c={stone} rot={[0, -a, 0]} />; }))}
+          {[-6, 6].map((x) => <B key={"tb" + x} p={[x, 7.18, 2]} s={[2.5, 0.12, 2.5]} c="#8e8270" e={false} />)}
+          {Array.from({ length: 5 }, (_, k) => <B key={"pc" + k} p={[-0.6 + k * 0.3, 2.1, 3.46]} s={[0.05, 1.9, 0.04]} c="#2a2a30" e={false} />)}
+          {Array.from({ length: 5 }, (_, k) => <B key={"pr" + k} p={[0, 1.0 + k * 0.42, 3.46]} s={[1.3, 0.05, 0.04]} c="#2a2a30" e={false} />)}
+          {[-3.2, 3.2].map((x) => <group key={"rf" + x}><mesh position={[x, 7.1, -3.2]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.6, 2.6, 5.2]} /><meshLambertMaterial color="#7a3a2e" /></mesh>
+            <B p={[x + 0.9, 8.2, -3.8]} s={[0.4, 1.6, 0.4]} c="#9a5a44" /><B p={[x + 0.9, 9.05, -3.8]} s={[0.55, 0.15, 0.55]} c="#8a4a36" /></group>)}
+          <C p={[0, 9.6, 2.4]} r={0.05} h={2.6} c="#3a2a1a" e={false} />
+          <B p={[0.55, 10.4, 2.4]} s={[1.1, 0.7, 0.02]} c="#2a3a6a" /><B p={[0.55, 10.4, 2.42]} s={[0.5, 0.36, 0.01]} c="#D8AC3C" e={false} />
+          <B p={[0, 0.25, 14.2]} s={[2.4, 0.05, 6]} c="#b8ab98" e={false} />
+          {[-1, 1].map((sd) => Array.from({ length: 6 }, (_, k) => <B key={`hd${sd}${k}`} p={[sd * 2.1, 0.65, 11.8 + k * 1.3]} s={[0.9, 0.9, 1.0]} c={k % 2 ? "#3f6a3a" : "#4a7a44"} />))}
+          {[-1, 1].map((sd) => [12.6, 15.2].map((z) => <group key={`tp${sd}${z}`}><C p={[sd * 3.4, 0.5, z]} r={0.12} h={1.0} c="#5a3a24" e={false} /><mesh position={[sd * 3.4, 1.5, z]}><sphereGeometry args={[0.6, 14, 10]} /><meshLambertMaterial color="#3f6a3a" /></mesh></group>))}
+          {[-1, 1].map((sd) => Array.from({ length: 5 }, (_, k) => <mesh key={`fl${sd}${k}`} position={[sd * (2.75 + (k % 2) * 0.25), 0.35, 12 + k * 1.2]}><sphereGeometry args={[0.16, 8, 6]} /><meshLambertMaterial color={["#d85a6a", "#e8c050", "#c86ad0"][k % 3]} /></mesh>))}
         </group>
       )}
       {kind === "calais" && (
