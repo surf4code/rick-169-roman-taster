@@ -536,8 +536,11 @@ export const SceneReel: React.FC<{ scenes: Scene[]; timeline: string; fromLine?:
     <AbsoluteFill style={{ background: "#000" }}>
       {shown.map((f) => {
         const s = Math.max(f.s, from), e = Math.min(f.e, to);
+        // frame boundaries from absolute times: shot N ends on exactly the frame shot N+1 starts (no 1-frame black gaps)
+        const f0 = Math.round((s - from) * fps), f1 = Math.round((e - from) * fps);
+        if (f1 <= f0) return null;
         return (
-          <Sequence key={f.sc.id + f.bi + (f.alt ? "a" : "")} from={Math.round((s - from) * fps)} durationInFrames={Math.max(1, Math.round((e - s) * fps))}>
+          <Sequence key={f.sc.id + f.bi + (f.alt ? "a" : "")} from={f0} durationInFrames={f1 - f0}>
             <BeatView sc={f.sc} bi={f.bi} tl={tl} t0={s} dur={e - s} alt={f.alt} />
           </Sequence>
         );
