@@ -68,6 +68,9 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
       return (
         <g>
           <path d="M -1.0 -0.1 C -1.04 -0.7 -0.6 -0.98 0 -0.98 C 0.6 -0.98 1.04 -0.7 1.0 -0.1 C 0.85 -0.4 0.45 -0.55 0 -0.55 C -0.45 -0.55 -0.85 -0.4 -1.0 -0.1 Z" fill={color} stroke={I} strokeWidth={0.05} />
+          {/* the crown sits on a gold cap that covers the whole top of the head (no bare skull under the crown) */}
+          <path d="M -1.06 -0.42 C -1.13 -1.0 -0.62 -1.16 0 -1.16 C 0.62 -1.16 1.13 -1.0 1.06 -0.42 Q 0.55 -0.62 0 -0.64 Q -0.55 -0.62 -1.06 -0.42 Z" fill="#E2B848" stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
+          <path d="M -0.98 -0.5 Q 0 -0.74 0.98 -0.5" fill="none" stroke="#B8902E" strokeWidth={0.07} />
           <path d="M -0.72 -0.82 L -0.72 -1.32 L -0.38 -1.08 L 0 -1.42 L 0.38 -1.08 L 0.72 -1.32 L 0.72 -0.82 Z" fill="#D8AC3C" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
           {[-0.36, 0, 0.36].map((x) => <circle key={x} cx={x} cy={-0.92} r={0.07} fill="#B21E2E" stroke={I} strokeWidth={0.02} />)}
         </g>
