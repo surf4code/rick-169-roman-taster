@@ -5,6 +5,7 @@ import { MK, Grain, RimDefs } from "./kit";
 import { Eyes } from "./chars";
 import { RomanFigure, RomanBust, Baby } from "./roman";
 import { QuartersSet, CorridorSet, HallSet, RomeNightSet, SetCam } from "./sets";
+import { RomeCitySet } from "./romecity";
 
 /**
  * 30 s preview of "Why It Sucks to Be a Royal Food Taster" in the Miko look, built only from what the
@@ -64,9 +65,11 @@ const MoonShaft: React.FC<{ cam: SetCam; t: number; o?: number }> = ({ cam, t, o
   );
 };
 
-type SetKind = "quarters" | "corridor" | "hall" | "rome";
+type SetKind = "quarters" | "corridor" | "hall" | "rome" | "city";
 type Shot = {
-  id: string; from: number; to: number; set: SetKind; cam0: SetCam; cam1: SetCam; blur?: number; window?: string;
+  id: string; from: number; to: number; set: SetKind; cam0: SetCam; cam1: SetCam;
+  /** optional continuous camera path (Catmull-Rom through key cams), overrides cam0/cam1 */
+  path?: SetCam[]; pathEase?: (u: number) => number; whipIn?: boolean; blur?: number; window?: string;
   /** 2D overlay for this shot: (local t, shot u 0..1) -> SVG in 1280x720 */
   draw: (t: number, u: number, cam: SetCam) => React.ReactNode;
   /** characters push-in (2D) to match the camera push */
@@ -96,14 +99,25 @@ const MOM_HEAD = (t: number, base: Eyes = "lash") => ({ eyes: blink(t, 1, base),
 
 const SHOTS: Shot[] = [
   // S01 hook: wide quarters at night, mother cradling the baby, slow push; "YOU" pops over the baby
-  // S00 Miko-style opening: establishing exterior from the ground, wide lens, slow tilt up; the place + year
-  { id: "S00", from: 0, to: 93, set: "rome", blur: 0.8, cam0: { pos: [0, 0.45, 7.4], look: [0, 5.8, -5], fov: 72 }, cam1: { pos: [0, 0.45, 6.9], look: [0, 6.6, -5], fov: 72 },
+  // S00 Miko-style opening (measured from Miko 0-3 s): a fast drone run down a Roman street at night, rising over the
+  // rooftops while ROME lands, then a hard push into one lit palace window -> whip cut inside. Fast, never still.
+  { id: "S00", from: 0, to: 93, set: "city", blur: 0.6, cam0: { pos: [0, 1.6, 9], look: [0, 2.2, -10] }, cam1: { pos: [0, 1.6, 9], look: [0, 2.2, -10] },
+    path: [
+      { pos: [0.0, 1.5, 9], look: [0.3, 2.0, -6], fov: 62 },
+      { pos: [0.6, 1.7, -6], look: [0.2, 2.6, -22], fov: 62 },
+      { pos: [-0.4, 2.6, -20], look: [0, 5.5, -40], fov: 60 },
+      { pos: [0.0, 9.0, -38], look: [0, 9.5, -80], fov: 55 },
+      { pos: [0.0, 10.4, -62], look: [0, 10.0, -90], fov: 48 },
+      { pos: [0.0, 10.1, -84.5], look: [0, 9.95, -92], fov: 40 },
+    ],
+    pathEase: (u) => u < 0.8 ? u * 0.85 / 0.8 : 0.85 + 0.15 * (1 - Math.pow(1 - (u - 0.8) / 0.2, 2)),
     draw: (t) => (
       <>
-        <GlowWord x={640} y={330} text="ROME" size={110} t={t} at={0.2} small="31 AD" />
+        <GlowWord x={640} y={300} text="ROME" size={92 + 40 * ss((t - 1.2) / 1.4)} t={t} at={1.15} small="31 AD" />
+        <rect x={0} y={0} width={1280} height={720} fill="#FFD8A0" opacity={Math.max(0, (t - 2.75) / 0.35) * 0.85} />
       </>
     ) },
-  { id: "S01", from: 93, to: 179, set: "quarters", blur: 0.8, cam0: { pos: [-0.35, 1.62, 6.7], look: [-0.35, 1.38, 0] }, cam1: { pos: [-0.42, 1.56, 5.9], look: [-0.42, 1.34, 0] },
+  { id: "S01", from: 93, to: 179, whipIn: true, set: "quarters", blur: 0.8, cam0: { pos: [-0.35, 1.62, 6.7], look: [-0.35, 1.38, 0] }, cam1: { pos: [-0.42, 1.56, 5.9], look: [-0.42, 1.34, 0] },
     draw: (t, _u, cam) => (
       <>
         <Pool x={250} y={430} rx={220} ry={160} color="#ffb870" o={0.14} />
@@ -262,7 +276,16 @@ const SHOTS: Shot[] = [
     ) },
 ];
 
-const camAt = (shot: Shot, u: number): SetCam => { const e = ss(u); return { pos: lerp3(shot.cam0.pos, shot.cam1.pos, e), look: lerp3(shot.cam0.look, shot.cam1.look, e), fov: shot.cam0.fov }; };
+const cr = (p0: number, p1: number, p2: number, p3: number, t: number) => 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+const spline = (pts: V3[], u: number): V3 => {
+  const n = pts.length - 1, f = Math.min(n - 1e-6, Math.max(0, u * n)), i = Math.floor(f), t = f - i;
+  const P = (k: number) => pts[Math.max(0, Math.min(n, k))];
+  return [0, 1, 2].map((a) => cr(P(i - 1)[a], P(i)[a], P(i + 1)[a], P(i + 2)[a], t)) as V3;
+};
+const camAt = (shot: Shot, u: number): SetCam => {
+  if (shot.path) { const e = (shot.pathEase ?? ((x: number) => x))(u); return { pos: spline(shot.path.map((c) => c.pos), e), look: spline(shot.path.map((c) => c.look), e), fov: lerp(shot.path[0].fov ?? 32, shot.path[shot.path.length - 1].fov ?? 32, e) }; }
+  const e = ss(u); return { pos: lerp3(shot.cam0.pos, shot.cam1.pos, e), look: lerp3(shot.cam0.look, shot.cam1.look, e), fov: shot.cam0.fov };
+};
 const SetView: React.FC<{ shot: Shot; u: number; W: number; H: number }> = ({ shot, u, W, H }) => {
   const cam = camAt(shot, u);
   return (
@@ -272,6 +295,7 @@ const SetView: React.FC<{ shot: Shot; u: number; W: number; H: number }> = ({ sh
         {shot.set === "corridor" && <CorridorSet cam={cam} />}
         {shot.set === "hall" && <HallSet cam={cam} />}
         {shot.set === "rome" && <RomeNightSet cam={cam} />}
+        {shot.set === "city" && <RomeCitySet cam={cam} />}
       </ThreeCanvas>
     </div>
   );
@@ -285,7 +309,7 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
   const u = Math.min(1, t / dur);
   const p = shot.push ?? { s: 0, x: 640, y: 360 };
   const k = 1 + p.s * ss(u);
-  const whip = shot.id === "S04" ? Math.max(0, 1 - t / 0.25) : 0;
+  const whip = shot.id === "S04" || shot.whipIn ? Math.max(0, 1 - t / 0.22) : 0;
   return (
     <AbsoluteFill style={{ background: "#000", transform: whip ? `translateX(${-whip * whip * 140}px)` : undefined, filter: whip ? `url(#whipBlur)` : undefined }}>
       {whip > 0 && <svg width={0} height={0} style={{ position: "absolute" }}><filter id="whipBlur"><feGaussianBlur stdDeviation={`${whip * 38} 0`} /></filter></svg>}
