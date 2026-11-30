@@ -377,31 +377,37 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
     foot: (id) => { const a = sc.actors.find((x) => x.id === id); if (!a) return null; const p = project(cam, actorPos(a, T)); return { x: p.x, y: p.y, ppu: p.ppu }; },
   };
   const crowd = React.useMemo(() => crowdOf(sc), [sc]);
-  const box = (a: Actor) => { const pf = project(cam, actorPos(a, T)), ph = project(cam, headPos(a, T)), r = ph.ppu * CAST[a.cast].h * 0.163; return { x: ph.x, hy: ph.y, r, fy: pf.y, z: pf.z }; };
+  const boxAt = (cm: SetCam, TT: number) => (a: Actor) => { const pf = project(cm, actorPos(a, TT)), ph = project(cm, headPos(a, TT)), r = ph.ppu * CAST[a.cast].h * 0.163; return { x: ph.x, hy: ph.y, r, fy: pf.y, z: pf.z }; };
+  const box = boxAt(cam, T);
   const bh = new Set(b.hide ?? []);
-  const mainBoxes = sc.actors.filter((a) => !a.hide && !bh.has(a.id)).map((a) => ({ a, b: box(a) }));
-  const culled = new Set<string>();
-  for (const x of [...sc.actors, ...crowd]) {
-    if (x.hide) continue;
-    const bx = box(x);
-    // never show a partial face: anyone (except the subject) whose head crosses the frame edge is dropped from the shot
-    if (x.id !== focusId && (bx.x - bx.r * 1.1 < 0 || bx.x + bx.r * 1.1 > 1280) && bx.z > 0.2) { culled.add(x.id); continue; }
-    for (const m of mainBoxes) {
-      if (m.a === x) continue;
-      const isFocus = m.a.id === focusId;
-      if (!isFocus && !x.id.startsWith("x")) continue;            // main actors only get culled for the focus
-      if (bx.z > m.b.z - 0.25) continue;                           // not in front
-      const halfW = bx.r * 1.35, faceTop = m.b.hy - m.b.r * 1.3, faceBot = m.b.hy + m.b.r * (isFocus ? 3.2 : 1.6);
-      const overlapX = Math.abs(bx.x - m.b.x) < halfW + m.b.r * 0.9, overlapY = bx.hy - bx.r * 1.3 < faceBot && bx.fy > faceTop;
-      if (overlapX && overlapY) { culled.add(x.id); break; }
+  // who is left out of the shot (blocking the subject's face / head cut by the frame edge) is decided ONCE per shot,
+  // from the shot's opening camera, so nobody pops in or out (flickers) while the camera moves
+  const culled = React.useMemo(() => {
+    const bx0 = boxAt(cam0, t0), out = new Set<string>();
+    const mainBoxes = sc.actors.filter((a) => !a.hide && !bh.has(a.id)).map((a) => ({ a, b: bx0(a) }));
+    for (const x of [...sc.actors, ...crowd]) {
+      if (x.hide) continue;
+      const bx = bx0(x);
+      if (x.id !== focusId && (bx.x - bx.r * 1.1 < 0 || bx.x + bx.r * 1.1 > 1280) && bx.z > 0.2) { out.add(x.id); continue; }
+      for (const m of mainBoxes) {
+        if (m.a === x) continue;
+        const isFocus = m.a.id === focusId;
+        if (!isFocus && !x.id.startsWith("x")) continue;
+        if (bx.z > m.b.z - 0.25) continue;
+        const halfW = bx.r * 1.35, faceTop = m.b.hy - m.b.r * 1.3, faceBot = m.b.hy + m.b.r * (isFocus ? 3.2 : 1.6);
+        const overlapX = Math.abs(bx.x - m.b.x) < halfW + m.b.r * 0.9, overlapY = bx.hy - bx.r * 1.3 < faceBot && bx.fy > faceTop;
+        if (overlapX && overlapY) { out.add(x.id); break; }
+      }
     }
-  }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sc, bi, alt, t0]);
   const order = [...sc.actors, ...crowd].filter((a) => !culled.has(a.id) && !bh.has(a.id)).map((a) => ({ a, z: project(cam, actorPos(a, T)).z })).sort((p, q) => q.z - p.z);
   return (
     <AbsoluteFill style={{ background: "#000" }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: "saturate(0.72) contrast(0.92) brightness(1.13)" }}>
       {sc.set !== "black" && (
         <div style={{ position: "absolute", inset: 0, filter: `blur(${(b.blur ?? (close ? 6 : 1.2)) * (W / 1280)}px) saturate(0.94)` }}>
-          <ThreeCanvas width={W} height={H} gl={{ antialias: true }} camera={{ fov: 40, near: 0.1, far: 260 }}>
+          <ThreeCanvas width={W} height={H} gl={{ antialias: true }} camera={{ fov: 40, near: 0.3, far: 260 }}>
             <SetView sc={sc} cam={cam} t={t} T={T} />
           </ThreeCanvas>
         </div>
@@ -433,8 +439,11 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           return <ActorView key={a.id} gazeAuto={gazeAuto} light={sc.light ?? DEFAULT_LIGHT[sc.set]} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
         })}
         {b.overlay && b.overlay(t, cam, ctx)}
-        {b.word && (() => { const w = b.word!; const anchor = w.anchor ? ctx.head(w.anchor) : null; const size = w.size ?? 72;
-          const faces = order.filter(({ a }) => !a.hide).map(({ a }) => box(a)).filter((f) => f.z > 0.2 && f.r > 6);
+        {b.word && (() => { const w = b.word!; const size = w.size ?? 72;
+          // placed once per shot (opening camera) so the word never jumps between spots
+          const bx0 = boxAt(cam0, t0), anA = w.anchor ? sc.actors.find((x) => x.id === w.anchor) : undefined, anB = anA ? bx0(anA) : null;
+          const anchor = anB ? { x: anB.x, y: anB.hy, r: anB.r } : null;
+          const faces = order.filter(({ a }) => !a.hide).map(({ a }) => bx0(a)).filter((f) => f.z > 0.2 && f.r > 6);
           const hw = Math.min(600, w.text.length * size * 0.3 + 10), top = size * 0.85, bot = size * (w.small ? 0.65 : 0.25);
           const hits = (x: number, y: number) => y - top < 52 || y + bot > 668 || faces.some((f) => Math.abs(f.x - x) < hw + f.r * 1.15 && y + bot > f.hy - f.r * 1.45 && y - top < f.hy + f.r * 1.25);
           const x0 = Math.max(hw + 20, Math.min(1260 - hw, anchor ? anchor.x : w.x ?? 640));

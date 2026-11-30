@@ -41,17 +41,17 @@ export const LightDecal: React.FC<{ p: [number, number, number]; size: [number, 
     const [r, gg, b] = color;
     if (kind === "cone") {
       const grd = g.createRadialGradient(128, 240, 10, 128, 240, 250);
-      grd.addColorStop(0, `rgba(${r},${gg},${b},${strength})`); grd.addColorStop(0.55, `rgba(${r},${gg},${b},${strength * 0.45})`); grd.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+      grd.addColorStop(0, `rgba(${r},${gg},${b},1)`); grd.addColorStop(0.55, `rgba(${r},${gg},${b},0.45)`); grd.addColorStop(1, `rgba(${r},${gg},${b},0)`);
       g.fillStyle = grd; g.beginPath(); g.moveTo(10, 256); g.bezierCurveTo(20, 80, 236, 80, 246, 256); g.closePath(); g.filter = "blur(6px)"; g.fill();
     } else {
-      g.filter = "blur(14px)"; g.fillStyle = `rgba(${r},${gg},${b},${strength})`; g.fillRect(40, 40, 176, 176);
+      g.filter = "blur(14px)"; g.fillStyle = `rgba(${r},${gg},${b},1)`; g.fillRect(40, 40, 176, 176);
     }
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
-  }, [color.join(), strength, kind]);
+  }, [color.join(), kind]);   // strength is the material opacity, so an animated light never rebuilds (and blanks) its texture
   return (
     <mesh position={p} rotation={rot}>
       <planeGeometry args={size} />
-      <meshBasicMaterial map={tex} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial map={tex} transparent opacity={Math.min(1, strength)} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />
     </mesh>
   );
 };

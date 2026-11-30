@@ -61,8 +61,10 @@ const browWedge = (d: string, bw: number) => {
  * A point at x (unit head space) sits at angle th = asin(x) on the sphere. Turning the head by phi moves it to
  * th + phi*cos(th): the centre of the face moves the most, the silhouette (th = +-90deg) stays put. So the near
  * side gets squeezed (near eye narrow, near hair lock thin) and the back of the head opens up (more hair shows). */
-export const warpX = (x: number, phi: number, rho = 1.04) => {
+export const warpX = (x: number, phi: number, y = 0) => {
   if (!phi) return x;
+  // the head turns about its vertical axis: at height y the ball's slice has radius rho, so the crown barely moves
+  const rho = Math.sqrt(Math.max(0.03, 1.0816 - y * y));
   const q = Math.max(-1, Math.min(1, x / rho)), th = Math.asin(q), ex = x - rho * q;
   return rho * Math.sin(th + phi * Math.cos(th)) + ex;
 };
@@ -78,9 +80,9 @@ export const warpPath = (d: string, phi: number) => {
   const per: Record<string, number> = { M: 2, L: 2, C: 6, Q: 4, S: 4, T: 2, H: 1, V: 1, A: 7 };
   const flush = () => {
     const n = per[cmd];
-    if (n === 2 || n === 4 || n === 6) { for (let i = 0; i + 1 < buf.length; i += 2) { buf[i] = warpX(buf[i], phi); lastY = buf[i + 1]; } }
-    else if (cmd === "A" && buf.length === 7) { buf[5] = warpX(buf[5], phi); lastY = buf[6]; }
-    else if (cmd === "H") buf[0] = warpX(buf[0], phi);
+    if (n === 2 || n === 4 || n === 6) { for (let i = 0; i + 1 < buf.length; i += 2) { buf[i] = warpX(buf[i], phi, buf[i + 1]); lastY = buf[i + 1]; } }
+    else if (cmd === "A" && buf.length === 7) { buf[5] = warpX(buf[5], phi, buf[6]); lastY = buf[6]; }
+    else if (cmd === "H") buf[0] = warpX(buf[0], phi, lastY);
     out.push(...buf.map((v) => +v.toFixed(3) + "")); buf = [];
   };
   for (const t of tk) {
@@ -90,8 +92,7 @@ export const warpPath = (d: string, phi: number) => {
     if (n && buf.length === n) { flush(); if (cmd === "M") cmd = "L"; }
     else if (!n) { out.push(t); buf = []; }
   }
-  void lastY;
-  return out.join(" ");
+    return out.join(" ");
 };
 /** recursively wrap an SVG element tree (unit head space) around the ball; components marked `warpable` are expanded */
 export const warpNode = (node: React.ReactNode, phi: number): React.ReactNode => {
@@ -106,9 +107,9 @@ export const warpNode = (node: React.ReactNode, phi: number): React.ReactNode =>
   if ((el.type as unknown) === React.Fragment) return <>{warpNode(el.props.children as React.ReactNode, phi)}</>;
   const p = el.props, np: Record<string, unknown> = {};
   if (typeof p.d === "string") np.d = warpPath(p.d, phi);
-  if (typeof p.cx === "number") { const cx = p.cx as number, hw = typeof p.rx === "number" ? (p.rx as number) : typeof p.r === "number" ? (p.r as number) : 0; const x1 = warpX(cx - hw, phi), x2 = warpX(cx + hw, phi); np.cx = (x1 + x2) / 2; if (typeof p.rx === "number") np.rx = Math.max(0.01, (x2 - x1) / 2); }
-  if (typeof p.x === "number" && typeof p.width === "number") { const x0 = p.x as number, w = p.width as number, a = warpX(x0, phi), b = warpX(x0 + w, phi); np.x = Math.min(a, b); np.width = Math.abs(b - a); }
-  if (typeof p.transform === "string") np.transform = (p.transform as string).replace(/rotate\(([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)\)/g, (_m, a, x, y) => `rotate(${a} ${warpX(parseFloat(x), phi)} ${y})`);
+  if (typeof p.cx === "number") { const cx = p.cx as number, hw = typeof p.rx === "number" ? (p.rx as number) : typeof p.r === "number" ? (p.r as number) : 0; const cyy = typeof p.cy === "number" ? (p.cy as number) : 0, x1 = warpX(cx - hw, phi, cyy), x2 = warpX(cx + hw, phi, cyy); np.cx = (x1 + x2) / 2; if (typeof p.rx === "number") np.rx = Math.max(0.01, (x2 - x1) / 2); }
+  if (typeof p.x === "number" && typeof p.width === "number") { const x0 = p.x as number, w = p.width as number, ry = typeof p.y === "number" ? (p.y as number) : 0, a = warpX(x0, phi, ry), b = warpX(x0 + w, phi, ry); np.x = Math.min(a, b); np.width = Math.abs(b - a); }
+  if (typeof p.transform === "string") np.transform = (p.transform as string).replace(/rotate\(([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)\)/g, (_m, a, x, y) => `rotate(${a} ${warpX(parseFloat(x), phi, parseFloat(y))} ${y})`);
   const kids = p.children as React.ReactNode;
   return React.cloneElement(el, np, ...(kids === undefined ? [] : [warpNode(kids, phi)]).flat());
 };
