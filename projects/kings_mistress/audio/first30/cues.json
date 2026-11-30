@@ -1,0 +1,113 @@
+{
+ "vo": "vo.wav",
+ "dur": 34.6,
+ "beds": [
+  {
+   "f": "../../sfx_src/px_lute.mp3",
+   "at": 0.0,
+   "ss": 2.0,
+   "len": 34.6,
+   "gain_db": -17,
+   "fadein": 1.2,
+   "fadeout": 1.0,
+   "af": "equalizer=f=2500:t=q:w=1.2:g=-3"
+  },
+  {
+   "f": "../../sfx_src/mx_birds_morning.mp3",
+   "at": 0.0,
+   "ss": 0.0,
+   "len": 4.9,
+   "gain_db": 4,
+   "fadeout": 0.6
+  },
+  {
+   "f": "../../sfx_src/mx_fire_crackle.mp3",
+   "at": 4.65,
+   "loop": 1,
+   "len": 29.95,
+   "gain_db": 1,
+   "fadein": 0.25,
+   "fadeout": 0.8
+  }
+ ],
+ "sfx": [
+  {
+   "f": "../../sfx_src/mx_whoosh_air.mp3",
+   "at": 0.0,
+   "gain_db": -3
+  },
+  {
+   "f": "../../sfx_src/mx_whoosh_cine.mp3",
+   "at": 4.1,
+   "gain_db": -4
+  },
+  {
+   "f": "../../sfx_src/px_newborn_cry.mp3",
+   "at": 8.45,
+   "ss": 5.8,
+   "len": 4.3,
+   "gain_db": 14,
+   "fadein": 0.05,
+   "fadeout": 0.6
+  },
+  {
+   "f": "../../sfx_src/mx_door_creak_close.mp3",
+   "at": 11.05,
+   "gain_db": -8,
+   "af": "lowpass=f=4500"
+  },
+  {
+   "f": "../../sfx_src/mx_floor_creak.mp3",
+   "at": 11.35,
+   "gain_db": -2
+  },
+  {
+   "f": "../../sfx_src/mx_whoosh_cine.mp3",
+   "at": 12.8,
+   "gain_db": -9
+  },
+  {
+   "f": "../../sfx_src/mx_coins_clink.mp3",
+   "at": 14.7,
+   "gain_db": -1,
+   "af": "lowpass=f=6000"
+  },
+  {
+   "f": "../../sfx_src/mx_coins_handling.mp3",
+   "at": 15.9,
+   "gain_db": -3,
+   "af": "lowpass=f=6000"
+  },
+  {
+   "f": "../../sfx_src/mx_coin_bag.mp3",
+   "at": 21.33,
+   "gain_db": -5,
+   "af": "asetrate=48000*0.84,aresample=48000,lowpass=f=5000"
+  },
+  {
+   "f": "../../sfx_src/px_baby_cry_short.mp3",
+   "at": 24.1,
+   "len": 2.3,
+   "gain_db": -11,
+   "fadeout": 0.5
+  },
+  {
+   "f": "../../sfx_src/mx_page_turn.mp3",
+   "at": 28.95,
+   "gain_db": -5
+  },
+  {
+   "f": "../../sfx_src/px_sting_suspense.mp3",
+   "at": 29.9,
+   "len": 4.6,
+   "gain_db": -6,
+   "fadeout": 1.2
+  },
+  {
+   "f": "../../sfx_src/mx_gasp_female2.mp3",
+   "at": 31.22,
+   "gain_db": -14,
+   "af": "aecho=0.8:0.6:45|90:0.22|0.12"
+  }
+ ]
+}

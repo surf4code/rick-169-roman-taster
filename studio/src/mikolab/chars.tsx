@@ -13,8 +13,8 @@ const I = MK.ink;
 let _uid = 0;
 
 export type Brows = "flat" | "sad" | "raised" | "angry" | "none";
-export type Eyes = "half" | "open" | "closed" | "happy" | "lash" | "none";
-export type Mouth = "flat" | "o" | "smile" | "frown" | "grin" | "none";
+export type Eyes = "half" | "open" | "closed" | "happy" | "lash" | "none" | "wink" | "squeeze" | "shock" | "sly";
+export type Mouth = "flat" | "o" | "smile" | "frown" | "grin" | "none" | "teeth" | "laugh" | "smirk" | "tongue" | "grit";
 export type HeadLight = {
   fill: [string, string];        // head colour on the lit side -> shadow side (scene-tinted)
   angle?: number;                // gradient direction in degrees (0 = left->right)
@@ -63,6 +63,11 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
   const eye = (side: -1 | 1) => {
     const x = fx + side * ex;
     if (eyes === "none") return null;
+    // Rick Clips expression set: wink (right eye shut arc), squeeze (>< shut tight), shock (tiny pupils in white eyes), sly (narrow lids)
+    if (eyes === "wink" && side === 1) return <path key={side} d={`M ${x - erx} ${ey + 0.01 * r} Q ${x} ${ey - 0.07 * r} ${x + erx} ${ey + 0.01 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.8} strokeLinecap="round" />;
+    if (eyes === "squeeze") return <path key={side} d={`M ${x - side * erx} ${ey - 0.06 * r} L ${x + side * erx * 0.6} ${ey} L ${x - side * erx} ${ey + 0.06 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.75} strokeLinecap="round" strokeLinejoin="round" />;
+    if (eyes === "shock") return (<g key={side}><ellipse cx={x} cy={ey} rx={erx * 1.25} ry={ery * 1.2} fill="#FFFFFF" stroke={ink} strokeWidth={lw * 0.6} /><circle cx={x} cy={ey} r={0.03 * r} fill={ink} /></g>);
+    if (eyes === "sly") return (<g key={side}><ellipse cx={x} cy={ey + 0.03 * r} rx={erx} ry={ery * 0.55} fill={ink} /><path d={`M ${x - 0.16 * r} ${ey - 0.02 * r} L ${x + 0.16 * r} ${ey - 0.02 * r}`} stroke={ink} strokeWidth={lw * 0.9} strokeLinecap="round" /></g>);
     if (eyes === "closed") return <path key={side} d={`M ${x - erx} ${ey} Q ${x} ${ey + 0.06 * r} ${x + erx} ${ey}`} fill="none" stroke={ink} strokeWidth={lw * 0.75} strokeLinecap="round" />;
     if (eyes === "happy") return <path key={side} d={`M ${x - erx} ${ey + 0.03 * r} Q ${x} ${ey - 0.08 * r} ${x + erx} ${ey + 0.03 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.8} strokeLinecap="round" />;
     return (
@@ -82,6 +87,11 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
       case "grin": return <path d={`M ${x - 0.14 * r} ${mouthY - 0.04 * r} Q ${x} ${mouthY + 0.16 * r} ${x + 0.14 * r} ${mouthY - 0.04 * r} Z`} fill="#3C0B24" stroke={ink} strokeWidth={lw * 0.55} strokeLinejoin="round" />;
       case "frown": return <path d={`M ${x - 0.1 * r} ${mouthY + 0.03 * r} Q ${x} ${mouthY - 0.05 * r} ${x + 0.1 * r} ${mouthY + 0.03 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.6} strokeLinecap="round" />;
       case "none": return null;
+      case "teeth": return (<g><path d={`M ${x - 0.22 * r} ${mouthY - 0.06 * r} Q ${x} ${mouthY + 0.02 * r} ${x + 0.22 * r} ${mouthY - 0.06 * r} Q ${x + 0.2 * r} ${mouthY + 0.16 * r} ${x} ${mouthY + 0.17 * r} Q ${x - 0.2 * r} ${mouthY + 0.16 * r} ${x - 0.22 * r} ${mouthY - 0.06 * r} Z`} fill="#FFFFFF" stroke={ink} strokeWidth={lw * 0.55} strokeLinejoin="round" />{[-0.12, -0.04, 0.04, 0.12].map((dx) => <path key={dx} d={`M ${x + dx * r} ${mouthY - 0.03 * r} L ${x + dx * r} ${mouthY + 0.14 * r}`} stroke={ink} strokeWidth={lw * 0.25} />)}<path d={`M ${x - 0.2 * r} ${mouthY + 0.06 * r} Q ${x} ${mouthY + 0.1 * r} ${x + 0.2 * r} ${mouthY + 0.06 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.25} /></g>);
+      case "laugh": return (<g><path d={`M ${x - 0.2 * r} ${mouthY - 0.05 * r} Q ${x} ${mouthY - 0.02 * r} ${x + 0.2 * r} ${mouthY - 0.05 * r} Q ${x + 0.16 * r} ${mouthY + 0.24 * r} ${x} ${mouthY + 0.25 * r} Q ${x - 0.16 * r} ${mouthY + 0.24 * r} ${x - 0.2 * r} ${mouthY - 0.05 * r} Z`} fill="#3C0B24" stroke={ink} strokeWidth={lw * 0.55} strokeLinejoin="round" /><ellipse cx={x} cy={mouthY + 0.17 * r} rx={0.09 * r} ry={0.05 * r} fill="#E86A7A" /></g>);
+      case "smirk": return <path d={`M ${x - 0.1 * r} ${mouthY + 0.01 * r} Q ${x + 0.06 * r} ${mouthY + 0.04 * r} ${x + 0.15 * r} ${mouthY - 0.05 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.6} strokeLinecap="round" />;
+      case "tongue": return (<g><path d={`M ${x - 0.12 * r} ${mouthY - 0.02 * r} Q ${x} ${mouthY + 0.07 * r} ${x + 0.12 * r} ${mouthY - 0.02 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.6} strokeLinecap="round" /><path d={`M ${x - 0.02 * r} ${mouthY + 0.03 * r} Q ${x + 0.02 * r} ${mouthY + 0.2 * r} ${x + 0.09 * r} ${mouthY + 0.03 * r} Z`} fill="#E86A7A" stroke={ink} strokeWidth={lw * 0.4} /></g>);
+      case "grit": return (<g><rect x={x - 0.17 * r} y={mouthY - 0.06 * r} width={0.34 * r} height={0.12 * r} rx={0.04 * r} fill="#FFFFFF" stroke={ink} strokeWidth={lw * 0.5} />{[-0.085, 0, 0.085].map((dx) => <path key={dx} d={`M ${x + dx * r} ${mouthY - 0.06 * r} L ${x + dx * r} ${mouthY + 0.06 * r}`} stroke={ink} strokeWidth={lw * 0.25} />)}<path d={`M ${x - 0.17 * r} ${mouthY} L ${x + 0.17 * r} ${mouthY}`} stroke={ink} strokeWidth={lw * 0.25} /></g>);
       default: return <path d={`M ${x - 0.13 * r} ${mouthY} L ${x + 0.13 * r} ${mouthY}`} stroke={ink} strokeWidth={lw * 0.65} strokeLinecap="round" />;
     }
   })();

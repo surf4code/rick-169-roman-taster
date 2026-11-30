@@ -34,7 +34,7 @@ const Glow: React.FC<{ p: [number, number, number]; s: [number, number]; c: stri
 
 /** Painted light glued to a surface (canvas texture, additive): wall pools, moonlight patches.
  *  kind "cone" = lamp throw on a wall (bright bottom, soft arch top); "patch" = soft rectangle (window light on the floor). */
-const LightDecal: React.FC<{ p: [number, number, number]; size: [number, number]; color: [number, number, number]; strength: number; kind: "cone" | "patch"; rot?: [number, number, number] }> = ({ p, size, color, strength, kind, rot }) => {
+export const LightDecal: React.FC<{ p: [number, number, number]; size: [number, number]; color: [number, number, number]; strength: number; kind: "cone" | "patch"; rot?: [number, number, number] }> = ({ p, size, color, strength, kind, rot }) => {
   const tex = React.useMemo(() => {
     const cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
     const g = cv.getContext("2d")!;

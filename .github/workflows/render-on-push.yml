@@ -116,7 +116,8 @@ jobs:
           print("RENDER BENCHMARK:", json.dumps(summary, indent=2))
           EOF
           ffmpeg -y -f concat -safe 0 -i list.txt -c copy out/silent.mp4
-          VOICE="studio/public/audio/voice.wav"
+          VOICE=$(python3 -c "import json;print(json.load(open('render-request.json')).get('audio','studio/public/audio/voice.wav'))")
+          echo "audio track: $VOICE"
           if [ -f "$VOICE" ]; then
             ffmpeg -y -i out/silent.mp4 -i "$VOICE"               -map 0:v:0 -map 1:a:0 -c:v copy               -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 192k               -shortest out/final.mp4
           else

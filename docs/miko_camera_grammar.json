@@ -1,0 +1,32 @@
+{
+ "shots": 2350,
+ "shot_len_s": {
+  "p10": 0.75,
+  "p25": 1.12,
+  "median": 1.88,
+  "p75": 2.88,
+  "p90": 4.0
+ },
+ "class_share": {
+  "static": 0.43,
+  "push_in": 0.397,
+  "pull_out": 0.08,
+  "pan": 0.06,
+  "tilt": 0.033
+ },
+ "push_in_zoom_per_s": {
+  "p25": 0.0121,
+  "median": 0.0214,
+  "p75": 0.0434
+ },
+ "pull_out_zoom_per_s_median": -0.0305,
+ "pan_frame_widths_per_s_median": 0.0227,
+ "move_profiles": {
+  "constant": 263,
+  "ease_out+burst": 465,
+  "ease_in+burst": 105,
+  "ease_out": 330,
+  "constant+burst": 70,
+  "ease_in": 107
+ }
+}

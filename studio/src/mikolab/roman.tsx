@@ -10,8 +10,8 @@ import { MikoHead, HeadProps, Mitten, Sleeve, MomHair } from "./chars";
 const I = MK.ink;
 let _u = 0;
 
-export type Outfit = "tunic" | "toga" | "stola" | "cuirass";
-export type HairKind = "short" | "tufts" | "laurel" | "bun" | "helmet" | "none";
+export type Outfit = "tunic" | "toga" | "stola" | "cuirass" | "doublet" | "gown" | "robe";
+export type HairKind = "short" | "tufts" | "laurel" | "bun" | "helmet" | "none" | "frenchhood" | "coif" | "flatcap" | "crown" | "girl";
 
 /** hair in unit head space (r = 1, centre 0,0) */
 export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number }> = ({ kind, color = "#3a2a2a", turn = 0 }) => {
@@ -37,6 +37,41 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
       );
     case "bun":
       return <MomHair color={color} light="#8a5a4a" turn={turn} />;
+    case "frenchhood": // Tudor lady: dark hair parted, crescent hood with a pearl band, black veil behind
+      return (
+        <g>
+          <path d="M -1.08 0.25 C -1.25 -0.6 -0.75 -1.32 0 -1.32 C 0.75 -1.32 1.25 -0.6 1.08 0.25 L 1.15 0.9 L 0.92 0.9 L 0.88 0.1 Z" fill="#1E1626" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d={`M -0.98 -0.05 C -1.0 -0.75 -0.5 -1.08 0 -1.08 C 0.5 -1.08 1.0 -0.75 0.98 -0.05 C 0.8 -0.45 0.42 -0.62 ${t} -0.6 C -0.42 -0.62 -0.8 -0.45 -0.98 -0.05 Z`} fill={color} stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
+          <path d="M -1.06 -0.2 C -0.9 -1.18 0.9 -1.18 1.06 -0.2" fill="none" stroke="#C9A24A" strokeWidth={0.12} strokeLinecap="round" />
+          {[-0.85, -0.55, -0.2, 0.2, 0.55, 0.85].map((x, i) => <circle key={i} cx={x} cy={-0.98 + Math.abs(x) * 0.62 + (Math.abs(x) > 0.7 ? 0.1 : 0)} r={0.045} fill="#F4EEE4" stroke={I} strokeWidth={0.012} />)}
+        </g>
+      );
+    case "coif": // plain white linen cap (midwife, servants, little girls)
+      return (
+        <g>
+          <path d="M -1.06 0.15 C -1.18 -0.75 -0.6 -1.2 0 -1.2 C 0.6 -1.2 1.18 -0.75 1.06 0.15 C 0.98 0.3 0.9 0.32 0.86 0.2 C 0.84 -0.35 0.5 -0.66 0 -0.66 C -0.5 -0.66 -0.84 -0.35 -0.86 0.2 C -0.9 0.32 -0.98 0.3 -1.06 0.15 Z" fill="#F2EEE6" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -0.7 -0.9 C -0.3 -1.05 0.3 -1.05 0.7 -0.9" fill="none" stroke="#CFC6BA" strokeWidth={0.04} />
+        </g>
+      );
+    case "flatcap": // Tudor bonnet: black flat cap, slight tilt, short dark hair under
+      return (
+        <g>
+          <path d="M -1.0 -0.05 C -1.04 -0.6 -0.6 -0.92 0 -0.92 C 0.6 -0.92 1.04 -0.6 1.0 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.0 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <ellipse cx={0.05} cy={-0.92} rx={1.08} ry={0.2} fill="#15121C" stroke={I} strokeWidth={0.04} transform="rotate(-6 0 -0.92)" />
+          <path d="M -0.55 -1.02 C -0.2 -1.22 0.35 -1.22 0.7 -1.02 L 0.6 -0.96 C 0.25 -1.1 -0.2 -1.1 -0.48 -0.98 Z" fill="#15121C" stroke={I} strokeWidth={0.035} transform="rotate(-6 0 -0.92)" />
+          <circle cx={0.62} cy={-1.0} r={0.06} fill="#C9A24A" />
+        </g>
+      );
+    case "crown":
+      return (
+        <g>
+          <path d="M -1.0 -0.1 C -1.04 -0.7 -0.6 -0.98 0 -0.98 C 0.6 -0.98 1.04 -0.7 1.0 -0.1 C 0.85 -0.4 0.45 -0.55 0 -0.55 C -0.45 -0.55 -0.85 -0.4 -1.0 -0.1 Z" fill={color} stroke={I} strokeWidth={0.05} />
+          <path d="M -0.72 -0.82 L -0.72 -1.32 L -0.38 -1.08 L 0 -1.42 L 0.38 -1.08 L 0.72 -1.32 L 0.72 -0.82 Z" fill="#D8AC3C" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          {[-0.36, 0, 0.36].map((x) => <circle key={x} cx={x} cy={-0.92} r={0.07} fill="#B21E2E" stroke={I} strokeWidth={0.02} />)}
+        </g>
+      );
+    case "girl": // little girl: hair parted, two short side locks
+      return <path d={`M -1.04 0.2 C -1.12 -0.8 -0.6 -1.2 0 -1.2 C 0.6 -1.2 1.12 -0.8 1.04 0.2 C 0.96 0.32 0.9 0.3 0.88 0.15 C 0.86 -0.3 0.55 -0.6 ${0.05 + t} -0.66 C -0.5 -0.6 -0.86 -0.3 -0.88 0.15 C -0.9 0.3 -0.96 0.32 -1.04 0.2 Z`} fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />;
     case "helmet":
       return (
         <g>
@@ -74,6 +109,9 @@ export const RomanBust: React.FC<{
       <path d={`M ${L} ${bottom} C ${L - 0.02 * r} ${sh + 0.5 * r} ${L + 0.08 * r} ${sh + 0.18 * r} ${L + 0.32 * r} ${sh + 0.1 * r} C ${L + 0.5 * r} ${sh + 0.04 * r} ${nx - 0.6 * r} ${sh} ${nx - 0.42 * r} ${sh} L ${nx + 0.42 * r} ${sh} C ${nx + 0.6 * r} ${sh} ${R - 0.5 * r} ${sh + 0.04 * r} ${R - 0.32 * r} ${sh + 0.1 * r} C ${R - 0.08 * r} ${sh + 0.18 * r} ${R + 0.02 * r} ${sh + 0.5 * r} ${R} ${bottom} Z`} fill={`url(#${id}g)`} stroke={I} strokeWidth={lw} strokeLinejoin="round" />
       {outfit === "toga" && <path d={`M ${nx - 0.55 * r} ${sh + 0.02 * r} L ${R - 0.2 * r} ${bottom}`} stroke={accent} strokeWidth={0.16 * r} />}
       {outfit === "toga" && <path d={`M ${nx - 0.7 * r} ${sh + 0.1 * r} C ${nx - 0.2 * r} ${sh + 0.5 * r} ${nx + 0.3 * r} ${sh + 0.9 * r} ${R - 0.35 * r} ${bottom}`} fill="none" stroke={I} strokeWidth={lw * 0.5} opacity={0.5} />}
+      {outfit === "gown" && <path d={`M ${nx - 0.42 * r} ${sh + 0.02 * r} L ${nx - 0.38 * r} ${sh + 0.36 * r} L ${nx + 0.38 * r} ${sh + 0.36 * r} L ${nx + 0.42 * r} ${sh + 0.02 * r}`} fill={head.light.fill[0]} stroke={accent} strokeWidth={0.07 * r} strokeLinejoin="round" />}
+      {outfit === "doublet" && <><path d={`M ${nx} ${sh + 0.05 * r} L ${nx} ${bottom}`} stroke={accent} strokeWidth={0.06 * r} /><path d={`M ${nx - 0.18 * r} ${sh - 0.02 * r} L ${nx + 0.18 * r} ${sh - 0.02 * r} L ${nx + 0.12 * r} ${sh + 0.1 * r} L ${nx - 0.12 * r} ${sh + 0.1 * r} Z`} fill="#F2EEE6" stroke={I} strokeWidth={0.02 * r} />{[0.35, 0.6, 0.85].map((k) => <circle key={k} cx={nx} cy={sh + k * r} r={0.04 * r} fill={accent} />)}</>}
+      {outfit === "robe" && <path d={`M ${nx - 0.25 * r} ${sh} L ${nx - 0.08 * r} ${bottom} M ${nx + 0.25 * r} ${sh} L ${nx + 0.08 * r} ${bottom}`} stroke={I} strokeWidth={0.04 * r} opacity={0.5} />}
       {outfit === "cuirass" && <path d={`M ${nx - 0.55 * r} ${sh + 0.15 * r} Q ${nx} ${sh + 0.35 * r} ${nx + 0.55 * r} ${sh + 0.15 * r} M ${nx - 0.5 * r} ${sh + 0.5 * r} Q ${nx} ${sh + 0.7 * r} ${nx + 0.5 * r} ${sh + 0.5 * r}`} fill="none" stroke="#8a5f22" strokeWidth={lw * 0.8} />}
       {(outfit === "tunic" || outfit === "stola") && <path d={`M ${nx - 0.3 * r} ${sh + 0.01 * r} Q ${nx} ${sh + 0.28 * r} ${nx + 0.3 * r} ${sh + 0.01 * r}`} fill="none" stroke={I} strokeWidth={lw * 0.8} strokeLinecap="round" />}
       {outfit === "stola" && <path d={`M ${L + 0.25 * r} ${sh + 0.14 * r} C ${L + 0.5 * r} ${sh + 0.6 * r} ${nx - 0.2 * r} ${sh + 0.5 * r} ${nx - 0.05 * r} ${sh + 0.3 * r}`} fill="none" stroke={accent} strokeWidth={0.09 * r} strokeLinecap="round" opacity={0.85} />}
@@ -93,9 +131,9 @@ export const RomanFigure: React.FC<{
 }> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#7A3B9A", head, hair = "none", hairColor, legs = "#F0E6EE", armL, armR, holding, cloak }) => {
   const id = React.useMemo(() => `rf${_u++}`, []);
   const lw = 0.075 * r, t = turn * r;
-  const top = cy + 1.12 * r, hem = outfit === "stola" || outfit === "toga" ? cy + 4.75 * r : cy + 3.5 * r, hw = 0.78 * r, foot = cy + 5.15 * r;
+  const top = cy + 1.12 * r, hem = outfit === "stola" || outfit === "toga" || outfit === "gown" || outfit === "robe" ? cy + 4.95 * r : cy + 3.5 * r, hw = 0.78 * r, foot = cy + 5.15 * r;
   const L = cx - hw + t * 0.12, R = cx + hw + t * 0.12;
-  const flare = outfit === "stola" || outfit === "toga" ? 0.3 * r : 0.12 * r;
+  const flare = outfit === "gown" ? 0.55 * r : outfit === "stola" || outfit === "toga" || outfit === "robe" ? 0.3 * r : 0.12 * r;
   const handY = cy + 3.55 * r;
   const aL = armL ?? [[L + 0.12 * r, top + 0.25 * r], [L - 0.05 * r, top + 1.2 * r], [L + 0.02 * r, handY - 0.15 * r]];
   const aR = armR ?? [[R - 0.12 * r, top + 0.25 * r], [R + 0.05 * r, top + 1.2 * r], [R + 0.02 * r, handY - 0.15 * r]];
@@ -117,6 +155,8 @@ export const RomanFigure: React.FC<{
       <path d={`M ${L - flare} ${hem} L ${L + 0.02 * r} ${top + 0.35 * r} C ${L + 0.04 * r} ${top + 0.05 * r} ${L + 0.25 * r} ${top} ${L + 0.45 * r} ${top} L ${R - 0.45 * r} ${top} C ${R - 0.25 * r} ${top} ${R - 0.04 * r} ${top + 0.05 * r} ${R - 0.02 * r} ${top + 0.35 * r} L ${R + flare} ${hem} Z`} fill={`url(#${id}g)`} stroke={I} strokeWidth={lw} strokeLinejoin="round" />
       {(outfit === "tunic" || outfit === "cuirass") && <rect x={L} y={cy + 2.55 * r} width={R - L} height={0.18 * r} fill={outfit === "cuirass" ? "#6A3A1A" : "#7A4A2E"} stroke={I} strokeWidth={lw * 0.6} />}
       {outfit === "toga" && <path d={`M ${L + 0.2 * r} ${top + 0.05 * r} L ${R + flare * 0.6} ${hem - 0.1 * r}`} stroke={accent} strokeWidth={0.18 * r} />}
+      {outfit === "gown" && <><path d={`M ${cx - 0.42 * r + t * 0.25} ${top + 0.02 * r} L ${cx - 0.38 * r + t * 0.25} ${top + 0.38 * r} L ${cx + 0.38 * r + t * 0.25} ${top + 0.38 * r} L ${cx + 0.42 * r + t * 0.25} ${top + 0.02 * r}`} fill={head.light.fill[0]} stroke={accent} strokeWidth={0.07 * r} strokeLinejoin="round" /><path d={`M ${L + 0.05 * r} ${cy + 2.6 * r} Q ${cx} ${cy + 2.75 * r} ${R - 0.05 * r} ${cy + 2.6 * r}`} fill="none" stroke={accent} strokeWidth={0.08 * r} /><path d={`M ${cx + t * 0.2} ${cy + 2.7 * r} L ${cx - 0.3 * r} ${hem} L ${cx + 0.3 * r} ${hem} Z`} fill={accent} opacity={0.55} /></>}
+      {outfit === "doublet" && <><path d={`M ${cx + t * 0.2} ${top + 0.1 * r} L ${cx + t * 0.2} ${cy + 3.4 * r}`} stroke={accent} strokeWidth={0.06 * r} />{[0.5, 0.9, 1.3, 1.7].map((k) => <circle key={k} cx={cx + t * 0.2} cy={top + k * r} r={0.045 * r} fill={accent} />)}<ellipse cx={L + 0.1 * r} cy={top + 0.25 * r} rx={0.28 * r} ry={0.22 * r} fill={color[1]} stroke={I} strokeWidth={0.05 * r} /><ellipse cx={R - 0.1 * r} cy={top + 0.25 * r} rx={0.28 * r} ry={0.22 * r} fill={color[1]} stroke={I} strokeWidth={0.05 * r} /></>}
       {outfit === "cuirass" && <path d={`M ${cx - 0.5 * r + t * 0.2} ${top + 0.5 * r} Q ${cx + t * 0.2} ${top + 0.75 * r} ${cx + 0.5 * r + t * 0.2} ${top + 0.5 * r} M ${cx - 0.5 * r + t * 0.2} ${top + 0.95 * r} Q ${cx + t * 0.2} ${top + 1.2 * r} ${cx + 0.5 * r + t * 0.2} ${top + 0.95 * r}`} fill="none" stroke="#8a5f22" strokeWidth={lw * 0.8} />}
       {outfit === "stola" && <path d={`M ${L + 0.15 * r} ${top + 0.2 * r} C ${L + 0.4 * r} ${top + 1.0 * r} ${cx} ${top + 0.8 * r} ${cx + 0.1 * r} ${top + 0.3 * r}`} fill="none" stroke={accent} strokeWidth={0.1 * r} strokeLinecap="round" opacity={0.85} />}
       <path d={`M ${cx - 0.3 * r + t * 0.25} ${top + 0.01 * r} Q ${cx + t * 0.25} ${top + 0.25 * r} ${cx + 0.3 * r + t * 0.25} ${top + 0.01 * r}`} fill="none" stroke={I} strokeWidth={lw * 0.7} strokeLinecap="round" />

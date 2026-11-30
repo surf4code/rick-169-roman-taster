@@ -1,0 +1,187 @@
+import React from "react";
+import * as THREE from "three";
+import { Edges } from "@react-three/drei";
+import { Rig, SetCam, LightDecal } from "./sets";
+
+/**
+ * Tudor England sets for "Why It Sucks to Be the King's Mistress" (Miko look: flat albedo, unity light, painted glows).
+ *  - TudorManorSet: red-brick manor with crow-stepped gables, tall chimneys and a moat at dawn (the drone opening).
+ *  - TudorRoomSet: one oak-panelled chamber used from many cameras: four-poster bed, fireplace, diamond-pane window,
+ *    tapestry, two cradles by the fire, the father's desk with coins.
+ * Units: floor y = 0, back wall z = 0 (room) / manor front z = -30 (exterior).
+ */
+type V3 = [number, number, number];
+const EDGE = "#24140f";
+const B: React.FC<{ p: V3; s: V3; c: string; e?: boolean; rot?: V3 }> = ({ p, s, c, e = true, rot }) => (
+  <mesh position={p} rotation={rot}><boxGeometry args={s} /><meshLambertMaterial color={c} />{e && <Edges color={EDGE} threshold={20} />}</mesh>
+);
+const C: React.FC<{ p: V3; r: number; h: number; c: string; r2?: number; e?: boolean; seg?: number }> = ({ p, r, h, c, r2, e = true, seg = 20 }) => (
+  <mesh position={p}><cylinderGeometry args={[r2 ?? r, r, h, seg]} /><meshLambertMaterial color={c} />{e && <Edges color={EDGE} threshold={30} />}</mesh>
+);
+const Emit: React.FC<{ p: V3; s: [number, number]; c: string; rotY?: number }> = ({ p, s, c, rotY = 0 }) => (
+  <mesh position={p} rotation={[0, rotY, 0]}><planeGeometry args={s} /><meshBasicMaterial color={c} toneMapped={false} /></mesh>
+);
+const rnd = (i: number) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
+
+/** leaded window: frame + glowing pane + diamond lattice lines */
+const Leaded: React.FC<{ p: V3; w: number; h: number; glow: string; rotY?: number; frame?: string }> = ({ p, w, h, glow, rotY = 0, frame = "#4a3424" }) => (
+  <group position={p} rotation={[0, rotY, 0]}>
+    <B p={[0, 0, 0]} s={[w + 0.16, h + 0.16, 0.06]} c={frame} />
+    <Emit p={[0, 0, 0.04]} s={[w, h]} c={glow} />
+    {Array.from({ length: 7 }, (_, k) => (
+      <group key={k}>
+        <mesh position={[-w / 2 + (w / 6) * k, 0, 0.05]} rotation={[0, 0, 0.6]}><planeGeometry args={[0.015, h * 1.4]} /><meshBasicMaterial color="#3a2a22" /></mesh>
+        <mesh position={[-w / 2 + (w / 6) * k, 0, 0.05]} rotation={[0, 0, -0.6]}><planeGeometry args={[0.015, h * 1.4]} /><meshBasicMaterial color="#3a2a22" /></mesh>
+      </group>
+    ))}
+    <B p={[0, 0, 0.06]} s={[0.05, h, 0.03]} c={frame} e={false} />
+  </group>
+);
+
+export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
+  const brick = "#9a5244", brick2 = "#8a4a40", stone = "#c8b8a0", roof = "#5a3a3a";
+  // crow-stepped gable: stacked shrinking boxes
+  const Gable: React.FC<{ p: V3; w: number }> = ({ p, w }) => (
+    <group position={p}>{[0, 1, 2, 3].map((k) => <B key={k} p={[0, k * 0.55 + 0.27, 0]} s={[w - k * (w / 4.5), 0.55, 0.6]} c={brick} />)}</group>
+  );
+  return (
+    <>
+      <Rig cam={cam} />
+      <ambientLight intensity={Math.PI * 0.78} color="#ffe6f0" />
+      <color attach="background" args={["#5a4a88"]} />
+      <fog attach="fog" args={["#8a6a98", 30, 120]} />
+      {/* dawn sky: graded bands, purple top to peach horizon */}
+      {["#4a3e7e", "#5e4a8a", "#7a5890", "#9a6890", "#b87a8a", "#d89a88", "#ecb890"].map((c, k) => (
+        <mesh key={"sky" + k} position={[0, 46 - k * 7, -140]}><planeGeometry args={[400, 7.4]} /><meshBasicMaterial color={c} fog={false} /></mesh>
+      ))}
+      {/* dawn sky glow + low sun */}
+      <mesh position={[18, 6, -110]}><circleGeometry args={[30, 32]} /><meshBasicMaterial color="#e8a68a" toneMapped={false} transparent opacity={0.55} /></mesh>
+      <mesh position={[18, 4, -109]}><circleGeometry args={[4, 32]} /><meshBasicMaterial color="#ffe0b0" toneMapped={false} /></mesh>
+      {/* fields, path, moat */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -20]}><planeGeometry args={[300, 300]} /><meshLambertMaterial color="#5a7a5a" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}><planeGeometry args={[2.4, 60]} /><meshLambertMaterial color="#9a8a70" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, -30]}><planeGeometry args={[40, 26]} /><meshLambertMaterial color="#6a7aa8" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, -31]}><planeGeometry args={[34, 20]} /><meshLambertMaterial color="#5a7a5a" /></mesh>
+      <B p={[0, 0.35, -19]} s={[2.6, 0.3, 4]} c={stone} />
+      {/* manor: central block + two wings, crow-stepped gables, chimneys, leaded windows (upper middle one is the birth room, lit) */}
+      <group position={[0, 0, -31]}>
+        <B p={[0, 3, 0]} s={[14, 6, 6]} c={brick} />
+        <B p={[-9, 2.6, 1.5]} s={[5, 5.2, 9]} c={brick2} />
+        <B p={[9, 2.6, 1.5]} s={[5, 5.2, 9]} c={brick2} />
+        <mesh position={[0, 7.2, 0]} rotation={[0, 0, Math.PI / 4]} scale={[1, 1, 1]}><boxGeometry args={[3.0, 3.0, 6]} /><meshLambertMaterial color={roof} /></mesh>
+        <Gable p={[-9, 5.2, 6.1]} w={5} /><Gable p={[9, 5.2, 6.1]} w={5} /><Gable p={[0, 6, 3.1]} w={4} />
+        {/* gatehouse with two octagonal towers */}
+        <B p={[0, 3.5, 3.4]} s={[4, 7, 1.2]} c={brick} />
+        {[-2.3, 2.3].map((x) => <C key={x} p={[x, 4, 3.5]} r={0.9} h={8} c={brick2} seg={8} />)}
+        {[-2.3, 2.3].map((x) => <mesh key={"t" + x} position={[x, 8.4, 3.5]}><coneGeometry args={[1.0, 1.2, 8]} /><meshLambertMaterial color={roof} /></mesh>)}
+        <Emit p={[0, 1.2, 4.02]} s={[1.6, 2.4]} c="#3a2430" />
+        {/* chimneys */}
+        {[-5, -3.8, 4, 5.2, -9, 9].map((x, i) => <C key={"ch" + i} p={[x, 7.6 + (i % 2) * 0.4, -1]} r={0.32} h={3.4} c="#a45a48" seg={8} />)}
+        {/* windows */}
+        {[-5.5, -3, 3, 5.5].map((x, i) => <Leaded key={"w" + i} p={[x, 4.2, 3.02]} w={1.3} h={1.6} glow={rnd(i) < 0.5 ? "#E8B070" : "#3a3a5a"} />)}
+        <Leaded p={[0, 5.4, 4.03]} w={1.2} h={1.2} glow="#FFC878" />
+        {[-9, 9].map((x, i) => [1.6, 4].map((y, j) => <Leaded key={`ww${i}${j}`} p={[x, y, 6.02]} w={1.4} h={1.4} glow={rnd(i * 3 + j) < 0.5 ? "#E8A860" : "#3a3a5a"} />))}
+      </group>
+      {/* trees and hedges */}
+      {Array.from({ length: 16 }, (_, k) => {
+        const side = k % 2 ? 1 : -1, z = -6 - k * 4, x = side * (7 + rnd(k) * 10);
+        return (
+          <group key={"tr" + k} position={[x, 0, z]}>
+            <C p={[0, 0.8, 0]} r={0.18} h={1.6} c="#4a3428" e={false} />
+            <mesh position={[0, 2.6, 0]} scale={[1.6, 1.8, 1.6]}><sphereGeometry args={[1, 14, 10]} /><meshLambertMaterial color={["#3e5a44", "#4a6a4a", "#5a6a3e"][k % 3]} /></mesh>
+          </group>
+        );
+      })}
+      {[-1, 1].map((sd) => <B key={"hd" + sd} p={[sd * 2.2, 0.45, -8]} s={[0.8, 0.9, 20]} c="#3e5a3e" e={false} />)}
+    </>
+  );
+};
+
+export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string }> = ({ cam, fire = 1, window = "#8fa4d8" }) => (
+  <>
+    <Rig cam={cam} />
+    <ambientLight intensity={Math.PI * 0.95} color="#fff0e4" />
+    <color attach="background" args={["#1a1210"]} />
+    {/* back wall: oak linenfold panelling below, plaster + timber above */}
+    <B p={[0, 2.6, -0.05]} s={[16, 5.2, 0.1]} c="#b49a80" e={false} />
+    <B p={[0, 1.15, 0.02]} s={[16, 2.3, 0.06]} c="#6a4630" e={false} />
+    {Array.from({ length: 26 }, (_, k) => <B key={"lf" + k} p={[-7.5 + k * 0.6, 1.1, 0.07]} s={[0.46, 1.8, 0.03]} c={k % 2 ? "#7a5238" : "#704a34"} e={false} />)}
+    {Array.from({ length: 26 }, (_, k) => <mesh key={"lfl" + k} position={[-7.5 + k * 0.6, 1.1, 0.09]}><planeGeometry args={[0.03, 1.6]} /><meshBasicMaterial color="#4a2e20" /></mesh>)}
+    <B p={[0, 2.35, 0.08]} s={[16, 0.12, 0.12]} c="#4e3020" e={false} />
+    {[-6, -3, 0, 3, 6].map((x) => <B key={"tb" + x} p={[x, 3.7, 0.05]} s={[0.22, 2.6, 0.1]} c="#4e3020" e={false} />)}
+    <B p={[0, 4.95, 1.5]} s={[16, 0.25, 3]} c="#3e2618" e={false} />
+    {[-5, -1.5, 2, 5.5].map((x) => <B key={"cb" + x} p={[x, 4.75, 2]} s={[0.3, 0.3, 6]} c="#4e3020" />)}
+    {/* side wall left */}
+    <B p={[-7.5, 2.6, 3]} s={[0.1, 5.2, 6]} c="#a48a72" e={false} />
+    {/* floor boards + rush mat */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 4]}><planeGeometry args={[18, 10]} /><meshLambertMaterial color="#5e3c2a" /></mesh>
+    {Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-8 + k * 0.55, 0.004, 4]} s={[0.02, 0.005, 10]} c="#3e2618" e={false} />)}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.01, 2.6]}><planeGeometry args={[4.2, 2.6]} /><meshLambertMaterial color="#a8945e" /></mesh>
+    {/* diamond-pane window (dawn) + its light on the floor */}
+    <Leaded p={[-4.2, 2.9, 0.05]} w={1.5} h={1.9} glow={window} />
+    <B p={[-4.2, 1.85, 0.25]} s={[1.9, 0.12, 0.5]} c="#8a7058" />
+    <LightDecal p={[-3.6, 0.012, 2.4]} size={[2.4, 2.8]} color={[150, 170, 240]} strength={0.3} kind="patch" rot={[-Math.PI / 2, 0, 0.35]} />
+    {/* tapestry */}
+    <B p={[-0.6, 3.25, 0.1]} s={[2.4, 1.6, 0.03]} c="#7a3438" />
+    <B p={[-0.6, 3.25, 0.12]} s={[2.0, 1.25, 0.02]} c="#4a5a6a" e={false} />
+    <mesh position={[-0.6, 3.2, 0.14]}><circleGeometry args={[0.35, 24]} /><meshBasicMaterial color="#c8a04a" /></mesh>
+    {/* four-poster bed with red curtains (left) */}
+    <group position={[-2.3, 0, 1.4]}>
+      <B p={[0, 0.45, 0]} s={[2.4, 0.5, 2.6]} c="#5a3420" />
+      <B p={[0, 0.78, 0.05]} s={[2.3, 0.2, 2.5]} c="#e8dccc" />
+      <B p={[0, 0.92, 0.35]} s={[2.32, 0.14, 1.8]} c="#8a2a30" />
+      <B p={[0, 0.98, -0.95]} s={[1.9, 0.22, 0.45]} c="#f2ece2" />
+      {[[-1.15, -1.25], [1.15, -1.25], [-1.15, 1.25], [1.15, 1.25]].map(([x, z], k) => <C key={k} p={[x, 1.6, z]} r={0.08} h={3.2} c="#4a2a1a" />)}
+      <B p={[0, 3.25, 0]} s={[2.6, 0.3, 2.8]} c="#7a2228" />
+      <B p={[-1.22, 2.0, 0.6]} s={[0.08, 2.4, 1.0]} c="#8a2a30" />
+      <B p={[1.22, 2.0, -0.6]} s={[0.08, 2.4, 1.0]} c="#8a2a30" />
+      <B p={[0, 2.0, -1.32]} s={[2.4, 2.4, 0.06]} c="#7a2228" />
+    </group>
+    {/* stone fireplace (right) with fire; its glow painted on the wall + floor */}
+    <group position={[2.6, 0, 0.3]}>
+      <B p={[0, 1.3, 0]} s={[2.4, 2.6, 0.6]} c="#9a9088" />
+      <B p={[0, 0.8, 0.31]} s={[1.5, 1.4, 0.05]} c="#1e1410" e={false} />
+      <B p={[0, 2.7, 0.1]} s={[2.8, 0.25, 0.8]} c="#a89c92" />
+      {/* flames: several soft tongues (outer orange, inner yellow) that flicker with `fire`, plus a glow disc */}
+      <mesh position={[0, 0.75, 0.33]}><circleGeometry args={[0.75, 32]} /><meshBasicMaterial color="#ff9a40" transparent opacity={0.35 * fire} toneMapped={false} /></mesh>
+      {[[-0.28, 0.8, 0.9], [0, 1.15, 1.7], [0.27, 0.9, 2.6], [-0.12, 0.7, 3.4], [0.14, 0.75, 4.1]].map(([x, hgt, ph], k) => {
+        const f = 1 + (fire - 1) * Math.sin(ph * 3.1) * 2.2;
+        return (<group key={"fl" + k} position={[x, 0.24, 0.37 + k * 0.004]}>
+          <mesh position={[0, 0.22 * hgt * f, 0]} scale={[0.16, 0.3 * hgt * f, 0.05]}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color="#ff8a30" toneMapped={false} /></mesh>
+          <mesh position={[0, 0.16 * hgt * f, 0.02]} scale={[0.085, 0.18 * hgt * f, 0.05]}><sphereGeometry args={[1, 16, 12]} /><meshBasicMaterial color="#ffe08a" toneMapped={false} /></mesh>
+        </group>);
+      })}
+      <B p={[0, 0.16, 0.36]} s={[1.0, 0.12, 0.2]} c="#3a2418" e={false} />
+    </group>
+    <LightDecal p={[2.6, 1.6, 0.04]} size={[4.6, 3.6]} color={[255, 170, 90]} strength={0.45} kind="cone" />
+    <LightDecal p={[2.6, 0.013, 1.8]} size={[3.6, 2.6]} color={[255, 160, 80]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />
+    {/* two cradles by the fire */}
+    {[[1.1, 2.1], [1.95, 2.55]].map(([x, z], k) => (
+      <group key={"cr" + k} position={[x, 0, z]} rotation={[0, -0.35, 0]}>
+        <B p={[0, 0.32, 0]} s={[0.9, 0.42, 0.55]} c="#7a4a30" />
+        <B p={[-0.36, 0.62, 0]} s={[0.2, 0.42, 0.55]} c="#6a3e28" />
+        <B p={[0.05, 0.56, 0]} s={[0.6, 0.06, 0.45]} c="#e8dccc" e={false} />
+        <mesh position={[0, 0.08, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.4, 0.04, 6, 16, Math.PI]} /><meshLambertMaterial color="#5a3420" /></mesh>
+      </group>
+    ))}
+    {/* the father's desk (far right): coins, ledger, candle */}
+    <group position={[5.2, 0, 1.6]}>
+      <B p={[0, 0.78, 0]} s={[1.8, 0.1, 0.9]} c="#6a3e26" />
+      {[[-0.8, -0.38], [0.8, -0.38], [-0.8, 0.38], [0.8, 0.38]].map(([x, z], k) => <B key={k} p={[x, 0.38, z]} s={[0.08, 0.76, 0.08]} c="#4a2a1a" />)}
+      <B p={[-0.3, 0.86, 0.05]} s={[0.6, 0.06, 0.42]} c="#d8c8a0" />
+      {[0, 1, 2, 3, 4].map((k) => <C key={"co" + k} p={[0.35 + (k % 2) * 0.12, 0.86 + Math.floor(k / 2) * 0.03, -0.1 + k * 0.04]} r={0.07} h={0.025} c="#d8ac3c" e={false} />)}
+      <C p={[0.6, 0.95, 0.25]} r={0.04} h={0.22} c="#f2ece0" e={false} />
+      <mesh position={[0.6, 1.1, 0.25]}><sphereGeometry args={[0.03, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>
+      <B p={[0, 0.5, -0.8]} s={[0.55, 1.0, 0.5]} c="#5a3420" />
+    </group>
+    {/* chest + candle stand */}
+    <B p={[-4.8, 0.3, 1.0]} s={[1.3, 0.6, 0.6]} c="#5a3420" />
+    <C p={[0.1, 0.8, 0.6]} r={0.05} h={1.6} c="#3a2a1e" e={false} />
+    <mesh position={[0.1, 1.68, 0.6]}><sphereGeometry args={[0.05, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>
+    {/* door (right side, father exits) */}
+    <B p={[7.2, 1.3, 0.04]} s={[1.4, 2.6, 0.06]} c="#4a2e1e" />
+    <Emit p={[7.2, 1.3, 0.08]} s={[1.0, 2.2]} c="#2a1a14" />
+  </>
+);
+
+export const TudorCam = THREE; // keep THREE import used (tree-shaking guard)
