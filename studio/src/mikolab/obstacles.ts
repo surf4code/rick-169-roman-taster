@@ -26,7 +26,10 @@ export const obstaclesFor = (set: string, props: Record<string, unknown> = {}): 
     case "chapel": case "abbey": {
       const abbey = set === "abbey", o: Obstacle[] = [box("altar", 0, 0.8, 2.7, 1.0, 1.15)];
       for (const sd of [-1, 1]) for (let k = 0; k < 4; k++) o.push(box(`col${sd}${k}`, sd * (abbey ? 4.5 : 3.6), 1 + k * 2.4, 0.9, 0.9, 6));
-      if (!abbey) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) o.push(box(`pew${sd}${k}`, sd * 1.8, 3.12 + k * 1.3, 2.2, 0.75, 1.05, { pad: 0.1 }));
+      if (!abbey) for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) {
+        o.push(box(`pewback${sd}${k}`, sd * 1.8, 3.25 + k * 1.3, 2.2, 0.1, 1.05, { pad: 0.12 }));
+        o.push(box(`pewseat${sd}${k}`, sd * 1.8, 3.0 + k * 1.3, 2.2, 0.5, 0.5, { pad: 0.12 }));
+      }
       return o;
     }
     case "hall_en": case "hall_fr": {

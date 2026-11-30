@@ -355,7 +355,8 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
       maskEl = <defs><mask id={maskId} maskUnits="userSpaceOnUse" x={-200} y={-200} width={1680} height={1120}><rect x={-200} y={-200} width={1680} height={1120} fill="#fff" />
         {front.map((o) => { const cs: V3[] = []; for (const x of [o.x0, o.x1]) for (const z of [o.z0, o.z1]) for (const y of [o.y0 ?? 0, o.h]) cs.push([x, y, z]);
           const pr2 = cs.map((v) => project(cam, v)); if (pr2.some((v) => v.z < 0.05)) return null; const hl = hull(pr2);
-          return <path key={o.name} d={`M ${hl.map((v) => `${v.x.toFixed(1)} ${v.y.toFixed(1)}`).join(" L ")} Z`} fill="#000" />; })}</mask></defs>;
+          return <path key={o.name} d={`M ${hl.map((v) => `${v.x.toFixed(1)} ${v.y.toFixed(1)}`).join(" L ")} Z`} fill="#000" />; })}
+        {(() => { const hp = project(cam, headPos(a, T)), rr = hp.ppu * c.h * 0.163; return <rect x={-200} y={-200} width={1680} height={hp.y + rr * 1.55 + 200} fill="#fff" />; })()}</mask></defs>;
     }
   }
   return (<>{clipEl}{maskEl}<g clipPath={clip ? `url(#${clip})` : undefined} mask={maskId ? `url(#${maskId})` : undefined}>
@@ -450,6 +451,8 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
       if (!x.id.startsWith("x") && (x.__walks ?? []).some((w) => w.s < t0 + dur && w.s + w.dur > t0)) continue;
       const bx = bx0(x);
       if (x.id !== focusId && (bx.x - bx.r * 1.1 < 0 || bx.x + bx.r * 1.1 > 1280) && bx.z > 0.2) { out.add(x.id); continue; }
+      if (x.id.startsWith("x") && bx.r > 105) { out.add(x.id); continue; }          // an extra practically in the lens
+      if (bx.z <= 0.3) { out.add(x.id); continue; }
       for (const m of mainBoxes) {
         if (m.a === x) continue;
         const isFocus = m.a.id === focusId;
@@ -507,7 +510,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           const bx0 = boxAt(cam0, t0), anA = w.anchor ? sc.actors.find((x) => x.id === w.anchor) : undefined, anB = anA ? bx0(anA) : null;
           const anchor = anB ? { x: anB.x, y: anB.hy, r: anB.r } : null;
           const faces = order.filter(({ a }) => !a.hide).map(({ a }) => bx0(a)).filter((f) => f.z > 0.2 && f.r > 6);
-          const hw = Math.min(600, w.text.length * size * 0.3 + 10), top = size * 0.85, bot = size * (w.small ? 0.65 : 0.25);
+          const hw = Math.min(620, w.text.length * size * 0.36 + 14), top = size * 0.85, bot = size * (w.small ? 0.65 : 0.25);
           const hits = (x: number, y: number) => y - top < 52 || y + bot > 668 || faces.some((f) => Math.abs(f.x - x) < hw + f.r * 1.15 && y + bot > f.hy - f.r * 1.45 && y - top < f.hy + f.r * 1.25);
           const x0 = Math.max(hw + 20, Math.min(1260 - hw, anchor ? anchor.x : w.x ?? 640));
           const cands: [number, number][] = [[x0, anchor ? anchor.y - anchor.r * 2.2 : w.y ?? 200]];

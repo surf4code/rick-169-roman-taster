@@ -62,5 +62,22 @@ fx("mx_door_open.mp3", S(38) + 2.6, -9)
 fx("mx_door_slam.mp3", S(38) + 3.6, -12)
 fx("mx_chime.mp3", S(0) + 0.2, -14)                                                                 # hook title beats
 fx("mx_whoosh_cine.mp3", S(3) - 0.2, -10)
+# --- extra one-shots for things we SEE (review pass 22) ---
+def W(i, word, after=0.0):
+    w = word.lower()
+    for ln in (L[i], L[i + 1] if i + 1 < len(L) else L[i]):
+        for x in ln.get("words", []):
+            n = "".join(ch for ch in x["w"].lower() if ch.isalnum())
+            if x["s"] >= after and (n == w or (len(w) > 3 and n.startswith(w))): return x["s"]
+    return L[i]["s"]
+fx("mx_chime.mp3", S(15) - 0.12 + 2.85, -10)                                                        # dad winks at the wedding
+fx("mx_floor_creak2.mp3", 93.95, -5, af="asetrate=48000*0.7,aresample=48000")                         # the drawbridge lowers (heavy wood)
+fx("mx_pop.mp3", W(31, "whispering") + 0.2, -14)                                                     # husbands bubble
+fx("mx_pop.mp3", S(32) + 0.2, -14)                                                                   # duke bubble
+fx("mx_pop.mp3", W(32, "you", L[32]["s"] + 0.6) + 0.2, -14)                                          # laughing-man bubble
+fx("mx_page_turn.mp3", S(135) + 0.3, -9)                                                             # the letter to the Pope
+fx("mx_pen_writing.mp3", S(173) + 0.4, -10, len=4.0, fadeout=0.6)                                    # Mary writes to Cromwell
+fx("mx_page_turn.mp3", S(175) + 0.1, -9)                                                             # her letter on screen
+bed("mx_horse_walk.mp3", S(176) + 0.5, E(182), -12, loop=6)                                          # the hackney walking
 json.dump({"vo": "vo_full.wav", "dur": round(D, 2), "vo_gain_db": 3, "fx_gain_db": -6, "bed_gain_db": -3, "beds": beds, "sfx": sfx}, open(sys.argv[2], "w"), indent=1)
 print(f"beds {len(beds)}, one-shots {len(sfx)}, duration {D:.1f}s")

@@ -130,7 +130,7 @@ export const ACT3: Scene[] = [
 
   S("babies", "room", ROOM,
     [{ id: "mary", cast: "MARY", at: [-0.4, 0, 2.8], turn: 0.2, hold: "baby", expr: "love" }, { id: "carey", cast: "CAREY", at: [1.0, 0, 2.8], turn: -0.3, expr: "worried" }],
-    [{ line: 116, frame: { kind: "two", a: "mary", b: "carey" }, overlay: (t, c, ctx) => <g>{T_(640, 150, "CATHERINE", 56, ss((t - 0.4) / 0.15) * (1 - ss((t - ctx.dur * 0.55) / 0.15)))}{T_(640, 150, "HENRY", 64, ss((t - ctx.dur * 0.6) / 0.15))}</g> },
+    [{ line: 116, frame: { kind: "two", a: "carey", b: "mary" }, overlay: (t, c, ctx) => <g>{T_(640, 150, "CATHERINE", 56, ss((t - 0.4) / 0.15) * (1 - ss((t - ctx.dur * 0.55) / 0.15)))}{T_(640, 150, "HENRY", 64, ss((t - ctx.dur * 0.6) / 0.15))}</g> },
      { line: 117, act: { carey: "think" },  frame: close("carey", -0.3), overlay: (t) => <g>{["1", "2", "3", "...?"].map((n, k) => <g key={n}>{T_(860 + k * 70, 200, n, 50, ss((t - k * 0.5) / 0.12))}</g>)}</g> }]),
   S("counting", "hall_en", HALL,
     [{ id: "c1", cast: "COURTIER_B", at: [-0.5, 0, 3.4], turn: 0.4, expr: "smug" }, { id: "c2", cast: "COURTIER_A", at: [0.4, 0, 3.4], turn: -0.4, expr: "smug" },
@@ -280,8 +280,10 @@ export const ACT6: Scene[] = [
   S("jane", "hall_en", HALL, [{ id: "king", cast: "HENRY", at: [0.6, 0, 3.2], turn: -0.3, expr: "grin" }, { id: "jane", cast: "JANE", at: [-0.6, 0, 3.2], turn: 0.3, expr: "happy" }],
     [{ line: 196, act: { king: "toast", jane: "curtsy" },  frame: { kind: "two", a: "king", b: "jane" }, label: "11 DAYS LATER" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 155 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 156 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 157 }] }),
 
-  S("parents", "chapel", { pos: [0, 1.8, 9.5], look: [0, 1.4, 1], fov: 42 }, [],
-    [{ line: 197, frame: { kind: "wide" }, overlay: (t, c, ctx) => <g>{T_(420, 170, "1538", 60, ss((t - 0.3) / 0.15))}{T_(860, 170, "1539", 60, ss((t - ctx.dur * 0.5) / 0.15))}</g>, move: "pull" }]),
+  S("parents", "chapel", { pos: [0, 1.6, 7.5], look: [0, 1.2, 2.2], fov: 40 },
+    [{ id: "mum", cast: "ELIZABETH", at: [-0.5, 0, 2.15], turn: 0.2, expr: "sad" }, { id: "dad", cast: "THOMAS", at: [0.55, 0, 2.15], turn: -0.2, expr: "flat" }],
+    [{ line: 197, frame: { kind: "close", a: "mum", side: 0.2 }, act: { mum: "pray" }, hide: ["dad"], word: { text: "1538", y: 150, size: 64 } },
+     { line: 197, atWord: "father", frame: { kind: "close", a: "dad", side: -0.2 }, act: { dad: [{ do: "arms_crossed" }, { do: "slump", at: 1.2 }] }, hide: ["mum"], expr: { dad: "sad" }, word: { text: "1539", small: "STILL A LORD. STILL ALONE.", y: 150, size: 64 } }], { setProps: { dark: true } }),
   S("rochford", "rochford", { pos: [0, 1.8, 14], look: [0, 1.6, 0], fov: 44 },
     [{ id: "mary", cast: "MARY_WIDOW", at: [0.4, 0, 7.6], expr: "happy" }, { id: "staff", cast: "STAFFORD", at: [-1.0, 0, 7.4], turn: 0.3, expr: "happy" },
      { id: "k1", cast: "MARY_CHILD", at: [1.6, 0, 8.4], turn: -0.3, expr: "grin" }, { id: "k2", cast: "GEORGE_CHILD", at: [2.4, 0, 8.6], turn: -0.4, expr: "laugh" }],
