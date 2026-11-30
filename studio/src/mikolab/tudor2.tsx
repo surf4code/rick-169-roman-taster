@@ -1,0 +1,201 @@
+import React from "react";
+import { Rig, SetCam, LightDecal } from "./sets";
+import { B, C, Emit, Leaded, InkW, Puff, Tree, rnd } from "./tudor";
+
+/**
+ * More Tudor sets for the full King's Mistress video (Miko look: flat albedo, unity light, painted glows, ink outlines).
+ *  - CourtHallSet: one great hall, themed "french" (blue + gold fleurs-de-lis, Louis/Francis) or "english" (red + gold
+ *    Tudor roses, Henry/Catherine). Options: throne dais, banquet table, the green pageant castle (Chateau Vert).
+ *  - ChapelSet: stone chapel / Westminster Abbey nave (Catherine's prayers, Anne's coronation).
+ *  - CastleExtSet: exteriors - "hever" (small moated castle), "calais" (garrison walls, harbour), "tower" (White Tower,
+ *    scaffold), "rochford" (brick country house + chickens).
+ * Units: floor y = 0, back wall z = 0, room x -9..9, camera usually at z 6..10.
+ */
+type V3 = [number, number, number];
+
+export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english"; throne?: boolean; table?: boolean; castle?: boolean; candles?: number }> = ({ cam, theme = "english", throne = true, table = false, castle = false, candles = 1 }) => {
+  const fr = theme === "french";
+  const wall = fr ? "#c8bca8" : "#c4ae94", hang = fr ? "#2A4A8A" : "#8A1E2A", hang2 = fr ? "#1E3A72" : "#6E1620", gold = "#D8AC3C";
+  const floorA = fr ? "#8a7a62" : "#6e4a32", floorB = fr ? "#d8ccb4" : "#5e3e2a";
+  return (
+    <>
+      <Rig cam={cam} />
+      <ambientLight intensity={Math.PI * 0.95} color="#fff2e6" />
+      <color attach="background" args={["#140e0c"]} />
+      {/* back wall, stone pilasters, tall windows, tapestries between them */}
+      <B p={[0, 4, -0.05]} s={[22, 8, 0.1]} c={wall} e={false} />
+      {[-8, -4, 0, 4, 8].map((x) => <B key={"pil" + x} p={[x, 4, 0.12]} s={[0.5, 8, 0.3]} c={fr ? "#b8ab96" : "#a89278"} />)}
+      {[-6, -2, 2, 6].map((x, i) => (i === 1 || i === 2)
+        ? <group key={"tap" + x}><B p={[x, 3.4, 0.08]} s={[2.4, 3.6, 0.04]} c={hang} /><B p={[x, 3.4, 0.11]} s={[2.0, 3.2, 0.02]} c={hang2} e={false} />
+            {[0, 1, 2].map((r) => [0, 1].map((c) => <mesh key={`fl${r}${c}`} position={[x - 0.5 + c, 2.4 + r, 0.13]}><circleGeometry args={[0.16, fr ? 3 : 5]} /><meshBasicMaterial color={gold} /></mesh>))}</group>
+        : <Leaded key={"win" + x} p={[x, 4.4, 0.06]} w={1.6} h={3.4} glow={fr ? "#cfe0ff" : "#ffe2b0"} />)}
+      {/* beamed ceiling */}
+      <B p={[0, 8.1, 3]} s={[22, 0.25, 7]} c="#3e2618" e={false} />
+      {[-7, -3.5, 0, 3.5, 7].map((x) => <B key={"bm" + x} p={[x, 7.85, 3]} s={[0.35, 0.35, 7]} c="#4e3020" />)}
+      {/* floor: chequer (french) or boards (english) + long carpet */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[24, 12]} /><meshLambertMaterial color={floorA} /></mesh>
+      {fr && Array.from({ length: 12 * 6 }, (_, k) => { const i = k % 12, j = Math.floor(k / 12); return (i + j) % 2 ? <mesh key={"tl" + k} rotation={[-Math.PI / 2, 0, 0]} position={[-11 + i * 2 + 1, 0.004, j * 2 + 1]}><planeGeometry args={[2, 2]} /><meshLambertMaterial color={floorB} /></mesh> : null; })}
+      {!fr && Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-11 + k * 0.75, 0.004, 5]} s={[0.02, 0.005, 12]} c="#3e2618" e={false} />)}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 4.5]}><planeGeometry args={[3.2, 9]} /><meshLambertMaterial color={fr ? "#3a5aa0" : "#a02a34"} /></mesh>
+      {/* window light on the floor */}
+      {[-6, 6].map((x) => <LightDecal key={"wl" + x} p={[x * 0.8, 0.012, 3.2]} size={[2.8, 4.2]} color={fr ? [190, 210, 255] : [255, 220, 170]} strength={0.32} kind="patch" rot={[-Math.PI / 2, 0, x > 0 ? -0.3 : 0.3]} />)}
+      {/* candle chandeliers */}
+      {[-4, 4].map((x) => (
+        <group key={"ch" + x} position={[x, 6.2, 3]}>
+          <C p={[0, 0.9, 0]} r={0.03} h={1.8} c="#2a1a14" e={false} />
+          <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.8, 0.05, 6, 24]} /><meshLambertMaterial color="#3a2a1a" /></mesh>
+          {Array.from({ length: 8 }, (_, k) => { const a = (k / 8) * Math.PI * 2; return <mesh key={k} position={[Math.cos(a) * 0.8, 0.18, Math.sin(a) * 0.8]}><sphereGeometry args={[0.06 * candles, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>; })}
+        </group>
+      ))}
+      <LightDecal p={[0, 4.6, 0.04]} size={[14, 6]} color={[255, 190, 120]} strength={0.18 * candles} kind="cone" />
+      {/* throne dais under a cloth of estate */}
+      {throne && (
+        <group position={[0, 0, 0.9]}>
+          <B p={[0, 0.15, 0]} s={[4, 0.3, 1.6]} c="#5a3420" />
+          <B p={[0, 0.4, 0.3]} s={[3, 0.2, 1.0]} c="#6a3e26" />
+          <B p={[0, 3.2, -0.6]} s={[2.6, 3.6, 0.06]} c={hang} />
+          <B p={[0, 5.1, -0.2]} s={[2.9, 0.25, 0.9]} c={hang2} />
+          <B p={[0, 1.0, -0.1]} s={[1.1, 0.9, 0.7]} c="#7a4a2a" />
+          <B p={[0, 1.95, -0.4]} s={[1.1, 1.8, 0.14]} c="#7a4a2a" />
+          <B p={[0, 1.6, -0.3]} s={[0.8, 1.0, 0.04]} c={hang} e={false} />
+          {[-0.55, 0.55].map((x) => <mesh key={x} position={[x, 2.9, -0.4]}><sphereGeometry args={[0.1, 10, 8]} /><meshBasicMaterial color={gold} /></mesh>)}
+          <mesh position={[0, 3.4, -0.55]}><circleGeometry args={[0.4, fr ? 3 : 5]} /><meshBasicMaterial color={gold} /></mesh>
+        </group>
+      )}
+      {/* banquet table with cloth, plates, goblets */}
+      {table && (
+        <group position={[0, 0, 4.2]}>
+          <B p={[0, 0.8, 0]} s={[7, 0.1, 1.2]} c="#6a3e26" />
+          <B p={[0, 0.84, 0]} s={[7.1, 0.04, 1.3]} c="#efe6d6" e={false} />
+          {[-3.2, 3.2].map((x) => <B key={x} p={[x, 0.4, 0]} s={[0.15, 0.8, 1.0]} c="#4a2a1a" />)}
+          {Array.from({ length: 8 }, (_, k) => <group key={k}><C p={[-3 + k * 0.85, 0.87, 0.2]} r={0.16} h={0.02} c="#C9A24A" e={false} /><C p={[-3 + k * 0.85 + 0.25, 0.95, -0.15]} r={0.05} r2={0.07} h={0.18} c="#D8AC3C" /></group>)}
+          <mesh position={[0, 0.98, 0]}><sphereGeometry args={[0.22, 12, 8]} /><meshLambertMaterial color="#b0602a" /></mesh>
+        </group>
+      )}
+      {/* Chateau Vert: green wooden pageant castle with three towers */}
+      {castle && (
+        <group position={[0, 0, 2.4]}>
+          <B p={[0, 1.1, 0]} s={[3.6, 2.2, 1.4]} c="#3e8a4a" />
+          {[-1.8, 0, 1.8].map((x, i) => <group key={x}><C p={[x, 1.6 + (i === 1 ? 0.5 : 0), 0]} r={0.55} h={3.2 + (i === 1 ? 1 : 0)} c="#4a9a56" seg={10} />
+            <mesh position={[x, 3.5 + (i === 1 ? 1 : 0), 0]}><coneGeometry args={[0.65, 0.9, 10]} /><meshLambertMaterial color="#2e6a3a" /></mesh></group>)}
+          <B p={[0, 0.7, 0.72]} s={[0.9, 1.4, 0.04]} c="#2a1a14" e={false} />
+          {[-1.2, 1.2].map((x) => <B key={"bn" + x} p={[x, 2.4, 0.71]} s={[0.4, 0.5, 0.02]} c={gold} e={false} />)}
+        </group>
+      )}
+    </>
+  );
+};
+
+export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean }> = ({ cam, abbey = false }) => {
+  const stone = abbey ? "#cfc4b2" : "#b8ab98", stone2 = abbey ? "#b4a894" : "#9e927e";
+  const H = abbey ? 12 : 7;
+  return (
+    <>
+      <Rig cam={cam} />
+      <ambientLight intensity={Math.PI * 0.92} color="#f4eef8" />
+      <color attach="background" args={["#100c14"]} />
+      <B p={[0, H / 2, -0.05]} s={[22, H, 0.1]} c={stone} e={false} />
+      {/* stained-glass east window (pointed) */}
+      <group position={[0, H * 0.55, 0.06]}>
+        <mesh><planeGeometry args={[abbey ? 4 : 2.6, abbey ? 6 : 3.6]} /><meshBasicMaterial color="#1c100c" /></mesh>
+        {Array.from({ length: 24 }, (_, k) => { const cx = (k % 4) - 1.5, cy = Math.floor(k / 4) - 2.5, s = abbey ? 0.95 : 0.62; return <mesh key={k} position={[cx * s, cy * s, 0.01]}><planeGeometry args={[s * 0.9, s * 0.9]} /><meshBasicMaterial color={["#3a5ad0", "#c0303a", "#e8b040", "#3a9a5a", "#7a3ab0"][(k * 7) % 5]} toneMapped={false} /></mesh>; })}
+        <mesh position={[0, (abbey ? 3 : 1.8) + 0.02, 0.02]}><circleGeometry args={[abbey ? 2 : 1.3, 32, 0, Math.PI]} /><meshBasicMaterial color="#e8b040" toneMapped={false} /></mesh>
+      </group>
+      <LightDecal p={[0, 0.012, 4]} size={[5, 7]} color={[210, 180, 255]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />
+      {/* columns + arches down both sides */}
+      {[-1, 1].map((sd) => Array.from({ length: 4 }, (_, k) => (
+        <group key={`col${sd}${k}`} position={[sd * (abbey ? 4.5 : 3.6), 0, 1 + k * 2.4]}>
+          <C p={[0, H * 0.35, 0]} r={0.38} h={H * 0.7} c={stone2} seg={12} />
+          <B p={[0, H * 0.72, 0]} s={[0.9, 0.3, 0.9]} c={stone} />
+        </group>
+      )))}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[24, 14]} /><meshLambertMaterial color={abbey ? "#9a8e7c" : "#7e7262"} /></mesh>
+      {abbey && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 5]}><planeGeometry args={[2.6, 12]} /><meshLambertMaterial color="#9a2a34" /></mesh>}
+      {/* altar with candles + cross */}
+      <B p={[0, 0.55, 0.8]} s={[2.6, 1.1, 0.9]} c="#e8e0d0" />
+      <B p={[0, 1.12, 0.8]} s={[2.7, 0.06, 1.0]} c="#D8AC3C" e={false} />
+      {[-1, 1].map((sd) => <group key={sd}><C p={[sd * 1.0, 1.4, 0.8]} r={0.05} h={0.5} c="#f2ece0" e={false} /><mesh position={[sd * 1.0, 1.7, 0.8]}><sphereGeometry args={[0.05, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh></group>)}
+      <B p={[0, 1.6, 0.6]} s={[0.08, 0.8, 0.08]} c="#D8AC3C" /><B p={[0, 1.75, 0.6]} s={[0.45, 0.08, 0.08]} c="#D8AC3C" />
+      {/* pews (chapel) */}
+      {!abbey && [0, 1, 2].map((k) => [-1, 1].map((sd) => <group key={`pw${k}${sd}`}><B p={[sd * 1.8, 0.45, 3 + k * 1.3]} s={[2.2, 0.1, 0.5]} c="#5a3420" /><B p={[sd * 1.8, 0.75, 3.25 + k * 1.3]} s={[2.2, 0.6, 0.08]} c="#5a3420" /></group>))}
+    </>
+  );
+};
+
+export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "tower" | "rochford"; time?: "day" | "dusk" | "night" }> = ({ cam, kind, time = "day" }) => {
+  const sky = time === "night" ? ["#141838", "#1c2148", "#262a58", "#33346a"] : time === "dusk" ? ["#4a3e7e", "#7a5890", "#b87a8a", "#ecb890"] : ["#6a9ad8", "#86b0e0", "#a6c6ea", "#cfe0f2"];
+  const grass = kind === "calais" ? "#8a9a6a" : "#5a7a5a", stone = kind === "tower" ? "#d8d0c0" : kind === "calais" ? "#b8ac94" : "#a89a86";
+  return (
+    <InkW.Provider value={0.05}>
+      <Rig cam={cam} />
+      <ambientLight intensity={Math.PI * (time === "night" ? 0.7 : 0.85)} color={time === "night" ? "#b8c4ff" : "#fff2e6"} />
+      <color attach="background" args={[sky[0]]} />
+      {sky.map((c, k) => <mesh key={"sky" + k} position={[0, 40 - k * 10, -140]}><planeGeometry args={[400, 10.4]} /><meshBasicMaterial color={c} fog={false} /></mesh>)}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -20]}><planeGeometry args={[300, 300]} /><meshLambertMaterial color={grass} /></mesh>
+      {kind === "hever" && (
+        <group position={[0, 0, -24]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}><planeGeometry args={[26, 22]} /><meshLambertMaterial color="#6a7aa8" /></mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, -1]}><planeGeometry args={[17, 14]} /><meshLambertMaterial color={grass} /></mesh>
+          <B p={[0, 3, -2]} s={[12, 6, 8]} c={stone} />
+          {[-6, 6].map((x) => <C key={x} p={[x, 3.6, 2]} r={1.1} h={7.2} c={stone} seg={10} />)}
+          <B p={[0, 4, 2.4]} s={[5, 8, 2]} c={stone} />
+          {Array.from({ length: 9 }, (_, k) => <B key={"cr" + k} p={[-4.8 + k * 1.2, 6.3, -2 + 4]} s={[0.6, 0.6, 0.4]} c={stone} />)}
+          {Array.from({ length: 4 }, (_, k) => <B key={"gc" + k} p={[-1.8 + k * 1.2, 8.3, 3.4]} s={[0.6, 0.6, 0.4]} c={stone} />)}
+          <Emit p={[0, 1.6, 3.42]} s={[1.6, 3.0]} c="#2a1a14" />
+          <B p={[0, 0.25, 6.5]} s={[2.4, 0.3, 6]} c="#6a4a32" />
+          <Leaded p={[-1.4, 5.2, 3.42]} w={0.8} h={1.0} glow="#E8B070" /><Leaded p={[1.4, 5.2, 3.42]} w={0.8} h={1.0} glow="#3a3a5a" />
+        </group>
+      )}
+      {kind === "calais" && (
+        <group position={[0, 0, -26]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, -14]}><planeGeometry args={[300, 30]} /><meshLambertMaterial color="#4a6a98" /></mesh>
+          <B p={[0, 2.5, 0]} s={[40, 5, 2.4]} c={stone} />
+          {Array.from({ length: 20 }, (_, k) => <B key={"cr" + k} p={[-19 + k * 2, 5.3, 0.8]} s={[1, 0.6, 0.6]} c={stone} />)}
+          {[-12, 0, 12].map((x) => <group key={x}><C p={[x, 4, 0]} r={1.6} h={8} c={stone} seg={10} /><mesh position={[x, 8.6, 0]}><coneGeometry args={[1.8, 1.4, 10]} /><meshLambertMaterial color="#5a3a3a" /></mesh></group>)}
+          {/* English flag (St George) */}
+          <C p={[0, 10, 0]} r={0.05} h={3} c="#3a2a1a" e={false} />
+          <B p={[0.6, 11, 0]} s={[1.2, 0.8, 0.02]} c="#f2ece2" /><B p={[0.6, 11, 0.02]} s={[1.2, 0.16, 0.01]} c="#c0202a" e={false} /><B p={[0.6, 11, 0.02]} s={[0.16, 0.8, 0.01]} c="#c0202a" e={false} />
+          {/* lodgings with the ladies' door */}
+          <B p={[-6, 1.6, 6]} s={[6, 3.2, 3]} c="#c8b8a0" />
+          <mesh position={[-6, 3.8, 6]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.3, 2.3, 3]} /><meshLambertMaterial color="#6a3a30" /></mesh>
+          <B p={[-6, 1.0, 7.52]} s={[1.0, 2.0, 0.06]} c="#5e3a24" />
+          <Leaded p={[-7.8, 1.8, 7.52]} w={0.7} h={0.8} glow="#E8B070" /><Leaded p={[-4.2, 1.8, 7.52]} w={0.7} h={0.8} glow="#E8B070" />
+        </group>
+      )}
+      {kind === "tower" && (
+        <group position={[0, 0, -28]}>
+          <B p={[0, 7, -4]} s={[14, 14, 12]} c={stone} />
+          {[-7, 7].map((x) => [-10, 2].map((z) => <group key={`t${x}${z}`}><C p={[x, 8, z]} r={1.2} h={16} c={stone} seg={10} /><mesh position={[x, 16.6, z]}><sphereGeometry args={[1.25, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshLambertMaterial color="#7a8a9a" /></mesh></group>))}
+          {Array.from({ length: 10 }, (_, k) => <Leaded key={"tw" + k} p={[-5 + (k % 5) * 2.5, 5 + Math.floor(k / 5) * 4, 2.02]} w={0.5} h={1.0} glow={time === "night" ? "#E8B070" : "#3a3a5a"} />)}
+          {/* the scaffold: low timber platform draped in black straw */}
+          <group position={[0, 0, 12]}>
+            <B p={[0, 0.6, 0]} s={[4.5, 1.2, 4.5]} c="#3a2a22" />
+            <B p={[0, 1.22, 0]} s={[4.6, 0.04, 4.6]} c="#141014" e={false} />
+            {[-1.6, 0, 1.6].map((x) => <B key={x} p={[x, 0.6, 2.3]} s={[0.12, 1.2, 0.1]} c="#2a1a14" />)}
+            <B p={[0, 0.3, 3.0]} s={[1.4, 0.15, 0.9]} c="#4a3426" />
+          </group>
+          {/* crowd silhouettes */}
+          {Array.from({ length: 26 }, (_, k) => <Puff key={"cw" + k} p={[-9 + rnd(k) * 18, 0.9, 16 + rnd(k + 3) * 6]} s={[0.35, 0.9, 0.35]} c={time === "night" ? "#1a1424" : "#3a3048"} />)}
+        </group>
+      )}
+      {kind === "rochford" && (
+        <group position={[0, 0, -18]}>
+          <B p={[0, 2.4, 0]} s={[14, 4.8, 6]} c="#9a5244" />
+          <mesh position={[0, 5.6, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[3, 3, 6]} /><meshLambertMaterial color="#5a3a3a" /></mesh>
+          {[-4, 4].map((x) => <C key={x} p={[x, 7, -1]} r={0.3} h={3} c="#a45a48" seg={8} />)}
+          {[-4.5, -1.5, 1.5, 4.5].map((x, i) => <Leaded key={i} p={[x, 2.6, 3.02]} w={1.1} h={1.3} glow={i % 2 ? "#E8B070" : "#3a3a5a"} />)}
+          <B p={[0, 1.1, 3.04]} s={[1.2, 2.2, 0.06]} c="#5e3a24" />
+          {/* chickens */}
+          {Array.from({ length: 7 }, (_, k) => (
+            <group key={"hen" + k} position={[-3 + rnd(k) * 6, 0, 6 + rnd(k + 2) * 4]} rotation={[0, rnd(k + 5) * 6, 0]}>
+              <Puff p={[0, 0.25, 0]} s={[0.25, 0.2, 0.18]} c={k % 3 ? "#e8dcc8" : "#a0582a"} />
+              <Puff p={[0.18, 0.42, 0]} s={[0.1, 0.1, 0.1]} c={k % 3 ? "#e8dcc8" : "#a0582a"} />
+              <mesh position={[0.2, 0.52, 0]}><sphereGeometry args={[0.035, 6, 6]} /><meshBasicMaterial color="#c0202a" /></mesh>
+            </group>
+          ))}
+        </group>
+      )}
+      {Array.from({ length: 30 }, (_, k) => { const sd = k % 2 ? 1 : -1; return <Tree key={"tr" + k} k={k + 200} p={[sd * (12 + rnd(k) * 30), 0, -10 - rnd(k + 1) * 50]} sc={1 + rnd(k + 2) * 0.6} />; })}
+    </InkW.Provider>
+  );
+};

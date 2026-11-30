@@ -1,0 +1,36 @@
+name: Transcribe (faster-whisper word timestamps)
+on:
+  push:
+    paths:
+      - "transcribe-request.json"
+  workflow_dispatch:
+jobs:
+  whisper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install faster-whisper
+        run: pip install faster-whisper==1.0.3
+      - name: Transcribe
+        run: |
+          python3 - << 'EOF'
+          import json
+          from faster_whisper import WhisperModel
+          r = json.load(open("transcribe-request.json"))
+          model = WhisperModel(r.get("model", "small.en"), device="cpu", compute_type="int8")
+          segs, info = model.transcribe(r["audio"], word_timestamps=True, vad_filter=False, beam_size=5,
+                                        initial_prompt=r.get("prompt"))
+          out = {"duration": info.duration, "segments": []}
+          for s in segs:
+              out["segments"].append({"start": s.start, "end": s.end, "text": s.text,
+                                      "words": [{"w": w.word, "s": w.start, "e": w.end, "p": w.probability} for w in (s.words or [])]})
+          json.dump(out, open("transcript.json", "w"), indent=1)
+          print("segments:", len(out["segments"]), "duration:", info.duration)
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transcript
+          path: transcript.json

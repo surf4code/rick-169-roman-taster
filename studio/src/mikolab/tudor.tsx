@@ -12,9 +12,9 @@ import { Rig, SetCam, LightDecal } from "./sets";
  */
 type V3 = [number, number, number];
 const EDGE = "#24140f";
-const InkW = React.createContext(0.018);
+export const InkW = React.createContext(0.018);
 const INK = "#1c100c";
-const B: React.FC<{ p: V3; s: V3; c: string; e?: boolean; rot?: V3 }> = ({ p, s, c, e = true, rot }) => {
+export const B: React.FC<{ p: V3; s: V3; c: string; e?: boolean; rot?: V3 }> = ({ p, s, c, e = true, rot }) => {
   const o = React.useContext(InkW);
   return (
     <group position={p} rotation={rot}>
@@ -23,7 +23,7 @@ const B: React.FC<{ p: V3; s: V3; c: string; e?: boolean; rot?: V3 }> = ({ p, s,
     </group>
   );
 };
-const C: React.FC<{ p: V3; r: number; h: number; c: string; r2?: number; e?: boolean; seg?: number }> = ({ p, r, h, c, r2, e = true, seg = 20 }) => {
+export const C: React.FC<{ p: V3; r: number; h: number; c: string; r2?: number; e?: boolean; seg?: number }> = ({ p, r, h, c, r2, e = true, seg = 20 }) => {
   const o = React.useContext(InkW);
   return (
     <group position={p}>
@@ -33,7 +33,7 @@ const C: React.FC<{ p: V3; r: number; h: number; c: string; r2?: number; e?: boo
   );
 };
 /** blob of foliage with an ink hull */
-const Puff: React.FC<{ p: V3; s: V3; c: string }> = ({ p, s, c }) => {
+export const Puff: React.FC<{ p: V3; s: V3; c: string }> = ({ p, s, c }) => {
   const o = React.useContext(InkW);
   return (
     <group position={p}>
@@ -44,7 +44,7 @@ const Puff: React.FC<{ p: V3; s: V3; c: string }> = ({ p, s, c }) => {
 };
 const GREENS = ["#3e5a44", "#4a6a4a", "#5a6a3e", "#46663c", "#557a4a"];
 /** a round English oak / elm: trunk + 3 foliage puffs */
-const Tree: React.FC<{ p: V3; k: number; sc?: number }> = ({ p, k, sc = 1 }) => {
+export const Tree: React.FC<{ p: V3; k: number; sc?: number }> = ({ p, k, sc = 1 }) => {
   const r = (i: number) => { const x = Math.sin((k * 7 + i) * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
   const g = GREENS[k % GREENS.length], g2 = GREENS[(k + 2) % GREENS.length];
   return (
@@ -56,10 +56,10 @@ const Tree: React.FC<{ p: V3; k: number; sc?: number }> = ({ p, k, sc = 1 }) => 
     </group>
   );
 };
-const Emit: React.FC<{ p: V3; s: [number, number]; c: string; rotY?: number }> = ({ p, s, c, rotY = 0 }) => (
+export const Emit: React.FC<{ p: V3; s: [number, number]; c: string; rotY?: number }> = ({ p, s, c, rotY = 0 }) => (
   <mesh position={p} rotation={[0, rotY, 0]}><planeGeometry args={s} /><meshBasicMaterial color={c} toneMapped={false} /></mesh>
 );
-const rnd = (i: number) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
+export const rnd = (i: number) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
 
 /** diamond lattice clipped to the pane: returns [midX, midY, length, angle] for each lead strip (never leaves the window) */
 const latticeSegs = (w: number, h: number): [number, number, number, number][] => {
@@ -80,7 +80,7 @@ const latticeSegs = (w: number, h: number): [number, number, number, number][] =
   return out;
 };
 /** leaded window: frame + glowing pane + diamond lattice lines */
-const Leaded: React.FC<{ p: V3; w: number; h: number; glow: string; rotY?: number; frame?: string }> = ({ p, w, h, glow, rotY = 0, frame = "#4a3424" }) => (
+export const Leaded: React.FC<{ p: V3; w: number; h: number; glow: string; rotY?: number; frame?: string }> = ({ p, w, h, glow, rotY = 0, frame = "#4a3424" }) => (
   <group position={p} rotation={[0, rotY, 0]}>
     <mesh position={[0, 0, -0.02]}><planeGeometry args={[w + 0.3, h + 0.3]} /><meshBasicMaterial color={INK} /></mesh>
     <B p={[0, 0, 0]} s={[w + 0.2, h + 0.2, 0.06]} c={frame} e={false} />

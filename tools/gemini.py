@@ -39,11 +39,23 @@ def text(prompt, model="gemini-3.5-flash", parts_extra=None, temperature=0.8):
     r = with_keys(lambda k: call(f"models/{model}:generateContent", body, k))
     return "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
 
-def tts(txt, out, voice="Charon", style=None, model="gemini-2.5-pro-preview-tts"):
+def tts(txt, out, voice="Charon", style=None, model="gemini-2.5-flash-preview-tts"):
     prompt = (style + ": " if style else "") + txt
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
                                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    r = with_keys(lambda k: call(f"models/{model}:generateContent", body, k))
+    pcm = base64.b64decode(r["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+    with wave.open(out, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
+    return len(pcm) / 48000.0
+
+def tts_multi(txt, out, speakers, style=None, model="gemini-2.5-flash-preview-tts"):
+    """two-speaker TTS: txt has lines 'Name: words'; speakers = {Name: voice} (max 2)"""
+    prompt = (style + chr(10) * 2 if style else "") + txt
+    cfg = {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
+        {"speaker": n, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v}}} for n, v in speakers.items()]}}
+    body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": cfg}}
     r = with_keys(lambda k: call(f"models/{model}:generateContent", body, k))
     pcm = base64.b64decode(r["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
     with wave.open(out, "wb") as w:

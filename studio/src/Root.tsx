@@ -23,6 +23,7 @@ import { T02 } from "./mikolab/T02";
 import { ExpressionSheet } from "./mikolab/ExpressionSheet";
 import { Mistress30 } from "./mikolab/Mistress30";
 import { TudorCast } from "./mikolab/TudorCast";
+import { KingsMistress, kmMetadata } from "./mikolab/KingsMistress";
 import { TudorCastAdults } from "./mikolab/TudorCastAdults";
 import { Preview30Miko } from "./mikolab/Preview30Miko";
 import { SetTest } from "./compositions/SetTest";
@@ -106,6 +107,13 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Preview30Miko" component={Preview30Miko as any} durationInFrames={900} fps={30} width={1920} height={1080} />
     <Composition id="Preview30Miko-60fps" component={Preview30Miko as any} durationInFrames={1800} fps={60} width={1920} height={1080} />
     <Composition id="TudorCastAdults" component={TudorCastAdults} durationInFrames={1} fps={30} width={1400} height={720} />
+    <Composition id="KM-Act1" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 0, toLine: 37 }} calculateMetadata={kmMetadata} />
+    <Composition id="KM-Act2" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 37, toLine: 72 }} calculateMetadata={kmMetadata} />
+    <Composition id="KM-Act3" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 72, toLine: 117 }} calculateMetadata={kmMetadata} />
+    <Composition id="KM-Act4" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 117, toLine: 152 }} calculateMetadata={kmMetadata} />
+    <Composition id="KM-Act5" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 152, toLine: 178 }} calculateMetadata={kmMetadata} />
+    <Composition id="KM-Act6" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 178, toLine: 207 }} calculateMetadata={kmMetadata} />
+    <Composition id="KM-Full" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 0, toLine: 207 }} calculateMetadata={kmMetadata} />
     <Composition id="TudorCast" component={TudorCast} durationInFrames={1} fps={30} width={1280} height={720} />
     <Composition id="Mistress30" component={Mistress30 as any} durationInFrames={1038} fps={30} width={1920} height={1080} defaultProps={{ withAudio: false }} />
     <Composition id="Mistress30-60fps" component={Mistress30 as any} durationInFrames={2076} fps={60} width={1920} height={1080} defaultProps={{ withAudio: false }} />
