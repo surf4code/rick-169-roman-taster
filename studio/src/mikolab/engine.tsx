@@ -353,10 +353,14 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
         const lo: typeof q = [], up: typeof q = []; for (const p of q) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); } for (const p of [...q].reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); } return [...lo.slice(0, -1), ...up.slice(0, -1)]; };
       maskId = `oc_${a.id}`;
       maskEl = <defs><mask id={maskId} maskUnits="userSpaceOnUse" x={-200} y={-200} width={1680} height={1120}><rect x={-200} y={-200} width={1680} height={1120} fill="#fff" />
-        {front.map((o) => { const cs: V3[] = []; for (const x of [o.x0, o.x1]) for (const z of [o.z0, o.z1]) for (const y of [o.y0 ?? 0, o.h]) cs.push([x, y, z]);
-          const pr2 = cs.map((v) => project(cam, v)); if (pr2.some((v) => v.z < 0.05)) return null; const hl = hull(pr2);
-          return <path key={o.name} d={`M ${hl.map((v) => `${v.x.toFixed(1)} ${v.y.toFixed(1)}`).join(" L ")} Z`} fill="#000" />; })}
-        {(() => { const hp = project(cam, headPos(a, T)), rr = hp.ppu * c.h * 0.163; return <rect x={-200} y={-200} width={1680} height={hp.y + rr * 1.55 + 200} fill="#fff" />; })()}</mask></defs>;
+        {(() => {
+          // low furniture (lower than the head) hides the body but never the face; anything taller hides the whole person
+          const headTop = P[1] + c.h * 0.95, hp = project(cam, headPos(a, T)), rr = hp.ppu * c.h * 0.163;
+          const shape = (o: Obstacle) => { const cs: V3[] = []; for (const x of [o.x0, o.x1]) for (const z of [o.z0, o.z1]) for (const y of [o.y0 ?? 0, o.h]) cs.push([x, y, z]);
+            const pr2 = cs.map((v) => project(cam, v)); if (pr2.some((v) => v.z < 0.05)) return null; const hl = hull(pr2);
+            return <path key={o.name} d={`M ${hl.map((v) => `${v.x.toFixed(1)} ${v.y.toFixed(1)}`).join(" L ")} Z`} fill="#000" />; };
+          return <>{front.filter((o) => o.h < headTop).map(shape)}<rect x={-200} y={-200} width={1680} height={hp.y + rr * 1.55 + 200} fill="#fff" />{front.filter((o) => o.h >= headTop).map(shape)}</>;
+        })()}</mask></defs>;
     }
   }
   return (<>{clipEl}{maskEl}<g clipPath={clip ? `url(#${clip})` : undefined} mask={maskId ? `url(#${maskId})` : undefined}>
