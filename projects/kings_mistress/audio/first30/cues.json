@@ -96,6 +96,6 @@
   }
  ],
  "vo_gain_db": 3,
- "fx_gain_db": -7,
+ "fx_gain_db": -8.5,
  "bed_gain_db": -5
 }
