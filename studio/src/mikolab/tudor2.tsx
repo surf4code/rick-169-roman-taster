@@ -99,7 +99,7 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
   return (
     <>
       <Rig cam={cam} />
-      <ambientLight intensity={Math.PI * (dark ? 0.6 : 0.92)} color={dark ? "#a8b0e8" : "#f4eef8"} />
+      <ambientLight intensity={Math.PI * (dark ? 0.47 : 0.92)} color={dark ? "#8e98d8" : "#f4eef8"} />
       <color attach="background" args={[dark ? "#2a2634" : "#6e6458"]} />
       <B p={[0, H / 2, -0.05]} s={[22, H, 0.1]} c={stone} e={false} />
       {/* side walls + vault: the nave is closed, never a black void at the frame edge */}

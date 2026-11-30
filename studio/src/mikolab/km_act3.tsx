@@ -32,14 +32,14 @@ export const Horse: React.FC<{ x: number; y: number; s: number; t: number; rider
     <g transform={`translate(${x} ${y}) scale(${s})`}>
       {riderFig}
       <g transform="scale(1.5)">
-        {[[-70, step], [-40, -step], [55, -step], [85, step]].map(([lx, d], k) => <path key={k} d={`M ${lx} 0 L ${lx + d} 95`} stroke={INK} strokeWidth={22} strokeLinecap="round" />)}
-        {[[-70, step], [-40, -step], [55, -step], [85, step]].map(([lx, d], k) => <path key={"i" + k} d={`M ${lx} 0 L ${lx + d} 92`} stroke="#8a6a4a" strokeWidth={12} strokeLinecap="round" />)}
+        {[[-70, step], [-40, -step], [55, -step], [85, step]].map(([lx, d], k) => <path key={k} d={`M ${lx} 0 L ${lx + d} 95`} stroke={INK} strokeWidth={34} strokeLinecap="round" />)}
+        {[[-70, step], [-40, -step], [55, -step], [85, step]].map(([lx, d], k) => <path key={"i" + k} d={`M ${lx} 0 L ${lx + d} 92`} stroke="#8a6a4a" strokeWidth={22} strokeLinecap="round" />)}
         <ellipse cx={0} cy={-10} rx={115} ry={55} fill="#9a7a5a" stroke={INK} strokeWidth={6} />
         <path d="M 95 -40 C 120 -90 140 -120 165 -125 L 190 -95 C 170 -85 150 -60 130 -20 Z" fill="#9a7a5a" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
         <ellipse cx={185} cy={-110} rx={36} ry={22} fill="#9a7a5a" stroke={INK} strokeWidth={6} transform="rotate(25 185 -110)" />
         <path d="M 150 -135 L 160 -160 L 170 -132" fill="#9a7a5a" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
         <circle cx={180} cy={-118} r={5} fill={INK} />
-        <path d="M 100 -60 C 115 -95 135 -125 160 -135" fill="none" stroke="#3a2a1a" strokeWidth={14} strokeLinecap="round" />
+        <path d="M 92 -52 C 108 -95 130 -128 160 -140 L 168 -128 C 140 -112 122 -82 112 -40 Z" fill="#3a2a1a" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
         <path d="M -112 -20 C -150 0 -150 40 -140 60" fill="none" stroke="#3a2a1a" strokeWidth={16} strokeLinecap="round" />
         <path d="M -42 -64 Q 0 -80 44 -64 L 36 -22 L -36 -22 Z" fill="#6a3a2a" stroke={INK} strokeWidth={5} />
         {R && <path d={`M -34 ${-66 - bob / 1.5} Q -48 0 -26 30 Q 8 40 40 28 Q 50 -10 32 ${-66 - bob / 1.5} Z`} fill={R.fig.color[0]} stroke={INK} strokeWidth={5} strokeLinejoin="round" />}
