@@ -19,6 +19,8 @@ jobs:
         run: npm ci || npm install
       - name: Render stills
         working-directory: studio
+        env:
+          GL: swangle
         run: |
           python3 - << 'EOF'
           import json, subprocess
