@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig, staticFile, delayRender, continueRender } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
 import { MK, Grain, RimDefs } from "./kit";
 import { Beard, HeadProps } from "./chars";
 import { Baby } from "./roman";
@@ -235,6 +236,21 @@ const altFrame = (sc: Scene, f: Frame): Frame => {
   return f;
 };
 // ------------------------------------------------------------------ rendering one scene beat
+/** A freshly mounted 3D canvas (each shot, and each parallel render tab's first frame) must not be captured half-built:
+ *  compile every material, draw a few times, and only then let Remotion take the frame (stops objects blinking out). */
+const Warmup: React.FC = () => {
+  const { gl, scene, camera } = useThree();
+  const [h] = React.useState(() => delayRender("3d warm-up"));
+  React.useEffect(() => {
+    let n = 0, live = true;
+    try { gl.compile(scene, camera); } catch { /* ignore */ }
+    const tick = () => { if (!live) return; try { gl.render(scene, camera); } catch { /* ignore */ } if (++n < 4) requestAnimationFrame(tick); else continueRender(h); };
+    requestAnimationFrame(tick);
+    return () => { live = false; continueRender(h); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+};
 const SetView: React.FC<{ sc: Scene; cam: SetCam; t: number; T: number }> = ({ sc, cam, t, T }) => {
   const fire = 1 + 0.12 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23);
   const p = (sc.setProps ?? {}) as Record<string, never>;
@@ -409,6 +425,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
         <div style={{ position: "absolute", inset: 0, filter: `blur(${(b.blur ?? (close ? 6 : 1.2)) * (W / 1280)}px) saturate(0.94)` }}>
           <ThreeCanvas width={W} height={H} gl={{ antialias: true }} camera={{ fov: 40, near: 0.3, far: 260 }}>
             <SetView sc={sc} cam={cam} t={t} T={T} />
+            <Warmup />
           </ThreeCanvas>
         </div>
       )}
