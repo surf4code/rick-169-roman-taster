@@ -424,7 +424,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           const x0 = Math.max(hw + 20, Math.min(1260 - hw, anchor ? anchor.x : w.x ?? 640));
           const cands: [number, number][] = [[x0, anchor ? anchor.y - anchor.r * 2.2 : w.y ?? 200]];
           const hiFace = faces.length ? Math.min(...faces.map((f) => f.hy - f.r * 1.5)) : 400;
-          cands.push([x0, hiFace - bot - 8], [x0, 130], [x0, 640], [640, 130], [640, 640], [hw + 30, 130], [1250 - hw, 130]);
+          cands.push([x0, hiFace - bot - 8], [x0, 130], [640, 130], [hw + 30, 130], [1250 - hw, 130], [hw + 30, 330], [1250 - hw, 330], [x0, 640], [640, 640]);
           const [x, y] = cands.find(([cx, cy]) => !hits(cx, cy)) ?? [x0, 130];
           return <GlowWord x={x} y={y} text={w.text} small={w.small} size={size} t={t} at={w.at ?? 0.15} until={w.until} />; })()}
         {b.label && <text x={70} y={640} fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={30} fill="#FFFEFC" opacity={ss(t / 0.3)} filter="url(#eGlow)">{b.label}</text>}

@@ -24,21 +24,28 @@ const BED: SetCam = { pos: [-2.3, 1.75, 3.25], look: [-2.3, 1.05, 0.55], fov: 38
 const headOnPillow = (cam: SetCam, x: number, p: Partial<React.ComponentProps<typeof MikoHead>>) => { const q = project(cam, [x, 1.19, 0.66]); return <g transform={`translate(${q.x} ${q.y})`}><MikoHead cx={0} cy={0} r={q.ppu * 0.2} brows="flat" mouth="flat" curl={false} light={SKIN} {...p} /></g>; };
 /** 2D horse (Miko flat style) with a rider drawn from the cast */
 export const Horse: React.FC<{ x: number; y: number; s: number; t: number; rider?: string; riderExpr?: Record<string, unknown> }> = ({ x, y, s, t, rider, riderExpr }) => {
-  const step = Math.sin(t * 6) * 6;
+  const step = Math.sin(t * 6) * 6, bob = Math.abs(Math.sin(t * 6)) * 4;
+  const R = rider && CAST[rider] ? CAST[rider] : null;
+  // the rider SITS: hips on the saddle, the horse's body drawn over her lower half, her skirt draped over the flank
+  const riderFig = R && <g transform={`translate(0 ${-112 - bob}) translate(-640 -462)`}><TudorFigure cx={640} cy={340} r={42} {...R.fig} head={{ ...R.fig.head, ...(riderExpr ?? {}) }} legs={R.fig.color[0]} armL={[[612, 397], [600, 432], [655, 452]]} armR={[[668, 397], [690, 432], [715, 450]]} /></g>;
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      {[[-70, step], [-40, -step], [55, -step], [85, step]].map(([lx, d], k) => <path key={k} d={`M ${lx} 0 L ${lx + d} 95`} stroke={INK} strokeWidth={22} strokeLinecap="round" />)}
-      {[[-70, step], [-40, -step], [55, -step], [85, step]].map(([lx, d], k) => <path key={"i" + k} d={`M ${lx} 0 L ${lx + d} 92`} stroke="#8a6a4a" strokeWidth={12} strokeLinecap="round" />)}
-      <ellipse cx={0} cy={-10} rx={115} ry={55} fill="#9a7a5a" stroke={INK} strokeWidth={8} />
-      <path d="M 95 -40 C 120 -90 140 -120 165 -125 L 190 -95 C 170 -85 150 -60 130 -20 Z" fill="#9a7a5a" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
-      <ellipse cx={185} cy={-110} rx={36} ry={22} fill="#9a7a5a" stroke={INK} strokeWidth={8} transform="rotate(25 185 -110)" />
-      <path d="M 150 -135 L 160 -160 L 170 -132" fill="#9a7a5a" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
-      <circle cx={180} cy={-118} r={5} fill={INK} />
-      <path d="M 100 -60 C 115 -95 135 -125 160 -135" fill="none" stroke="#3a2a1a" strokeWidth={16} strokeLinecap="round" />
-      <path d="M -112 -20 C -150 0 -150 40 -140 60" fill="none" stroke="#3a2a1a" strokeWidth={18} strokeLinecap="round" />
-      <path d="M -30 -62 Q 0 -78 40 -62 L 30 -30 L -25 -30 Z" fill="#6a3a2a" stroke={INK} strokeWidth={6} />
-      {rider && CAST[rider] && <g transform="translate(-640 -556) translate(5 -60)"><TudorFigure cx={640} cy={340} r={42} {...CAST[rider].fig} head={{ ...CAST[rider].fig.head, ...(riderExpr ?? {}) }} legs={CAST[rider].fig.color[0]} armR={[[668, 397], [700, 430], [770, 430]]} /></g>}
-      <path d={`M 175 -100 Q 120 -70 ${rider ? 130 : 60} ${rider ? -150 : -40}`} fill="none" stroke="#2a1a14" strokeWidth={4} />
+      {riderFig}
+      <g transform="scale(1.7)">
+        {[[-70, step], [-40, -step], [55, -step], [85, step]].map(([lx, d], k) => <path key={k} d={`M ${lx} 0 L ${lx + d} 95`} stroke={INK} strokeWidth={22} strokeLinecap="round" />)}
+        {[[-70, step], [-40, -step], [55, -step], [85, step]].map(([lx, d], k) => <path key={"i" + k} d={`M ${lx} 0 L ${lx + d} 92`} stroke="#8a6a4a" strokeWidth={12} strokeLinecap="round" />)}
+        <ellipse cx={0} cy={-10} rx={115} ry={55} fill="#9a7a5a" stroke={INK} strokeWidth={6} />
+        <path d="M 95 -40 C 120 -90 140 -120 165 -125 L 190 -95 C 170 -85 150 -60 130 -20 Z" fill="#9a7a5a" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+        <ellipse cx={185} cy={-110} rx={36} ry={22} fill="#9a7a5a" stroke={INK} strokeWidth={6} transform="rotate(25 185 -110)" />
+        <path d="M 150 -135 L 160 -160 L 170 -132" fill="#9a7a5a" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+        <circle cx={180} cy={-118} r={5} fill={INK} />
+        <path d="M 100 -60 C 115 -95 135 -125 160 -135" fill="none" stroke="#3a2a1a" strokeWidth={14} strokeLinecap="round" />
+        <path d="M -112 -20 C -150 0 -150 40 -140 60" fill="none" stroke="#3a2a1a" strokeWidth={16} strokeLinecap="round" />
+        <path d="M -42 -64 Q 0 -80 44 -64 L 36 -22 L -36 -22 Z" fill="#6a3a2a" stroke={INK} strokeWidth={5} />
+        {R && <path d={`M -34 ${-66 - bob / 1.7} Q -48 0 -26 30 Q 8 40 40 28 Q 50 -10 32 ${-66 - bob / 1.7} Z`} fill={R.fig.color[0]} stroke={INK} strokeWidth={5} strokeLinejoin="round" />}
+        {R && <path d={`M -26 30 Q 8 40 40 28`} fill="none" stroke={R.fig.accent ?? "#E8C878"} strokeWidth={4} />}
+        <path d={`M 175 -100 Q 120 -80 ${R ? 52 : 60} ${R ? -88 - bob / 1.7 : -40}`} fill="none" stroke="#2a1a14" strokeWidth={3} />
+      </g>
     </g>
   );
 };

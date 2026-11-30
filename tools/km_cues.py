@@ -54,7 +54,7 @@ fx("mx_chickens.mp3", S(199) + 0.3, -8)                                         
 fx("mx_floor_creak2.mp3", S(5, .55), -6)                                                            # father turns to leave
 fx("mx_steps_stone.mp3", S(5, .6), -10, len=2.2, fadeout=0.5)
 fx("mx_yawn.mp3", S(20) + 1.6, -8, len=2.5, fadeout=0.4)                                             # George yawns in the chapel
-fx("mx_lute_strum.mp3", S(24) + 3.4, -10, len=2.5, fadeout=0.6)                                     # the lute in the lessons
+fx("mx_lute_strum.mp3", S(24, .65) + 0.2, -10, len=1.6, fadeout=0.5)                                # "The lute." cut: Mary strums
 fx("mx_lute_pluck.mp3", S(28) + 0.2, -6, len=2.0, fadeout=0.4)                                      # "holding the lute upside down"
 fx("mx_lute_pluck.mp3", S(29) + 0.3, -4, len=1.6, fadeout=0.3, af="asetrate=48000*0.8,aresample=48000")   # it sounds worse
 fx("mx_steps_stone.mp3", S(38) + 0.2, -9, len=3.2, fadeout=0.6)                                     # Anne leaves with her trunk

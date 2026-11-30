@@ -68,7 +68,7 @@ const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
       {/* quilt: top + front drape, one mound per sleeper */}
       <path d={`M ${pt(A)} L ${pt(Bq)} L ${pt(C)} L ${pt(E)} L ${pt(F)} L ${pt(Dq)} Z`} fill={QUILT} stroke={INKB} strokeWidth={lw} strokeLinejoin="round" />
       <path d={`M ${pt(Dq)} L ${pt(C)}`} stroke="#7A1E28" strokeWidth={lw * 1.4} />
-      {items.map((it) => <g key={"m" + it.k}><path d={it.mound} fill={QUILT2} stroke={INKB} strokeWidth={lw * 0.9} strokeLinejoin="round" /><path d={it.ridge} fill="none" stroke="#C85058" strokeWidth={lw * 1.6} strokeLinecap="round" opacity={0.75} /></g>)}
+      {items.map((it) => <g key={"m" + it.k}><path d={it.mound} fill={QUILT2} stroke={INKB} strokeWidth={lw * 0.9} strokeLinejoin="round" /><path d={it.ridge} fill="none" stroke="#C85058" strokeWidth={lw * 1.2} strokeLinecap="round" opacity={0.35} /></g>)}
       {/* turned-down sheet across the shoulders */}
       {(() => { const s0 = P(X0, Y + 0.05, Ztop + 0.02), s1 = P(X1, Y + 0.05, Ztop + 0.02), s2 = P(X1, Y + 0.045, Ztop + 0.1), s3 = P(X0, Y + 0.045, Ztop + 0.1);
         const bumps = items.map((it) => { const q = P(it.w.x, Y + 0.13, Ztop + 0.04); return `Q ${pt(q)} `; });
@@ -76,12 +76,14 @@ const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
       {/* heads sunk into the pillows: coif tied under the chin, hair at the temples */}
       {items.map((it) => (
         <g key={"hd" + it.k} transform={`translate(${it.H.x} ${it.H.y}) rotate(${it.roll})`}>
+          <path d={`M ${-it.r * 1.0} ${-it.r * 0.3} C ${-it.r * 1.5} ${it.r * 0.3} ${-it.r * 1.35} ${it.r * 0.95} ${-it.r * 0.85} ${it.r * 1.0} L ${it.r * 0.85} ${it.r * 1.0} C ${it.r * 1.35} ${it.r * 0.95} ${it.r * 1.5} ${it.r * 0.3} ${it.r * 1.0} ${-it.r * 0.3} Z`} fill={it.w.hair} stroke={INKB} strokeWidth={lw * 0.9} strokeLinejoin="round" />
           <MikoHead cx={0} cy={0} r={it.r} gaze={it.w.gaze ?? [who.length > 1 ? (it.k ? -0.09 : 0.09) : 0, 0.01]} eyes={it.w.eyes ?? "open"} mouth={it.w.talk && it.w.talk > 0.15 ? "o" : it.w.mouth ?? "flat"} curl={false} shape="egg"
             light={{ fill: LADY }} brows={it.w.brows ?? "flat"} lid={(t + it.k * 1.7) % 3.3 > 3.18 ? 1 : 0}
-            hair={<g>
-              {[-1, 1].map((sd) => <path key={sd} d={`M ${sd * 0.95} -0.35 Q ${sd * 1.05} 0.05 ${sd * 0.86} 0.3 L ${sd * 0.72} 0.02 Q ${sd * 0.7} -0.3 ${sd * 0.62} -0.55 Z`} fill={it.w.hair} stroke={INKB} strokeWidth={0.04} />)}
-              <path d="M -1.06 0.05 C -1.12 -0.85 -0.55 -1.18 0 -1.18 C 0.55 -1.18 1.12 -0.85 1.06 0.05 C 0.96 -0.38 0.62 -0.62 0 -0.64 C -0.62 -0.62 -0.96 -0.38 -1.06 0.05 Z" fill={LINEN} stroke={INKB} strokeWidth={0.05} strokeLinejoin="round" />
-              <path d="M -0.98 0.0 Q -0.8 0.75 0 0.98 Q 0.8 0.75 0.98 0.0" fill="none" stroke={LINEN} strokeWidth={0.1} /><path d="M -0.98 0.0 Q -0.8 0.75 0 0.98 Q 0.8 0.75 0.98 0.0" fill="none" stroke={INKB} strokeWidth={0.025} opacity={0.5} />
+            hair={<g>{/* open linen nightcap on the crown only: hair shows at the forehead and temples, face fully clear */}
+              <path d="M -0.96 -0.18 Q -1.0 0.35 -0.8 0.62 L -0.66 0.2 Q -0.7 -0.25 -0.5 -0.5 Z M 0.96 -0.18 Q 1.0 0.35 0.8 0.62 L 0.66 0.2 Q 0.7 -0.25 0.5 -0.5 Z" fill={it.w.hair} stroke={INKB} strokeWidth={0.04} strokeLinejoin="round" />
+              <path d="M -0.9 -0.42 Q -0.55 -0.62 -0.15 -0.56 Q 0.05 -0.72 0.35 -0.6 Q 0.7 -0.62 0.9 -0.42 Q 0.8 -0.85 0 -0.92 Q -0.8 -0.85 -0.9 -0.42 Z" fill={it.w.hair} stroke={INKB} strokeWidth={0.04} strokeLinejoin="round" />
+              <path d="M -0.98 -0.5 C -1.05 -1.05 -0.5 -1.3 0 -1.3 C 0.5 -1.3 1.05 -1.05 0.98 -0.5 Q 0.5 -0.78 0 -0.8 Q -0.5 -0.78 -0.98 -0.5 Z" fill={LINEN} stroke={INKB} strokeWidth={0.05} strokeLinejoin="round" />
+              <path d="M -0.98 -0.5 Q -0.5 -0.78 0 -0.8 Q 0.5 -0.78 0.98 -0.5" fill="none" stroke="#D8CFC2" strokeWidth={0.09} strokeDasharray="0.09 0.06" />
             </g>} />
           {it.w.whisper && <g transform={`translate(${(it.k ? -1 : 1) * it.r * 0.55} ${it.r * 0.45})`}><circle r={it.r * 0.26} fill="#FFF0E6" stroke={INKB} strokeWidth={3} /><path d={`M ${(it.k ? -1 : 1) * it.r * 0.05} ${-it.r * 0.18} q ${(it.k ? -1 : 1) * it.r * 0.12} ${it.r * 0.18} 0 ${it.r * 0.34}`} fill="none" stroke={INKB} strokeWidth={2.5} /></g>}
         </g>
@@ -107,17 +109,28 @@ export const ACT1: Scene[] = [
     actors: [{ id: "mary", cast: "MARY", at: [0, 0, 3.0], expr: "love" }, { id: "henry", cast: "HENRY", at: [-1.3, 0, 2.6], turn: 0.45, expr: "love" }, { id: "fr", cast: "FRANCIS", at: [1.3, 0, 2.6], turn: -0.45, expr: "love" }],
     extras: [{ n: 8, area: [-5, 5, 0.8, 1.8], kind: "court", face: [0, 3], seed: 401 }],
     beats: [{ line: 0, frame: { kind: "wide" }, act: { henry: "sparkle", fr: { do: "sparkle", at: 0.4 }, mary: "giggle" }, move: "push", word: { text: "TWO KINGS", y: 140, size: 64, at: 0.3 } }] },
-  { id: "hook_ship", set: "calais", wide: { pos: [0, 6.2, -24.5], look: [0, 2.2, -52], fov: 46 }, actors: [],
+  { id: "hook_ship", set: "black", wide: { pos: [0, 0, 5], look: [0, 0, 0], fov: 40 }, actors: [],
     beats: [{ line: 0, at: 0.55, frame: { kind: "wide" }, move: "push",
-      overlay: (t, cam) => { const q = project(cam, [-6 + t * 1.2, 0.1, -50]), x = q.x, y = q.y + Math.sin(t * 2) * 3, sc = q.ppu / 95; return (
-        <g transform={`translate(${x} ${y}) scale(${sc}) rotate(${Math.sin(t * 1.6) * 2})`}>
-          <path d="M -170 0 L 170 0 L 130 70 L -140 70 Z" fill="#7A4A2A" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
-          <path d="M -170 0 L -190 -40 L -120 -30 L -120 0 Z M 170 0 L 200 -50 L 120 -30 L 120 0 Z" fill="#8A5A32" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-          {[-80, 30, 110].map((mx, i) => <g key={i}><path d={`M ${mx} 0 L ${mx} ${-200 + i * 25}`} stroke={INK} strokeWidth={7} /><path d={`M ${mx - 60} ${-170 + i * 25} Q ${mx} ${-140 + i * 25} ${mx + 60} ${-170 + i * 25} L ${mx + 55} ${-60} Q ${mx} ${-35} ${mx - 55} ${-60} Z`} fill="#F2ECE0" stroke={INK} strokeWidth={5} /><path d={`M ${mx - 20} ${-130 + i * 25} L ${mx + 20} ${-130 + i * 25} M ${mx} ${-150 + i * 25} L ${mx} ${-110 + i * 25}`} stroke="#C0202A" strokeWidth={8} /></g>)}
-          <path d={`M 30 -175 L 110 ${-168 + Math.sin(t * 6) * 6} L 30 -158 Z`} fill="#C0202A" stroke={INK} strokeWidth={3} />
-          {[0, 1, 2, 3, 4, 5].map((k) => <circle key={k} cx={-120 + k * 45} cy={35} r={7} fill="#1c100c" />)}
-        </g>); }, word: { text: "THE MARY BOLEYN", small: "A WARSHIP", y: 140, size: 56, at: 0.2 } }],
-    setProps: { time: "day" } },
+      overlay: (t) => { const x = 560 + t * 40, y = 440 + Math.sin(t * 2) * 5;
+        return <g>
+          <defs><linearGradient id="hsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6a9ad8" /><stop offset="1" stopColor="#d8e6f2" /></linearGradient>
+            <linearGradient id="hsSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a6a9a" /><stop offset="1" stopColor="#1e3e66" /></linearGradient></defs>
+          <rect x={0} y={0} width={1280} height={720} fill="url(#hsSky)" />
+          {[[180, 150, 1], [900, 110, 1.3], [1150, 210, 0.8]].map(([cx, cy, k], n) => <g key={"cl" + n} transform={`translate(${cx + t * 6} ${cy}) scale(${k})`}><path d="M -90 20 Q -100 -15 -60 -18 Q -50 -50 -5 -42 Q 25 -65 55 -35 Q 95 -35 92 20 Z" fill="#F6F4F2" stroke={INK} strokeWidth={4} strokeLinejoin="round" /></g>)}
+          <path d="M 0 395 L 160 380 L 260 392 L 330 372 L 420 395 Z" fill="#7a8a6a" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
+          <rect x={0} y={392} width={1280} height={330} fill="url(#hsSea)" />
+          {Array.from({ length: 14 }, (_, k) => { const wy = 420 + k * 22, ph = t * 1.4 + k; return <path key={"wv" + k} d={`M ${-60 + ((k * 97 + ph * 30) % 180)} ${wy} q 22 -10 44 0 q 22 -10 44 0 M ${520 + ((k * 61 + ph * 25) % 200)} ${wy + 8} q 22 -10 44 0 M ${980 + ((k * 43 + ph * 20) % 160)} ${wy} q 22 -10 44 0 q 22 -10 44 0`} fill="none" stroke="#9ec0e0" strokeWidth={3} strokeLinecap="round" opacity={0.7} />; })}
+          {[0, 1].map((k) => <path key={"gl" + k} d={`M ${300 + k * 520 + t * 25} ${190 + k * 40 + Math.sin(t * 5 + k) * 6} q 14 -12 28 0 q 14 -12 28 0`} fill="none" stroke={INK} strokeWidth={4} strokeLinecap="round" />)}
+          <g transform={`translate(${x} ${y}) scale(1.15) rotate(${Math.sin(t * 1.6) * 2})`}>
+            <path d="M -170 0 L 170 0 L 130 70 L -140 70 Z" fill="#7A4A2A" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+            <path d="M -165 22 L 160 22" stroke="#D8AC3C" strokeWidth={6} />
+            <path d="M -170 0 L -190 -40 L -120 -30 L -120 0 Z M 170 0 L 200 -50 L 120 -30 L 120 0 Z" fill="#8A5A32" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+            {[-80, 30, 110].map((mx, i) => <g key={i}><path d={`M ${mx} 0 L ${mx} ${-200 + i * 25}`} stroke={INK} strokeWidth={7} /><path d={`M ${mx - 60} ${-170 + i * 25} Q ${mx} ${-140 + i * 25} ${mx + 60} ${-170 + i * 25} L ${mx + 55} ${-60} Q ${mx} ${-35} ${mx - 55} ${-60} Z`} fill="#F2ECE0" stroke={INK} strokeWidth={5} /><path d={`M ${mx - 20} ${-130 + i * 25} L ${mx + 20} ${-130 + i * 25} M ${mx} ${-150 + i * 25} L ${mx} ${-110 + i * 25}`} stroke="#C0202A" strokeWidth={8} /></g>)}
+            <path d={`M 30 -175 L 110 ${-168 + Math.sin(t * 6) * 6} L 30 -158 Z`} fill="#C0202A" stroke={INK} strokeWidth={3} />
+            {[0, 1, 2, 3, 4, 5].map((k) => <circle key={k} cx={-120 + k * 45} cy={42} r={7} fill="#1c100c" />)}
+            <path d="M -150 70 Q -60 82 30 70 Q 100 60 140 70" fill="none" stroke="#E8F2FA" strokeWidth={5} strokeLinecap="round" />
+          </g>
+        </g>; }, word: { text: "THE MARY BOLEYN", small: "A WARSHIP", y: 130, size: 56, at: 0.2 } }] },
   { id: "hook_sister", set: "hall_en", wide: { pos: [0.1, 1.55, 6.3], look: [0.1, 1.2, 2.6], fov: 40 },
     actors: [{ id: "anne", cast: "ANNE_QUEEN", at: [-1.15, 0, 2.9], turn: 0.4, expr: "smug" }, { id: "henry", cast: "HENRY", at: [0.45, 0, 2.7], turn: 0.3, expr: "love" }, { id: "mary", cast: "MARY", at: [1.45, 0, 2.95], turn: -0.35, expr: "love" }],
     extras: [{ n: 6, area: [-5, 5, 0.8, 1.8], kind: "court", face: [0, 3], seed: 411 }],
@@ -129,7 +142,7 @@ export const ACT1: Scene[] = [
     actors: [{ id: "anne", cast: "ANNE_QUEEN", at: [-0.45, 0, 2.9], turn: 0.1, expr: "smug", hold: "baby" }],
     beats: [{ line: 1, at: 0.5, frame: { kind: "wide" }, move: "push", word: { text: "YOUR SON. YOUR PLACE IN HISTORY.", y: 140, size: 40, at: 0.15 } }] },
   { id: "hook_wins", set: "hever", wide: { pos: [0, 1.7, 12.5], look: [0, 1.3, 6.4], fov: 42 }, setProps: { time: "dusk" }, actors: [],
-    beats: [{ line: 2, frame: { kind: "wide" }, move: "push", overlay: (t, cam) => { const p = project(cam, [0, 0, 9.4]); return <Horse x={p.x - t * 25} y={p.y - p.ppu * 0.65} s={p.ppu / 260} t={t} rider="MARY_WIDOW" riderExpr={{ eyes: "squeeze", mouth: "laugh" }} />; }, word: { text: "YOU WIN", y: 140, size: 70, at: 0.6 } }] },
+    beats: [{ line: 2, frame: { kind: "wide" }, move: "push", overlay: (t, cam) => { const p = project(cam, [0, 0, 7.8]); return <Horse x={p.x - t * 25} y={p.y - p.ppu * 0.65} s={p.ppu / 260} t={t} rider="MARY_WIDOW" riderExpr={{ eyes: "squeeze", mouth: "laugh" }} />; }, word: { text: "YOU WIN", y: 140, size: 70, at: 0.6 } }] },
   { id: "hook_title", set: "black", wide: { pos: [0, 0, 5], look: [0, 0, 0], fov: 40 }, actors: [],
     beats: [{ line: 3, frame: { kind: "wide" }, overlay: (t) => { const a = backOutS(t / 0.5), b = backOutS((t - 0.5) / 0.4); return <g>
       <text x={640} y={330} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={64} fill="#FFFEFC" transform={`translate(640 330) scale(${a}) translate(-640 -330)`}>WHY IT SUCKS TO BE</text>
@@ -199,7 +212,7 @@ export const ACT1: Scene[] = [
   // ---------------------------------------------------------------- Hever (15-19)
   { id: "hever", set: "hever", wide: { pos: [0, 2.2, 14], look: [0, 4, -24], fov: 44 }, actors: [],
     beats: [{ line: 19, frame: { kind: "cam", cam: { pos: [-3, 2.4, 16], look: [0, 4, -24], fov: 46 }, cam1: { pos: [-1, 2.6, 8], look: [0, 4.2, -24], fov: 42 } }, word: { text: "HEVER CASTLE", small: "KENT", y: 160, size: 60, at: 0.3 } }] },
-  { id: "chapel5am", set: "chapel", setProps: { dark: true }, wide: { pos: [3.6, 1.45, 6.4], look: [0.6, 1.0, 2.2], fov: 42 },
+  { id: "chapel5am", set: "chapel", setProps: { dark: true }, wide: { pos: [2.6, 1.35, 6.2], look: [1.05, 0.95, 2.9], fov: 36 },
     actors: [{ id: "mum", cast: "ELIZABETH", at: [0.2, 0, 2.6], turn: -0.6, expr: "flat" }, { id: "mary", cast: "MARY_CHILD", at: [1.0, 0, 3.0], turn: -0.6, expr: "sleep" }, { id: "anne", cast: "ANNE_CHILD", at: [1.7, 0, 3.35], turn: -0.6, expr: "flat" }, { id: "george", cast: "GEORGE_CHILD", at: [2.35, 0, 3.7], turn: -0.6, expr: "sleep" }],
     beats: [
       { line: 20, act: { mum: "kneel", mary: "doze", anne: "pray", george: [{ do: "pray" }, { do: "yawn", at: 1.6 }] },  frame: { kind: "wide" }, label: "5 AM" },
@@ -223,7 +236,7 @@ export const ACT1: Scene[] = [
       { line: 24, at: 0.33, act: { mary: { do: "read", prop: "book" }, tutor: "nod" },  frame: { kind: "two", a: "mary", b: "tutor" }, expr: { mary: "worried" }, word: { text: "FRENCH", y: 150, size: 64, at: 0.05 } },
       { line: 24, at: 0.42, act: { mary: "dance", anne: "dance" },  frame: { kind: "two", a: "mary", b: "anne" }, expr: { mary: "happy", anne: "happy" }, word: { text: "DANCING", y: 150, size: 64, at: 0.05 } },
       { line: 24, at: 0.52, act: { anne: { do: "hold", prop: "hoop" } },  frame: { kind: "close", a: "anne", side: -0.2 }, expr: { anne: "smug" }, word: { text: "NEEDLEWORK", y: 150, size: 60, at: 0.05 } },
-      { line: 24, at: 0.65, act: { mary: "lute" },  frame: { kind: "close", a: "mary", side: 0.2 }, expr: { mary: "grin" }, word: { text: "THE LUTE", y: 150, size: 64, at: 0.05 } },
+      { line: 24, at: 0.65, act: { mary: "lute", tutor: "clap" },  frame: { kind: "two", a: "mary", b: "tutor" }, expr: { mary: "grin" }, word: { text: "THE LUTE", y: 150, size: 64, at: 0.05 } },
       { line: 24, at: 0.76, act: { mary: [{ do: "curtsy" }, { do: "shake", at: 0.7 }], anne: "curtsy" },  frame: { kind: "two", a: "mary", b: "anne" }, expr: { mary: "worried", anne: "smug" }, word: { text: "CURTSYING", small: "WITHOUT WOBBLING", y: 150, size: 60, at: 0.05 } },
       { line: 25, act: { mary: "curtsy" },  frame: { kind: "close", a: "mary", side: 0.3 }, expr: { mary: "happy" } },
       { line: 26, act: { anne: "hips" },  frame: { kind: "close", a: "anne", side: -0.3 }, move: "punch" },

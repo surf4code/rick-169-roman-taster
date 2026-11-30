@@ -89,7 +89,7 @@ export const Prop: React.FC<{ kind: PropKind; r: number; ink?: string; sd?: numb
       <ellipse cx={0.1 * r} cy={-0.88 * r} rx={0.12 * r} ry={0.05 * r} fill="#E8C050" stroke={ink} strokeWidth={lw * 0.6} />
       <path d={`M ${-0.22 * r} ${-0.4 * r} q ${0.06 * r} ${-0.12 * r} ${0.14 * r} ${-0.16 * r}`} fill="none" stroke="#C8986A" strokeWidth={0.04 * r} strokeLinecap="round" /></g>;
     case "trunk": { // travelling chest dragged by its end handle, trailing away from the body, one end lifted
-      const w = 1.9 * r, h = 1.05 * r;
+      const w = 2.7 * r, h = 1.45 * r;
       return <g transform={`scale(${sd} 1) rotate(14)`}>
         <path d={`M 0 0 L ${0.12 * r} ${0.22 * r}`} stroke="#3a2418" strokeWidth={0.08 * r} strokeLinecap="round" />
         <g transform={`translate(${0.12 * r} ${0.22 * r})`}>
@@ -167,6 +167,8 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
   const cuff = outfit === "robe" ? accent : "#F2ECE2";
   const armProps = { r, sleeve, sleeve2, cuff, skin, puff: outfit !== "robe", wide, ink, propAngle };
   const far = Math.abs(turn) > 0.3 ? (turn > 0 ? -1 : 1) : 0;   // far arm goes behind the torso in 3/4 view
+  // a hand raised to the face (drinking, cheeks, giggling) goes IN FRONT of the head so the cup / hand reads
+  const atFace = (sd: -1 | 1) => { const h = (sd < 0 ? aL : aR)[2]; return h[1] < cy + 0.95 * r && Math.abs(h[0] - cx) < 1.3 * r; };
   const armEl = (sd: -1 | 1) => <Arm key={"arm" + sd} pts={sd < 0 ? aL : aR} sd={sd} {...armProps} hand={sd < 0 ? handL : handR} prop={sd < 0 ? propL : propR} />;
   const hipPivot = cy + 3.2 * r;
   const upperT = `rotate(${lean} ${bx} ${hipPivot}) translate(0 ${waist * pitch * 0.22}) scale(1 ${1 - 0.22 * pitch})`;
@@ -263,8 +265,8 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
         <path d={`M ${bx - 0.3 * r} ${top + 0.02 * r} Q ${bx} ${top + 0.34 * r} ${bx + 0.3 * r} ${top + 0.02 * r}`} fill="none" stroke="#F4EEE4" strokeWidth={0.05 * r} strokeDasharray={`${0.05 * r} ${0.03 * r}`} strokeLinecap="round" />
         <text x={bx} y={top + 0.36 * r} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={0.3 * r} fill="#D8AC3C" stroke={ink} strokeWidth={0.015 * r}>{pendant}</text>
       </g>)}
-      {far !== -1 && armEl(-1)}
-      {far !== 1 && armEl(1)}
+      {far !== -1 && !atFace(-1) && armEl(-1)}
+      {far !== 1 && !atFace(1) && armEl(1)}
       {royal && (() => { const gW = sW + 0.28 * r; return (<g>
           {/* big fur collar over the shoulders */}
           <path d={`M ${bx - gW - 0.06 * r} ${top + 0.22 * r} Q ${bx - gW} ${top - 0.2 * r} ${bx - 0.3 * r} ${top - 0.12 * r} Q ${bx} ${top + 0.12 * r} ${bx + 0.3 * r} ${top - 0.12 * r} Q ${bx + gW} ${top - 0.2 * r} ${bx + gW + 0.06 * r} ${top + 0.22 * r} Q ${bx + gW - 0.2 * r} ${top + 0.42 * r} ${bx + 0.42 * r} ${top + 0.3 * r} Q ${bx} ${top + 0.42 * r} ${bx - 0.42 * r} ${top + 0.3 * r} Q ${bx - gW + 0.2 * r} ${top + 0.42 * r} ${bx - gW - 0.06 * r} ${top + 0.22 * r} Z`} fill={royal.fur} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
@@ -274,6 +276,8 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
       </g>); })()}
       {holding}
       <MikoHead cx={cx + headDx * r} cy={cy + (headDy + pitch * 0.55) * r} r={r} turn={turn} ink={ink} {...head} tilt={(head.tilt ?? 0) + headTilt + 15 * pitch * (turn >= 0 ? 1 : -1)} hair={hair !== "none" ? <RomanHair kind={hair} color={hairColor} turn={turn} /> : head.hair} />
+      {far !== -1 && atFace(-1) && armEl(-1)}
+      {far !== 1 && atFace(1) && armEl(1)}
       </g>
     </g>
   );
