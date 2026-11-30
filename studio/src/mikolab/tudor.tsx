@@ -82,8 +82,12 @@ const latticeSegs = (w: number, h: number): [number, number, number, number][] =
 /** leaded window: frame + glowing pane + diamond lattice lines */
 const Leaded: React.FC<{ p: V3; w: number; h: number; glow: string; rotY?: number; frame?: string }> = ({ p, w, h, glow, rotY = 0, frame = "#4a3424" }) => (
   <group position={p} rotation={[0, rotY, 0]}>
-    <B p={[0, 0, 0]} s={[w + 0.16, h + 0.16, 0.06]} c={frame} />
+    <mesh position={[0, 0, -0.02]}><planeGeometry args={[w + 0.3, h + 0.3]} /><meshBasicMaterial color={INK} /></mesh>
+    <B p={[0, 0, 0]} s={[w + 0.2, h + 0.2, 0.06]} c={frame} e={false} />
     <Emit p={[0, 0, 0.04]} s={[w, h]} c={glow} />
+    <mesh position={[0, 0, 0.032]}><planeGeometry args={[w + 0.04, h + 0.04]} /><meshBasicMaterial color={INK} /></mesh>
+    <B p={[0, -h / 2 - 0.16, 0.06]} s={[w + 0.42, 0.1, 0.18]} c="#b8a890" e={false} />
+    <mesh position={[0, -h / 2 - 0.16, 0.05]}><planeGeometry args={[w + 0.5, 0.16]} /><meshBasicMaterial color={INK} /></mesh>
     {latticeSegs(w, h).map(([mx, my, len, a], k) => (
       <mesh key={k} position={[mx, my, 0.05]} rotation={[0, 0, a]}><planeGeometry args={[Math.max(0.015, w * 0.012), len]} /><meshBasicMaterial color="#3a2a22" /></mesh>
     ))}
@@ -162,7 +166,96 @@ export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
   );
 };
 
-export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0 }) => (
+/** ink outline for any closed mesh: inverted hull pushed along normals */
+const hullMat = (w: number) => new THREE.ShaderMaterial({
+  side: THREE.BackSide, uniforms: { w: { value: w } },
+  vertexShader: "uniform float w; void main(){ vec3 p = position + normal * w; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }",
+  fragmentShader: "void main(){ gl_FragColor = vec4(0.110, 0.063, 0.047, 1.0); }",
+});
+export type Sleeper = { x: number; len: number; belly?: number; w?: number; gown: string; skin?: string; breath?: number };
+/** quilted blanket over the four-poster (local bed space: centre x 0, mattress top y 0.88, z -1.3 (pillow) .. 1.3 (foot)),
+ * displaced by the bodies lying under it (chest, belly, hips, legs), draping over the sides and the foot.
+ * White turned-down sheet at the head end, quilt seams, white hem stripe near the foot, 3D shoulders + arms on top. */
+const BedSleepers: React.FC<{ who: Sleeper[]; color?: string }> = ({ who, color = "#8E2A34" }) => {
+  const z0 = -0.5, z1 = 1.62, x0 = -1.45, x1 = 1.45;
+  const height = (x: number, z: number) => {
+    let y = 0.0;
+    for (const s of who) {
+      const ws = 0.27 * (s.w ?? 1), dz = z - z0;
+      if (dz < -0.05 || dz > s.len + 0.15) continue;
+      const u = Math.min(1, Math.max(0, dz / s.len));
+      // body profile along the length: shoulders/chest, waist dip, hips, legs tapering to the feet
+      const prof = 0.1 * Math.exp(-Math.pow((u - 0.14) / 0.16, 2)) + 0.13 * Math.exp(-Math.pow((u - 0.42) / 0.2, 2)) + 0.085 * Math.exp(-Math.pow((u - 0.75) / 0.28, 2)) + 0.07 * Math.exp(-Math.pow((u - 0.97) / 0.06, 2));
+      const across = Math.exp(-Math.pow((x - s.x) / ws, 2));
+      const belly = (s.belly ?? 0) * Math.exp(-Math.pow((u - 0.3) / 0.12, 2) - Math.pow((x - s.x) / (ws * 0.9), 2));
+      y = Math.max(y, (prof * (s.breath ?? 1)) * across + belly);
+    }
+    return y;
+  };
+  const geo = React.useMemo(() => {
+    const g = new THREE.PlaneGeometry(1, 1, 72, 72);
+    const pos = g.attributes.position as THREE.BufferAttribute, col: number[] = [];
+    const base = 0.93, cRed = new THREE.Color(color), cWhite = new THREE.Color("#F2ECE2"), cStripe = new THREE.Color("#EDE4D6");
+    for (let i = 0; i < pos.count; i++) {
+      const px = pos.getX(i), py = pos.getY(i);
+      let x = x0 + (px + 0.5) * (x1 - x0), z = z0 + (0.5 - py) * (z1 - z0), y = base + height(x, z);
+      // drape over the sides and the foot
+      const ox = Math.abs(x) - 1.17; if (ox > 0) { y -= ox * 1.9; x = Math.sign(x) * (1.17 + ox * 0.12); }
+      const oz = z - 1.32; if (oz > 0) { y -= oz * 1.9; z = 1.32 + oz * 0.12; }
+      pos.setXYZ(i, x, y, z);
+      const c = z < z0 + 0.2 ? cWhite : Math.abs(z - 1.12) < 0.035 ? cStripe : cRed;
+      col.push(c.r, c.g, c.b);
+    }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    return g;
+  }, [JSON.stringify(who), color]);
+  React.useEffect(() => () => geo.dispose(), [geo]);
+  const ink = React.useMemo(() => hullMat(0.016), []);
+  const seam = (x: number) => {
+    const pts: THREE.Vector3[] = [];
+    for (let z = z0 + 0.24; z <= 1.3; z += 0.04) pts.push(new THREE.Vector3(x, 0.93 + height(x, z) + 0.006, z));
+    return new THREE.CatmullRomCurve3(pts);
+  };
+  return (
+    <group>
+      <mesh geometry={geo}><meshLambertMaterial vertexColors side={THREE.DoubleSide} /></mesh>
+      <mesh geometry={geo} material={ink} />
+      {/* fold line of the turned-down sheet + quilt seams */}
+      {[-0.78, -0.26, 0.26, 0.78].map((x) => <mesh key={"sm" + x}><tubeGeometry args={[seam(x), 40, 0.009, 5, false]} /><meshBasicMaterial color="#5a141c" /></mesh>)}
+      <mesh><tubeGeometry args={[new THREE.CatmullRomCurve3(Array.from({ length: 30 }, (_, k) => { const x = -1.17 + (2.34 * k) / 29; return new THREE.Vector3(x, 0.93 + height(x, z0 + 0.2) + 0.008, z0 + 0.2); })), 60, 0.012, 5, false]} /><meshBasicMaterial color="#2a1a14" /></mesh>
+      {/* shoulders peeking above the sheet + arms resting on the blanket */}
+      {who.map((s, k) => {
+        const ws = s.w ?? 1, hy = (x: number, z: number) => 0.93 + height(x, z);
+        const arm = (sd: number) => {
+          const a = new THREE.Vector3(s.x + sd * 0.25 * ws, hy(s.x + sd * 0.25 * ws, z0 + 0.06) + 0.04, z0 + 0.06);
+          const e = new THREE.Vector3(s.x + sd * 0.33 * ws, hy(s.x + sd * 0.33 * ws, z0 + 0.36) + 0.05, z0 + 0.36);
+          const h = new THREE.Vector3(s.x + sd * 0.1 * ws, hy(s.x + sd * 0.1 * ws, z0 + 0.5) + 0.06, z0 + 0.5);
+          return { curve: new THREE.CatmullRomCurve3([a, e, h]), hand: h };
+        };
+        return (
+          <group key={"sl" + k}>
+            <mesh position={[s.x, 1.0, z0 - 0.06]} scale={[0.3 * ws, 0.13, 0.12]}><sphereGeometry args={[1, 20, 12]} /><meshLambertMaterial color={s.gown} /></mesh>
+            <mesh position={[s.x, 1.0, z0 - 0.06]} scale={[0.3 * ws, 0.13, 0.12]} material={ink}><sphereGeometry args={[1, 20, 12]} /></mesh>
+            {[-1, 1].map((sd) => {
+              const { curve, hand } = arm(sd);
+              return (
+                <group key={sd}>
+                  <mesh><tubeGeometry args={[curve, 24, 0.05 * ws, 10, false]} /><meshLambertMaterial color={s.gown} /></mesh>
+                  <mesh material={ink}><tubeGeometry args={[curve, 24, 0.05 * ws, 10, false]} /></mesh>
+                  <mesh position={hand}><sphereGeometry args={[0.062 * ws, 14, 10]} /><meshLambertMaterial color={s.skin ?? "#FFF0E6"} /></mesh>
+                  <mesh position={hand} material={ink}><sphereGeometry args={[0.062 * ws, 14, 10]} /></mesh>
+                </group>
+              );
+            })}
+          </group>
+        );
+      })}
+    </group>
+  );
+};
+
+export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number; sleepers?: Sleeper[] }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0, sleepers }) => (
   <>
     <Rig cam={cam} />
     <ambientLight intensity={Math.PI * 0.95} color="#fff0e4" />
@@ -194,7 +287,8 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     <group position={[-2.3, 0, 1.4]}>
       <B p={[0, 0.45, 0]} s={[2.4, 0.5, 2.6]} c="#5a3420" />
       <B p={[0, 0.78, 0.05]} s={[2.3, 0.2, 2.5]} c="#e8dccc" />
-      <B p={[0, 0.92, 0.35]} s={[2.32, 0.14, 1.8]} c="#8a2a30" />
+      {!sleepers?.length && <B p={[0, 0.92, 0.35]} s={[2.32, 0.14, 1.8]} c="#8a2a30" />}
+      {!!sleepers?.length && <BedSleepers who={sleepers} />}
       <B p={[0, 0.98, -0.95]} s={[1.9, 0.22, 0.45]} c="#f2ece2" />
       {[[-1.15, -1.25], [1.15, -1.25], [-1.15, 1.25], [1.15, 1.25]].map(([x, z], k) => <C key={k} p={[x, 1.6, z]} r={0.08} h={3.2} c="#4a2a1a" />)}
       <B p={[0, 3.25, 0]} s={[2.6, 0.3, 2.8]} c="#7a2228" />

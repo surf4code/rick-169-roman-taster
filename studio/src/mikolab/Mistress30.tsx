@@ -3,9 +3,10 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoCon
 import { ThreeCanvas } from "@remotion/three";
 import { MK, Grain, RimDefs } from "./kit";
 import { MikoHead, Beard, Sleeve, Mitten } from "./chars";
-import { RomanFigure, RomanBust, Baby, RomanHair } from "./roman";
+import { RomanBust, Baby, RomanHair } from "./roman";
 import { SetCam } from "./sets";
-import { TudorManorSet, TudorRoomSet } from "./tudor";
+import { TudorManorSet, TudorRoomSet, Sleeper as BedSleeper } from "./tudor";
+import { TudorFigure, tudorArm } from "./tudorchars";
 
 /**
  * "Why It Sucks to Be the King's Mistress (in Tudor England)" - first 30 s.
@@ -74,9 +75,9 @@ const Pool: React.FC<{ x: number; y: number; rx: number; ry: number; color: stri
 );
 
 // cast (library + Tudor outfits)
-const FATHER = { build: 1.32, outfit: "doublet" as const, color: ["#2E3A30", "#243028"] as [string, string], accent: "#C9A24A", hair: "flatcap" as const, hairColor: "#15121C" };
+const FATHER = { build: 1.32, legs: "#2a2a34", outfit: "doublet" as const, color: ["#2E3A30", "#243028"] as [string, string], accent: "#C9A24A", hair: "flatcap" as const, hairColor: "#15121C" };
 const FATHER_HEAD = (t: number, extra: object = {}) => ({ eyes: "half" as const, ...EYE(t, 2), brows: "flat" as const, mouth: "flat" as const, curl: false as const, shape: "box" as const, under: <Beard color="#6a4a3a" seed={7} />, light: { fill: ["#FFF2E8", "#E6D6D6"] as [string, string], angle: 0 }, ...extra });
-const MIDWIFE = { build: 1.3, outfit: "gown" as const, color: ["#8A6A54", "#7A5A46"] as [string, string], accent: "#E8DCCC", hair: "coif" as const };
+const MIDWIFE = { build: 1.25, under: "#B89A7A", outfit: "gown" as const, color: ["#8A6A54", "#7A5A46"] as [string, string], accent: "#E8DCCC", hair: "coif" as const };
 const GIRL_YOU = { build: 0.84, outfit: "gown" as const, color: ["#6E8FB8", "#5C7AA6"] as [string, string], accent: "#E8DCCC", hair: "girl" as const, hairColor: "#7A4A2A" };
 const GIRL_ANNE = { build: 0.84, outfit: "gown" as const, color: ["#7A3A4A", "#6A2E3E"] as [string, string], accent: "#E8DCCC", hair: "girl" as const, hairColor: "#22161A" };
 
@@ -133,16 +134,15 @@ const TuckedIn: React.FC<{ who: Sleeper[]; t: number; depth?: number }> = ({ who
     }))}
   </g>);
 };
-/** idle arm for a RomanFigure (canon space cx 640, cy 340, r 42): pose blends rest -> hands on hips; swing for walking */
-const figArm = (sd: -1 | 1, t: number, seed: number, hips = 0, swing = 0, turn = 0): [number, number][] => {
-  const r = 42, cx = 640 + turn * r * 0.12, top = 340 + 1.12 * r, edge = cx + sd * 0.78 * r, handY = 340 + 3.55 * r;
-  const idle = Math.sin(t * 1.8 + seed + sd) * 1.6, sw = swing * sd;
-  const rest: [number, number][] = [[edge - sd * 0.12 * r, top + 0.25 * r], [edge + sd * 0.05 * r + sw * 0.5, top + 1.2 * r], [edge + sd * 0.02 * r + sw + idle * 0.5, handY - 0.15 * r + idle]];
-  const hip: [number, number][] = [[edge - sd * 0.12 * r, top + 0.25 * r], [edge + sd * 0.42 * r, top + 0.85 * r], [edge - sd * 0.08 * r, top + 1.4 * r]];
-  return rest.map((q, k) => [lerp(q[0], hip[k][0], hips), lerp(q[1], hip[k][1], hips)] as [number, number]);
+/** arm for a TudorFigure (canon cx 640, cy 340, r 42): relaxed -> hands on hips (hips 0..1); swing while walking */
+const figArm = (sd: -1 | 1, t: number, seed: number, hips = 0, swing = 0, turn = 0, build = 1.32): [number, number][] => {
+  const r = 42, rest = tudorArm(sd, 640, 340, r, build, turn), idle = Math.sin(t * 1.8 + seed + sd) * 1.4, sw = swing * sd;
+  const relaxed: [number, number][] = [rest[0], [rest[1][0] + sw * 0.5, rest[1][1]], [rest[2][0] + sw + idle * 0.4, rest[2][1] + idle]];
+  const onHip: [number, number][] = [rest[0], [rest[1][0] + sd * 0.38 * r, rest[1][1] - 0.05 * r], [rest[2][0] - sd * 0.02 * r, 340 + 2.62 * r]];
+  return relaxed.map((q, k) => [lerp(q[0], onHip[k][0], hips), lerp(q[1], onHip[k][1], hips)] as [number, number]);
 };
 
-type Shot = { id: string; from: number; to: number; set: "manor" | "room"; path?: SetCam[]; cam0?: SetCam; cam1?: SetCam; ease?: "out" | "inout" | "static"; blur?: number; punch?: number; door?: (t: number) => number;
+type Shot = { id: string; from: number; to: number; set: "manor" | "room"; path?: SetCam[]; cam0?: SetCam; cam1?: SetCam; ease?: "out" | "inout" | "static"; blur?: number; punch?: number; door?: (t: number) => number; sleepers?: (t: number) => BedSleeper[];
   draw: (t: number, u: number, cam: SetCam) => React.ReactNode };
 
 const ROOM_WIDE0: SetCam = { pos: [0.4, 1.75, 8.4], look: [0.4, 1.45, 0], fov: 40 };
@@ -161,15 +161,14 @@ const SHOTS: Shot[] = [
       <rect x={0} y={0} width={1280} height={720} fill="#FFD8A0" opacity={Math.max(0, (t - 4.25) / 0.4) * 0.8} />
     </>) },
   // S2 4.65-8.31 the birth room: wide, mother in bed, midwife by the bed, father near the door (ease-out push)
-  { id: "S2", from: 140, to: 249, set: "room", blur: 0.7, cam0: ROOM_WIDE0, cam1: { pos: [0.1, 1.7, 7.4], look: [0.1, 1.4, 0], fov: 40 }, ease: "out",
+  { id: "S2", from: 140, to: 249, set: "room", blur: 0.7, sleepers: (t) => [{ x: 0, len: 1.8, belly: 0.11, w: 1.15, gown: "#E8DCCC", breath: 1 + 0.04 * Math.sin(t * 2.0) }], cam0: ROOM_WIDE0, cam1: { pos: [0.1, 1.7, 7.4], look: [0.1, 1.4, 0], fov: 40 }, ease: "out",
     draw: (t, _u, cam) => (<>
       <Pool x={860} y={400} rx={260} ry={200} color="#ffb070" o={0.18} />
-      {(() => { const m = project(cam, [-2.3, 1.16, 0.5]); return (<>
-        <LyingInBed cam={cam} x={-2.3} gown="#E8DCCC" t={t} seed={5} belly={0.08} />
+      {(() => { const m = project(cam, [-2.3, 1.19, 0.66]); return (<>
         <g filter="url(#mRimWarm)" transform={`translate(${m.x} ${m.y}) rotate(-8)`}><MikoHead cx={0} cy={0} r={m.ppu * 0.2} look={-0.12} eyes="half" {...EYE(t, 5)} brows="sad" mouth="flat" curl={false} shape="egg" light={{ fill: ["#FFF2EC", "#E8DCE2"] }} hair={<RomanHair kind="coif" />} /></g></>); })()}
       <Anchored cam={cam} at={[-0.7, 0, 2.2]} h={1.55} canon={{ cx: 640, foot: 556, r: 42 }}>
-        <g filter="url(#mRimWarm)"><RomanFigure cx={640} cy={340} r={42} turn={-0.18} {...MIDWIFE} head={{ eyes: "half" as const, ...EYE(t, 3, 0.03), brows: "raised", mouth: "smile", curl: false, shape: "egg", light: { fill: ["#FFF0E6", "#E8D8D6"] } }}
-          armL={[[606, 404], [590, 440 + Math.sin(t * 3) * 2], [614 + Math.sin(t * 3) * 2, 458 + Math.sin(t * 3) * 2.5]]} armR={[[674, 404], [690, 440 + Math.sin(t * 3) * 2], [666 + Math.sin(t * 3) * 2, 458 + Math.sin(t * 3) * 2.5]]}
+        <g filter="url(#mRimWarm)"><TudorFigure cx={640} cy={340} r={42} turn={-0.18} {...MIDWIFE} head={{ eyes: "half" as const, ...EYE(t, 3, 0.03), brows: "raised", mouth: "smile", curl: false, shape: "egg", light: { fill: ["#FFF0E6", "#E8D8D6"] } }}
+          armL={[tudorArm(-1, 640, 340, 42, 1.25, -0.18)[0], [597, 432 + Math.sin(t * 3) * 2], [622 + Math.sin(t * 3) * 2, 452 + Math.sin(t * 3) * 2.5]]} armR={[tudorArm(1, 640, 340, 42, 1.25, -0.18)[0], [683, 432 + Math.sin(t * 3) * 2], [658 + Math.sin(t * 3) * 2, 452 + Math.sin(t * 3) * 2.5]]}
           holding={<Baby x={640 + Math.sin(t * 3) * 2} y={446 + Math.sin(t * 3) * 2.5} r={20} />} /></g>
       </Anchored>
     </>) },
@@ -192,12 +191,12 @@ const SHOTS: Shot[] = [
       {t > 0.1 && [0, 1, 2].map((k) => <path key={k} d={`M ${715 + k * 16} ${150 - k * 8} l ${16 + k * 4} ${-14 - k * 4}`} stroke="#FFFFFF" strokeWidth={6} strokeLinecap="round" opacity={0.8 * (0.6 + 0.4 * Math.sin(t * 14 + k))} />)}
     </>) },
   // S4 9.86-12.88 father in the doorway: looks, turns, walks out (static, then he moves)
-  { id: "S4", from: 296, to: 386, set: "room", blur: 1.5, cam0: { pos: [5.0, 1.6, 4.3], look: [6.6, 1.3, 0.6], fov: 38 }, cam1: { pos: [5.0, 1.6, 4.3], look: [6.6, 1.3, 0.6], fov: 38 }, ease: "static",
+  { id: "S4", from: 296, to: 386, set: "room", blur: 1.5, door: (t) => t < 2.75 ? ss((t - 2.05) / 0.4) : 1 - ss((t - 2.75) / 0.14), cam0: { pos: [5.0, 1.6, 4.3], look: [6.6, 1.3, 0.6], fov: 38 }, cam1: { pos: [5.0, 1.6, 4.3], look: [6.6, 1.3, 0.6], fov: 38 }, ease: "static",
     draw: (t, _u, cam) => {
       const leave = ss((t - 1.6) / 1.2);
       return (<>
         <Anchored cam={cam} at={[5.9 + leave * 1.3, 0, 1.5 - leave * 1.25]} h={1.75} canon={{ cx: 640, foot: 556, r: 42 }}>
-          <g filter="url(#mRimWarm)" opacity={1 - ss((t - 2.5) / 0.3)}><RomanFigure cx={640} cy={340} r={42} turn={lerp(-0.45, 0.6, ss((t - 1.3) / 0.35))} {...FATHER}
+          <g filter="url(#mRimWarm)" opacity={1 - ss((t - 2.5) / 0.3)}><TudorFigure cx={640} cy={340} r={42} turn={lerp(-0.45, 0.6, ss((t - 1.3) / 0.35))} {...FATHER} stride={Math.sin(t * 9) * leave * (1 - leave * 0.3)}
             head={FATHER_HEAD(t, { brows: t < 1.2 ? "raised" : "angry", mouth: t < 1.2 ? "o" : "frown", eyes: t < 1.2 ? "open" : "half", lid: Math.max(lidAt(t, 2), pulse(t, 1.2)), gaze: [lerp(-0.06, 0.06, ss((t - 1.25) / 0.2)), 0] })}
             armL={figArm(-1, t, 2, ss((t - 0.9) / 0.3) * (1 - ss((t - 1.5) / 0.25)), Math.sin(t * 9) * 7 * leave)} armR={figArm(1, t, 2, ss((t - 0.9) / 0.3) * (1 - ss((t - 1.5) / 0.25)), -Math.sin(t * 9) * 7 * leave)} /></g>
         </Anchored>
@@ -215,7 +214,7 @@ const SHOTS: Shot[] = [
     draw: (t, _u, cam) => (<>
       <Pool x={900} y={380} rx={200} ry={180} color="#ffc070" o={0.3} />
       <Anchored cam={cam} at={[4.3, 0, 2.15]} h={1.75} canon={{ cx: 640, foot: 556, r: 42 }}>
-        <g filter="url(#mRimWarm)"><RomanFigure cx={640} cy={340} r={42} turn={0.35} {...FATHER} head={FATHER_HEAD(t, { eyes: "sly", mouth: "smirk", brows: "raised" })}
+        <g filter="url(#mRimWarm)"><TudorFigure cx={640} cy={340} r={42} turn={0.35} {...FATHER} head={FATHER_HEAD(t, { eyes: "sly", mouth: "smirk", brows: "raised" })}
           armR={[[672, 404], [700, 432 + Math.sin(t * 5) * 1.5], [720 + Math.sin(t * 5) * 5, 450 + Math.cos(t * 5) * 2]]} armL={figArm(-1, t, 2, 1, 0, 0.35)} /></g>
       </Anchored>
       <GlowWord x={420} y={160} text="THOMAS BOLEYN" size={46} t={t} at={0.25} />
@@ -256,11 +255,10 @@ const SHOTS: Shot[] = [
       </>);
     } },
   // S9 26.35-28.90 the two girls share a bed (a few years on)
-  { id: "S9", from: 791, to: 867, set: "room", blur: 2, cam0: { pos: [-2.3, 1.75, 3.25], look: [-2.3, 1.05, 0.55], fov: 38 }, cam1: { pos: [-2.3, 1.72, 3.0], look: [-2.3, 1.05, 0.55], fov: 38 }, ease: "out",
+  { id: "S9", from: 791, to: 867, set: "room", blur: 2, sleepers: (t) => [{ x: -0.45, len: 1.25, w: 0.72, gown: GIRL_YOU.color[0], breath: 1 + 0.05 * Math.sin(t * 2.4) }, { x: 0.45, len: 1.2, w: 0.72, gown: GIRL_ANNE.color[0], breath: 1 + 0.05 * Math.sin(t * 2.4 + 1.3) }], cam0: { pos: [-2.3, 1.75, 3.25], look: [-2.3, 1.05, 0.55], fov: 38 }, cam1: { pos: [-2.3, 1.72, 3.0], look: [-2.3, 1.05, 0.55], fov: 38 }, ease: "out",
     draw: (t, _u, cam) => {
-      const L = project(cam, [-2.75, 1.12, 0.55]), R = project(cam, [-1.85, 1.12, 0.55]);
+      const L = project(cam, [-2.75, 1.19, 0.66]), R = project(cam, [-1.85, 1.19, 0.66]);
       return (<g filter="url(#mRimWarm)">
-        <TuckedIn who={[{ x: L.x, y: L.y, r: L.ppu * 0.2, gown: GIRL_YOU.color[0], seed: 7 }, { x: R.x, y: R.y, r: R.ppu * 0.2, gown: GIRL_ANNE.color[0], seed: 8 }]} t={t} />
         <g transform={`translate(${L.x} ${L.y}) rotate(-8)`}><MikoHead cx={0} cy={0} r={L.ppu * 0.2} eyes="open" {...EYE(t, 7)} brows="flat" mouth="flat" curl={false} light={{ fill: ["#FFF2EC", "#E8DCE2"] }} hair={<RomanHair kind="girl" color="#7A4A2A" />} /></g>
         <g transform={`translate(${R.x} ${R.y}) rotate(8)`}><MikoHead cx={0} cy={0} r={R.ppu * 0.2} eyes="sly" {...EYE(t, 8)} brows="raised" mouth="smirk" curl={false} light={{ fill: ["#FFF2EC", "#E8DCE2"] }} hair={<RomanHair kind="girl" color="#22161A" />} /></g>
         <GlowWord x={(L.x + R.x) / 2} y={L.y - L.ppu * 0.55} text="SHARE A BED" size={44} t={t} at={1.3} />
@@ -280,8 +278,8 @@ const SHOTS: Shot[] = [
     draw: (t, _u, cam) => {
       return (<>
         <Anchored cam={cam} at={[7.25, 0, 0.12]} h={1.95} canon={{ cx: 640, foot: 556, r: 42 }}>
-          <g opacity={ss((t - 0.2) / 0.3)}><RomanFigure cx={640} cy={340} r={42} build={1.5} outfit="doublet" color={["#1A1420", "#120E18"]} accent="#1A1420" hair="crown" hairColor="#120E18"
-            head={{ eyes: "none", brows: "none", mouth: "none", curl: false, shape: "box", ink: "#120E18", light: { fill: ["#1A1420", "#120E18"] } }} legs="#1A1420" /></g>
+          <g opacity={ss((t - 0.2) / 0.3)}><TudorFigure cx={640} cy={340} r={42} build={1.5} outfit="doublet" color={["#1A1420", "#120E18"]} accent="#2A2030" hair="crown" hairColor="#120E18" royal={{ gown: "#16101C", fur: "#2A2030" }}
+            head={{ eyes: "none", brows: "none", mouth: "none", curl: false, shape: "box", ink: "#0E0A12", light: { fill: ["#1A1420", "#120E18"] } }} legs="#1A1420" shoes="#0E0A12" skin="#1A1420" ink="#0E0A12" /></g>
         </Anchored>
         <g filter="url(#mFg)">
           <ellipse cx={250} cy={820} rx={190} ry={110} fill="#2a1e2a" stroke={I} strokeWidth={8} />
@@ -318,7 +316,7 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
     <AbsoluteFill style={{ background: "#000", transform: `scale(${punch})` }}>
       <div style={{ position: "absolute", inset: 0, filter: `blur(${(shot.blur ?? 1) * (W / 1280)}px) saturate(0.92)` }}>
         <ThreeCanvas width={W} height={H} gl={{ antialias: true }} camera={{ fov: 40, near: 0.1, far: 220 }}>
-          {shot.set === "manor" ? <TudorManorSet cam={cam} /> : <TudorRoomSet cam={cam} fire={1 + 0.12 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23)} door={shot.door ? shot.door(t) : 0} />}
+          {shot.set === "manor" ? <TudorManorSet cam={cam} /> : <TudorRoomSet cam={cam} fire={1 + 0.12 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23)} door={shot.door ? shot.door(t) : 0} sleepers={shot.sleepers ? shot.sleepers(t) : undefined} />}
         </ThreeCanvas>
       </div>
       <svg width={W} height={H} viewBox="0 0 1280 720" style={{ position: "absolute", inset: 0 }}>
