@@ -8,7 +8,7 @@ import { SetCam } from "./sets";
 const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
 const HALL: SetCam = { pos: [0, 2.3, 10.5], look: [0, 1.6, 0], fov: 42 };
 const txt = (x: number, y: number, s: string, size: number, a: number) => a > 0 ? <text x={x} y={y} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={size} fill="#FFFEFC" opacity={a} filter="url(#eGlow)">{s}</text> : null;
-const list = (items: string[], t: number, dur: number, x = 960) => <g>{items.map((w, k) => <g key={w}>{txt(x, 210 + k * 62, "- " + w, 44, ss((t - (k / items.length) * dur * 0.85) / 0.15))}</g>)}</g>;
+const list = (items: string[], t: number, dur: number, x = 960) => <g>{items.map((w, k) => <g key={w}>{txt(x > 640 ? 1230 - (("- " + w).length * 12) : 60 + (("- " + w).length * 12), 100 + k * 50, "- " + w, 40, ss((t - (k / items.length) * dur * 0.85) / 0.15))}</g>)}</g>;
 
 export const ACT2: Scene[] = [
   { id: "frcourt", extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 20 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 21 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 22 }], set: "hall_fr", wide: HALL,

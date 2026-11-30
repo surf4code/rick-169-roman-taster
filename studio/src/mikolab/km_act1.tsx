@@ -107,24 +107,8 @@ const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
     </g>
   );
 };
-const listWords = (items: string[], t: number, dur: number, x = 900) => (
-  <g>{items.map((w, k) => { const at = (k / items.length) * dur * 0.85, a = ss((t - at) / 0.15); return a > 0 ? <text key={w} x={x} y={95 + k * 46} fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={36} fill="#FFFEFC" stroke="#1a1014" strokeWidth={7} paintOrder="stroke" strokeLinejoin="round" opacity={a}>- {w}</text> : null; })}</g>
-);
-
-Object.assign(CAST, {
-  TODDLER_MARY: { h: 0.78, speaker: "MARY", fig: { outfit: "gown", build: 0.95, color: ["#6E8FB8", "#5C7AA6"], accent: "#E8DCCC", under: "#C8D6EA", hair: "girl", hairColor: "#8A4A2A", head: { eyes: "open", brows: "raised", mouth: "o", curl: false, shape: "round", light: { fill: LADY } } } },
-  PRIEST: { h: 1.72, speaker: "PRIEST", fig: { outfit: "robe", build: 1.1, color: ["#F2ECE2", "#E2DACE"], accent: "#C9A24A", legs: "#2a2a34", hair: "short", hairColor: "#9A8A7A", head: { eyes: "half", brows: "raised", mouth: "flat", curl: false, shape: "egg", light: { fill: ["#FFF2E8", "#E6D6D6"] } } } },
-  TUTOR: { h: 1.72, speaker: "TUTOR", fig: { outfit: "robe", build: 0.9, color: ["#2A2430", "#221E28"], accent: "#C9A24A", legs: "#1e1a22", hair: "flatcap", hairColor: "#15121C", head: { eyes: "half", brows: "raised", mouth: "flat", curl: false, shape: "box", light: { fill: ["#FFF2E8", "#E6D6D6"] } } } },
-});
-export const ACT1: Scene[] = [
-  // ---------------------------------------------------------------- cold open (hook, lines 0-3)
-  { id: "hook_kings", set: "hall_fr", wide: { pos: [0, 1.7, 6.2], look: [0, 1.45, 2.4], fov: 40 }, setProps: { candles: 1.3 },
-    actors: [{ id: "mary", cast: "MARY", at: [0, 0, 3.0], expr: "love" }, { id: "henry", cast: "HENRY", at: [-1.3, 0, 2.6], turn: 0.45, expr: "love" }, { id: "fr", cast: "FRANCIS", at: [1.3, 0, 2.6], turn: -0.45, expr: "love" }],
-    extras: [{ n: 8, area: [-5, 5, 0.8, 1.8], kind: "court", face: [0, 3], seed: 401 }],
-    beats: [{ line: 0, frame: { kind: "wide" }, act: { henry: "sparkle", fr: { do: "sparkle", at: 0.4 }, mary: "giggle" }, move: "push", word: { text: "TWO KINGS", y: 140, size: 64, at: 0.3 } }] },
-  { id: "hook_ship", set: "black", wide: { pos: [0, 0, 5], look: [0, 0, 0], fov: 40 }, actors: [],
-    beats: [{ line: 0, at: 0.55, frame: { kind: "wide" }, move: "push",
-      overlay: (t) => { const x = 560 + t * 40, y = 440 + Math.sin(t * 2) * 5;
+/** the warship 'Mary Boleyn' on a painted sea (full-frame) */
+export const shipSea = (t: number) => { const x = 560 + t * 40, y = 440 + Math.sin(t * 2) * 5;
         return <g>
           <defs><linearGradient id="hsSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6a9ad8" /><stop offset="1" stopColor="#d8e6f2" /></linearGradient>
             <linearGradient id="hsSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a6a9a" /><stop offset="1" stopColor="#1e3e66" /></linearGradient></defs>
@@ -143,7 +127,25 @@ export const ACT1: Scene[] = [
             {[0, 1, 2, 3, 4, 5].map((k) => <circle key={k} cx={-120 + k * 45} cy={42} r={7} fill="#1c100c" />)}
             <path d="M -150 70 Q -60 82 30 70 Q 100 60 140 70" fill="none" stroke="#E8F2FA" strokeWidth={5} strokeLinecap="round" />
           </g>
-        </g>; }, word: { text: "THE MARY BOLEYN", small: "A WARSHIP", y: 130, size: 56, at: 0.2 } }] },
+        </g>; };
+const listWords = (items: string[], t: number, dur: number, x = 900) => (
+  <g>{items.map((w, k) => { const at = (k / items.length) * dur * 0.85, a = ss((t - at) / 0.15); return a > 0 ? <text key={w} x={x > 640 ? 1230 : 60} textAnchor={x > 640 ? "end" : "start"} y={100 + k * 46} fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={36} fill="#FFFEFC" stroke="#1a1014" strokeWidth={7} paintOrder="stroke" strokeLinejoin="round" opacity={a}>- {w}</text> : null; })}</g>
+);
+
+Object.assign(CAST, {
+  TODDLER_MARY: { h: 0.78, speaker: "MARY", fig: { outfit: "gown", build: 0.95, color: ["#6E8FB8", "#5C7AA6"], accent: "#E8DCCC", under: "#C8D6EA", hair: "girl", hairColor: "#8A4A2A", head: { eyes: "open", brows: "raised", mouth: "o", curl: false, shape: "round", light: { fill: LADY } } } },
+  PRIEST: { h: 1.72, speaker: "PRIEST", fig: { outfit: "robe", build: 1.1, color: ["#F2ECE2", "#E2DACE"], accent: "#C9A24A", legs: "#2a2a34", hair: "short", hairColor: "#9A8A7A", head: { eyes: "half", brows: "raised", mouth: "flat", curl: false, shape: "egg", light: { fill: ["#FFF2E8", "#E6D6D6"] } } } },
+  TUTOR: { h: 1.72, speaker: "TUTOR", fig: { outfit: "robe", build: 0.9, color: ["#2A2430", "#221E28"], accent: "#C9A24A", legs: "#1e1a22", hair: "flatcap", hairColor: "#15121C", head: { eyes: "half", brows: "raised", mouth: "flat", curl: false, shape: "box", light: { fill: ["#FFF2E8", "#E6D6D6"] } } } },
+});
+export const ACT1: Scene[] = [
+  // ---------------------------------------------------------------- cold open (hook, lines 0-3)
+  { id: "hook_kings", set: "hall_fr", wide: { pos: [0, 1.7, 6.2], look: [0, 1.45, 2.4], fov: 40 }, setProps: { candles: 1.3 },
+    actors: [{ id: "mary", cast: "MARY", at: [0, 0, 3.0], expr: "love" }, { id: "henry", cast: "HENRY", at: [-1.3, 0, 2.6], turn: 0.45, expr: "love" }, { id: "fr", cast: "FRANCIS", at: [1.3, 0, 2.6], turn: -0.45, expr: "love" }],
+    extras: [{ n: 8, area: [-5, 5, 0.8, 1.8], kind: "court", face: [0, 3], seed: 401 }],
+    beats: [{ line: 0, frame: { kind: "wide" }, act: { henry: "sparkle", fr: { do: "sparkle", at: 0.4 }, mary: "giggle" }, move: "push", word: { text: "TWO KINGS", y: 140, size: 64, at: 0.3 } }] },
+  { id: "hook_ship", set: "black", wide: { pos: [0, 0, 5], look: [0, 0, 0], fov: 40 }, actors: [],
+    beats: [{ line: 0, at: 0.55, frame: { kind: "wide" }, move: "push",
+      overlay: (t) => shipSea(t), word: { text: "THE MARY BOLEYN", small: "A WARSHIP", y: 130, size: 56, at: 0.2 } }] },
   { id: "hook_sister", set: "hall_en", wide: { pos: [0.1, 1.55, 6.3], look: [0.1, 1.2, 2.6], fov: 40 },
     actors: [{ id: "anne", cast: "ANNE_QUEEN", at: [-1.15, 0, 2.9], turn: 0.4, expr: "smug" }, { id: "henry", cast: "HENRY", at: [0.45, 0, 2.7], turn: 0.3, expr: "love" }, { id: "mary", cast: "MARY", at: [1.45, 0, 2.95], turn: -0.35, expr: "love" }],
     extras: [{ n: 6, area: [-5, 5, 0.8, 1.8], kind: "court", face: [0, 3], seed: 411 }],
@@ -207,12 +209,12 @@ export const ACT1: Scene[] = [
       { line: 13, act: { dad: "present" },  frame: { kind: "close", a: "dad" }, expr: { dad: "smug" }, overlay: (t, cam, c) => listWords(["FRENCH", "NAMES", "PROMOTIONS"], t, c.dur) },
     ] },
   // "that's why your father married her": the wedding, 5 s; in the last 2 s he winks at us
-  { id: "wedding_parents", set: "chapel", wide: { pos: [0, 1.5, 6.2], look: [0, 1.2, 2.0], fov: 34 },
+  { id: "wedding_parents", set: "chapel", wide: { pos: [0, 1.45, 7.4], look: [0, 1.15, 2.0], fov: 34 },
     extras: [{ n: 8, area: [-3.2, 3.2, 3.4, 5.2], kind: "court", face: [0, 1.5], seed: 151 }],
     actors: [{ id: "mum", cast: "ELIZABETH", at: [-0.5, 0, 2.3], turn: 0.4, expr: "love" }, { id: "dad", cast: "THOMAS", at: [0.5, 0, 2.3], turn: -0.35, expr: "smug" },
       { id: "priest", cast: "PRIEST", at: [0, 0, 1.45], expr: "flat" }],
     beats: [
-      { line: 15, frame: { kind: "cam", cam: { pos: [0, 1.5, 6.2], look: [0, 1.2, 2.0], fov: 34 }, cam1: { pos: [0.15, 1.42, 4.3], look: [0.2, 1.22, 2.0], fov: 34 } },
+      { line: 15, frame: { kind: "cam", cam: { pos: [0, 1.45, 7.4], look: [0, 1.15, 2.0], fov: 34 }, cam1: { pos: [0.12, 1.42, 6.0], look: [0.15, 1.18, 2.0], fov: 34 } },
         act: { priest: [{ do: "present", at: 0.3 }, { do: "pray", at: 1.6 }], mum: [{ do: "clasp" }], dad: [{ do: "give", prop: "ring", at: 0.6 }, { do: "wink", at: 2.75 }] },
         overlay: (t, cam, c) => { const m = c.head("mum"), d = c.head("dad"); if (!m || !d) return null; const k = ss((t - 1.1) / 0.4);
           return k > 0 ? <g opacity={k}>{[0, 1, 2].map((i) => <path key={i} transform={`translate(${(m.x + d.x) / 2 + (i - 1) * m.r * 0.7} ${Math.min(m.y, d.y) - m.r * (1.7 + i % 2 * 0.3) - t * 8}) scale(${m.r / 60})`} d="M 0 8 C -14 -4 -8 -16 0 -8 C 8 -16 14 -4 0 8 Z" fill="#E8506A" stroke={INK} strokeWidth={3} />)}</g> : null; } },

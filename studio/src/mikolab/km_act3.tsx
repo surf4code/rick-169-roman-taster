@@ -1,4 +1,5 @@
 import React from "react";
+import { shipSea } from "./km_act1";
 import { MikoHead, Beard } from "./chars";
 import { Baby, RomanHair } from "./roman";
 import { Scene, project, CAST, INK, Beat, Frame } from "./engine";
@@ -16,7 +17,7 @@ Object.assign(CAST, {
   STABLEBOY: { h: 1.4, fig: { outfit: "doublet", build: 0.9, color: ["#7A6A4A", "#62553a"], accent: "#B89060", legs: "#4A4A3A", hair: "soldiercap", hairColor: "#4A3020", head: { eyes: "open", brows: "raised", mouth: "grin", curl: false, shape: "round", light: SKIN } } },
 });
 const T_ = (x: number, y: number, s: string, size: number, a: number) => a > 0 ? <text x={x} y={y} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={size} fill="#FFFEFC" opacity={a} filter="url(#eGlow)">{s}</text> : null;
-const list = (items: string[], x = 980) => (t: number, _c: SetCam, ctx: { dur: number }) => <g>{items.map((w, k) => <g key={w}>{T_(x, 210 + k * 62, "- " + w, 44, ss((t - (k / items.length) * ctx.dur * 0.85) / 0.15))}</g>)}</g>;
+const list = (items: string[], x = 980) => (t: number, _c: SetCam, ctx: { dur: number }) => <g>{items.map((w, k) => <g key={w}>{T_(x > 640 ? 1230 - (("- " + w).length * 12) : 60 + (("- " + w).length * 12), 100 + k * 50, "- " + w, 40, ss((t - (k / items.length) * ctx.dur * 0.85) / 0.15))}</g>)}</g>;
 const close = (a: string, side?: number): Frame => ({ kind: "close", a, side });
 const HALL: SetCam = { pos: [0, 2.3, 10.5], look: [0, 1.6, 0], fov: 42 };
 const ROOM: SetCam = { pos: [0.4, 1.75, 8.2], look: [0.4, 1.4, 0], fov: 40 };
@@ -99,7 +100,7 @@ export const ACT3: Scene[] = [
     [{ line: 94, frame: close("carey", 0.3), word: { text: "STEPS ASIDE", y: 160, size: 60, at: 0.5 } },
      { line: 95, act: { carey: "cheer", dad: "hips" },  frame: close("carey"), overlay: list(["LAND", "MONEY", "OFFICES"]) },
      { line: 95, at: 0.6, frame: close("dad"), word: { text: "TREASURER", y: 160, size: 64, at: 0.2 } },
-     { line: 96, frame: { kind: "wide" }, word: { text: "THE MARY BOLEYN", small: "A WARSHIP", y: 150, size: 60, at: 0.4 } },
+     { line: 96, frame: { kind: "wide" }, overlay: (t) => shipSea(t), word: { text: "THE MARY BOLEYN", small: "A WARSHIP", y: 130, size: 60 } },
      { line: 97, act: { mary: "cheeks" },  frame: close("mary"), expr: { mary: "shock" } }, { line: 98, act: { anne: "arms_crossed" },  frame: close("anne", 0.3), move: "punch" },
      { line: 99, frame: close("mary"), expr: { mary: "flat" }, overlay: list(["NO TITLE", "NO SALARY", "NO PROTECTION"]) },
      { line: 100, act: { george: "laugh" },  frame: { kind: "wide" }, overlay: (t, c, ctx) => <g>{["HUSBAND", "FATHER", "BROTHER"].map((w, k) => { const h = ctx.head(["carey", "dad", "george"][k]); return h ? <g key={w}>{T_(h.x, h.y - h.r * 2.5, w, 30, ss((t - k * 0.6) / 0.15))}</g> : null; })}</g> },
