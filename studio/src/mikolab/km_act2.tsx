@@ -11,7 +11,7 @@ const txt = (x: number, y: number, s: string, size: number, a: number) => a > 0 
 const list = (items: string[], t: number, dur: number, x = 960) => <g>{items.map((w, k) => <g key={w}>{txt(x, 210 + k * 62, "- " + w, 44, ss((t - (k / items.length) * dur * 0.85) / 0.15))}</g>)}</g>;
 
 export const ACT2: Scene[] = [
-  { id: "frcourt", set: "hall_fr", wide: HALL,
+  { id: "frcourt", extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 20 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 21 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 22 }], set: "hall_fr", wide: HALL,
     actors: [{ id: "louis", cast: "LOUIS", at: [0, 0.4, 1.2], expr: "neutral" }, { id: "mt", cast: "MARY_TUDOR", at: [-0.2, 0, 3.2], turn: 0.1, expr: "worried" },
       { id: "mary", cast: "MARY_TEEN", at: [-1.3, 0, 4.2], turn: 0.3, expr: "happy" }, { id: "c1", cast: "COURTIER_A", at: [2.6, 0, 3.0], turn: -0.4 }, { id: "c2", cast: "COURTIER_C", at: [3.4, 0, 3.4], turn: -0.4 }],
     beats: [
@@ -23,7 +23,7 @@ export const ACT2: Scene[] = [
       { line: 40, frame: { kind: "two", a: "mary", b: "mt" }, overlay: (t, c, ctx) => list(["CARRY THE TRAIN", "SMILE IN FRENCH", "NEVER YAWN"], t, ctx.dur) },
       { line: 40, at: 0.8, frame: { kind: "close", a: "mary" }, expr: { mary: "shock" }, move: "punch" },
     ] },
-  { id: "wedding", set: "abbey", wide: { pos: [0, 2.2, 11], look: [0, 2.2, 0], fov: 44 },
+  { id: "wedding", extras: [{ n: 10, area: [-6, 6, 5.0, 8.0], kind: "court", face: [0, 2.6], seed: 61 }], set: "abbey", wide: { pos: [0, 2.2, 11], look: [0, 2.2, 0], fov: 44 },
     actors: [{ id: "louis", cast: "LOUIS", at: [0.5, 0, 2.6], turn: -0.3, expr: "worried" }, { id: "mt", cast: "MARY_TUDOR", at: [-0.5, 0, 2.6], turn: 0.3, expr: "flat" },
       { id: "helper", cast: "COURTIER_A", at: [1.4, 0, 3.0], turn: -0.5, expr: "worried" }, { id: "mary", cast: "MARY_TEEN", at: [-1.4, 0, 4.0], turn: 0.3 }],
     beats: [
@@ -34,7 +34,7 @@ export const ACT2: Scene[] = [
     sleepers: [{ x: 0, len: 1.75, w: 1.1, gown: "#2A4A8A" }], actors: [],
     beats: [{ line: 42, frame: { kind: "wide" }, label: "3 MONTHS LATER", move: "pull",
       overlay: (t, cam) => { const p = project(cam, [-2.3, 1.19, 0.66]); return <g transform={`translate(${p.x} ${p.y})`}><MikoHead cx={0} cy={0} r={p.ppu * 0.2} eyes="closed" brows="flat" mouth="flat" curl={false} shape="box" light={{ fill: ["#EEE8E4", "#D8D2D0"] }} under={<Beard color="#D8D4CC" seed={2} />} hair={<RomanHair kind="crown" color="#D8D8D8" />} /></g>; } }] },
-  { id: "whispers", set: "hall_fr", wide: HALL,
+  { id: "whispers", extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 25 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 26 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 27 }], set: "hall_fr", wide: HALL,
     actors: [{ id: "c1", cast: "COURTIER_B", at: [-0.5, 0, 3.4], turn: 0.4, expr: "smug" }, { id: "c2", cast: "COURTIER_C", at: [0.4, 0, 3.4], turn: -0.4, expr: "shock" },
       { id: "mt", cast: "MARY_TUDOR", at: [3.4, 0, 1.6], turn: -0.2, expr: "flat" }, { id: "mary", cast: "MARY_TEEN", at: [-2.6, 0, 2.6], turn: 0.4, expr: "worried" },
       { id: "brandon", cast: "BRANDON", at: [4.4, 0, 1.8], turn: -0.4, expr: "happy" }],
@@ -50,7 +50,7 @@ export const ACT2: Scene[] = [
       { line: 47, frame: { kind: "close", a: "king" }, move: "punch", word: { text: "FINED", y: 150, size: 80, at: 0.4 } },
       { line: 47, at: 0.6, frame: { kind: "close", a: "king", side: 0.3 }, expr: { king: "grin" }, word: { text: "FORGIVEN", y: 150, size: 70, at: 0.2 } },
     ] },
-  { id: "marydreams", set: "hall_fr", wide: HALL,
+  { id: "marydreams", extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 30 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 31 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 32 }], set: "hall_fr", wide: HALL,
     actors: [{ id: "mary", cast: "MARY_TEEN", at: [-0.6, 0, 3.6], turn: 0.2, expr: "love" }, { id: "dad", cast: "THOMAS", at: [0.9, 0, 3.6], turn: -0.3, expr: "flat" }],
     beats: [
       { line: 48, frame: { kind: "close", a: "mary" }, word: { text: "MARRY FOR LOVE", y: 150, size: 56, at: 0.5 } },
@@ -58,7 +58,7 @@ export const ACT2: Scene[] = [
       { line: 50, frame: { kind: "two", a: "dad", b: "mary" } },
       { line: 51, frame: { kind: "close", a: "dad", side: -0.3 }, move: "static" },
     ] },
-  { id: "francis", set: "hall_fr", wide: HALL,
+  { id: "francis", extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 35 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 36 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 37 }], set: "hall_fr", wide: HALL,
     actors: [{ id: "fr", cast: "FRANCIS", at: [0, 0.4, 1.2], expr: "smug" }, { id: "c1", cast: "COURTIER_A", at: [-2.2, 0, 3.2], turn: 0.4 }, { id: "c2", cast: "COURTIER_B", at: [-3.0, 0, 3.6], turn: 0.4, expr: "smug" },
       { id: "c3", cast: "COURTIER_C", at: [2.4, 0, 3.3], turn: -0.4 }, { id: "mary", cast: "MARY_TEEN", at: [1.2, 0, 4.4], turn: -0.3 }, { id: "anne", cast: "ANNE_TEEN", at: [3.2, 0, 4.2], turn: -0.4, expr: "smug" }],
     beats: [
@@ -71,7 +71,7 @@ export const ACT2: Scene[] = [
       { line: 58, frame: { kind: "close", a: "anne", side: 0.3 }, expr: { anne: "smug" }, overlay: (t, c, ctx) => <g>{["NON", "NO", "NEIN", "NO."].map((w, k) => <g key={w}>{txt(260 + k * 250, 170, w, 48, ss((t - (k / 4) * ctx.dur * 0.8) / 0.12))}</g>)}</g> },
       { line: 59, frame: { kind: "close", a: "mary", side: 0.3 }, expr: { mary: "worried" }, move: "static" },
     ] },
-  { id: "dance", set: "hall_fr", setProps: { candles: 1.4 }, wide: HALL,
+  { id: "dance", extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 40 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 41 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 42 }], set: "hall_fr", setProps: { candles: 1.4 }, wide: HALL,
     actors: [{ id: "fr", cast: "FRANCIS", at: [0.6, 0, 3.4], turn: -0.4, expr: "smug" }, { id: "mary", cast: "MARY_TEEN", at: [-0.5, 0, 3.4], turn: 0.4, expr: "love" },
       { id: "c1", cast: "COURTIER_A", at: [-3.0, 0, 2.6], turn: 0.4 }, { id: "c2", cast: "COURTIER_B", at: [3.0, 0, 2.6], turn: -0.4, expr: "smug" }],
     beats: [
@@ -86,7 +86,7 @@ export const ACT2: Scene[] = [
       { line: 64, frame: { kind: "wide" }, move: "push", word: { text: "NOBODY SAYS NO", y: 150, size: 54, at: 0.6 } },
       { line: 65, frame: { kind: "close", a: "mary", side: -0.3 }, expr: { mary: "sad" }, move: "static", label: "A FEW MONTHS LATER" },
     ] },
-  { id: "haquenee", set: "hall_fr", setProps: { table: true, candles: 1.2 }, wide: HALL,
+  { id: "haquenee", extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 45 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 46 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 47 }], set: "hall_fr", setProps: { table: true, candles: 1.2 }, wide: HALL,
     actors: [{ id: "fr", cast: "FRANCIS", at: [1.0, 0, 3.0], turn: -0.3, expr: "laugh" }, { id: "c1", cast: "COURTIER_A", at: [2.1, 0, 3.2], turn: -0.4, expr: "laugh" },
       { id: "c2", cast: "COURTIER_B", at: [-2.4, 0, 3.0], turn: 0.4, expr: "smug" }, { id: "mary", cast: "MARY_TEEN", at: [-1.2, 0, 4.6], turn: 0.4, expr: "happy" },
       { id: "anne", cast: "ANNE_TEEN", at: [-3.2, 0, 4.4], turn: 0.4, expr: "smug" }],

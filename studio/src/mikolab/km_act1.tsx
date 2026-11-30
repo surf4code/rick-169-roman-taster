@@ -66,7 +66,7 @@ export const ACT1: Scene[] = [
   { id: "nobody", set: "room", wide: ROOM_WIDE, actors: [{ id: "mary", cast: "MARY_CHILD", at: [-1.4, 0, 2.6], expr: "flat" }],
     beats: [{ line: 7, frame: { kind: "close", a: "mary", side: 0 }, move: "static", blur: 8 }] },
   // ---------------------------------------------------------------- the family (8-14)
-  { id: "court", set: "hall_en", wide: { pos: [0, 2.2, 10], look: [0, 1.6, 0], fov: 42 },
+  { id: "court", extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 11 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 12 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 13 }], set: "hall_en", wide: { pos: [0, 2.2, 10], look: [0, 1.6, 0], fov: 42 },
     actors: [{ id: "king", cast: "HENRY", at: [0, 0.4, 1.2], expr: "grin" }, { id: "dad", cast: "THOMAS", at: [1.4, 0, 2.2], turn: -0.5, expr: "happy" },
       { id: "c1", cast: "COURTIER_A", at: [-2.2, 0, 3.2], turn: 0.4 }, { id: "c2", cast: "COURTIER_B", at: [-3.2, 0, 3.6], turn: 0.4 }],
     beats: [

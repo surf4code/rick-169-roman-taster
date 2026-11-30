@@ -117,6 +117,40 @@ export type OverlayCtx = { head: (id: string) => { x: number; y: number; r: numb
 export type Scene = {
   id: string; set: SetId; setProps?: Record<string, unknown>; wide: SetCam; actors: Actor[]; beats: Beat[];
   sleepers?: Sleeper[]; door?: (T: number) => number;
+  /** background people: n figures scattered in area [x0,x1,z0,z1] (y = floor or `y`), turned toward `face` */
+  extras?: { n: number; area: [number, number, number, number]; kind: "court" | "town" | "guards"; face?: [number, number]; seed?: number; expr?: string[]; y?: number }[];
+};
+// ---- crowd palette: every extra is a real Tudor figure (varied clothes, hats, hoods, builds)
+const PAL_COURT: [string, string][] = [["#3A5A4A", "#2E4A3C"], ["#7A2A3A", "#622030"], ["#2A4A7A", "#223C66"], ["#6A4A7A", "#563C64"], ["#8A6A2A", "#725622"], ["#4A4A5A", "#3C3C4A"], ["#A04A3A", "#863C2E"], ["#2E5E6A", "#244E58"]];
+const PAL_TOWN: [string, string][] = [["#7A6A4A", "#62553a"], ["#5A6A4A", "#4A583C"], ["#8A5A3A", "#724A2E"], ["#5A5A6A", "#4A4A58"], ["#9A8A6A", "#807256"], ["#6A4A3A", "#563C2E"], ["#4A5A6A", "#3C4A58"]];
+const HAIR_M = ["flatcap", "feathercap", "soldiercap", "short", "flatcap"] as const, HAIR_F = ["frenchhood", "gable", "coif", "coif", "parted"] as const;
+const HAIRC = ["#2a1a14", "#5a3a2a", "#8a5a2a", "#1a1218", "#c8a060", "#6a4a3a"];
+const extraCast = (kind: "court" | "town" | "guards", k: number, seed: number): CastDef => {
+  const r = (i: number) => hash(seed * 31 + k * 7 + i);
+  if (kind === "guards") return { h: 1.8, fig: { outfit: "doublet", build: 1.1, color: ["#B01E2A", "#901822"], accent: "#E8C860", legs: "#B01E2A", shoes: "#1a1214", hair: "flatcap", hairColor: "#15121C", head: { eyes: "half", brows: "angry", mouth: "flat", curl: false, shape: "box", under: <Beard color={HAIRC[k % HAIRC.length]} seed={k} />, light: SKIN } } };
+  const fem = r(1) < 0.5, pal = kind === "court" ? PAL_COURT : PAL_TOWN, col = pal[Math.floor(r(2) * pal.length)];
+  const hc = HAIRC[Math.floor(r(4) * HAIRC.length)];
+  const head = { eyes: (["half", "open", "sly", "half"] as const)[Math.floor(r(5) * 4)], brows: "flat" as const, mouth: "flat" as const, curl: false as const, shape: (fem ? "egg" : r(6) < 0.5 ? "box" : "round") as "egg" | "box" | "round", light: fem ? LADY : SKIN,
+    ...(!fem && r(7) < 0.5 ? { under: <Beard color={hc} seed={k + seed} /> } : {}) };
+  return fem
+    ? { h: 1.48 + r(3) * 0.16, fig: { outfit: "gown", build: 0.85 + r(8) * 0.4, color: col, accent: kind === "court" ? "#E8C878" : "#D8CCB4", under: "#E8DCCC", hair: HAIR_F[Math.floor(r(9) * HAIR_F.length)], hairColor: hc, ...(kind === "court" && r(10) < 0.4 ? { backHair: hc } : {}), head } }
+    : { h: 1.62 + r(3) * 0.22, fig: { outfit: kind === "town" && r(11) < 0.3 ? "robe" : "doublet", build: 0.85 + r(8) * 0.5, color: col, accent: kind === "court" ? "#D8AC3C" : "#B89A70", legs: r(12) < 0.5 ? "#2a2a34" : "#5a4a3a", hair: HAIR_M[Math.floor(r(9) * HAIR_M.length)], hairColor: hc, head } };
+};
+const crowdOf = (sc: Scene): Actor[] => {
+  const out: Actor[] = [];
+  (sc.extras ?? []).forEach((ex, g) => {
+    const seed = (ex.seed ?? 1) + g * 101;
+    for (let k = 0; k < ex.n; k++) {
+      const r = (i: number) => hash(seed * 13 + k * 5 + i);
+      const x = lerp(ex.area[0], ex.area[1], r(1)), z = lerp(ex.area[2], ex.area[3], r(2));
+      const id = `x${g}_${k}`, castId = `__${sc.id}_${id}`;
+      if (!CAST[castId]) CAST[castId] = extraCast(ex.kind, k, seed);
+      const face = ex.face ?? [0, 0];
+      const turn = Math.max(-0.65, Math.min(0.65, (face[0] - x) / 3.2));
+      out.push({ id, cast: castId, at: [x, ex.y ?? 0, z], turn, expr: ex.expr ? ex.expr[Math.floor(r(3) * ex.expr.length)] : undefined });
+    }
+  });
+  return out;
 };
 
 // ------------------------------------------------------------------ framing from actor positions
@@ -219,7 +253,8 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
     dur, T,
     head: (id) => { const a = sc.actors.find((x) => x.id === id); if (!a) return null; const p = project(cam, headPos(a, T)); return { x: p.x, y: p.y, r: p.ppu * CAST[a.cast].h * 0.163 }; },
   };
-  const order = [...sc.actors].map((a) => ({ a, z: project(cam, actorPos(a, T)).z })).sort((p, q) => q.z - p.z);
+  const crowd = React.useMemo(() => crowdOf(sc), [sc]);
+  const order = [...sc.actors, ...crowd].map((a) => ({ a, z: project(cam, actorPos(a, T)).z })).sort((p, q) => q.z - p.z);
   return (
     <AbsoluteFill style={{ background: "#000", transform: `scale(${punch})` }}>
       {sc.set !== "black" && (

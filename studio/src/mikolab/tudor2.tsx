@@ -164,18 +164,62 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
       )}
       {kind === "tower" && (
         <group position={[0, 0, -28]}>
-          <B p={[0, 7, -4]} s={[14, 14, 12]} c={stone} />
-          {[-7, 7].map((x) => [-10, 2].map((z) => <group key={`t${x}${z}`}><C p={[x, 8, z]} r={1.2} h={16} c={stone} seg={10} /><mesh position={[x, 16.6, z]}><sphereGeometry args={[1.25, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshLambertMaterial color="#7a8a9a" /></mesh></group>))}
-          {Array.from({ length: 10 }, (_, k) => <Leaded key={"tw" + k} p={[-5 + (k % 5) * 2.5, 5 + Math.floor(k / 5) * 4, 2.02]} w={0.5} h={1.0} glow={time === "night" ? "#E8B070" : "#3a3a5a"} />)}
-          {/* the scaffold: low timber platform draped in black straw */}
+          {/* Tower Green: lawn + cobbled paths */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 10]}><planeGeometry args={[30, 18]} /><meshLambertMaterial color="#6a8a5a" /></mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 10]}><planeGeometry args={[3.2, 18]} /><meshLambertMaterial color="#a8a090" /></mesh>
+          {/* curtain wall with battlements + round drum towers, left and right */}
+          {[-1, 1].map((sd) => (
+            <group key={"cw" + sd}>
+              <B p={[sd * 15, 3, 2]} s={[10, 6, 1.6]} c="#c8bca8" />
+              {Array.from({ length: 8 }, (_, k) => <B key={k} p={[sd * (10.6 + k * 1.25), 6.35, 2]} s={[0.6, 0.7, 1.7]} c="#c8bca8" />)}
+              <C p={[sd * 10, 4, 2.2]} r={1.5} h={8} c="#c0b4a0" seg={14} />
+              {Array.from({ length: 7 }, (_, k) => { const ang = (k / 7) * Math.PI - Math.PI / 2; return <B key={"m" + k} p={[sd * 10 + Math.sin(ang) * 1.4, 8.3, 2.2 + Math.cos(ang) * 1.4]} s={[0.5, 0.6, 0.5]} c="#c0b4a0" />; })}
+              <Leaded p={[sd * 10, 4.5, 3.72]} w={0.5} h={0.9} glow={time === "night" ? "#E8B070" : "#3a3a5a"} />
+            </group>
+          ))}
+          {/* THE WHITE TOWER: pale stone keep, pilaster buttresses, 3 rows of round-headed windows, battlements, 4 corner turrets with lead cupolas + weather vanes */}
+          <group position={[0, 0, -4]}>
+            <B p={[0, 7.5, 0]} s={[13, 15, 12]} c="#e6dfd0" />
+            {[-6.5, -3.25, 0, 3.25, 6.5].map((x) => <B key={"pl" + x} p={[x, 7.5, 6.05]} s={[0.55, 15, 0.25]} c="#d8d0c0" />)}
+            <B p={[0, 0.6, 6.1]} s={[13.4, 1.2, 0.4]} c="#cfc6b4" />
+            {[3.5, 7.5, 11.5].map((y, r) => [-4.9, -1.6, 1.6, 4.9].map((x, c) => (
+              <group key={`w${r}${c}`} position={[x, y, 6.07]}>
+                <mesh position={[0, 0, 0.01]}><planeGeometry args={[0.95, 1.5]} /><meshBasicMaterial color="#1c100c" /></mesh>
+                <mesh position={[0, 0.75, 0.011]}><circleGeometry args={[0.475, 16, 0, Math.PI]} /><meshBasicMaterial color="#1c100c" /></mesh>
+                <mesh position={[0, -0.1, 0.02]}><planeGeometry args={[0.7, 1.2]} /><meshBasicMaterial color={time === "night" || (r + c) % 3 === 0 ? "#E8B070" : "#3a3a5a"} toneMapped={false} /></mesh>
+              </group>
+            )))}
+            {Array.from({ length: 13 }, (_, k) => <B key={"bt" + k} p={[-6.2 + k * 1.03, 15.4, 5.75]} s={[0.55, 0.8, 0.6]} c="#e6dfd0" />)}
+            {[[-6.2, 5.6], [6.2, 5.6], [-6.2, -5.6], [6.2, -5.6]].map(([x, z], k) => (
+              <group key={"tu" + k} position={[x, 0, z]}>
+                {k === 0 ? <C p={[0, 9.5, 0]} r={1.4} h={19} c="#e6dfd0" seg={16} /> : <B p={[0, 9.5, 0]} s={[2.6, 19, 2.6]} c="#e6dfd0" />}
+                <mesh position={[0, 19.9, 0]}><sphereGeometry args={[1.45, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshLambertMaterial color="#6a7a88" /></mesh>
+                <mesh position={[0, 21.6, 0]}><coneGeometry args={[0.35, 1.8, 10]} /><meshLambertMaterial color="#6a7a88" /></mesh>
+                <C p={[0, 23, 0]} r={0.03} h={1.4} c="#2a2a2a" e={false} />
+                <B p={[0.25, 23.5, 0]} s={[0.5, 0.25, 0.02]} c="#D8AC3C" e={false} />
+              </group>
+            ))}
+            <B p={[0, 1.6, 6.1]} s={[1.8, 3.2, 0.1]} c="#3a2418" />
+            <B p={[0, 1.8, 7.2]} s={[2.6, 3.6, 2.2]} c="#c8bca8" />
+          </group>
+          {/* the Queen's House: half-timbered Tudor lodging on the green */}
+          <group position={[10.5, 0, 9]} rotation={[0, -0.6, 0]}>
+            <B p={[0, 2.4, 0]} s={[6, 4.8, 3.4]} c="#f0e8d8" />
+            {[-2.6, -1.3, 0, 1.3, 2.6].map((x) => <B key={x} p={[x, 2.4, 1.72]} s={[0.18, 4.8, 0.06]} c="#2a1a14" e={false} />)}
+            {[1.6, 3.2].map((y) => <B key={y} p={[0, y, 1.72]} s={[6, 0.16, 0.06]} c="#2a1a14" e={false} />)}
+            <mesh position={[0, 5.6, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.6, 2.6, 3.6]} /><meshLambertMaterial color="#5a3a3a" /></mesh>
+            {[-1.95, 1.95].map((x) => <Leaded key={x} p={[x, 2.6, 1.74]} w={0.8} h={1.0} glow={time === "night" ? "#E8B070" : "#ffe2b0"} />)}
+          </group>
+          {/* the scaffold: timber platform draped in black, rails, steps */}
           <group position={[0, 0, 12]}>
             <B p={[0, 0.6, 0]} s={[4.5, 1.2, 4.5]} c="#3a2a22" />
             <B p={[0, 1.22, 0]} s={[4.6, 0.04, 4.6]} c="#141014" e={false} />
-            {[-1.6, 0, 1.6].map((x) => <B key={x} p={[x, 0.6, 2.3]} s={[0.12, 1.2, 0.1]} c="#2a1a14" />)}
-            <B p={[0, 0.3, 3.0]} s={[1.4, 0.15, 0.9]} c="#4a3426" />
+            <B p={[0, 0.65, 2.27]} s={[4.6, 1.1, 0.04]} c="#1a1418" e={false} />
+            {[-2.2, 2.2].map((x) => <group key={x}><B p={[x, 1.65, 0]} s={[0.1, 0.9, 4.4]} c="#4a3426" /></group>)}
+            {[0, 1, 2].map((k) => <B key={k} p={[0, 0.2 + k * 0.32, 2.6 + (2 - k) * 0.35]} s={[1.4, 0.12, 0.4]} c="#4a3426" />)}
           </group>
-          {/* crowd silhouettes */}
-          {Array.from({ length: 30 }, (_, k) => <Puff key={"cw" + k} p={[-7 + rnd(k) * 14, 0.55, 4.2 + rnd(k + 3) * 4]} s={[0.22, 0.55, 0.22]} c={time === "night" ? "#1a1424" : "#3a3048"} />)}
+          {/* ravens on the wall */}
+          {[[-12, 6.9, 2], [-10.6, 6.9, 2.3], [13, 6.9, 2]].map((q, k) => <group key={"rv" + k} position={q as V3}><Puff p={[0, 0.2, 0]} s={[0.25, 0.18, 0.15]} c="#141018" /><Puff p={[0.2, 0.32, 0]} s={[0.1, 0.1, 0.1]} c="#141018" /></group>)}
         </group>
       )}
       {kind === "rochford" && (

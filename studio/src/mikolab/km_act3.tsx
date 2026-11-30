@@ -73,8 +73,8 @@ export const ACT3: Scene[] = [
      { line: 83, frame: close("king", -0.2), expr: { king: "grin" }, word: { text: "6s 8d", y: 160, size: 80, at: 0.6 } },
      { line: 84, frame: close("king"), expr: { king: "smug" }, word: { text: "= ONE GOOD COW", y: 160, size: 54, at: 0.1 } },
      { line: 84, at: 0.55, frame: { kind: "two", a: "king", b: "mary" }, expr: { mary: "worried" }, move: "static" }],
-    { setProps: { table: true } }),
-  // --------------------------------------------------------------- Chateau Vert (85-89)
+    { setProps: { table: true }, extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 100 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 101 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 102 }] }),
+
   S("chateau", "hall_en", HALL,
     [{ id: "anne", cast: "ANNE", at: [-1.2, 0, 3.4], turn: 0.2, expr: "smug" }, { id: "mary", cast: "MARY", at: [1.2, 0, 3.4], turn: -0.2, expr: "happy" },
      { id: "king", cast: "HENRY", at: [3.6, 0, 4.4], turn: -0.6, expr: "grin" }, { id: "carey", cast: "CAREY", at: [-3.6, 0, 4.6], turn: 0.4, expr: "flat" }],
@@ -84,8 +84,8 @@ export const ACT3: Scene[] = [
      { line: 87, at: 0.5, frame: close("king"), move: "punch" },
      { line: 88, frame: { kind: "two", a: "king", b: "mary" }, expr: { mary: "shock", king: "smug" } },
      { line: 89, frame: close("carey", 0.3), move: "static" }],
-    { setProps: { castle: true, throne: false } }),
-  // --------------------------------------------------------------- the rewards (90-98)
+    { setProps: { castle: true, throne: false }, extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 105 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 106 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 107 }] }),
+
   S("rewards", "hall_en", HALL,
     [{ id: "carey", cast: "CAREY", at: [-1.2, 0, 3.2], turn: 0.3, expr: "happy" }, { id: "dad", cast: "THOMAS", at: [0, 0, 3.0], expr: "grin" }, { id: "george", cast: "GEORGE", at: [1.2, 0, 3.2], turn: -0.3, expr: "smug" },
      { id: "mary", cast: "MARY", at: [2.8, 0, 4.2], turn: -0.4, expr: "flat" }, { id: "anne", cast: "ANNE", at: [-2.8, 0, 4.2], turn: 0.4, expr: "smug" }],
@@ -98,15 +98,16 @@ export const ACT3: Scene[] = [
      { line: 96, frame: { kind: "wide" }, overlay: (t, c, ctx) => <g>{["HUSBAND", "FATHER", "BROTHER"].map((w, k) => { const h = ctx.head(["carey", "dad", "george"][k]); return h ? <g key={w}>{T_(h.x, h.y - h.r * 2.5, w, 30, ss((t - k * 0.6) / 0.15))}</g> : null; })}</g> },
      { line: 97, frame: { kind: "cam", cam: { pos: [-1.0, 1.7, 3.3], look: [-1.0, 1.7, 0.8], fov: 30 } }, blur: 1, move: "push",
        overlay: (t, cam) => { const p = project(cam, [-1.0, 1.65, 0.8]); const f = t > 2.8 ? 0 : 1 + 0.1 * Math.sin(t * 13); return <g><rect x={p.x - 14} y={p.y} width={28} height={140} fill="#F2ECE0" stroke={INK} strokeWidth={5} />{f > 0 && <path d={`M ${p.x} ${p.y - 70 * f} Q ${p.x + 22} ${p.y - 20} ${p.x} ${p.y} Q ${p.x - 22} ${p.y - 20} ${p.x} ${p.y - 70 * f} Z`} fill="#FFC060" stroke={INK} strokeWidth={4} filter="url(#eGlow)" />}{f === 0 && <path d={`M ${p.x} ${p.y} q 10 -30 -5 -60 q -10 -20 5 -50`} fill="none" stroke="#c8c0d0" strokeWidth={6} opacity={0.7} />}</g>; } },
-     { line: 98, frame: close("mary", 0.2), expr: { mary: "love" } }]),
-  // --------------------------------------------------------------- Henry (99-111)
+     { line: 98, frame: close("mary", 0.2), expr: { mary: "love" } }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 110 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 111 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 112 }] }),
+
   S("henry", "hall_en", HALL,
     [{ id: "king", cast: "HENRY", at: [0.6, 0, 3.2], turn: -0.3, expr: "laugh" }, { id: "mary", cast: "MARY", at: [-0.6, 0, 3.4], turn: 0.3, expr: "happy" },
      { id: "c1", cast: "COURTIER_A", at: [-2.8, 0, 2.8], turn: 0.4, expr: "worried" }, { id: "c2", cast: "COURTIER_B", at: [2.8, 0, 2.8], turn: -0.4, expr: "worried" }],
     [{ line: 99, frame: { kind: "wide" }, overlay: list(["SONGS", "JOUSTS", "WHOLE-BODY LAUGHS"]) },
      { line: 100, frame: { kind: "ots", a: "king", over: "mary" }, expr: { king: "grin" } },
      { line: 101, frame: close("mary", 0.3), expr: { mary: "worried" } },
-     { line: 102, frame: close("king"), expr: { king: "laugh" }, move: "punch" }]),
+     { line: 102, frame: close("king"), expr: { king: "laugh" }, move: "punch" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 115 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 116 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 117 }] }),
+
   S("deerpark", "manor", { pos: [-6, 1.8, 18], look: [-3, 1.5, 6], fov: 40 },
     [{ id: "king", cast: "HENRY", at: [-2.4, 0, 8.6], turn: -0.3, expr: "grin" }, { id: "mary", cast: "MARY", at: [-3.6, 0, 8.6], turn: 0.3, expr: "love" }],
     [{ line: 103, frame: { kind: "wide" }, word: { text: "GREENWICH", y: 150, size: 60, at: 0.3 } },
@@ -117,8 +118,8 @@ export const ACT3: Scene[] = [
      { line: 107, frame: { kind: "ots", a: "cat", over: "mary" } }, { line: 108, frame: close("mary", 0.3) },
      { line: 109, frame: close("cat"), expr: { cat: "sad" }, move: "static" }, { line: 110, frame: close("cat", 0.3), expr: { cat: "sad" } }]),
   S("permanent", "hall_en", HALL, [{ id: "king", cast: "HENRY", at: [0, 0.4, 1.2], expr: "flat" }],
-    [{ line: 111, frame: close("king"), move: "static" }]),
-  // --------------------------------------------------------------- the children (112-116)
+    [{ line: 111, frame: close("king"), move: "static" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 170 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 171 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 172 }] }),
+
   S("babies", "room", ROOM,
     [{ id: "mary", cast: "MARY", at: [-0.4, 0, 2.8], turn: 0.2, hold: "baby", expr: "love" }, { id: "carey", cast: "CAREY", at: [1.0, 0, 2.8], turn: -0.3, expr: "worried" }],
     [{ line: 112, frame: { kind: "two", a: "mary", b: "carey" }, overlay: (t, c, ctx) => <g>{T_(640, 150, "CATHERINE", 56, ss((t - 0.4) / 0.15) * (1 - ss((t - ctx.dur * 0.55) / 0.15)))}{T_(640, 150, "HENRY", 64, ss((t - ctx.dur * 0.6) / 0.15))}</g> },
@@ -127,8 +128,8 @@ export const ACT3: Scene[] = [
     [{ id: "c1", cast: "COURTIER_B", at: [-0.5, 0, 3.4], turn: 0.4, expr: "smug" }, { id: "c2", cast: "COURTIER_A", at: [0.4, 0, 3.4], turn: -0.4, expr: "smug" },
      { id: "king", cast: "HENRY", at: [3.4, 0, 2.2], turn: -0.4, expr: "flat" }, { id: "anne", cast: "ANNE", at: [4.6, 0, 2.6], turn: -0.5, expr: "smug" }],
     [{ line: 114, frame: { kind: "two", a: "c1", b: "c2" } }, { line: 115, frame: close("king", 0.3), expr: { king: "smug" } },
-     { line: 116, frame: close("anne"), move: "punch", word: { text: "ANNE", y: 160, size: 80, at: 0.2 } }]),
-  // --------------------------------------------------------------- Anne says no (117-124)
+     { line: 116, frame: close("anne"), move: "punch", word: { text: "ANNE", y: 160, size: 80, at: 0.2 } }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 120 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 121 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 122 }] }),
+
   S("annesno", "hall_en", HALL,
     [{ id: "anne", cast: "ANNE", at: [-0.6, 0, 3.4], turn: 0.3, expr: "smug" }, { id: "king", cast: "HENRY", at: [0.8, 0, 3.4], turn: -0.3, expr: "love" }, { id: "mary", cast: "MARY", at: [-2.8, 0, 4.4], turn: 0.4, expr: "sad" },
      { id: "cat", cast: "CATHERINE", at: [3.2, 0, 1.6], turn: -0.3, expr: "sad" }],
@@ -139,8 +140,8 @@ export const ACT3: Scene[] = [
      { line: 121, frame: close("mary", 0.3), move: "static" },
      { line: 122, frame: close("king"), expr: { king: "angry" }, move: "punch" },
      { line: 123, frame: close("king", 0.3), word: { text: "QUEEN?", y: 160, size: 80, at: 0.5 } },
-     { line: 124, frame: close("cat"), move: "static" }]),
-  // --------------------------------------------------------------- the Great Matter (125-131)
+     { line: 124, frame: close("cat"), move: "static" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 125 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 126 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 127 }] }),
+
   S("matter", "hall_en", HALL,
     [{ id: "king", cast: "HENRY", at: [0, 0.4, 1.2], expr: "angry" }, { id: "cat", cast: "CATHERINE", at: [-1.4, 0, 3.4], turn: 0.3, expr: "sad" }, { id: "mary", cast: "MARY", at: [1.6, 0, 3.8], turn: -0.3, expr: "worried" },
      { id: "c1", cast: "COURTIER_A", at: [-3.2, 0, 3.0], turn: 0.4, expr: "shock" }, { id: "c2", cast: "COURTIER_C", at: [3.4, 0, 3.0], turn: -0.4, expr: "shock" }],
@@ -150,8 +151,8 @@ export const ACT3: Scene[] = [
      { line: 128, frame: close("mary", 0.3), expr: { mary: "worried" } },
      { line: 129, frame: close("mary"), expr: { mary: "shock" }, move: "punch", word: { text: "BECAUSE OF YOU", y: 160, size: 60, at: 0.5 } },
      { line: 130, frame: close("king", 0.3), expr: { king: "smug" }, word: { text: "DISPENSATION", y: 160, size: 56, at: 0.6 } },
-     { line: 131, frame: { kind: "cam", cam: { pos: [0, 1.5, 6], look: [0, 1.3, 0], fov: 36 } }, blur: 10, overlay: (t) => <Letter x={640} y={380} t={t} lines={["To His Holiness the Pope,", "...concerning the Lady Anne", "and her sister M. Boleyn..."]} /> }]),
-  // --------------------------------------------------------------- the sweat (132-137)
+     { line: 131, frame: { kind: "cam", cam: { pos: [0, 1.5, 6], look: [0, 1.3, 0], fov: 36 } }, blur: 10, overlay: (t) => <Letter x={640} y={380} t={t} lines={["To His Holiness the Pope,", "...concerning the Lady Anne", "and her sister M. Boleyn..."]} /> }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 130 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 131 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 132 }] }),
+
   S("sweat", "room", BED, [], [
      { line: 132, frame: { kind: "wide" }, label: "1528", word: { text: "THE SWEATING SICKNESS", y: 150, size: 50, at: 0.3 }, overlay: (t, cam) => headOnPillow(cam, -2.3, { eyes: "half", brows: "sad", mouth: "o", shape: "box", hair: <RomanHair kind="flatcap" color="#3A2A20" /> }) },
      { line: 133, frame: { kind: "cam", cam: { pos: [-2.3, 1.6, 2.4], look: [-2.3, 1.15, 0.6], fov: 36 } }, overlay: (t, cam) => <g>{headOnPillow(cam, -2.3, { eyes: "squeeze", brows: "sad", mouth: "o", shape: "box", hair: <RomanHair kind="flatcap" color="#3A2A20" /> })}{[0, 1, 2].map((k) => <circle key={k} cx={560 + k * 80} cy={300 + ((t * 60 + k * 40) % 120)} r={7} fill="#9FD4FF" stroke={INK} strokeWidth={2} />)}</g> },
@@ -165,7 +166,8 @@ export const ACT3: Scene[] = [
   S("annehelps", "hall_en", HALL, [{ id: "anne", cast: "ANNE", at: [-0.3, 0, 3.2], turn: 0.3, expr: "smug" }, { id: "mary", cast: "MARY_WIDOW", at: [0.9, 0, 3.4], turn: -0.3, expr: "worried" }],
     [{ line: 138, frame: close("anne"), word: { text: "£100 A YEAR", y: 160, size: 64, at: 0.6 } },
      { line: 139, frame: close("anne", 0.3), word: { text: "WARD", y: 160, size: 80, at: 0.5 } },
-     { line: 140, frame: close("mary"), expr: { mary: "sad" }, move: "static" }]),
+     { line: 140, frame: close("mary"), expr: { mary: "sad" }, move: "static" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 175 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 176 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 177 }] }),
+
   S("sisters", "room", { pos: [-0.8, 1.6, 6.0], look: [-1.6, 1.2, 1.4], fov: 40 }, [
      { id: "anne", cast: "ANNE", at: [-1.0, 0, 2.6], turn: 0.3, expr: "flat" }, { id: "mary", cast: "MARY_WIDOW", at: [-2.2, 0, 2.6], turn: -0.3, expr: "flat" }],
     [{ line: 141, frame: { kind: "two", a: "anne", b: "mary" }, label: "THAT NIGHT" },
@@ -176,23 +178,25 @@ export const ACT3: Scene[] = [
     { setProps: { window: "#2a3260" } }),
   // --------------------------------------------------------------- Queen Anne (147-151)
   S("rome", "hall_en", HALL, [{ id: "king", cast: "HENRY", at: [0, 0.4, 1.2], expr: "angry" }],
-    [{ line: 147, frame: close("king"), label: "1533", word: { text: "BREAK WITH ROME", y: 160, size: 60, at: 0.6 }, move: "punch" }]),
+    [{ line: 147, frame: close("king"), label: "1533", word: { text: "BREAK WITH ROME", y: 160, size: 60, at: 0.6 }, move: "punch" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 160 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 161 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 162 }] }),
+
   S("coronation", "abbey", { pos: [0, 2.4, 12], look: [0, 2.0, 0], fov: 44 },
     [{ id: "anne", cast: "ANNE_QUEEN", at: [0, 0, 4.0], expr: "smug" }, { id: "mary", cast: "MARY_WIDOW", at: [0, 0, 5.6], expr: "flat" },
      { id: "c1", cast: "COURTIER_A", at: [-2.6, 0, 5.0], turn: 0.4, expr: "flat" }, { id: "c2", cast: "COURTIER_C", at: [2.6, 0, 5.0], turn: -0.4, expr: "flat" }, { id: "c3", cast: "COURTIER_B", at: [-3.4, 0, 6.2], turn: 0.4, expr: "flat" }],
     [{ line: 148, frame: { kind: "wide" }, word: { text: "QUEEN ANNE", small: "WESTMINSTER ABBEY", y: 150, size: 60, at: 0.4 } },
-     { line: 149, frame: close("mary"), overlay: (t) => T_(640, 160, "...", 70, ss((t - 1.2) / 0.2)) }]),
+     { line: 149, frame: close("mary"), overlay: (t) => T_(640, 160, "...", 70, ss((t - 1.2) / 0.2)) }], { extras: [{ n: 16, area: [-7, -1.6, 3.0, 9.0], kind: "court", face: [0, 4], seed: 301 }, { n: 16, area: [1.6, 7, 3.0, 9.0], kind: "court", face: [0, 4], seed: 302 }] }),
+
   S("elizabethborn", "room", { pos: [1.7, 1.5, 4.9], look: [1.5, 0.5, 2.3], fov: 38 }, [],
     [{ line: 150, frame: { kind: "wide" }, label: "SEPTEMBER 1533", blur: 2.5, overlay: (t, cam) => { const b = project(cam, [1.97, 0.66, 2.55]); return <g filter="url(#eRim)"><Baby x={b.x} y={b.y - b.ppu * 0.05} r={b.ppu * 0.15} eyes="open" /></g>; }, word: { text: "ELIZABETH", y: 180, size: 64, at: 0.6 } }]),
   S("nojousts", "hall_en", HALL, [{ id: "king", cast: "HENRY", at: [0, 0.4, 1.2], expr: "angry" }],
-    [{ line: 151, frame: close("king", 0.3), word: { text: "JOUSTS CANCELLED", y: 160, size: 54, at: 0.5 }, move: "static" }]),
+    [{ line: 151, frame: close("king", 0.3), word: { text: "JOUSTS CANCELLED", y: 160, size: 54, at: 0.5 }, move: "static" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 165 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 166 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 167 }] }),
+
 ];
 
 export const ACT5: Scene[] = [
-  // --------------------------------------------------------------- Calais + William Stafford (152-163)
   S("widow34", "room", ROOM, [{ id: "mary", cast: "MARY_WIDOW", at: [-0.4, 0, 2.8], expr: "flat" }],
     [{ line: 152, frame: close("mary"), label: "34 YEARS OLD" }, { line: 153, frame: close("mary", 0.3), expr: { mary: "love" }, move: "push" }]),
-  S("calais", "calais", { pos: [-6, 1.7, 8], look: [-6, 1.6, -19], fov: 44 },
+  S("calais", "calais", { pos: [-4.6, 1.7, -7.0], look: [-5.4, 1.35, -16], fov: 42 },
     [{ id: "staff", cast: "STAFFORD", at: [-4.4, 0, -14.6], turn: -0.6, expr: "happy" }, { id: "mary", cast: "MARY_WIDOW", at: [-6.2, 0, -16.4], turn: 0.5, expr: "smug" }],
     [{ line: 154, frame: { kind: "cam", cam: { pos: [0, 4, 14], look: [0, 4, -26], fov: 46 }, cam1: { pos: [-2, 2.6, 2], look: [-4, 2, -26], fov: 44 } }, word: { text: "CALAIS", small: "1532", y: 150, size: 64, at: 0.3 } },
      { line: 155, frame: { kind: "wide" } },
@@ -202,7 +206,8 @@ export const ACT5: Scene[] = [
      { line: 160, frame: close("staff"), expr: { staff: "grin" }, move: "punch" },
      { line: 161, frame: { kind: "two", a: "staff", b: "mary" }, expr: { staff: "worried", mary: "love" } },
      { line: 162, frame: close("mary", 0.3), expr: { mary: "grin" } },
-     { line: 163, frame: { kind: "two", a: "mary", b: "staff" }, expr: { mary: "love", staff: "happy" } }]),
+     { line: 163, frame: { kind: "two", a: "mary", b: "staff" }, expr: { mary: "love", staff: "happy" } }], { extras: [{ n: 8, area: [-12, 2, -20, -12], kind: "town", face: [-5, -15], seed: 311 }] }),
+
   S("secret", "chapel", { pos: [0, 1.8, 9.5], look: [0, 1.4, 1], fov: 42 },
     [{ id: "staff", cast: "STAFFORD", at: [0.5, 0, 2.6], turn: -0.3, expr: "happy" }, { id: "mary", cast: "MARY_WIDOW", at: [-0.5, 0, 2.6], turn: 0.3, expr: "love" }],
     [{ line: 164, frame: { kind: "wide" }, word: { text: "MARRIED. IN SECRET.", y: 150, size: 54, at: 0.4 } },
@@ -214,7 +219,8 @@ export const ACT5: Scene[] = [
     [{ line: 166, frame: { kind: "wide" }, word: { text: "SCANDAL", y: 150, size: 70, at: 0.3 } },
      { line: 167, frame: close("anne"), move: "punch" },
      { line: 168, frame: close("dad"), word: { text: "CUT OFF", y: 160, size: 64, at: 0.2 } },
-     { line: 168, at: 0.4, frame: close("mum"), move: "static" }, { line: 168, at: 0.75, frame: close("george"), move: "punch" }]),
+     { line: 168, at: 0.4, frame: close("mum"), move: "static" }, { line: 168, at: 0.75, frame: close("george"), move: "punch" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 135 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 136 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 137 }] }),
+
   S("letter", "room", { pos: [4.0, 1.5, 4.6], look: [5.0, 1.0, 1.4], fov: 38 }, [{ id: "mary", cast: "MARY_WIDOW", at: [4.4, 0, 2.3], turn: 0.35, expr: "flat" }],
     [{ line: 169, frame: { kind: "wide" }, word: { text: "THOMAS CROMWELL", small: "THE KING'S CHIEF MINISTER", y: 150, size: 50, at: 0.4 } },
      { line: 170, frame: close("mary", -0.3) },
@@ -229,46 +235,51 @@ export const ACT5: Scene[] = [
      { line: 176, frame: { kind: "cam", cam: { pos: [0, 2.2, 10.5], look: [0, 1.9, 6.4], fov: 38 } }, move: "punch", overlay: (t, cam) => { const p = project(cam, [0, 0, 6.4]); return <Horse x={p.x + Math.sin(t * 20) * 4} y={p.y - p.ppu * 0.65} s={p.ppu / 260} t={0} rider="MARY_WIDOW" riderExpr={{ eyes: "squeeze", mouth: "laugh" }} />; } },
      { line: 176, at: 0.6, frame: close("staff", -0.3), expr: { staff: "shock" }, move: "static" },
      { line: 177, frame: { kind: "wide" }, move: "pull", overlay: (t, cam) => { const p = project(cam, [0, 0, 6.4]); return <Horse x={p.x - t * 30} y={p.y - p.ppu * 0.65} s={p.ppu / 260} t={t} rider="MARY_WIDOW" riderExpr={{ eyes: "happy", mouth: "smile" }} />; }, word: { text: "HOLDING THE REINS", y: 150, size: 54, at: 0.8 } }],
-    { setProps: { time: "dusk" } }),
+    { setProps: { time: "dusk" }, extras: [{ n: 4, area: [-6, 6, 2.0, 4.5], kind: "town", face: [0, 6.4], seed: 321 }] }),
+
 ];
 
 export const ACT6: Scene[] = [
-  // --------------------------------------------------------------- the fall (178-192)
   S("news", "rochford", { pos: [0, 1.8, 14], look: [0, 1.6, 0], fov: 44 }, [{ id: "mary", cast: "MARY_WIDOW", at: [0.6, 0, 7.4], expr: "worried" }, { id: "staff", cast: "STAFFORD", at: [-0.8, 0, 7.2], turn: 0.3, expr: "worried" }],
     [{ line: 178, frame: { kind: "wide" }, label: "1536" }]),
   S("annefalls", "hall_en", HALL,
     [{ id: "anne", cast: "ANNE_QUEEN", at: [-0.8, 0, 3.4], turn: 0.2, expr: "sad" }, { id: "king", cast: "HENRY", at: [1.8, 0, 2.6], turn: -0.5, expr: "smug" }, { id: "jane", cast: "JANE", at: [3.0, 0, 3.2], turn: -0.5, expr: "flat" }],
     [{ line: 179, frame: close("anne"), word: { text: "NO SON", y: 160, size: 70, at: 0.4 } },
-     { line: 180, frame: { kind: "two", a: "king", b: "jane" }, word: { text: "JANE SEYMOUR", y: 150, size: 56, at: 0.6 } }]),
+     { line: 180, frame: { kind: "two", a: "king", b: "jane" }, word: { text: "JANE SEYMOUR", y: 150, size: 56, at: 0.6 } }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 150 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 151 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 152 }] }),
+
   S("tower", "tower", { pos: [0, 3, 14], look: [0, 6, -26], fov: 46 }, [{ id: "george", cast: "GEORGE", at: [3.4, 0, 2.0], turn: -0.4, expr: "worried" }],
     [{ line: 181, frame: { kind: "cam", cam: { pos: [-4, 2.4, 16], look: [0, 7, -28], fov: 48 }, cam1: { pos: [-2, 3, 6], look: [0, 7, -28], fov: 44 } }, label: "MAY 1536", word: { text: "THE TOWER OF LONDON", y: 150, size: 54, at: 0.5 } },
      { line: 182, frame: close("george", -0.3), overlay: list(["ADULTERY", "INCEST", "TREASON"], 300) }],
-    { setProps: { time: "dusk" } }),
+    { setProps: { time: "dusk" } , extras: [{ n: 4, area: [-6, 6, -16, -12], kind: "guards", face: [0, -20], seed: 351 }] }),
+
   S("jury", "hall_en", HALL,
     [{ id: "c1", cast: "COURTIER_A", at: [-1.6, 0, 3.0], turn: 0.3, expr: "flat" }, { id: "dad", cast: "THOMAS", at: [0, 0, 3.0], expr: "flat" }, { id: "c2", cast: "CROMWELL", at: [1.6, 0, 3.0], turn: -0.3, expr: "smug" }],
     [{ line: 183, frame: { kind: "wide" }, word: { text: "EVERYBODY SIGNS", y: 150, size: 56, at: 0.6 } },
-     { line: 184, frame: close("dad"), move: "static" }, { line: 185, frame: close("dad", 0.3), expr: { dad: "sad" }, move: "pull" }]),
+     { line: 184, frame: close("dad"), move: "static" }, { line: 185, frame: close("dad", 0.3), expr: { dad: "sad" }, move: "pull" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 140 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 141 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 142 }] }),
+
   S("nobodywrites", "room", { pos: [4.0, 1.5, 4.6], look: [5.0, 1.0, 1.4], fov: 38 }, [{ id: "mary", cast: "MARY_WIDOW", at: [4.4, 0, 2.3], turn: 0.35, expr: "worried" }],
     [{ line: 186, frame: close("mary", -0.3), move: "static" }]),
-  S("scaffold", "tower", { pos: [0, 4.4, -1.5], look: [0, 1.8, -16], fov: 40 },
+  S("scaffold", "tower", { pos: [0, 3.2, -5.2], look: [0, 2.2, -16], fov: 42 },
     [{ id: "anne", cast: "ANNE_QUEEN", at: [0, 1.24, -16], expr: "flat" }, { id: "george", cast: "GEORGE", at: [0, 1.24, -16], hide: true }],
     [{ line: 187, frame: { kind: "wide" }, label: "17 MAY", overlay: (t) => <rect x={0} y={0} width={1280} height={720} fill="#000" opacity={0.25} /> },
      { line: 188, frame: { kind: "wide" }, label: "19 MAY" },
      { line: 189, frame: close("anne"), expr: { anne: "sad" }, word: { text: "THE SWORDSMAN OF CALAIS", y: 140, size: 44, at: 0.6 } },
      { line: 190, frame: { kind: "wide" }, move: "static", overlay: (t) => <rect x={0} y={0} width={1280} height={720} fill="#000" opacity={ss((t - 0.35) / 0.25)} /> }],
-    { setProps: { time: "day" } }),
+    { setProps: { time: "day" } , extras: [{ n: 22, area: [-9, -2.8, -19, -9], kind: "town", face: [0, -16], seed: 341, expr: ["sad", "worried", "flat", "shock", "cry"] }, { n: 22, area: [2.8, 9, -19, -9], kind: "town", face: [0, -16], seed: 342, expr: ["sad", "worried", "flat", "shock", "cry"] }, { n: 2, area: [-2.6, 2.6, -13.2, -13.0], kind: "guards", face: [0, -16], seed: 343 }] }),
+
   S("notthere", "rochford", { pos: [0, 1.6, 12], look: [0, 1.5, 0], fov: 40 }, [{ id: "mary", cast: "MARY_WIDOW", at: [0, 0, 7.4], expr: "sad" }],
     [{ line: 191, frame: close("mary"), move: "static" }], { setProps: { time: "dusk" } }),
   S("jane", "hall_en", HALL, [{ id: "king", cast: "HENRY", at: [0.6, 0, 3.2], turn: -0.3, expr: "grin" }, { id: "jane", cast: "JANE", at: [-0.6, 0, 3.2], turn: 0.3, expr: "happy" }],
-    [{ line: 192, frame: { kind: "two", a: "king", b: "jane" }, label: "11 DAYS LATER" }]),
-  // --------------------------------------------------------------- quiet end (193-197)
+    [{ line: 192, frame: { kind: "two", a: "king", b: "jane" }, label: "11 DAYS LATER" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 155 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 156 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 157 }] }),
+
   S("parents", "chapel", { pos: [0, 1.8, 9.5], look: [0, 1.4, 1], fov: 42 }, [],
     [{ line: 193, frame: { kind: "wide" }, overlay: (t, c, ctx) => <g>{T_(420, 170, "1538", 60, ss((t - 0.3) / 0.15))}{T_(860, 170, "1539", 60, ss((t - ctx.dur * 0.5) / 0.15))}</g>, move: "pull" }]),
   S("rochford", "rochford", { pos: [0, 1.8, 14], look: [0, 1.6, 0], fov: 44 },
     [{ id: "mary", cast: "MARY_WIDOW", at: [0.4, 0, 7.6], expr: "happy" }, { id: "staff", cast: "STAFFORD", at: [-1.0, 0, 7.4], turn: 0.3, expr: "happy" },
      { id: "k1", cast: "MARY_CHILD", at: [1.6, 0, 8.4], turn: -0.3, expr: "grin" }, { id: "k2", cast: "GEORGE_CHILD", at: [2.4, 0, 8.6], turn: -0.4, expr: "laugh" }],
     [{ line: 194, frame: { kind: "wide" }, word: { text: "ROCHFORD HALL", small: "ESSEX", y: 150, size: 56, at: 0.4 } },
-     { line: 195, frame: { kind: "two", a: "mary", b: "staff" }, overlay: list(["CHICKENS", "CHILDREN", "NO VISITORS"]) }]),
+     { line: 195, frame: { kind: "two", a: "mary", b: "staff" }, overlay: list(["CHICKENS", "CHILDREN", "NO VISITORS"]) }], { extras: [{ n: 3, area: [-6, 6, 4.0, 6.0], kind: "town", face: [0, 7.5], seed: 331 }] }),
+
   S("death", "room", BED, [],
     [{ line: 196, frame: { kind: "wide" }, label: "JULY 1543", move: "pull", overlay: (t, cam) => headOnPillow(cam, -2.3, { eyes: "closed", brows: "flat", mouth: "smile", shape: "egg", light: LADY, hair: <RomanHair kind="frenchhood" color="#9A4E2A" /> }) },
      { line: 197, frame: { kind: "cam", cam: { pos: [-4.2, 2.4, 3.2], look: [-4.2, 2.6, 0], fov: 38 } }, blur: 6, overlay: (t) => <g opacity={ss(t / 0.4)}><rect x={480} y={180} width={320} height={380} rx={8} fill="#2a1a14" stroke="#C9A24A" strokeWidth={16} /><text x={640} y={420} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={160} fill="#C9A24A">?</text></g> }],
@@ -282,7 +293,8 @@ export const ACT6: Scene[] = [
      { line: 200, frame: close("cc", 0.3), word: { text: "CATHERINE CAREY", y: 150, size: 52, at: 0.5 } },
      { line: 201, frame: close("hc", -0.3), word: { text: "LORD HUNSDON", y: 150, size: 56, at: 0.4 } },
      { line: 202, frame: close("will", -0.2), move: "punch", word: { text: "WILLIAM SHAKESPEARE", y: 150, size: 52, at: 0.3 } },
-     { line: 203, frame: close("liz", 0.3), expr: { liz: "flat" }, word: { text: "NO CHILDREN", y: 160, size: 60, at: 0.7 } }]),
+     { line: 203, frame: close("liz", 0.3), expr: { liz: "flat" }, word: { text: "NO CHILDREN", y: 160, size: 60, at: 0.7 } }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 145 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 146 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 147 }] }),
+
   S("bloodline", "black", { pos: [0, 0, 5], look: [0, 0, 0], fov: 40 }, [],
     [{ line: 204, frame: { kind: "wide" }, overlay: (t) => T_(640, 380, "YOURS DOESN'T.", 80, ss((t - 0.15) / 0.2)) },
      { line: 205, frame: { kind: "wide" }, overlay: (t, c, ctx) => {
