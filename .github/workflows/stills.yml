@@ -29,17 +29,8 @@ jobs:
           for s in r.get("strips", []): frames += [str(f) for f in s]
           subprocess.run(["node", "scripts/stills.mjs", r["composition"], "../out_stills", str(r.get("scale", 0.5)), *frames], check=True)
           EOF
-      - name: Sheets
-        run: |
-          python3 - << 'EOF'
-          import json, subprocess, os
-          r = json.load(open("stills-request.json"))
-          for k, s in enumerate(r.get("strips", [])):
-              ins = sum([["-i", f"out_stills/f{int(f):04d}.png"] for f in s], [])
-              subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", "".join(f"[{i}]" for i in range(len(s))) + f"hstack={len(s)}[o]", "-map", "[o]", f"out_stills/strip_{k + 1}.png"])
-          print(sorted(os.listdir("out_stills")))
-          EOF
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: stills
           path: out_stills/
