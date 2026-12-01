@@ -56,32 +56,32 @@ export const MORE3: Scene[] = [
     [{ line: 57, atWord: "charming", frame: { kind: "wide" }, act: { fr: "bow", l1: { do: "giggle", at: 0.4 }, l2: { do: "heart", at: 0.6 } }, move: "push", word: W("CHARMING", undefined, 56, 0.05) }]),
   // L74 "...the French have a new NICKNAME for you"
   S("nickname", "garden", GARDEN, [{ id: "mary", cast: "MARY", at: [1.4, 0, 2.2], turn: -0.4, expr: "worried" }, { id: "c1", cast: "COURTIER_A", at: [-0.9, 0, 3.2], turn: 0.5, expr: "smug" }, { id: "c2", cast: "COURTIER_B", at: [-1.8, 0, 3.4], turn: 0.5, expr: "laugh" }],
-    [{ line: 74, atWord: "nickname", frame: { kind: "wide" }, act: { mary: { do: "walk", to: [3.2, 0, 1.8], walk: 2.6 }, c1: "point", c2: "giggle" }, move: "panR", word: W("A NEW NICKNAME", undefined, 52, 0.1) }], { setProps: { time: "dusk" } }),
+    [{ line: 74, atWord: "name", frame: { kind: "wide" }, act: { mary: { do: "walk", to: [3.2, 0, 1.8], walk: 2.6 }, c1: "point", c2: "giggle" }, move: "panR", word: W("A NEW NICKNAME", undefined, 52, 0.1) }], { setProps: { time: "dusk" } }),
   // L80 "Every morning. VERY early."
   S("early", "room", { pos: [-2.3, 1.75, 4.6], look: [-2.3, 1.15, 1.0], fov: 42 }, [{ id: "maid", cast: "SERVANT", at: [-0.6, 0, 2.4], turn: -0.4, expr: "flat" }],
     [{ line: 80, atWord: "Very", frame: { kind: "wide" }, act: { maid: { do: "hold", prop: "candle" } }, move: "push", word: W("4 AM", "VERY EARLY", 64, 0.1),
       overlay: (t, cam) => { const q = project(cam, [-2.3, 1.16, 0.62]); return <g transform={`translate(${q.x} ${q.y})`}><MikoHead cx={0} cy={0} r={q.ppu * 0.2} eyes={t > 0.8 ? "half" : "closed"} brows="sad" mouth={t > 0.8 ? "o" : "flat"} curl={false} shape="egg" light={LADY} hair={<RomanHair kind="frenchhood" color="#9A4E2A" />} /></g>; } }],
     { setProps: { dark: true, window: "#141838" }, sleepers: [{ x: 0, len: 1.7, w: 1.0, gown: "#E8DCCC" }] }),
   // L89 the pageant poster
-  S("poster", "black", BLACK, [], [{ line: 89, atWord: "pageant", frame: { kind: "wide" }, overlay: ins((t) => <DocInsert t={t} title="Tonight: Le Chateau Vert" lines={["Perseverance ...... Anne", "Kindness ........... Mary", "Storming it .... the King", "1522"]} seal={false} bg={["#3e6a4a", "#14241a"]} />) }]),
+  S("poster", "black", BLACK, [], [{ line: 89, atWord: "play", frame: { kind: "wide" }, overlay: ins((t) => <DocInsert t={t} title="Tonight: Le Chateau Vert" lines={["Perseverance ...... Anne", "Kindness ........... Mary", "Storming it .... the King", "1522"]} seal={false} bg={["#3e6a4a", "#14241a"]} />) }]),
   // L93 "Least of all your HUSBAND"
   S("husbandshrug", "garden", { pos: [0.2, 1.7, 6.4], look: [0, 1.5, 2.6], fov: 36 }, [{ id: "carey", cast: "CAREY", at: [0, 0, 2.6], expr: "flat" }],
     [{ line: 93, atWord: "husband", frame: { kind: "close", a: "carey" }, act: { carey: "shrug" }, move: "punch" }]),
   // L94 "...so quietly you'd think he'd REHEARSED it"
   S("rehearse", "study", STUDY, [{ id: "carey", cast: "CAREY", at: [1.4, 0, 2.6], turn: -0.2, expr: "flat" }],
-    [{ line: 94, atWord: "rehearsed", frame: { kind: "wide" }, act: { carey: [{ do: "walk", to: [2.4, 0, 2.6], walk: 0.6 }, { do: "bow", at: 0.7 }] }, move: "push", word: W("REHEARSED", undefined, 60, 0.05) }], { setProps: { theme: "scholar" } }),
+    [{ line: 94, atWord: "practised", frame: { kind: "wide" }, act: { carey: [{ do: "walk", to: [2.4, 0, 2.6], walk: 0.6 }, { do: "bow", at: 0.7 }] }, move: "push", word: W("REHEARSED", undefined, 60, 0.05) }], { setProps: { theme: "scholar" } }),
   // L99 "...no title, no salary, and no protection"
   S("contract", "black", BLACK, [], [{ line: 99, atWord: "title", frame: { kind: "wide" }, overlay: ins((t) => <DocInsert t={t} title="The King's Mistress" lines={["Title ............. none", "Salary ............ none", "Protection ...... none"]} seal={false} />) }]),
   // L104 "...the only one here who isn't AFRAID of me"
   S("afraid", "hall_en", { pos: [0, 1.9, 8.2], look: [0, 1.6, 2.4], fov: 40 }, [{ id: "c1", cast: "COURTIER_A", at: [-1.2, 0, 3.0], turn: 0.1, expr: "worried" }, { id: "c2", cast: "COURTIER_B", at: [0, 0, 3.1], expr: "worried" }, { id: "c3", cast: "SUITOR_B", at: [1.2, 0, 3.0], turn: -0.1, expr: "worried" }],
-    [{ line: 104, atWord: "afraid", frame: { kind: "wide" }, act: { c1: "sweat", c2: { do: "shake", at: 0.2 }, c3: { do: "sweat", at: 0.1 } }, move: "punch", word: W("AFRAID", undefined, 60, 0.05) }], { setProps: { throne: false } }),
+    [{ line: 104, atWord: "scared", frame: { kind: "wide" }, act: { c1: "sweat", c2: { do: "shake", at: 0.2 }, c3: { do: "sweat", at: 0.1 } }, move: "punch", word: W("AFRAID", undefined, 60, 0.05) }], { setProps: { throne: false } }),
   // L111 "He gives many GIFTS. He also TAKES them back."
   S("takeback", "garden", { pos: [0.3, 1.8, 7.4], look: [0, 1.5, 2.4], fov: 38 }, [{ id: "henry", cast: "HENRY", at: [0.6, 0, 2.6], turn: -0.35, expr: "love" }, { id: "mary", cast: "MARY", at: [-0.6, 0, 2.6], turn: 0.35, expr: "love" }],
     [{ line: 111, atWord: "gifts", frame: { kind: "two", a: "mary", b: "henry" }, act: { henry: { do: "give", prop: "ring" } }, move: "push", word: W("GIFTS", undefined, 56, 0.05) },
      { line: 111, atWord: "takes", frame: { kind: "two", a: "mary", b: "henry" }, act: { henry: { do: "hold", prop: "ring" } }, expr: { henry: "flat", mary: "sad" }, move: "pull", word: W("...AND TAKES THEM BACK", undefined, 48, 0.05) }], { setProps: { time: "dusk" } }),
   // L116 "Two years later, a SON"
   S("ason", "room", { pos: [0.4, 1.6, 6.2], look: [0.2, 1.4, 2.6], fov: 36 }, [{ id: "carey", cast: "CAREY", at: [0.2, 0, 2.8], expr: "worried", hold: "baby" }],
-    [{ line: 116, atWord: "son", frame: { kind: "close", a: "carey" }, act: { carey: "sweat" }, move: "push", word: W("A SON", "1526", 60, 0.05) }]),
+    [{ line: 116, atWord: "boy", frame: { kind: "close", a: "carey" }, act: { carey: "sweat" }, move: "push", word: W("A SON", "1526", 60, 0.05) }]),
   // L128 "...he already has a WIFE"
   S("hiswife", "chapel", { pos: [0, 1.7, 5.4], look: [0, 1.45, 2.0], fov: 36 }, [{ id: "cat", cast: "CATHERINE", at: [0, 0, 2.2], expr: "flat" }],
     [{ line: 128, atWord: "wife", frame: { kind: "close", a: "cat" }, act: { cat: "pray" }, move: "push", word: W("A WIFE. ALREADY.", undefined, 52, 0.05) }]),

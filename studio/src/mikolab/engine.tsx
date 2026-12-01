@@ -419,25 +419,27 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   // zoom alternates: beat N pushes in, beat N+1 pulls out (with a pan/tilt flavour); a split shot's 2nd half reverses its 1st half
   const IN = ["push", "tiltD", "panR"] as const, OUT = ["pull", "tiltU", "panL"] as const;
   const OPP: Record<string, string> = { push: "pull", pull: "push", panR: "panL", panL: "panR", tiltD: "tiltU", tiltU: "tiltD", arc: "pull", static: "static", punch: "pull" };
-  const fam = (bi + sc.id.length) % 2 === 0 ? IN : OUT;
-  const base = b0.move ?? fam[Math.floor(bi / 2) % 3];
-  const move = (part % 2 ? OPP[base] ?? "pull" : base) as NonNullable<Beat["move"]>;
+  // Miko calm: mostly a slow push in; the occasional slow pan/pull for variety; a split shot keeps its direction
+  void IN; void OUT; void OPP;
+  const calm = (m?: string) => (m === "punch" || m === undefined ? undefined : m === "tiltD" || m === "tiltU" ? "push" : m);
+  const base = calm(b0.move) ?? (["push", "push", "panR", "push", "pull", "push", "panL"] as const)[(bi + sc.id.length) % 7];
+  const move = base as NonNullable<Beat["move"]>;
   let cam: SetCam;
-  if (b.frame.kind === "cam" && b.frame.cam1) cam = { pos: lerp3(cam0.pos, cam1.pos, easeOut(u * 1.4)), look: lerp3(cam0.look, cam1.look, easeOut(u * 1.4)), fov: lerp(cam0.fov ?? 36, cam1.fov ?? 36, easeOut(u * 1.4)) };
+  if (b.frame.kind === "cam" && b.frame.cam1) cam = { pos: lerp3(cam0.pos, cam1.pos, ss(u)), look: lerp3(cam0.look, cam1.look, ss(u)), fov: lerp(cam0.fov ?? 36, cam1.fov ?? 36, ss(u)) };
   else {
     const dir = norm(sub(cam0.look, cam0.pos)), dist = Math.hypot(...sub(cam0.look, cam0.pos));
     // camera never stops: push / pull / arc with an eased u^0.8 profile (velocity peaks ~40%), static = slow creep
-    const e = ss(Math.pow(u, 0.8));
-    const amt = move === "static" ? 0.006 * dist * dur : move === "pull" ? -0.035 * dist * Math.min(dur, 5) : move === "arc" ? 0.012 * dist * Math.min(dur, 5) : 0.03 * dist * Math.min(dur, 5);
-    const side = norm(cross(dir, [0, 1, 0])), arcAmt = move === "arc" ? 0.06 * dist * Math.min(dur, 5) * (sc.id.length % 2 ? 1 : -1) : 0;
+    const e = 0.15 * u + 0.85 * ss(u);   // slow, steady, eased at both ends
+    const amt = move === "static" ? 0.004 * dist * dur : move === "pull" ? -0.016 * dist * Math.min(dur, 6) : move === "arc" ? 0.006 * dist * Math.min(dur, 6) : 0.015 * dist * Math.min(dur, 6);
+    const side = norm(cross(dir, [0, 1, 0])), arcAmt = move === "arc" ? 0.025 * dist * Math.min(dur, 6) * (sc.id.length % 2 ? 1 : -1) : 0;
     if (move === "panR" || move === "panL" || move === "tiltD" || move === "tiltU") {
       // truck / pedestal: camera and its aim slide together, centred on the framed position (subject stays in the middle on average)
-      const k = (e - 0.5) * 0.075 * dist * Math.min(dur, 4.5) * (move === "panL" || move === "tiltU" ? -1 : 1);
+      const k = (e - 0.5) * 0.032 * dist * Math.min(dur, 6) * (move === "panL" || move === "tiltU" ? -1 : 1);
       const off: V3 = move === "panR" || move === "panL" ? [side[0] * k, 0, side[2] * k] : [0, -k * 0.6, 0];
       cam = { ...cam0, pos: add(cam0.pos, off), look: add(cam0.look, off) };
     } else cam = { ...cam0, pos: add(cam0.pos, [dir[0] * amt * e + side[0] * arcAmt * e, dir[1] * amt * e, dir[2] * amt * e + side[2] * arcAmt * e]) };
   }
-  const punch = move === "punch" ? 1 + 0.07 * easeOut(t / 0.3) : 1;
+  const punch = 1;
   const L = lineAt(tl, T);
   const env = (envAt(tl, T - 1 / 30) + 2 * envAt(tl, T) + envAt(tl, T + 1 / 30)) / 4;
   const focusId = b.frame.kind === "close" || b.frame.kind === "ots" ? b.frame.a : b.frame.kind === "two" ? b.frame.a : null;
@@ -609,15 +611,17 @@ export const SceneReel: React.FC<{ scenes: Scene[]; timeline: string; fromLine?:
   flat.sort((a, b) => a.s - b.s);
   flat[0].s = 0;
   const from = fromLine > 0 ? Math.max(0, tl.lines[fromLine].s - 0.12) : 0, to = toLine < tl.lines.length ? tl.lines[toLine].s - 0.12 : tl.duration;
-  const items0 = flat.map((f, k) => ({ ...f, e: k + 1 < flat.length ? flat[k + 1].s : tl.duration, off: 0 as number | undefined, part: 0, full: undefined as number | undefined }));
+  const items00 = flat.map((f, k) => ({ ...f, e: k + 1 < flat.length ? flat[k + 1].s : tl.duration, off: 0 as number | undefined, part: 0, full: undefined as number | undefined }));
+  const MIN_SHOT = 2.0, items0: typeof items00 = [];
+  for (const f of items00) { if (items0.length && f.e - f.s < MIN_SHOT) { items0[items0.length - 1].e = f.e; continue; } items0.push(f); }
   // split beats longer than 4.2 s into two framings (Miko cuts every ~2.5 s)
   const items: typeof items0 = [];
   for (const f of items0) {
     const d = f.e - f.s;
     const fb = f.sc.beats[f.bi].frame, camMove = fb.kind === "cam" && !!fb.cam1;
-    if (d > 4.6 && f.sc.set !== "black" && !camMove) {
+    if (d > 7.5 && f.sc.set !== "black" && !camMove) {
       // long holds get a second / third angle (most cuts now come from real new shots, so this stays rare)
-      const n = Math.min(3, Math.ceil(d / 3.4)), w0 = d / n + 0.25 * (n - 1) / n * 1, cuts = [f.s, f.s + w0];
+      const n = 2, w0 = d / n + 0.25 * (n - 1) / n * 1, cuts = [f.s, f.s + w0];
       for (let i = 2; i <= n; i++) cuts.push(f.s + w0 + ((d - w0) * (i - 1)) / (n - 1));
       for (let i = 0; i < n; i++) items.push({ ...f, s: cuts[i], e: cuts[i + 1], alt: i > 0, part: i, off: cuts[i] - f.s, full: d });
     } else items.push(f);

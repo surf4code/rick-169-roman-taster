@@ -122,7 +122,7 @@ export const poseAt = (T: number, seed: number, acts: Act[], opts: { rest?: stri
   // scheduled actions: the latest started one rules (holds persist until the next)
   const live = acts.filter((a) => a.s <= T).sort((a, b) => a.s - b.s);
   if (live.length) {
-    const a = live[live.length - 1], def = ACTIONS[a.do];
+    const a = live[live.length - 1], d0 = ACTIONS[a.do], def = d0 ? { ...d0, inF: Math.round(d0.inF * 1.4), outF: Math.round(d0.outF * 1.4), ease: (d0.ease === "BO" ? "SS" : d0.ease) as "BO" | "SS" | "EI" } : d0;
     if (def) {
       const lf = (T - a.s) * 30, hold = a.dur !== undefined ? a.dur * 30 : def.holdF, total = def.inF + hold + def.outF;
       if (lf < total) {

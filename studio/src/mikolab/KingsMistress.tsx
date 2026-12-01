@@ -11,7 +11,9 @@ import { Beat } from "./engine";
 const mergeP = (...ps: Record<string, [number, number, Partial<Beat> | null][]>[]) => { const o: Record<string, [number, number, Partial<Beat> | null][]> = {}; for (const p of ps) for (const k of Object.keys(p)) o[k] = [...(o[k] ?? []), ...p[k]]; return o; };
 
 /** "Why It Sucks to Be the King's Mistress (in Tudor England)" - full video, rendered act by act (fromLine..toLine). */
-export const KM_SCENES = addBeats([...patchScenes([...ACT1, ...ACT2, ...ACT3, ...ACT5, ...ACT6], mergeP(PATCH2, PATCH3)), ...MORE, ...MORE2, ...MORE3], ADD3);
+/** Miko clarity pass: no jumps to another place just for a 1-2 s close-up of someone already in the scene */
+const CALM_DROP = new Set(["aman", "french", "names", "unaware", "husbandshrug", "princess", "hlaugh", "songs", "afraid", "georgelaughs", "memfr", "memhere", "dadsmile", "useyou", "smoke", "charm", "nickname", "bff", "gossip", "secretprice", "count", "ason", "hiswife", "widow", "georgearrest", "mind", "fashion", "cousin", "men", "takeback", "early", "rehearse", "hairshirt", "braggart", "invite", "promo", "howards", "worth"]);
+export const KM_SCENES = addBeats([...patchScenes([...ACT1, ...ACT2, ...ACT3, ...ACT5, ...ACT6], mergeP(PATCH2, PATCH3)), ...MORE, ...MORE2, ...MORE3].filter((sc) => !CALM_DROP.has(sc.id)), ADD3);
 type P = { fromLine: number; toLine: number };
 export const KingsMistress: React.FC<P> = ({ fromLine, toLine }) => <SceneReel scenes={KM_SCENES} timeline="km/timeline.json" fromLine={fromLine} toLine={toLine} />;
 export const kmMetadata: CalculateMetadataFunction<P> = async ({ props }) => {

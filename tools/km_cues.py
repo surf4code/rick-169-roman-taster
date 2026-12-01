@@ -94,11 +94,11 @@ if len(sys.argv) > 3:
     for a, b, st in runs:
         if st in AMB and b - a > 1.0: bed(AMB[st][0], a, b, AMB[st][1], ss=2.0, fade=0.25, loop=6)
 PG = "mx_page_turn.mp3"
-for at in [W(13, "smell"), W(35, "margaret"), W(41, "marry"), S(56), S(75), W(151, "rome"), W(158, "last"), W(190, "nobody"), W(193, "swordsman"), S(198),
-           W(95, "land"), W(99, "title"), W(134, "dispensation"), W(139, "debts"), W(187, "everybody"), W(89, "pageant"), W(16, "step")]:
+for at in [W(13, "smell"), W(35, "royal"), W(41, "marry"), S(56), S(75), W(151, "rome"), W(158, "last"), W(190, "nobody"), W(193, "swordsman"), S(198),
+           W(95, "land"), W(99, "title"), W(134, "special"), W(139, "debts"), W(187, "everybody"), W(89, "play"), W(16, "step")]:
     fx(PG, at + 0.05, -10)                                                                              # maps + documents slide in
-for at, g in [(W(51, "fortune"), -4), (W(142, "pension"), -4)]: fx("mx_coins_clink.mp3", at + 0.15, g, af="lowpass=f=6000")   # coins pour
-for at in [W(100, "husband"), W(100, "father"), W(59, "secret"), W(95, "treasurer")]: fx("mx_coin_bag.mp3", at + 0.3, -8)      # purses handed over
+for at, g in [(W(51, "fortune"), -4), (W(142, "hundred"), -4)]: fx("mx_coins_clink.mp3", at + 0.15, g, af="lowpass=f=6000")   # coins pour
+for at in [W(100, "husband"), W(100, "father"), W(59, "secret"), W(95, "man")]: fx("mx_coin_bag.mp3", at + 0.3, -8)      # purses handed over
 fx("mx_coin_bag.mp3", W(176, "leave") + 0.4, -9)                                                    # Stafford pays the stable boy
 for at, dur in [(W(7, "ambitious"), 2.2), (S(140), 3.0), (W(206, "writer"), 2.4), (W(117, "fingers"), 0)]:
     if dur: fx("mx_pen_writing.mp3", at + 0.2, -11, len=dur, fadeout=0.4)
@@ -111,7 +111,7 @@ bed("mx_horse_walk.mp3", W(103, "jousts"), W(103, "laughs"), -6, loop=6)        
 fx("mx_crowd_laugh.mp3", W(103, "jousts") + 0.5, -14, len=1.8, fadeout=0.5)
 fx("mx_horse_neigh.mp3", W(34, "father") + 0.4, -12)
 fx("mx_lute_strum.mp3", W(103, "songs") + 0.1, -9, len=1.4, fadeout=0.4)
-for at, f, g in [(W(57, "behind"), "mx_woman_laugh.mp3", -12), (W(69, "shares"), "mx_men_laugh.mp3", -10), (W(103, "laughs"), "mx_men_laugh.mp3", -7), (W(172, "george"), "mx_men_laugh.mp3", -9),
+for at, f, g in [(W(57, "behind"), "mx_woman_laugh.mp3", -12), (W(69, "tells"), "mx_men_laugh.mp3", -10), (W(103, "laughs"), "mx_men_laugh.mp3", -7), (W(172, "george"), "mx_men_laugh.mp3", -9),
                  (W(170, "scandal"), "mx_gasp_female.mp3", -8), (W(185, "arrested"), "mx_gasp_female2.mp3", -7), (W(186, "george"), "mx_gasp_female.mp3", -10), (W(97, "a") , "mx_gasp_female2.mp3", -12),
                  (W(203, "queen") + 0.4, "mx_crowd_laugh.mp3", -12), (W(205, "actors") + 0.3, "mx_crowd_laugh.mp3", -10), (W(107, "win"), "mx_woman_laugh.mp3", -12)]:
     fx(f, at, g, len=2.4, fadeout=0.6)

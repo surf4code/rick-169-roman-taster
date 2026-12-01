@@ -223,7 +223,7 @@ export const ACT1: Scene[] = [
     actors: [{ id: "mum", cast: "ELIZABETH", at: [-0.6, 0, 2.4], turn: 0.3, expr: "flat" }, { id: "dad", cast: "THOMAS", at: [0.9, 0, 2.4], turn: -0.3, expr: "smug" }, { id: "baby", cast: "BABY", at: [1.97, 0.5, 2.55], hide: true }],
     beats: [
       { line: 14, frame: { kind: "close", a: "mum" }, word: { text: "THE HOWARDS", y: 150, size: 54, at: 0.3 } },
-      { line: 15, atWord: "generations", act: { dad: { do: "purse" } }, frame: { kind: "close", a: "dad", side: -0.2 }, expr: { dad: "smug" }, word: { text: "MERCHANTS", y: 150, size: 60 } },
+      { line: 15, atWord: "shopkeepers", act: { dad: { do: "purse" } }, frame: { kind: "close", a: "dad", side: -0.2 }, expr: { dad: "smug" }, word: { text: "MERCHANTS", y: 150, size: 60 } },
       { line: 15, atWord: "Howards", act: { mum: { do: "chin_up", at: 0.6 } }, frame: { kind: "close", a: "mum", side: 0.2 }, expr: { mum: "smug" }, word: { text: "LORDS", y: 150, size: 70 }, overlay: (t, cam, c) => { const b = c.head("mum"); if (!b) return null; const kb = ss((t - 0.35) / 0.35), land = backOutS((t - 0.35) / 0.35);
         return kb > 0 ? <g transform={`translate(${b.x} ${b.y - b.r * 1.12 - (1 - land) * b.r * 1.4})`} opacity={kb}>{/* the Howards' ducal coronet, set on her hood */}
             <path d={`M ${-b.r * 0.62} 0 L ${-b.r * 0.62} ${-b.r * 0.3} L ${-b.r * 0.32} ${-b.r * 0.1} L 0 ${-b.r * 0.42} L ${b.r * 0.32} ${-b.r * 0.1} L ${b.r * 0.62} ${-b.r * 0.3} L ${b.r * 0.62} 0 Q 0 ${b.r * 0.12} ${-b.r * 0.62} 0 Z`} fill="#D8AC3C" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
@@ -245,7 +245,7 @@ export const ACT1: Scene[] = [
       { line: 19, frame: { kind: "cam", cam: { pos: [-3, 2.4, 16], look: [0, 4, -24], fov: 46 }, cam1: { pos: [-1, 2.6, 8], look: [0, 4.2, -24], fov: 42 } }, hide: ["dad"], word: { text: "HEVER CASTLE", small: "KENT", y: 160, size: 60 } },
       { line: 19, atWord: "moat", frame: { kind: "cam", cam: { pos: [7.5, 1.4, -9.5], look: [3.5, 0.2, -19], fov: 42 }, cam1: { pos: [6.8, 1.3, -10.2], look: [3.0, 0.2, -19], fov: 42 } }, hide: ["dad"], word: { text: "MOAT", y: 150, size: 70 } },
       { line: 19, atWord: "drawbridge", frame: { kind: "cam", cam: { pos: [3.2, 2.2, -8.5], look: [0, 1.6, -19.5], fov: 40 } }, move: "static", hide: ["dad"], word: { text: "DRAWBRIDGE", y: 150, size: 66 } },
-      { line: 19, atWord: "mortgage", frame: { kind: "cam", cam: { pos: [1.5, 1.55, 7.6], look: [0.9, 1.35, 3.0], fov: 40 } }, act: { dad: [{ do: "read", prop: "letter" }, { do: "sweat", at: 0.9 }] }, expr: { dad: "worried" }, word: { text: "MORTGAGE", y: 150, size: 70 } },
+      { line: 19, atWord: "loan", frame: { kind: "cam", cam: { pos: [1.5, 1.55, 7.6], look: [0.9, 1.35, 3.0], fov: 40 } }, act: { dad: [{ do: "read", prop: "letter" }, { do: "sweat", at: 0.9 }] }, expr: { dad: "worried" }, word: { text: "MORTGAGE", y: 150, size: 70 } },
     ] },
   // the family prays in the aisle (mother at the altar step facing them); the camera looks down the aisle, so no pew blocks anyone
   { id: "chapel5am", set: "chapel", setProps: { dark: true }, wide: { pos: [0.15, 2.55, 7.3], look: [0.0, 0.85, 2.2], fov: 36 },

@@ -43,7 +43,7 @@ export const MORE2: Scene[] = [
   S("cousin", "hall_en", { pos: [0, 1.9, 7.4], look: [0, 1.6, 2.4], fov: 38 }, [{ id: "henry", cast: "HENRY", at: [-0.55, 0, 2.6], turn: 0.3, expr: "happy" }, { id: "carey", cast: "CAREY", at: [0.55, 0, 2.6], turn: -0.3, expr: "grin" }],
     [{ line: 83, atWord: "cousin", frame: { kind: "two", a: "henry", b: "carey" }, act: { henry: "hug", carey: "nod" }, move: "arc", word: W("A DISTANT COUSIN", "(= A PERSONALITY)", 50, 0.2) }], { setProps: { throne: false } }),
   // L87 the six shillings and eight pence / L88 "the price of a good COW"
-  S("gift", "black", BLACK, [], [{ line: 87, atWord: "gives", frame: { kind: "wide" }, overlay: ins((t) => <CoinsInsert t={t} n={8} label="6s 8d" small="THE KING'S WEDDING GIFT" />) }]),
+  S("gift", "black", BLACK, [], [{ line: 87, atWord: "gift", frame: { kind: "wide" }, overlay: ins((t) => <CoinsInsert t={t} n={8} label="6s 8d" small="THE KING'S WEDDING GIFT" />) }]),
   S("cow", "park", { pos: [0, 1.6, 10], look: [0, 1.1, 3], fov: 40 }, [], [{ line: 88, atWord: "cow", frame: { kind: "wide" }, move: "push",
     overlay: (t, cam) => { const q = project(cam, [0.2, 0, 4.6]); return <Cow x={q.x} y={q.y} s={q.ppu * 0.009} t={t} tag="6s 8d" />; }, word: W("= ONE GOOD COW", undefined, 56, 0.2) }], { setProps: { road: false } }),
   // L92 "That SPRING, he starts storming you"
@@ -52,7 +52,7 @@ export const MORE2: Scene[] = [
   // L95 "...land, money, and offices. Your father becomes TREASURER"
   S("lands", "black", BLACK, [], [{ line: 95, atWord: "land", frame: { kind: "wide" }, overlay: ins((t) => <DocInsert t={t} title="By the King's Grace" lines={["To William Carey:", "the manor of ...", "the manor of ...", "and 50 pounds a year"]} />) }]),
   S("treasurer", "study", STUDY, [{ id: "dad", cast: "THOMAS", at: [0, 0, 0.9], expr: "grin" }],
-    [{ line: 95, atWord: "Treasurer", frame: { kind: "wide" }, act: { dad: { do: "purse" } }, move: "push", word: W("TREASURER", "OF THE ROYAL HOUSEHOLD", 60, 0.2) }], { setProps: { theme: "boleyn", papers: 1 } }),
+    [{ line: 95, atWord: "man", frame: { kind: "wide" }, act: { dad: { do: "purse" } }, move: "push", word: W("THE KING'S MONEY MAN", undefined, 56, 0.2) }], { setProps: { theme: "boleyn", papers: 1 } }),
   // L96-98 the warship MARY BOLEYN, and the sisters on the quay
   S("warship", "harbor", HARBOR, [{ id: "mary", cast: "MARY", at: [-0.6, 0, 3.0], turn: 0.35, expr: "shock" }, { id: "anne", cast: "ANNE", at: [0.7, 0, 3.1], turn: -0.35, expr: "smug" }],
     [{ line: 96, atWord: "warships", frame: { kind: "wide" }, move: "tiltU", overlay: ins((t) => <Gulls t={t} n={3} />), word: W("THE MARY BOLEYN", "A WARSHIP", 60, 0.2) },
@@ -119,15 +119,15 @@ export const MORE2: Scene[] = [
   // L134 the Pope; the dispensation
   S("pope", "papal", PAPAL, [{ id: "pope", cast: "POPE", at: [1.3, 0.4, 1.35], turn: -0.2, expr: "flat" }, { id: "c1", cast: "CARDINAL", at: [-1.4, 0, 3.0], turn: 0.3 }, { id: "c2", cast: "CARDINAL", at: [-0.3, 0, 3.4], turn: 0.2 }],
     [{ line: 134, atWord: "Pope", frame: { kind: "wide" }, act: { pope: { do: "read", prop: "letter" }, c1: "think", c2: { do: "shrug", at: 0.6 } }, move: "push", word: W("THE POPE", "ROME", 56, 0.2) }]),
-  S("dispens", "black", BLACK, [], [{ line: 134, atWord: "dispensation", frame: { kind: "wide" }, overlay: ins((t) => <DocInsert t={t} title="Dispensation" lines={["for the King to marry", "the Lady Anne Boleyn,", "notwithstanding her", "sister ... (cough)"]} />) }]),
+  S("dispens", "black", BLACK, [], [{ line: 134, atWord: "special", frame: { kind: "wide" }, overlay: ins((t) => <DocInsert t={t} title="Special Permission" lines={["for the King to marry", "the Lady Anne Boleyn,", "notwithstanding her", "sister ... (cough)"]} />) }]),
   // L136 the sweating sickness comes to LONDON
   S("plague", "street", STREET, [{ id: "a", cast: "TOWNSMAN", at: [-0.8, 0, 3.4], turn: 0.3, expr: "worried" }, { id: "b", cast: "TOWNWOMAN", at: [0.7, 0, 3.0], turn: -0.3, expr: "worried" }],
     [{ line: 136, frame: { kind: "wide" }, act: { a: [{ do: "sweat" }, { do: "slump", at: 1.4 }], b: { do: "cheeks", at: 0.8 } }, move: "push", word: W("LONDON", "SUMMER 1528", 60, 0.4) }],
     { setProps: { plague: true }, extras: [{ n: 5, area: [-2, 2, -8, -2], kind: "town", face: [0, 6], seed: 902 }] }),
   // L137 "MERRY at dinner and DEAD by supper"
   S("merry", "hall_en", { pos: [0, 1.9, 8.2], look: [0, 1.25, 3.4], fov: 38 }, [{ id: "g1", cast: "COURTIER_A", at: [-1.2, 0, 3.1], turn: 0.2, expr: "laugh" }, { id: "g2", cast: "COURTIER_B", at: [0, 0, 3.15], expr: "laugh" }, { id: "g3", cast: "SUITOR_B", at: [1.2, 0, 3.1], turn: -0.2, expr: "laugh" }],
-    [{ line: 137, atWord: "merry", frame: { kind: "wide" }, act: { g1: "toast", g2: "laugh", g3: { do: "toast", at: 0.3 } }, move: "push", word: W("MERRY AT DINNER", undefined, 50, 0.1) },
-     { line: 137, atWord: "dead", frame: { kind: "close", a: "g3", side: -0.2 }, act: { g3: [{ do: "sweat" }, { do: "slump", at: 0.3 }] }, expr: { g3: "dead" }, move: "punch", word: W("DEAD BY SUPPER", undefined, 50, 0.1) }], { setProps: { throne: false, table: true } }),
+    [{ line: 137, atWord: "happy", frame: { kind: "wide" }, act: { g1: "toast", g2: "laugh", g3: { do: "toast", at: 0.3 } }, move: "push", word: W("HAPPY AT LUNCH", undefined, 50, 0.1) },
+     { line: 137, atWord: "dead", frame: { kind: "close", a: "g3", side: -0.2 }, act: { g3: [{ do: "sweat" }, { do: "slump", at: 0.3 }] }, expr: { g3: "dead" }, move: "punch", word: W("DEAD BY DINNER", undefined, 50, 0.1) }], { setProps: { throne: false, table: true } }),
   // L139 "a pile of DEBTS"
   S("debtsdoc", "black", BLACK, [], [{ line: 139, atWord: "debts", frame: { kind: "wide" }, overlay: ins((t) => <DocInsert t={t} title="Debts" lines={["the tailor ...... 30 pounds", "the vintner ..... 12 pounds", "the apothecary ... 9 pounds", "income ........... 0"]} seal={false} bg={["#5a4a4a", "#1c1414"]} />) }]),
   // L140-141 he doesn't look up from his DESK
@@ -136,10 +136,10 @@ export const MORE2: Scene[] = [
      { line: 141, frame: { kind: "ots", a: "dad", over: "mary" }, act: { dad: "write" }, move: "push" },
      { line: 141, atWord: "ship", frame: { kind: "close", a: "mary", side: 0.25 }, expr: { mary: "sad" }, move: "punch", word: W("A SHIP.", undefined, 60, 0.1) }], { setProps: { theme: "boleyn", papers: 1.5 } }),
   // L142 the PENSION
-  S("pension", "black", BLACK, [], [{ line: 142, atWord: "pension", frame: { kind: "wide" }, overlay: ins((t) => <CoinsInsert t={t} n={18} label="£100 A YEAR" small="FROM ANNE" />) }]),
+  S("pension", "black", BLACK, [], [{ line: 142, atWord: "hundred", frame: { kind: "wide" }, overlay: ins((t) => <CoinsInsert t={t} n={18} label="£100 A YEAR" small="FROM ANNE" />) }]),
   // L143 her WARD
   S("ward", "garden", GARDEN, [{ id: "anne", cast: "ANNE", at: [0.2, 0, 2.6], turn: -0.2, expr: "flat" }, { id: "boy", cast: "HENRY_CHILD", at: [0.95, 0, 2.7], turn: -0.3, expr: "sad" }, { id: "mary", cast: "MARY_WIDOW", at: [-1.8, 0, 3.6], turn: 0.4, expr: "sad" }],
-    [{ line: 143, atWord: "ward", frame: { kind: "wide" }, act: { anne: { do: "walk", to: [2.6, 0, 1.8], walk: 3 }, boy: { do: "walk", to: [3.3, 0, 1.9], walk: 3 }, mary: { do: "wave", at: 1.0 } }, move: "panR", word: W("HER WARD", undefined, 56, 0.2) }], { setProps: { time: "dusk" } }),
+    [{ line: 143, atWord: "raise", frame: { kind: "wide" }, act: { anne: { do: "walk", to: [2.6, 0, 1.8], walk: 3 }, boy: { do: "walk", to: [3.3, 0, 1.9], walk: 3 }, mary: { do: "wave", at: 1.0 } }, move: "panR", word: W("SHE TAKES YOUR SON", undefined, 52, 0.2) }], { setProps: { time: "dusk" } }),
   // L151 1533: the Pope, Rome
   S("popeangry", "papal", PAPAL, [{ id: "pope", cast: "POPE", at: [1.3, 0.4, 1.35], turn: -0.2, expr: "angry" }, { id: "c1", cast: "CARDINAL", at: [-1.4, 0, 3.0], turn: 0.3, expr: "shock" }, { id: "c2", cast: "CARDINAL", at: [-0.3, 0, 3.4], turn: 0.2, expr: "shock" }],
     [{ line: 151, frame: { kind: "wide" }, act: { pope: [{ do: "read", prop: "letter" }, { do: "stomp", at: 1.6 }], c1: { do: "cheeks", at: 1.7 }, c2: { do: "cheeks", at: 1.8 } }, move: "push", label: "1533" }]),
@@ -224,7 +224,7 @@ export const MORE2: Scene[] = [
   // L199 "Nobody from court ever visits"
   S("emptyroad", "park", PARK, [], [{ line: 199, atWord: "Nobody", frame: { kind: "wide" }, move: "push", word: W("NO VISITORS", undefined, 56, 0.3) }], { setProps: { time: "dusk" } }),
   // L201 "no PORTRAIT of you anyone can agree on"
-  S("portraits", "black", BLACK, [], [{ line: 201, atWord: "portrait", frame: { kind: "wide" }, overlay: ins((t) => portraits(t)) }]),
+  S("portraits", "black", BLACK, [], [{ line: 201, atWord: "agrees", frame: { kind: "wide" }, overlay: ins((t) => portraits(t)) }]),
   // L203 Queen Elizabeth the First (and this time the crowd cheers)
   S("bess", "abbey", { pos: [0, 2.0, 8.4], look: [0, 1.8, 2.4], fov: 42 }, [{ id: "bess", cast: "ELIZABETH_I", at: [0, 0, 2.6], expr: "smug" }],
     [{ line: 203, atWord: "Queen", frame: { kind: "wide" }, act: { bess: "chin_up" }, move: "push", word: W("ELIZABETH I", "1558", 60, 0.2) }], { extras: [{ n: 6, area: [-5.5, -1.6, 3.4, 5.4], kind: "court", face: [0, 2.6], seed: 931, expr: ["happy", "grin"] }, { n: 6, area: [1.6, 5.5, 3.4, 5.4], kind: "court", face: [0, 2.6], seed: 932, expr: ["happy", "grin"] }] }),
@@ -243,15 +243,15 @@ export const MORE2: Scene[] = [
 ];
 
 export const PATCH2: Record<string, [number, number, Partial<Beat> | null][]> = {
-  wedding2: [[82, 0, { atWord: "gentleman" }]],
+  wedding2: [[82, 0, { atWord: "polite" }]],
   rewards: [[96, 0, null], [97, 0, null], [98, 0, null]],
   deerpark: [[107, 0, null], [108, 0, { atWord: "feels" }]],
   annesno: [[121, 0, { atWord: "everything" }]],
   matter: [[132, 0, null], [133, 0, { atWord: "because" }]],
   sweat: [[136, 0, null]],
   debts: [[140, 0, null], [141, 0, null], [141, 1, null]],
-  rome: [[151, 0, { atWord: "bread" }]],
-  calais: [[167, 0, { atWord: "doesn't" }]],
+  rome: [[151, 0, { atWord: "starts" }]],
+  calais: [[167, 0, { atWord: "never" }]],
   scandal: [[172, 0, null], [172, 1, null], [172, 2, null]],
   hackney: [[176, 0, null], [177, 0, null], [178, 0, null], [178, 1, null], [178, 2, null], [179, 0, null], [180, 0, null], [180, 1, null], [181, 0, null], [181, 1, null]],
   news: [[182, 0, { atWord: "countryside" }]],
