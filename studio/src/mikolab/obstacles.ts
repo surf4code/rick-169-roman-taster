@@ -39,6 +39,24 @@ export const obstaclesFor = (set: string, props: Record<string, unknown> = {}): 
       if (props.castle) o.push(box("chateau", 0, 2.4, 4.8, 1.6, 3.6));
       return o;
     }
+    case "garden": {
+      // knot beds (low hedges) left and right of the gravel cross, the fountain behind the acting spot, benches
+      const o: Obstacle[] = [box("fountain", 0, -1.2, 2.7, 2.7, 1.2)];
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) o.push(box(`knot${sx}${sz}`, sx * 5.2, 2.6 + sz * 3.0, 5.6, 3.6, 0.4, { pad: 0.15 }));
+      for (const x of [-7.6, 7.6]) o.push(box(`bench${x}`, x, 6.4, 1.8, 0.55, 0.5, { pad: 0.15 }));
+      return o;
+    }
+    case "harbor": {
+      const o: Obstacle[] = [box("edge", 0, -0.4, 40, 1.0, 0.3), box("crates", -8.2, 2.4, 2.0, 1.2, 1.4), box("barrels", 8.0, 2.1, 1.6, 1.6, 0.9)];
+      for (const x of [-7, -2.8, 5.5, 9]) o.push(box(`bol${x}`, x, 0.5, 0.4, 0.4, 0.6, { pad: 0.12 }));
+      return o;
+    }
+    case "street": return [box("well", -2.6, 3.2, 1.3, 1.3, 2.4, { pad: 0.15 }), box("cart", 2.9, -2, 2.4, 1.6, 1.0), box("sbarrels", 3.2, 3.95, 1.0, 1.4, 0.84, { pad: 0.12 }),
+      box("housesL", -9, -14, 7, 40, 7), box("housesR", 9, -14, 7, 40, 7)];
+    case "tiltyard": return [box("tilt", 0, 1.6, 34, 0.2, 1.3, { pad: 0.2 })];
+    case "study": return [box("desk", 0, 1.6, 2.4, 1.1, 0.88, { pad: 0.05 }), box("chair", 0, 0.42, 0.8, 0.6, 2.2, { pad: 0.02 }), box("shelf", -4.6, 0.35, 2.6, 0.6, 3.6), box("chest", 5.2, 1.6, 1.24, 0.64, 0.65), box("globe", -2.6, 1.0, 0.6, 0.6, 1.3, { pad: 0.12 })];
+    case "papal": return [box("pdais", 0, 0.9, 4.4, 2.0, 0.4, { plat: true }), box("pthrone", 0, 0.75, 1.3, 1.0, 3.2)];
+    case "stable": return [box("hay", -6.5, 3.1, 1.2, 1.8, 1.2), box("saddle", 6.4, 2.6, 0.8, 1.3, 1.2)];
     default: return [];
   }
 };

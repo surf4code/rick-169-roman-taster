@@ -172,8 +172,15 @@ export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
 /** ink outline for any closed mesh: inverted hull pushed along normals */
 const hullMat = (w: number) => new THREE.ShaderMaterial({
   side: THREE.BackSide, uniforms: { w: { value: w } },
-  vertexShader: "uniform float w; void main(){ vec3 p = position + normal * w; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }",
-  fragmentShader: "void main(){ gl_FragColor = vec4(0.110, 0.063, 0.047, 1.0); }",
+  vertexShader: `#include <common>
+#include <logdepthbuf_pars_vertex>
+uniform float w; void main(){ vec3 p = position + normal * w; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+#include <logdepthbuf_vertex>
+}`,
+  fragmentShader: `#include <logdepthbuf_pars_fragment>
+void main(){
+#include <logdepthbuf_fragment>
+gl_FragColor = vec4(0.110, 0.063, 0.047, 1.0); }`,
 });
 export type Sleeper = { x: number; len: number; belly?: number; w?: number; gown: string; skin?: string; breath?: number };
 /** quilted blanket over the four-poster (local bed space: centre x 0, mattress top y 0.88, z -1.3 (pillow) .. 1.3 (foot)),

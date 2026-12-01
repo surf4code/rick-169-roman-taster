@@ -9,6 +9,7 @@ import { Baby } from "./roman";
 import { SetCam } from "./sets";
 import { TudorManorSet, TudorRoomSet, Sleeper } from "./tudor";
 import { CourtHallSet, ChapelSet, CastleExtSet } from "./tudor2";
+import { GardenSet, ParkSet, HarborSet, StreetSet, TiltyardSet, StudySet, PapalSet, StableSet } from "./tudor3";
 import { TudorFigure, TudorFigureProps, tudorArm } from "./tudorchars";
 import { poseAt, Act, Pose } from "./acting";
 
@@ -111,7 +112,8 @@ const lineAt = (tl: Timeline, t: number) => { let lo = 0, hi = tl.lines.length -
 const envAt = (tl: Timeline, t: number) => tl.env[Math.max(0, Math.min(tl.env.length - 1, Math.round(t * tl.envFps)))] ?? 0;
 
 // ------------------------------------------------------------------ scene spec
-export type SetId = "manor" | "room" | "hall_fr" | "hall_en" | "chapel" | "abbey" | "hever" | "calais" | "tower" | "rochford" | "black";
+export type SetId = "manor" | "room" | "hall_fr" | "hall_en" | "chapel" | "abbey" | "hever" | "calais" | "tower" | "rochford" | "black"
+  | "garden" | "park" | "harbor" | "street" | "tiltyard" | "study" | "papal" | "stable";
 export type Actor = { id: string; cast: string; at: V3; turn?: number; expr?: string; hold?: "baby" | "babycry"; walk?: [V3, V3, number, number]; hide?: boolean; lying?: boolean;
   gaze?: [number, number]; rest?: string; exit?: { x0: number; x1: number; y1: number; z: number };   // walks out through this doorway: drawn only inside the opening once past it
   loop?: "talk" | "drink" | "laugh" | "nod" | "fan" | "look" | "walk"; patrol?: [number, number, number];
@@ -265,6 +267,14 @@ const SetView: React.FC<{ sc: Scene; cam: SetCam; t: number; T: number }> = ({ s
     case "chapel": return <ChapelSet cam={cam} {...p} />;
     case "abbey": return <ChapelSet cam={cam} abbey />;
     case "hever": case "calais": case "tower": case "rochford": return <CastleExtSet cam={cam} kind={sc.set} t={T} {...(sc.door ? { bridge: sc.door(T) } : {})} {...p} />;
+    case "garden": return <GardenSet cam={cam} t={T} {...p} />;
+    case "park": return <ParkSet cam={cam} t={T} {...p} />;
+    case "harbor": return <HarborSet cam={cam} t={T} {...p} />;
+    case "street": return <StreetSet cam={cam} t={T} {...p} />;
+    case "tiltyard": return <TiltyardSet cam={cam} t={T} {...p} />;
+    case "study": return <StudySet cam={cam} t={T} {...p} />;
+    case "papal": return <PapalSet cam={cam} t={T} />;
+    case "stable": return <StableSet cam={cam} t={T} />;
     default: return null;
   }
 };
@@ -476,7 +486,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
     <AbsoluteFill style={{ background: "#000" }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: "saturate(0.72) contrast(0.92) brightness(1.13)" }}>
       {sc.set !== "black" && (
         <div style={{ position: "absolute", inset: 0, filter: `blur(${(b.blur ?? (close ? 6 : 1.2)) * (W / 1280)}px) saturate(0.94)` }}>
-          <ThreeCanvas width={W} height={H} gl={{ antialias: true }} camera={{ fov: 40, near: 0.3, far: 260 }}>
+          <ThreeCanvas width={W} height={H} gl={{ antialias: true, stencil: true, depth: true, logarithmicDepthBuffer: true }} camera={{ fov: 40, near: 0.3, far: 400 }}>
             <SetView sc={sc} cam={cam} t={t} T={T} />
             <Warmup />
           </ThreeCanvas>
@@ -602,9 +612,9 @@ export const SceneReel: React.FC<{ scenes: Scene[]; timeline: string; fromLine?:
   for (const f of items0) {
     const d = f.e - f.s;
     const fb = f.sc.beats[f.bi].frame, camMove = fb.kind === "cam" && !!fb.cam1;
-    if (d > 3.4 && f.sc.set !== "black" && !camMove) {
-      // Miko cuts every ~2-3 s: split into n parts, the first a little longer so its word/label lands
-      const n = Math.min(4, Math.ceil(d / 3.0)), w0 = d / n + 0.25 * (n - 1) / n * 1, cuts = [f.s, f.s + w0];
+    if (d > 4.6 && f.sc.set !== "black" && !camMove) {
+      // long holds get a second / third angle (most cuts now come from real new shots, so this stays rare)
+      const n = Math.min(3, Math.ceil(d / 3.4)), w0 = d / n + 0.25 * (n - 1) / n * 1, cuts = [f.s, f.s + w0];
       for (let i = 2; i <= n; i++) cuts.push(f.s + w0 + ((d - w0) * (i - 1)) / (n - 1));
       for (let i = 0; i < n; i++) items.push({ ...f, s: cuts[i], e: cuts[i + 1], alt: i > 0, part: i, off: cuts[i] - f.s, full: d });
     } else items.push(f);

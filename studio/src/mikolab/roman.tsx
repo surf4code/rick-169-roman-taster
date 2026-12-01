@@ -11,7 +11,7 @@ const I = MK.ink;
 let _u = 0;
 
 export type Outfit = "tunic" | "toga" | "stola" | "cuirass" | "doublet" | "gown" | "robe";
-export type HairKind = "short" | "tufts" | "laurel" | "bun" | "helmet" | "none" | "frenchhood" | "coif" | "flatcap" | "crown" | "girl" | "gable" | "feathercap" | "soldiercap" | "parted";
+export type HairKind = "short" | "tufts" | "laurel" | "bun" | "helmet" | "none" | "frenchhood" | "coif" | "flatcap" | "crown" | "girl" | "gable" | "feathercap" | "soldiercap" | "parted" | "mitre" | "zucchetto";
 
 /** hair in unit head space (r = 1, centre 0,0) */
 export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number }> = ({ kind, color = "#3a2a2a", turn = 0 }) => {
@@ -62,6 +62,25 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
           <ellipse cx={0.05} cy={-0.92} rx={1.08} ry={0.2} fill="#15121C" stroke={I} strokeWidth={0.04} transform="rotate(-6 0 -0.92)" />
           <path d="M -0.55 -1.02 C -0.2 -1.22 0.35 -1.22 0.7 -1.02 L 0.6 -0.96 C 0.25 -1.1 -0.2 -1.1 -0.48 -0.98 Z" fill="#15121C" stroke={I} strokeWidth={0.035} transform="rotate(-6 0 -0.92)" />
           <circle cx={0.62} cy={-1.0} r={0.06} fill="#C9A24A" />
+        </g>
+      );
+    case "mitre": // the Pope: tall white mitre with gold bands over short white hair
+      return (
+        <g>
+          <path d="M -1.02 -0.05 C -1.1 -0.7 -0.62 -0.95 0 -0.95 C 0.62 -0.95 1.1 -0.7 1.02 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.02 -0.05 Z" fill="#E8E4DC" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -1.04 -0.48 C -1.1 -0.95 -0.6 -1.1 0 -1.1 C 0.6 -1.1 1.1 -0.95 1.04 -0.48 Q 0.55 -0.66 0 -0.68 Q -0.55 -0.66 -1.04 -0.48 Z" fill="#F4F0E6" stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
+          <path d="M -0.82 -0.72 C -0.9 -1.4 -0.5 -1.95 0 -2.3 C 0.5 -1.95 0.9 -1.4 0.82 -0.72 Q 0 -0.86 -0.82 -0.72 Z" fill="#F4F0E6" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -0.8 -0.9 Q 0 -1.04 0.8 -0.9" fill="none" stroke="#D8AC3C" strokeWidth={0.12} />
+          <path d="M 0 -0.95 L 0 -2.2" stroke="#D8AC3C" strokeWidth={0.12} />
+          <path d="M -0.18 -1.55 L 0.18 -1.55 M 0 -1.75 L 0 -1.35" stroke="#B21E2E" strokeWidth={0.07} />
+        </g>
+      );
+    case "zucchetto": // cardinal / cleric: small red skullcap over short grey hair
+      return (
+        <g>
+          <path d="M -1.02 -0.05 C -1.1 -0.78 -0.62 -1.04 0 -1.04 C 0.62 -1.04 1.1 -0.78 1.02 -0.05 C 0.85 -0.35 0.45 -0.5 0 -0.5 C -0.45 -0.5 -0.85 -0.35 -1.02 -0.05 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M -1.04 -0.5 C -1.1 -0.98 -0.6 -1.12 0 -1.12 C 0.6 -1.12 1.1 -0.98 1.04 -0.5 Q 0.55 -0.7 0 -0.72 Q -0.55 -0.7 -1.04 -0.5 Z" fill={color} stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
+          <path d="M -0.6 -0.95 C -0.4 -1.2 0.4 -1.2 0.6 -0.95 Q 0 -1.02 -0.6 -0.95 Z" fill="#B21E2E" stroke={I} strokeWidth={0.04} />
         </g>
       );
     case "crown":
