@@ -52,7 +52,7 @@ export const MORE2: Scene[] = [
   // L95 "...land, money, and offices. Your father becomes TREASURER"
   S("lands", "black", BLACK, [], [{ line: 95, atWord: "land", frame: { kind: "wide" }, overlay: ins((t) => <DocInsert t={t} title="By the King's Grace" lines={["To William Carey:", "the manor of ...", "the manor of ...", "and 50 pounds a year"]} />) }]),
   S("treasurer", "study", STUDY, [{ id: "dad", cast: "THOMAS", at: [0, 0, 0.9], expr: "grin" }],
-    [{ line: 95, atWord: "man", frame: { kind: "wide" }, act: { dad: { do: "purse" } }, move: "push", word: W("THE KING'S MONEY MAN", undefined, 56, 0.2) }], { setProps: { theme: "boleyn", papers: 1 } }),
+    [{ line: 95, atWord: "father", frame: { kind: "wide" }, act: { dad: { do: "purse" } }, move: "push", word: W("THE KING'S MONEY MAN", undefined, 56, 0.2) }], { setProps: { theme: "boleyn", papers: 1 } }),
   // L96-98 the warship MARY BOLEYN, and the sisters on the quay
   S("warship", "harbor", HARBOR, [{ id: "mary", cast: "MARY", at: [-0.6, 0, 3.0], turn: 0.35, expr: "shock" }, { id: "anne", cast: "ANNE", at: [0.7, 0, 3.1], turn: -0.35, expr: "smug" }],
     [{ line: 96, atWord: "warships", frame: { kind: "wide" }, move: "tiltU", overlay: ins((t) => <Gulls t={t} n={3} />), word: W("THE MARY BOLEYN", "A WARSHIP", 60, 0.2) },
@@ -136,7 +136,7 @@ export const MORE2: Scene[] = [
      { line: 141, frame: { kind: "ots", a: "dad", over: "mary" }, act: { dad: "write" }, move: "push" },
      { line: 141, atWord: "ship", frame: { kind: "close", a: "mary", side: 0.25 }, expr: { mary: "sad" }, move: "punch", word: W("A SHIP.", undefined, 60, 0.1) }], { setProps: { theme: "boleyn", papers: 1.5 } }),
   // L142 the PENSION
-  S("pension", "black", BLACK, [], [{ line: 142, atWord: "hundred", frame: { kind: "wide" }, overlay: ins((t) => <CoinsInsert t={t} n={18} label="£100 A YEAR" small="FROM ANNE" />) }]),
+  S("pension", "black", BLACK, [], [{ line: 142, atWord: "100", frame: { kind: "wide" }, overlay: ins((t) => <CoinsInsert t={t} n={18} label="£100 A YEAR" small="FROM ANNE" />) }]),
   // L143 her WARD
   S("ward", "garden", GARDEN, [{ id: "anne", cast: "ANNE", at: [0.2, 0, 2.6], turn: -0.2, expr: "flat" }, { id: "boy", cast: "HENRY_CHILD", at: [0.95, 0, 2.7], turn: -0.3, expr: "sad" }, { id: "mary", cast: "MARY_WIDOW", at: [-1.8, 0, 3.6], turn: 0.4, expr: "sad" }],
     [{ line: 143, atWord: "raise", frame: { kind: "wide" }, act: { anne: { do: "walk", to: [2.6, 0, 1.8], walk: 3 }, boy: { do: "walk", to: [3.3, 0, 1.9], walk: 3 }, mary: { do: "wave", at: 1.0 } }, move: "panR", word: W("SHE TAKES YOUR SON", undefined, 52, 0.2) }], { setProps: { time: "dusk" } }),
