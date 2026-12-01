@@ -128,7 +128,7 @@ export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
         <B p={[0, 3, 0]} s={[14, 6, 6]} c={brick} />
         <B p={[-9, 2.6, 1.5]} s={[5, 5.2, 9]} c={brick2} />
         <B p={[9, 2.6, 1.5]} s={[5, 5.2, 9]} c={brick2} />
-        <mesh position={[0, 7.2, 0]} rotation={[0, 0, Math.PI / 4]} scale={[1, 1, 1]}><boxGeometry args={[3.0, 3.0, 6, 4, 4, 8]} /><meshLambertMaterial color={roof} /></mesh>
+        <mesh position={[0, 7.2, 0]} rotation={[0, 0, Math.PI / 4]} scale={[1, 1, 1]}><boxGeometry args={[3.0, 3.0, 6.4, 4, 4, 8]} /><meshLambertMaterial color={roof} /></mesh>
         <Gable p={[-9, 5.2, 6.1]} w={5} /><Gable p={[9, 5.2, 6.1]} w={5} /><Gable p={[0, 6, 3.1]} w={4} />
         {/* gatehouse with two octagonal towers */}
         <B p={[0, 3.5, 3.4]} s={[4, 7, 1.2]} c={brick} />
@@ -303,7 +303,7 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
 {!DBG.includes("bed") && <>    {/* four-poster bed with red curtains (left) */}
     <group position={[-2.3, 0, 1.4]}>
       <B p={[0, 0.45, 0]} s={[2.4, 0.5, 2.6]} c="#5a3420" />
-      <B p={[0, 0.78, 0.05]} s={[2.3, 0.2, 2.5]} c="#e8dccc" />
+      <B p={[0, 0.78, -0.02]} s={[2.26, 0.2, 2.44]} c="#e8dccc" />
       {!sleepers?.length && <B p={[0, 0.92, 0.35]} s={[2.32, 0.14, 1.8]} c="#8a2a30" />}
       {!!sleepers?.length && <BedSleepers who={sleepers} />}
       {[-0.48, 0.48].map((x) => <Puff key={"pl" + x} p={[x, 1.0, -0.92]} s={[0.46, 0.13, 0.24]} c="#F6F1E8" />)}

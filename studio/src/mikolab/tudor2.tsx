@@ -185,7 +185,7 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
           {[-6, 6].map((x) => <B key={"tb" + x} p={[x, 7.18, 2]} s={[2.5, 0.12, 2.5]} c="#8e8270" e={false} />)}
           {Array.from({ length: 5 }, (_, k) => <B key={"pc" + k} p={[-0.6 + k * 0.3, 2.1, 3.46]} s={[0.05, 1.9, 0.04]} c="#2a2a30" e={false} />)}
           {Array.from({ length: 5 }, (_, k) => <B key={"pr" + k} p={[0, 1.0 + k * 0.42, 3.46]} s={[1.3, 0.05, 0.04]} c="#2a2a30" e={false} />)}
-          {[-3.2, 3.2].map((x) => <group key={"rf" + x}><mesh position={[x, 7.1, -3.2]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.6, 2.6, 5.2, 4, 4, 7]} /><meshLambertMaterial color="#7a3a2e" /></mesh>
+          {[-3.2, 3.2].map((x) => <group key={"rf" + x}><mesh position={[x, 7.1, -3.2]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.6, 2.6, 5.5, 4, 4, 7]} /><meshLambertMaterial color="#7a3a2e" /></mesh>
             <B p={[x + 0.9, 8.2, -3.8]} s={[0.4, 1.6, 0.4]} c="#9a5a44" /><B p={[x + 0.9, 9.05, -3.8]} s={[0.55, 0.15, 0.55]} c="#8a4a36" /></group>)}
           <C p={[0, 9.6, 2.4]} r={0.05} h={2.6} c="#3a2a1a" e={false} />
           <B p={[0.55, 10.4, 2.4]} s={[1.1, 0.7, 0.02]} c="#2a3a6a" /><B p={[0.55, 10.4, 2.42]} s={[0.5, 0.36, 0.01]} c="#D8AC3C" e={false} />
@@ -206,7 +206,7 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
           <B p={[0.6, 11, 0]} s={[1.2, 0.8, 0.02]} c="#f2ece2" /><B p={[0.6, 11, 0.02]} s={[1.2, 0.16, 0.01]} c="#c0202a" e={false} /><B p={[0.6, 11, 0.02]} s={[0.16, 0.8, 0.01]} c="#c0202a" e={false} />
           {/* lodgings with the ladies' door */}
           <B p={[-6, 1.6, 6]} s={[6, 3.2, 3]} c="#c8b8a0" />
-          <mesh position={[-6, 3.8, 6]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.3, 2.3, 3, 3, 3, 4]} /><meshLambertMaterial color="#6a3a30" /></mesh>
+          <mesh position={[-6, 3.8, 6]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.3, 2.3, 3.4, 3, 3, 4]} /><meshLambertMaterial color="#6a3a30" /></mesh>
           <B p={[-6, 1.0, 7.52]} s={[1.0, 2.0, 0.06]} c="#5e3a24" />
           <Leaded p={[-7.8, 1.8, 7.52]} w={0.7} h={0.8} glow="#E8B070" /><Leaded p={[-4.2, 1.8, 7.52]} w={0.7} h={0.8} glow="#E8B070" />
         </group>
@@ -256,7 +256,7 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
             <B p={[0, 2.4, 0]} s={[6, 4.8, 3.4]} c="#f0e8d8" />
             {[-2.6, -1.3, 0, 1.3, 2.6].map((x) => <B key={x} p={[x, 2.4, 1.72]} s={[0.18, 4.8, 0.06]} c="#2a1a14" e={false} />)}
             {[1.6, 3.2].map((y) => <B key={y} p={[0, y, 1.72]} s={[6, 0.16, 0.06]} c="#2a1a14" e={false} />)}
-            <mesh position={[0, 5.6, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.6, 2.6, 3.6, 4, 4, 5]} /><meshLambertMaterial color="#5a3a3a" /></mesh>
+            <mesh position={[0, 5.6, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.6, 2.6, 3.9, 4, 4, 5]} /><meshLambertMaterial color="#5a3a3a" /></mesh>
             {[-1.95, 1.95].map((x) => <Leaded key={x} p={[x, 2.6, 1.74]} w={0.8} h={1.0} glow={time === "night" ? "#E8B070" : "#ffe2b0"} />)}
           </group>
           {/* the scaffold: timber platform draped in black, rails, steps */}
@@ -274,7 +274,7 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
       {kind === "rochford" && (
         <group position={[0, 0, -18]}>
           <B p={[0, 2.4, 0]} s={[14, 4.8, 6]} c="#9a5244" />
-          <mesh position={[0, 5.6, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[3, 3, 6, 4, 4, 8]} /><meshLambertMaterial color="#5a3a3a" /></mesh>
+          <mesh position={[0, 5.6, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[3, 3, 6.4, 4, 4, 8]} /><meshLambertMaterial color="#5a3a3a" /></mesh>
           {[-4, 4].map((x) => <C key={x} p={[x, 7, -1]} r={0.3} h={3} c="#a45a48" seg={8} />)}
           {[-4.5, -1.5, 1.5, 4.5].map((x, i) => <Leaded key={i} p={[x, 2.6, 3.02]} w={1.1} h={1.3} glow={i % 2 ? "#E8B070" : "#3a3a5a"} />)}
           <B p={[0, 1.1, 3.04]} s={[1.2, 2.2, 0.06]} c="#5e3a24" />
