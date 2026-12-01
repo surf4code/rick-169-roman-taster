@@ -49,8 +49,13 @@ for ci, idx in enumerate(chunks):
 # join with tiny crossfades so there is never a hard silence between chunks
 inputs = sum([["-i", p] for p in parts], []); n = len(parts)
 fc, last = [], "0:a"
+SPK_GAP = 0.28 # breath between narrator and a character (and back); same speaker chunks crossfade straight on
 for k in range(1, n):
-    fc.append(f"[{last}][{k}:a]acrossfade=d=0.08:c1=tri:c2=tri[x{k}]"); last = f"x{k}"
+    if lines[chunks[k][0]][0] != lines[chunks[k - 1][0]][0]:
+        fc.append(f"[{last}]apad=pad_dur={SPK_GAP}[p{k}];[p{k}][{k}:a]concat=n=2:v=0:a=1[x{k}]")
+    else:
+        fc.append(f"[{last}][{k}:a]acrossfade=d=0.08:c1=tri:c2=tri[x{k}]")
+    last = f"x{k}"
 open(f"{outdir}/_fc.txt", "w").write(";".join(fc) if fc else "[0:a]anull[x0]")
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-/filter_complex", f"{outdir}/_fc.txt", "-map", f"[{last}]", "-c:a", "pcm_s16le", f"{outdir}/vo_raw.wav"], check=True)
 dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{outdir}/vo_raw.wav"], capture_output=True, text=True).stdout)
