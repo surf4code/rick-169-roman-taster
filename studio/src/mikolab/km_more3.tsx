@@ -38,7 +38,7 @@ export const MORE3: Scene[] = [
   S("mind", "study", STUDY, [{ id: "anne", cast: "ANNE_TEEN", at: [1.3, 0, 2.6], turn: -0.3, expr: "smug" }],
     [{ line: 37, atWord: "mind", frame: { kind: "close", a: "anne", side: -0.2 }, act: { anne: { do: "read", prop: "book" } }, move: "push", word: W("THE MIND", undefined, 56, 0.05) }], { setProps: { theme: "scholar" } }),
   // L38 "Anne leaves with a new trunk of dresses" (out over the drawbridge)
-  S("anneout", "hever", HEVER, [{ id: "srv", cast: "TOWNSMAN", at: [-1.6, 0, 7.2], turn: 0.5, expr: "worried" }], [{ line: 38, frame: { kind: "wide" }, act: { srv: [{ do: "drag", prop: "trunk" }, { do: "walk", to: [1.0, 0, 6.8], walk: 2.4 }] }, move: "pull",
+  S("anneout", "hever", HEVER, [{ id: "srv", cast: "TOWNSMAN", at: [-4.8, 0, 7.6], turn: 0.5, expr: "worried" }], [{ line: 38, frame: { kind: "wide" }, act: { srv: [{ do: "drag", prop: "trunk" }, { do: "walk", to: [-3.6, 0, 7.5], walk: 2.4 }] }, move: "pull",
     overlay: (t, cam) => horseAt(cam, -0.6, 6.2, t, { vx: 1.1, rider: "ANNE_TEEN", gait: "walk", coat: "#E8E0D0", mane: "#B8B0A0", cloth: "#1E3A34", riderExpr: { eyes: "sly", mouth: "smirk" }, id: "aout" }), word: W("A NEW TRUNK OF DRESSES", undefined, 46, 0.2) }], { setProps: { time: "day" } }),
   // L40 "...your father finally finds a USE for you"
   S("useyou", "study", STUDY, [{ id: "dad", cast: "THOMAS", at: [0, 0, 0.9], expr: "smug" }],

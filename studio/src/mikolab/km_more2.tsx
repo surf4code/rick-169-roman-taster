@@ -37,7 +37,7 @@ const flying = (t: number, n: number, x0: number) => <g>{Array.from({ length: n 
 
 export const MORE2: Scene[] = [
   // L82 the wedding itself (chapel), then the hall from "gentleman"
-  S("careywed", "chapel", { pos: [0, 1.75, 6.0], look: [0, 1.5, 1.6], fov: 40 }, [{ id: "mary", cast: "MARY", at: [-0.55, 0, 2.0], turn: 0.35, expr: "flat" }, { id: "carey", cast: "CAREY", at: [0.55, 0, 2.0], turn: -0.35, expr: "happy" }, { id: "pr", cast: "PRIEST", at: [0, 0, 1.45], expr: "flat" }],
+  S("careywed", "chapel", { pos: [0, 1.75, 6.0], look: [0, 1.5, 1.6], fov: 40 }, [{ id: "mary", cast: "MARY", at: [-0.85, 0, 2.1], turn: 0.35, expr: "flat" }, { id: "carey", cast: "CAREY", at: [0.85, 0, 2.1], turn: -0.35, expr: "happy" }, { id: "pr", cast: "PRIEST", at: [0, 0, 1.25], expr: "flat" }],
     [{ line: 82, frame: { kind: "wide" }, act: { pr: { do: "read", prop: "book" }, carey: { do: "give", prop: "ring", at: 1.4 } }, move: "push", word: W("FEBRUARY 1520", undefined, 56, 0.2) }]),
   // L83 "...a distant COUSIN of the King"
   S("cousin", "hall_en", { pos: [0, 1.9, 7.4], look: [0, 1.6, 2.4], fov: 38 }, [{ id: "henry", cast: "HENRY", at: [-0.55, 0, 2.6], turn: 0.3, expr: "happy" }, { id: "carey", cast: "CAREY", at: [0.55, 0, 2.6], turn: -0.3, expr: "grin" }],
@@ -76,8 +76,8 @@ export const MORE2: Scene[] = [
   // L107 riding in the deer park, cards, cheating, letting you win once
   S("ride", "park", PARK, [], [{ line: 107, frame: { kind: "wide" }, move: "panR", word: W("GREENWICH", "THE DEER PARK", 56, 0.4),
     overlay: (t, cam) => { const d = project(cam, [6.5, 0, -1.5]); return <g>{d.z > 0 && <Deer x={d.x} y={d.y} s={d.ppu * 0.011} t={t} pose="graze" dir={-1} />}
-      {horseAt(cam, -5.0, 3.6, t, { vx: 0.9, rider: "HENRY", gait: "walk", coat: "#E8E0D0", mane: "#B8B0A0", cloth: "#7A1E2A", riderExpr: { eyes: "happy", mouth: "grin" }, id: "rh" })}
-      {horseAt(cam, -2.0, 4.4, t, { vx: 0.9, rider: "MARY", gait: "walk", coat: "#6a4a32", cloth: "#2A4A8A", riderExpr: { eyes: "happy", mouth: "smile", blush: true }, id: "rm" })}</g>; } }]),
+      {horseAt(cam, -0.6, 3.4, t, { vx: 0.9, rider: "HENRY", gait: "walk", coat: "#E8E0D0", mane: "#B8B0A0", cloth: "#7A1E2A", riderExpr: { eyes: "happy", mouth: "grin" }, id: "rh" })}
+      {horseAt(cam, -5.4, 4.3, t, { vx: 0.9, rider: "MARY", gait: "walk", coat: "#6a4a32", cloth: "#2A4A8A", riderExpr: { eyes: "happy", mouth: "smile", blush: true }, id: "rm" })}</g>; } }]),
   S("cards", "hall_en", { pos: [0, 1.9, 8.2], look: [0, 1.25, 3.4], fov: 36 }, [{ id: "henry", cast: "HENRY", at: [0.6, 0, 3.1], turn: -0.35, expr: "smug" }, { id: "mary", cast: "MARY", at: [-0.6, 0, 3.15], turn: 0.35, expr: "happy" }],
     [{ line: 107, atWord: "card", frame: { kind: "wide" }, move: "push", overlay: (t, cam) => cards(cam, t), word: W("CARDS", undefined, 56, 0.1) },
      { line: 107, atWord: "cheats", frame: { kind: "close", a: "henry", side: -0.25 }, act: { henry: "wink" }, move: "punch", word: W("CHEATS", undefined, 56, 0.1) },
@@ -96,7 +96,7 @@ export const MORE2: Scene[] = [
   // L117 counting on his FINGERS
   S("count", "study", STUDY, [{ id: "carey", cast: "CAREY", at: [0, 0, 0.9], expr: "worried" }],
     [{ line: 117, atWord: "fingers", frame: { kind: "close", a: "carey" }, act: { carey: "think" }, move: "push",
-      overlay: ins((t) => <g>{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n, k) => { const a = ss((t - k * 0.22) / 0.12); return a > 0 ? <text key={n} x={180 + k * 105} y={170} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={54} fill="#FFFEFC" opacity={a} filter="url(#eGlow)">{n}{k === 8 ? "?" : ""}</text> : null; })}</g>) }], { setProps: { theme: "scholar" } }),
+      overlay: ins((t) => <g>{[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n, k) => { const a = ss((t - k * 0.22) / 0.12); return a > 0 ? <text key={n} x={110 + (k % 3) * 95} y={150 + Math.floor(k / 3) * 85} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={54} fill="#FFFEFC" opacity={a} filter="url(#eGlow)">{n}{k === 8 ? "?" : ""}</text> : null; })}</g>) }], { setProps: { theme: "scholar" } }),
   // L121 "Anne is back from France"
   S("anneback", "harbor", HARBOR, [{ id: "anne", cast: "ANNE", at: [2.1, 0, 1.0], turn: -0.3, expr: "smug" }, { id: "page", cast: "PAGE", at: [-1.4, 0, 3.0], turn: 0.4, expr: "shock" }],
     [{ line: 121, frame: { kind: "wide" }, act: { anne: { do: "walk", to: [0.3, 0, 3.0], walk: 2.4 }, page: { do: "bow", at: 1.6 } }, move: "push", word: W("BACK FROM FRANCE", undefined, 54, 0.2), overlay: ins((t) => <Gulls t={t} n={2} />) }], { setProps: { kind: "dover" } }),
@@ -156,7 +156,7 @@ export const MORE2: Scene[] = [
   S("choose", "garden", { pos: [0.3, 1.7, 6.8], look: [0, 1.4, 2.4], fov: 38 }, [{ id: "mary", cast: "MARY_WIDOW", at: [0, 0, 2.6], expr: "happy" }],
     [{ line: 157, atWord: "choose", frame: { kind: "close", a: "mary" }, act: { mary: { do: "hold", prop: "rose" } }, move: "push", word: W("YOUR CHOICE", undefined, 56, 0.3) }], { setProps: { spring: true } }),
   // L158 Calais on the map; the King shows Anne off
-  S("mapcalais", "black", BLACK, [], [{ line: 158, atWord: "last", frame: { kind: "wide" }, overlay: ins((t, d) => <MapInsert t={t} dur={d} view="channel" route={["LONDON", "DOVER", "CALAIS"]} icon="ship" mark="CALAIS" title="CALAIS: STILL ENGLISH" t0={0.1} />) }]),
+  S("mapcalais", "black", BLACK, [], [{ line: 158, atWord: "last", frame: { kind: "wide" }, overlay: ins((t, d) => <MapInsert t={t} dur={d} view="kent" route={["LONDON", "DOVER", "CALAIS"]} icon="ship" mark="CALAIS" title="CALAIS: STILL ENGLISH" t0={0.1} />) }]),
   S("showoff", "harbor", HARBOR, [{ id: "henry", cast: "HENRY", at: [0.6, 0, 2.8], turn: -0.2, expr: "grin" }, { id: "anne", cast: "ANNE", at: [-0.4, 0, 2.9], turn: 0.2, expr: "smug" }],
     [{ line: 158, atWord: "show", frame: { kind: "two", a: "anne", b: "henry" }, act: { henry: "present", anne: { do: "wave", at: 0.4 } }, move: "push", word: W("SHOWING HER OFF", undefined, 50, 0.2) }],
     { setProps: { kind: "calais" }, extras: [{ n: 8, area: [-6, 6, 4.6, 6.4], kind: "court", face: [0, 2.8], seed: 921 }] }),
@@ -215,9 +215,9 @@ export const MORE2: Scene[] = [
   // L190 "Nobody writes back"
   S("noreply", "black", BLACK, [], [{ line: 190, atWord: "Nobody", frame: { kind: "wide" }, overlay: ins((t, d) => <MapInsert t={t} dur={d} view="kent" route={["ESSEX", "GREENWICH"]} icon="letter" title="NO REPLY" t0={0.05} />) }]),
   // L193 "an expert swordsman from CALAIS"
-  S("swordsman", "black", BLACK, [], [{ line: 193, atWord: "swordsman", frame: { kind: "wide" }, overlay: ins((t, d) => <MapInsert t={t} dur={d} view="channel" route={["CALAIS", "DOVER", "TOWER"]} icon="horse" title="A SWORDSMAN FROM CALAIS" t0={0.05} />) }]),
+  S("swordsman", "black", BLACK, [], [{ line: 193, atWord: "swordsman", frame: { kind: "wide" }, overlay: ins((t, d) => <MapInsert t={t} dur={d} view="kent" route={["CALAIS", "DOVER", "TOWER"]} icon="horse" title="A SWORDSMAN FROM CALAIS" t0={0.05} />) }]),
   // L196 "the King MARRIES Jane Seymour"
-  S("janewed", "chapel", { pos: [0, 1.75, 6.0], look: [0, 1.5, 1.6], fov: 40 }, [{ id: "jane", cast: "JANE", at: [-0.55, 0, 2.0], turn: 0.35, expr: "love" }, { id: "henry", cast: "HENRY", at: [0.6, 0, 2.0], turn: -0.35, expr: "happy" }, { id: "pr", cast: "PRIEST", at: [0, 0, 1.45], expr: "flat" }],
+  S("janewed", "chapel", { pos: [0, 1.75, 6.0], look: [0, 1.5, 1.6], fov: 40 }, [{ id: "jane", cast: "JANE", at: [-0.85, 0, 2.1], turn: 0.35, expr: "love" }, { id: "henry", cast: "HENRY", at: [0.95, 0, 2.1], turn: -0.35, expr: "happy" }, { id: "pr", cast: "PRIEST", at: [0, 0, 1.25], expr: "flat" }],
     [{ line: 196, atWord: "marries", frame: { kind: "wide" }, act: { henry: "heart", pr: { do: "read", prop: "book" } }, move: "push", word: W("11 DAYS LATER", undefined, 52, 0.1) }]),
   // L198 Rochford Hall, Essex
   S("mapessex", "black", BLACK, [], [{ line: 198, frame: { kind: "wide" }, overlay: ins((t, d) => <MapInsert t={t} dur={d} view="kent" places={["ESSEX", "GREENWICH", "HEVER"]} mark="ESSEX" title="A LITTLE LAND IN ESSEX" />) }]),
@@ -226,8 +226,8 @@ export const MORE2: Scene[] = [
   // L201 "no PORTRAIT of you anyone can agree on"
   S("portraits", "black", BLACK, [], [{ line: 201, atWord: "portrait", frame: { kind: "wide" }, overlay: ins((t) => portraits(t)) }]),
   // L203 Queen Elizabeth the First (and this time the crowd cheers)
-  S("bess", "abbey", { pos: [0, 2.2, 11], look: [0, 2.2, 0], fov: 44 }, [{ id: "bess", cast: "ELIZABETH_I", at: [0, 0, 2.6], expr: "smug" }],
-    [{ line: 203, atWord: "Queen", frame: { kind: "wide" }, act: { bess: "chin_up" }, move: "push", word: W("ELIZABETH I", "1558", 60, 0.2) }], { extras: [{ n: 12, area: [-6, 6, 5.0, 8.0], kind: "court", face: [0, 2.6], seed: 931, expr: ["happy", "grin"] }] }),
+  S("bess", "abbey", { pos: [0, 2.0, 8.4], look: [0, 1.8, 2.4], fov: 42 }, [{ id: "bess", cast: "ELIZABETH_I", at: [0, 0, 2.6], expr: "smug" }],
+    [{ line: 203, atWord: "Queen", frame: { kind: "wide" }, act: { bess: "chin_up" }, move: "push", word: W("ELIZABETH I", "1558", 60, 0.2) }], { extras: [{ n: 6, area: [-5.5, -1.6, 3.4, 5.4], kind: "court", face: [0, 2.6], seed: 931, expr: ["happy", "grin"] }, { n: 6, area: [1.6, 5.5, 3.4, 5.4], kind: "court", face: [0, 2.6], seed: 932, expr: ["happy", "grin"] }] }),
   // L204 Catherine Carey, her most trusted lady
   S("trusted", "garden", { pos: [0.2, 1.8, 7.6], look: [0, 1.5, 2.4], fov: 38 }, [{ id: "bess", cast: "ELIZABETH_I", at: [0.6, 0, 2.6], turn: -0.35, expr: "happy" }, { id: "cath", cast: "CATHERINE_CAREY", at: [-0.6, 0, 2.6], turn: 0.35, expr: "happy" }],
     [{ line: 204, atWord: "Catherine", frame: { kind: "two", a: "cath", b: "bess" }, act: { cath: "curtsy", bess: { do: "laugh", at: 0.5 } }, move: "arc", word: W("CATHERINE CAREY", "HER MOST TRUSTED LADY", 50, 0.2) }]),
@@ -236,7 +236,7 @@ export const MORE2: Scene[] = [
     overlay: (t, cam) => horseAt(cam, -5, 3.4, t, { vx: 3.2, rider: "HENRY_CAREY", gait: "trot", coat: "#2a1e1a", mane: "#141010", cloth: "#5A6070", riderExpr: { eyes: "half", mouth: "smile" }, id: "hun" }) }]),
   S("players", "street", STREET, [{ id: "p1", cast: "SUITOR_A", at: [-0.5, 0, 2.6], turn: 0.3, expr: "grin" }, { id: "p2", cast: "COURTIER_C", at: [0.6, 0, 2.6], turn: -0.3, expr: "laugh" }],
     [{ line: 205, atWord: "actors", frame: { kind: "wide" }, act: { p1: "bow", p2: { do: "curtsy", at: 0.3 } }, move: "push", word: W("THE CHAMBERLAIN'S MEN", undefined, 46, 0.2) }],
-    { extras: [{ n: 10, area: [-3, 3, 4.2, 6.0], kind: "town", face: [0, 2.6], seed: 941, expr: ["happy", "grin"] }] }),
+    { extras: [{ n: 5, area: [-3.4, -1.5, 1.0, 4.4], kind: "town", face: [0, 2.6], seed: 941, expr: ["happy", "grin"] }, { n: 5, area: [1.5, 3.4, 1.0, 4.4], kind: "town", face: [0, 2.6], seed: 942, expr: ["happy", "grin"] }] }),
   // L206 "...a young writer called William Shakespeare"
   S("shakes", "study", STUDY, [{ id: "w", cast: "SHAKESPEARE", at: [0, 0, 0.9], expr: "smug" }],
     [{ line: 206, atWord: "writer", frame: { kind: "wide" }, act: { w: "write" }, move: "push", word: W("WILLIAM SHAKESPEARE", undefined, 54, 0.4) }], { setProps: { theme: "scholar", papers: 2 } }),

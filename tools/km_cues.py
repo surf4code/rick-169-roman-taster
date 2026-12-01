@@ -78,6 +78,45 @@ fx("mx_pop.mp3", W(32, "you", L[32]["s"] + 0.6) + 0.2, -14)                     
 fx("mx_page_turn.mp3", S(135) + 0.3, -9)                                                             # the letter to the Pope
 fx("mx_pen_writing.mp3", S(173) + 0.4, -10, len=4.0, fadeout=0.6)                                    # Mary writes to Cromwell
 fx("mx_page_turn.mp3", S(175) + 0.1, -9)                                                             # her letter on screen
-bed("mx_horse_walk.mp3", S(176) + 0.5, E(182), -12, loop=6)                                          # the hackney walking
+bed("mx_horse_walk.mp3", S(180), E(182), -12, loop=6)                                                # the hackney walking (on the road)
+# --- round 2: the new locations get their own ambience (from the real shot list), and one-shots for what we SEE ---
+if len(sys.argv) > 3:
+    shots = []
+    for ln in open(sys.argv[3], encoding="utf8"):
+        p = ln.split()
+        if len(p) >= 5 and p[0][0].isdigit(): shots.append((float(p[0]), float(p[1]), p[-2], p[-1]))
+    runs = []
+    for t0, d, st, sid in shots:
+        if runs and runs[-1][2] == st and abs(runs[-1][1] - t0) < 0.05: runs[-1][1] = t0 + d
+        else: runs.append([t0, t0 + d, st])
+    AMB = {"garden": ("mx_birds_morning.mp3", -2), "park": ("mx_birds_little.mp3", 0), "harbor": ("mx_harbor_waves.mp3", -6), "street": ("mx_crowd_talk.mp3", -12),
+           "tiltyard": ("mx_crowd_talk.mp3", -8), "stable": ("mx_chickens.mp3", -22), "papal": ("mx_crowd_talk.mp3", -22), "study": ("mx_fire_crackle2.mp3", 0)}
+    for a, b, st in runs:
+        if st in AMB and b - a > 1.0: bed(AMB[st][0], a, b, AMB[st][1], ss=2.0, fade=0.25, loop=6)
+PG = "mx_page_turn.mp3"
+for at in [W(13, "smell"), W(35, "margaret"), W(41, "marry"), S(56), S(75), W(151, "rome"), W(158, "last"), W(190, "nobody"), W(193, "swordsman"), S(198),
+           W(95, "land"), W(99, "title"), W(134, "dispensation"), W(139, "debts"), W(187, "everybody"), W(89, "pageant"), W(16, "step")]:
+    fx(PG, at + 0.05, -10)                                                                              # maps + documents slide in
+for at, g in [(W(51, "fortune"), -4), (W(142, "pension"), -4)]: fx("mx_coins_clink.mp3", at + 0.15, g, af="lowpass=f=6000")   # coins pour
+for at in [W(100, "husband"), W(100, "father"), W(59, "secret"), W(95, "treasurer")]: fx("mx_coin_bag.mp3", at + 0.3, -8)      # purses handed over
+fx("mx_coin_bag.mp3", W(176, "leave") + 0.4, -9)                                                    # Stafford pays the stable boy
+for at, dur in [(W(7, "ambitious"), 2.2), (S(140), 3.0), (W(206, "writer"), 2.4), (W(117, "fingers"), 0)]:
+    if dur: fx("mx_pen_writing.mp3", at + 0.2, -11, len=dur, fadeout=0.4)
+for at in [W(81, "father"), W(126, "drives")]: fx("mx_whoosh_air.mp3", at + 0.2, -9)               # papers fly
+fx("mx_whoosh_air.mp3", S(101) + 3.4 + (W(101, "candle") - S(101)), -12, af="lowpass=f=1500")       # the candle snuffed out
+fx("gen_wind.wav", W(166, "mostly"), -6, len=3.0, fadeout=0.8)                                      # "mostly draughts"
+for a, b, g in [(W(34, "father"), S(35), -10), (S(38), S(39), -11), (S(107), W(107, "card"), -12), (W(182, "countryside") - 3.6, W(182, "countryside"), -8), (W(205, "soldier"), W(205, "actors"), -9)]:
+    bed("mx_horse_walk.mp3", a, b, g, loop=6)
+bed("mx_horse_walk.mp3", W(103, "jousts"), W(103, "laughs"), -6, loop=6)                             # the joust charge
+fx("mx_crowd_laugh.mp3", W(103, "jousts") + 0.5, -14, len=1.8, fadeout=0.5)
+fx("mx_horse_neigh.mp3", W(34, "father") + 0.4, -12)
+fx("mx_lute_strum.mp3", W(103, "songs") + 0.1, -9, len=1.4, fadeout=0.4)
+for at, f, g in [(W(57, "behind"), "mx_woman_laugh.mp3", -12), (W(69, "shares"), "mx_men_laugh.mp3", -10), (W(103, "laughs"), "mx_men_laugh.mp3", -7), (W(172, "george"), "mx_men_laugh.mp3", -9),
+                 (W(170, "scandal"), "mx_gasp_female.mp3", -8), (W(185, "arrested"), "mx_gasp_female2.mp3", -7), (W(186, "george"), "mx_gasp_female.mp3", -10), (W(97, "a") , "mx_gasp_female2.mp3", -12),
+                 (W(203, "queen") + 0.4, "mx_crowd_laugh.mp3", -12), (W(205, "actors") + 0.3, "mx_crowd_laugh.mp3", -10), (W(107, "win"), "mx_woman_laugh.mp3", -12)]:
+    fx(f, at, g, len=2.4, fadeout=0.6)
+for at in [W(10, "man"), W(17, "smiles"), W(184, "jane"), W(57, "charming"), W(53, "princess"), W(116, "name")]: fx("mx_chime.mp3", at + 0.15, -14)   # sparkles
+fx("mx_steps_stone.mp3", S(140) + 0.2, -10, len=1.6, fadeout=0.4)                                   # Mary walks up to his desk
+fx("mx_door_open.mp3", S(68) + 0.2, -12)                                                            # the page with the invitation
 json.dump({"vo": "vo_full.wav", "dur": round(D, 2), "vo_gain_db": 3, "fx_gain_db": -6, "bed_gain_db": -3, "beds": beds, "sfx": sfx}, open(sys.argv[2], "w"), indent=1)
 print(f"beds {len(beds)}, one-shots {len(sfx)}, duration {D:.1f}s")
