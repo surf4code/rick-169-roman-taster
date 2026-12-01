@@ -26,7 +26,7 @@ export type Gait = "stand" | "walk" | "trot";
  *  hands, flowing mane + tail that sway, jointed legs with a real walk/trot cycle (diagonal pairs), hooves, socks, eye with a lash.
  *  rider: a cast id; ladies ride SIDE-SADDLE (both legs on the near side, skirt draped over the flank), men astride. */
 export const Horse2: React.FC<{ x: number; y: number; s: number; t: number; gait?: Gait; dir?: 1 | -1; coat?: string; mane?: string; cloth?: string;
-  rider?: string; riderExpr?: Record<string, unknown>; riderTurn?: number; laugh?: number; id?: string }> = ({ x, y, s, t, gait = "walk", dir = 1, coat = "#8a5a3a", mane = "#2a1a12", cloth = "#7A1E2A", rider, riderExpr, riderTurn = 0.35, laugh = 0, id = "h" }) => {
+  rider?: string; riderExpr?: Record<string, unknown>; riderTurn?: number; laugh?: number; id?: string; lance?: boolean }> = ({ x, y, s, t, gait = "walk", dir = 1, coat = "#8a5a3a", mane = "#2a1a12", cloth = "#7A1E2A", rider, riderExpr, riderTurn = 0.35, laugh = 0, id = "h", lance = false }) => {
   const f = gait === "trot" ? 1.9 : gait === "walk" ? 1.05 : 0, ph = t * f * Math.PI * 2;
   const amp = gait === "trot" ? 0.34 : gait === "walk" ? 0.26 : 0, bob = gait === "stand" ? Math.sin(t * 1.6) * 0.8 : -(gait === "trot" ? 5 : 2.2) * Math.abs(Math.sin(ph)) - laugh * 3 * Math.abs(Math.sin(t * 14));
   const dark = "#00000030", coatHi = "#ffffff22";
@@ -117,6 +117,9 @@ export const Horse2: React.FC<{ x: number; y: number; s: number; t: number; gait
       {legs.filter((l) => l[3]).map((l) => legPath(l[0], l[1], l[2], l[3]))}
       {/* rider */}
       {R && <Rider R={R} lady={lady} seatY={seatY} r={rr} turn={riderTurn} expr={riderExpr} hands={hands} t={t} laugh={laugh} id={id} />}
+      {lance && R && <g transform={`translate(${hands[0]} ${hands[1]}) rotate(-8)`}><path d="M -60 0 L 330 0" stroke={INK} strokeWidth={14} strokeLinecap="round" />
+        {Array.from({ length: 8 }, (_, k) => <path key={k} d={`M ${-56 + k * 48} 0 L ${-32 + k * 48} 0`} stroke={k % 2 ? "#F2ECE2" : "#2a6a3a"} strokeWidth={8} />)}
+        <path d="M 330 0 L 352 0" stroke="#B8B0A0" strokeWidth={6} strokeLinecap="round" /><circle cx={-20} cy={0} r={14} fill="#D8AC3C" stroke={INK} strokeWidth={3} /></g>}
       {/* reins: bit ring -> hands */}
       {R && <path d={`M 219 ${-210 + bob} Q 140 ${-170 + bob} ${hands[0]} ${hands[1]}`} fill="none" stroke="#3a2214" strokeWidth={4} strokeLinecap="round" />}
     </g>
@@ -215,8 +218,8 @@ const GB: LL[] = [[51.5, 1.4], [51.1, 1.4], [50.9, 0.9], [50.75, 0.2], [50.8, -0
 const IRL: LL[] = [[51.6, -9.5], [52.1, -10.4], [53.3, -9.9], [54.3, -10.0], [55.2, -8.0], [55.2, -6.5], [54.0, -6.0], [53.3, -6.1], [52.2, -6.4], [51.8, -8.2]];
 export const PLACES: Record<string, LL> = { LONDON: [51.5, -0.12], DOVER: [51.13, 1.31], CALAIS: [50.95, 1.86], PARIS: [48.86, 2.35], MECHELEN: [51.03, 4.48], ROME: [41.9, 12.5], HEVER: [51.19, 0.11],
   NORFOLK: [52.8, 1.23], ABBEVILLE: [50.1, 1.83], GREENWICH: [51.48, 0.0], ESSEX: [51.75, 0.6], TOWER: [51.508, -0.076] };
-export type MapView = "channel" | "europe" | "kent";
-const VIEWS: Record<MapView, { c: LL; k: number }> = { channel: { c: [50.6, 1.2], k: 112 }, europe: { c: [47.2, 5.5], k: 46 }, kent: { c: [51.45, 0.6], k: 330 } };
+export type MapView = "channel" | "europe" | "kent" | "east";
+const VIEWS: Record<MapView, { c: LL; k: number }> = { channel: { c: [50.6, 1.2], k: 112 }, europe: { c: [47.2, 5.5], k: 46 }, kent: { c: [51.45, 0.6], k: 330 }, east: { c: [52.0, 0.4], k: 210 } };
 export const MapInsert: React.FC<{ t: number; dur: number; view?: MapView; route?: string[]; icon?: "ship" | "horse" | "letter" | "none"; places?: string[]; title?: string; t0?: number; mark?: string }> =
   ({ t, dur, view = "channel", route = [], icon = "ship", places, title, t0 = 0.35, mark }) => {
   const V = VIEWS[view], cl = Math.cos((V.c[0] * Math.PI) / 180);
@@ -232,6 +235,7 @@ export const MapInsert: React.FC<{ t: number; dur: number; view?: MapView; route
   const rp = pts.length > 1 ? "M " + pts.map((q, i) => i === 0 ? `${q[0]} ${q[1]}` : (() => { const a = pts[i - 1], m: P = [(a[0] + q[0]) / 2, (a[1] + q[1]) / 2], n: P = [-(q[1] - a[1]) * 0.15, (q[0] - a[0]) * 0.15]; return `Q ${m[0] + n[0]} ${m[1] + n[1]} ${q[0]} ${q[1]}`; })()).join(" ") : "";
   const show = places ?? Array.from(new Set(route));
   return (
+    <g>
     <g transform={`translate(640 360) scale(${zoom}) translate(-640 -360)`}>
       <defs>
         <radialGradient id="mapV" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#2a1a0a" stopOpacity={0.55} /></radialGradient>
@@ -256,7 +260,8 @@ export const MapInsert: React.FC<{ t: number; dur: number; view?: MapView; route
         {icon === "letter" && <g transform={`rotate(${Math.sin(t * 5) * 8})`}><rect x={-22} y={-15} width={44} height={30} rx={3} fill="#F2E6C8" stroke="#2a1a12" strokeWidth={3} /><path d="M -22 -15 L 0 4 L 22 -15" fill="none" stroke="#2a1a12" strokeWidth={2.5} /><circle cx={0} cy={6} r={6} fill="#B21E2E" /></g>}
       </g>}
       <rect x={-60} y={-60} width={1400} height={840} fill="url(#mapV)" />
-      {title && <text x={640} y={86} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={54} fill="#3a2418" stroke="#F2E6C8" strokeWidth={10} paintOrder="stroke" opacity={ss(t / 0.25)}>{title}</text>}
+    </g>
+      {title && <text x={640} y={100} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={54} fill="#3a2418" stroke="#F2E6C8" strokeWidth={10} paintOrder="stroke" opacity={ss(t / 0.25)}>{title}</text>}
     </g>
   );
 };

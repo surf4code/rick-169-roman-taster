@@ -49,7 +49,7 @@ const PalaceFront: React.FC<{ z: number; w?: number }> = ({ z, w = 30 }) => (
       <mesh position={[x, 12.2, 0.6]}><sphereGeometry args={[0.16, 10, 8]} /><meshBasicMaterial color="#D8AC3C" /></mesh>
       <Leaded p={[x, 7.2, 1.72]} w={0.9} h={1.4} glow="#d8e4f2" /></group>)}
     <B p={[0, 1.9, 0.6]} s={[3.6, 3.8, 0.3]} c="#e8dcc4" />
-    <mesh position={[0, 1.7, 0.78]}><planeGeometry args={[2.0, 3.0]} /><meshBasicMaterial color="#2a1a14" /></mesh>
+    <mesh position={[0, 1.7, 0.78]}><planeGeometry args={[2.0, 3.0, 3, 4]} /><meshBasicMaterial color="#2a1a14" /></mesh>
     {/* diaper pattern in darker brick */}
     {Array.from({ length: 40 }, (_, k) => { const x = -w / 2 + 1 + (k % 20) * (w / 20), y = 1.2 + Math.floor(k / 20) * 2.9; return Math.abs(x) < 4.6 ? null : <mesh key={"dp" + k} position={[x, y, 0.505]} rotation={[0, 0, Math.PI / 4]}><planeGeometry args={[0.3, 0.3]} /><meshBasicMaterial color="#7a3428" /></mesh>; })}
     {/* chimneys */}
@@ -167,7 +167,7 @@ const Ship: React.FC<{ p: V3; t: number; s?: number; flag?: string }> = ({ p, t,
               <mesh position={[x, 2 + h * f, 0.17 + swell]}><planeGeometry args={[w * (j ? 0.85 : 1.15) + 0.08, w * (j ? 0.55 : 0.7) + 0.08]} /><meshBasicMaterial color="#1c100c" side={2} /></mesh>
               {k === 1 && j === 0 && <><mesh position={[x, 2 + h * f, 0.2 + swell]}><planeGeometry args={[0.3, w * 0.7]} /><meshBasicMaterial color={flag} side={2} /></mesh><mesh position={[x, 2 + h * f, 0.2 + swell]}><planeGeometry args={[w * 1.15, 0.3]} /><meshBasicMaterial color={flag} side={2} /></mesh></>}
             </group>)}
-            <mesh position={[x + 0.6 + Math.sin(t * 3 + k) * 0.05, 2.1 + h, 0]}><planeGeometry args={[1.2, 0.22]} /><meshBasicMaterial color={k === 1 ? "#F2ECE2" : "#2a6a3a"} side={2} /></mesh>
+            <mesh position={[x + 0.6 + Math.sin(t * 3 + k) * 0.05, 2.1 + h, 0]}><planeGeometry args={[1.2, 0.22, 2, 1]} /><meshBasicMaterial color={k === 1 ? "#F2ECE2" : "#2a6a3a"} side={2} /></mesh>
           </group>
         );
       })}
@@ -200,7 +200,7 @@ export const HarborSet: React.FC<{ cam: SetCam; kind?: "dover" | "calais"; time?
     </>}
     {/* the quay: plank deck, edge beam, bollards, crates, barrels, coiled rope, lantern posts */}
     <Flat p={[0, 0, 5]} s={[40, 10]} c="#8a6a4a" />
-    {Array.from({ length: 28 }, (_, k) => <mesh key={"pl" + k} rotation={[-Math.PI / 2, 0, 0]} position={[-20 + k * 1.45, 0.004, 5]}><planeGeometry args={[0.03, 10]} /><meshBasicMaterial color="#5a4030" /></mesh>)}
+    {Array.from({ length: 28 }, (_, k) => <mesh key={"pl" + k} rotation={[-Math.PI / 2, 0, 0]} position={[-20 + k * 1.45, 0.004, 5]}><planeGeometry args={[0.03, 10, 1, 12]} /><meshBasicMaterial color="#5a4030" /></mesh>)}
     <B p={[0, -0.45, 0]} s={[40, 0.9, 0.3]} c="#6a4a32" />
     {Array.from({ length: 9 }, (_, k) => <C key={"pile" + k} p={[-16 + k * 4, -0.6, 0.1]} r={0.18} h={1.6} c="#5a4030" />)}
     {[-7, -2.8, 5.5, 9].map((x) => <C key={"bol" + x} p={[x, 0.3, 0.5]} r={0.16} r2={0.2} h={0.6} c="#3a3a3e" />)}
@@ -232,7 +232,7 @@ const House: React.FC<{ p: V3; w: number; side: 1 | -1; k: number; plague?: bool
       <Leaded p={[fx * 2.35, 4.8, -w / 4]} w={0.8} h={1.0} glow="#f2e2b0" rotY={fx * Math.PI / 2} />
       <Leaded p={[fx * 2.35, 4.8, w / 4]} w={0.8} h={1.0} glow="#f2e2b0" rotY={fx * Math.PI / 2} />
       {/* door + shop window with an awning; a hanging sign */}
-      <mesh position={[fx * 1.53, 1.0, -w / 4]} rotation={[0, fx * Math.PI / 2, 0]}><planeGeometry args={[0.9, 2.0]} /><meshBasicMaterial color={plague ? "#3a2418" : "#4a3020"} /></mesh>
+      <mesh position={[fx * 1.53, 1.0, -w / 4]} rotation={[0, fx * Math.PI / 2, 0]}><planeGeometry args={[0.9, 2.0, 2, 3]} /><meshBasicMaterial color={plague ? "#3a2418" : "#4a3020"} /></mesh>
       {plague && <group position={[fx * 1.54, 1.2, -w / 4]} rotation={[0, fx * Math.PI / 2, 0]}><mesh><planeGeometry args={[0.12, 0.8]} /><meshBasicMaterial color="#C8202C" /></mesh><mesh><planeGeometry args={[0.6, 0.12]} /><meshBasicMaterial color="#C8202C" /></mesh></group>}
       <mesh position={[fx * 1.53, 1.5, w / 4]} rotation={[0, fx * Math.PI / 2, 0]}><planeGeometry args={[1.1, 0.9]} /><meshBasicMaterial color="#2a2a3a" /></mesh>
       <B p={[fx * 1.9, 2.1, w / 4]} s={[0.8, 0.06, 1.3]} c={["#C8303C", "#2a6a5a", "#D8AC3C", "#3a5a9a"][k % 4]} rot={[0, 0, fx * 0.3]} />
@@ -264,7 +264,7 @@ export const StreetSet: React.FC<{ cam: SetCam; time?: "day" | "dusk" | "night";
     <group position={[2.9, 0, -2]} rotation={[0, -0.4, 0]}><B p={[0, 0.7, 0]} s={[1.6, 0.4, 0.9]} c="#8a6a4a" /><C p={[0, 0.4, 0.5]} r={0.4} h={0.08} c="#5a3e2a" /><B p={[-1.2, 0.6, 0]} s={[1.2, 0.08, 0.08]} c="#5a3e2a" rot={[0, 0, -0.3]} /></group>
     {[[3.0, 3.6], [3.4, 4.3]].map(([x, z], k) => <C key={"sb" + k} p={[x, 0.42, z]} r={0.3} h={0.84} c="#8a5a32" />)}
     {banners && Array.from({ length: 7 }, (_, k) => { const z = 4 - k * 4; return <group key={"bu" + k}>
-      <mesh position={[0, 5.4 + Math.sin(t * 2 + k) * 0.04, z]} rotation={[0, 0, 0]}><planeGeometry args={[9.5, 0.04]} /><meshBasicMaterial color="#2a1a14" /></mesh>
+      <mesh position={[0, 5.4 + Math.sin(t * 2 + k) * 0.04, z]} rotation={[0, 0, 0]}><planeGeometry args={[9.5, 0.04, 12, 1]} /><meshBasicMaterial color="#2a1a14" /></mesh>
       {Array.from({ length: 9 }, (_, j) => <mesh key={j} position={[-4.2 + j * 1.05, 5.15, z]} rotation={[0, 0, Math.PI]}><circleGeometry args={[0.26, 3]} /><meshBasicMaterial color={j % 2 ? "#F2ECE2" : "#2a6a3a"} side={2} /></mesh>)}</group>; })}
   </InkW.Provider>
 );
@@ -299,7 +299,7 @@ export const TiltyardSet: React.FC<{ cam: SetCam; empty?: boolean; t?: number }>
     {/* striped pavilions on both sides + pennants */}
     {[-14, -10.5, 10.5, 14].map((x, k) => <group key={"tent" + k} position={[x, 0, -1.5 + (k % 2) * 1.5]}>
       <C p={[0, 1.1, 0]} r={1.3} h={2.2} c={k % 2 ? "#F2ECE2" : "#C8303C"} seg={16} />
-      {Array.from({ length: 8 }, (_, j) => <mesh key={j} position={[Math.cos(j * 0.785) * 1.31, 1.1, Math.sin(j * 0.785) * 1.31]} rotation={[0, -j * 0.785 + Math.PI / 2, 0]}><planeGeometry args={[0.35, 2.2]} /><meshBasicMaterial color={k % 2 ? "#C8303C" : "#F2ECE2"} side={2} /></mesh>)}
+      {Array.from({ length: 8 }, (_, j) => <mesh key={j} position={[Math.cos(j * 0.785) * 1.31, 1.1, Math.sin(j * 0.785) * 1.31]} rotation={[0, -j * 0.785 + Math.PI / 2, 0]}><planeGeometry args={[0.35, 2.2, 1, 3]} /><meshBasicMaterial color={k % 2 ? "#C8303C" : "#F2ECE2"} side={2} /></mesh>)}
       <mesh position={[0, 2.8, 0]}><coneGeometry args={[1.55, 1.4, 16]} /><meshLambertMaterial color={k % 2 ? "#C8303C" : "#2a6a3a"} /></mesh>
       <C p={[0, 3.9, 0]} r={0.03} h={1} c="#3a2a1e" e={false} />
       <mesh position={[0.35 + Math.sin(t * 4 + k) * 0.03, 4.25, 0]}><planeGeometry args={[0.7, 0.2]} /><meshBasicMaterial color="#D8AC3C" side={2} /></mesh>
@@ -320,7 +320,7 @@ export const StudySet: React.FC<{ cam: SetCam; theme?: "boleyn" | "cromwell" | "
       <color attach="background" args={["#140e0c"]} />
       <B p={[0, 2.8, -0.05]} s={[14, 5.6, 0.1]} c={wall} e={false} />
       <B p={[0, 0.9, 0.02]} s={[14, 1.8, 0.06]} c={panel} e={false} />
-      {Array.from({ length: 20 }, (_, k) => <mesh key={"lf" + k} position={[-6.6 + k * 0.7, 0.9, 0.06]}><planeGeometry args={[0.03, 1.5]} /><meshBasicMaterial color="#2a1a12" /></mesh>)}
+      {Array.from({ length: 20 }, (_, k) => <mesh key={"lf" + k} position={[-6.6 + k * 0.7, 0.9, 0.06]}><planeGeometry args={[0.03, 1.5, 1, 2]} /><meshBasicMaterial color="#2a1a12" /></mesh>)}
       {[-7, 7].map((x) => <B key={"sw" + x} p={[x, 2.8, 4]} s={[0.1, 5.6, 8]} c={wall} e={false} />)}
       <B p={[0, 5.6, 4]} s={[14, 0.1, 8]} c="#3a2418" e={false} />
       {[-4.5, -1.5, 1.5, 4.5].map((x) => <B key={"cb" + x} p={[x, 5.45, 3]} s={[0.25, 0.25, 6]} c="#4a2e1e" />)}
@@ -336,8 +336,8 @@ export const StudySet: React.FC<{ cam: SetCam; theme?: "boleyn" | "cromwell" | "
       <Leaded p={[4.4, 3.0, 0.06]} w={1.3} h={2.2} glow={theme === "cromwell" ? "#c8d4e8" : "#f2e2b0"} />
       <LightDecal p={[3.4, 0.015, 2.4]} size={[2.2, 3.4]} color={[255, 230, 180]} strength={0.25} kind="patch" rot={[-Math.PI / 2, 0, 0.3]} />
       <group position={[0, 3.3, 0.08]}>
-        <mesh><planeGeometry args={[2.6, 1.7]} /><meshBasicMaterial color="#1c100c" /></mesh>
-        <mesh position={[0, 0, 0.01]}><planeGeometry args={[2.45, 1.55]} /><meshBasicMaterial color="#E8D8B0" /></mesh>
+        <mesh><planeGeometry args={[2.6, 1.7, 4, 3]} /><meshBasicMaterial color="#1c100c" /></mesh>
+        <mesh position={[0, 0, 0.01]}><planeGeometry args={[2.45, 1.55, 4, 2]} /><meshBasicMaterial color="#E8D8B0" /></mesh>
         <mesh position={[-0.5, 0.2, 0.02]} scale={[0.35, 0.55, 1]}><circleGeometry args={[1, 9]} /><meshBasicMaterial color="#9ab07a" /></mesh>
         <mesh position={[0.45, -0.25, 0.02]} scale={[0.6, 0.45, 1]}><circleGeometry args={[1, 7]} /><meshBasicMaterial color="#a8b880" /></mesh>
         <mesh position={[0.9, 0.45, 0.02]} scale={[0.3, 0.25, 1]}><circleGeometry args={[1, 6]} /><meshBasicMaterial color="#9ab07a" /></mesh>
@@ -410,7 +410,7 @@ export const StableSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t = 0 })
     <ambientLight intensity={Math.PI * 0.86} color="#fff0dc" />
     <color attach="background" args={["#140e0c"]} />
     <B p={[0, 2.6, -0.05]} s={[16, 5.2, 0.1]} c="#7a5a3e" e={false} />
-    {Array.from({ length: 22 }, (_, k) => <mesh key={"bd" + k} position={[-7.7 + k * 0.73, 2.6, 0.01]}><planeGeometry args={[0.03, 5.2]} /><meshBasicMaterial color="#4a3424" /></mesh>)}
+    {Array.from({ length: 22 }, (_, k) => <mesh key={"bd" + k} position={[-7.7 + k * 0.73, 2.6, 0.01]}><planeGeometry args={[0.03, 5.2, 1, 7]} /><meshBasicMaterial color="#4a3424" /></mesh>)}
     {[-8, 8].map((x) => <B key={"sw" + x} p={[x, 2.6, 4]} s={[0.1, 5.2, 8]} c="#7a5a3e" e={false} />)}
     <B p={[0, 5.2, 4]} s={[16, 0.1, 8]} c="#3a2418" e={false} />
     {[-5, -1.7, 1.7, 5].map((x) => <B key={"bm" + x} p={[x, 4.9, 3]} s={[0.3, 0.3, 6]} c="#4a2e1e" />)}
@@ -419,7 +419,7 @@ export const StableSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t = 0 })
     {Array.from({ length: 50 }, (_, k) => <mesh key={"st" + k} rotation={[-Math.PI / 2, 0, rnd(k) * 3]} position={[(rnd(k * 3) - 0.5) * 14, 0.01 + k * 0.0002, 0.6 + rnd(k * 7) * 6]}><planeGeometry args={[0.5, 0.04]} /><meshBasicMaterial color="#d8b860" /></mesh>)}
     {/* three stalls with half doors along the back */}
     {[-4.2, 0, 4.2].map((x, k) => <group key={"stall" + k} position={[x, 0, 0.9]}>
-      <mesh position={[0, 1.6, -0.8]}><planeGeometry args={[3.6, 3.2]} /><meshBasicMaterial color="#2a1a12" /></mesh>
+      <mesh position={[0, 1.6, -0.8]}><planeGeometry args={[3.6, 3.2, 5, 4]} /><meshBasicMaterial color="#2a1a12" /></mesh>
       {[-1.9, 1.9].map((sx) => <B key={sx} p={[sx, 1.4, -0.3]} s={[0.2, 2.8, 1.4]} c="#6a4a2e" />)}
       <B p={[0, 0.65, 0.35]} s={[3.6, 1.3, 0.12]} c="#8a6a4a" />
       <B p={[0, 0.65, 0.42]} s={[3.4, 0.1, 0.02]} c="#4a3424" e={false} rot={[0, 0, 0.35]} /><B p={[0, 0.65, 0.42]} s={[3.4, 0.1, 0.02]} c="#4a3424" e={false} rot={[0, 0, -0.35]} />

@@ -1,7 +1,8 @@
 import React from "react";
 import { Scene, Beat, CAST, project } from "./engine";
 import { SetCam } from "./sets";
-import { Beard } from "./chars";
+import { Beard, MikoHead } from "./chars";
+import { RomanHair } from "./roman";
 import { Horse2, Deer, Cow, Gulls, MapInsert, LadderInsert, ParcelInsert, CandleInsert, TriangleInsert, CoinsInsert, TombsInsert, DocInsert } from "./km_fx";
 
 /**
@@ -47,7 +48,7 @@ const horseAt = (cam: SetCam, x: number, z: number, t: number, p: Partial<React.
   const q = project(cam, [x + (p.vx ?? 0) * t, 0, z]);
   return q.z > 0.3 ? <Horse2 x={q.x} y={q.y} s={q.ppu * 0.0095} t={t} {...p} /> : null;
 };
-const tag = (x: number, y: number, s: string, a: number) => a <= 0 ? null : <g transform={`translate(${x} ${y}) scale(${a})`}><path d="M -46 -22 L 46 -22 L 58 0 L 46 22 L -46 22 Z" fill="#F2E6C8" stroke="#1c100c" strokeWidth={4} strokeLinejoin="round" /><text x={-2} y={10} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={26} fill="#3a2418">{s}</text></g>;
+const tag = (x: number, y: number, s: string, a: number) => { const w = Math.max(46, s.length * 9.5 + 14); return a <= 0 ? null : <g transform={`translate(${x} ${y}) scale(${a})`}><path d={`M ${-w} -22 L ${w} -22 L ${w + 12} 0 L ${w} 22 L ${-w} 22 Z`} fill="#F2E6C8" stroke="#1c100c" strokeWidth={4} strokeLinejoin="round" /><text x={-2} y={10} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={26} fill="#3a2418">{s}</text></g>; };
 
 // ================================================================================================ ACT 1 (lines 4-40)
 const A1: Scene[] = [
@@ -67,15 +68,16 @@ const A1: Scene[] = [
   S("names", "hall_en", HALL, [{ id: "dad", cast: "THOMAS", at: [0, 0, 3.2], expr: "grin" }, { id: "c1", cast: "COURTIER_A", at: [-1.4, 0, 3.0], turn: 0.4 }, { id: "c2", cast: "COURTIER_B", at: [1.3, 0, 3.0], turn: -0.4 }, { id: "c3", cast: "SUITOR_B", at: [2.4, 0, 2.6], turn: -0.5 }],
     [{ line: 13, atWord: "forgets", frame: { kind: "wide" }, act: { dad: [{ do: "present" }, { do: "point", at: 0.8 }], c1: "bow", c2: { do: "curtsy", at: 0.6 } }, move: "panL",
       overlay: (t, c, ctx) => <g>{tag((ctx.head("c1")?.x ?? 400), (ctx.head("c1")?.y ?? 300) - 110, "SIR JOHN", ss((t - 0.2) / 0.2))}{tag((ctx.head("c2")?.x ?? 700), (ctx.head("c2")?.y ?? 300) - 110, "LADY ANN", ss((t - 0.6) / 0.2))}{tag((ctx.head("c3")?.x ?? 900), (ctx.head("c3")?.y ?? 300) - 110, "LORD HAL", ss((t - 1.0) / 0.2))}</g> }], { setProps: { throne: false } }),
-  S("promo", "black", BLACK, [], [{ line: 13, atWord: "smell", frame: { kind: "wide" }, overlay: ins((t, d) => <MapInsert t={t} dur={d} view="channel" route={["NORFOLK", "ESSEX", "LONDON"]} icon="none" title="A PROMOTION, 3 COUNTIES AWAY" mark="LONDON" />) }]),
+  S("promo", "black", BLACK, [], [{ line: 13, atWord: "smell", frame: { kind: "wide" }, overlay: ins((t, d) => <MapInsert t={t} dur={d} view="east" route={["NORFOLK", "ESSEX", "LONDON"]} icon="none" title="A PROMOTION, 3 COUNTIES AWAY" mark="LONDON" />) }]),
   // L14 "...a Howard, one of the most POWERFUL families"
-  S("howards", "hall_en", { pos: [0.2, 2.1, 9], look: [0, 1.7, 1.6], fov: 40 }, [{ id: "duke", cast: "HOWARD", at: [0, 0.3, 1.45], expr: "flat" }, { id: "l1", cast: "COURTIER_A", at: [-1.5, 0, 2.6], turn: 0.4 }, { id: "l2", cast: "SUITOR_B", at: [1.6, 0, 2.6], turn: -0.4 }],
-    [{ line: 14, atWord: "powerful", frame: { kind: "wide" }, act: { duke: "arms_crossed", l1: "bow", l2: { do: "bow", at: 0.3 } }, move: "tiltU", word: W("THE HOWARDS", "DUKES OF NORFOLK", 56) }]),
+  S("howards", "hall_en", { pos: [0.2, 2.1, 9], look: [0, 1.7, 1.6], fov: 40 }, [{ id: "duke", cast: "HOWARD", at: [0, 0, 2.2], expr: "flat" }, { id: "l1", cast: "COURTIER_A", at: [-1.5, 0, 2.8], turn: 0.4 }, { id: "l2", cast: "SUITOR_B", at: [1.6, 0, 2.8], turn: -0.4 }],
+    [{ line: 14, atWord: "powerful", frame: { kind: "wide" }, act: { duke: "arms_crossed", l1: "bow", l2: { do: "bow", at: 0.3 } }, move: "tiltU", word: W("THE HOWARDS", "DUKES OF NORFOLK", 56) }], { setProps: { throne: false } }),
   // L16 ladder: daughters as rungs
   S("ladder", "black", BLACK, [], [{ line: 16, atWord: "step", frame: { kind: "wide" }, overlay: ins((t, d) => <LadderInsert t={t} dur={d} />) }]),
   // L20 "Your day starts at five, in the dark" -> a candle wakes the girls (then the chapel at "prayers")
   S("wake5", "room", { pos: [-2.3, 1.75, 4.6], look: [-2.3, 1.15, 1.0], fov: 42 }, [{ id: "maid", cast: "SERVANT", at: [-0.6, 0, 2.4], turn: -0.4, expr: "flat" }],
-    [{ line: 20, frame: { kind: "wide" }, act: { maid: { do: "hold", prop: "candle" } }, move: "push", word: W("5 AM", "STILL DARK", 70) }],
+    [{ line: 20, frame: { kind: "wide" }, act: { maid: { do: "hold", prop: "candle" } }, move: "push", word: W("5 AM", "STILL DARK", 70),
+      overlay: (t, cam) => <g>{([[-2.65, "#8A4A2A"], [-1.9, "#1A1218"]] as [number, string][]).map(([x, c], k) => { const q = project(cam, [x, 1.16, 0.62]); return <g key={k} transform={`translate(${q.x} ${q.y}) rotate(${k ? 10 : -10})`}><MikoHead cx={0} cy={0} r={q.ppu * 0.15} eyes="closed" brows="flat" mouth="flat" curl={false} shape="egg" light={LADY} hair={<RomanHair kind="girl" color={c} />} /></g>; })}</g> }],
     { setProps: { dark: true, window: "#141838" }, sleepers: [{ x: -0.35, len: 1.2, w: 0.7, gown: "#E8DCCC" }, { x: 0.4, len: 1.15, w: 0.68, gown: "#E8DCCC" }] }),
   // L21 "Water in Tudor England is mostly a way to get sick"
   S("water", "street", STREET, [{ id: "w1", cast: "TOWNWOMAN", at: [-1.5, 0, 3.6], turn: 0.3, expr: "flat" }, { id: "w2", cast: "TOWNSMAN", at: [-0.2, 0, 3.8], turn: -0.3, expr: "flat" }],
@@ -92,13 +94,13 @@ const A1: Scene[] = [
     { setProps: { throne: false } }),
   // L34 "...your father comes home with news" -> Thomas rides in over the drawbridge
   S("riderin", "hever", HEVER, [], [{ line: 34, atWord: "father", frame: { kind: "wide" }, move: "push",
-    overlay: (t, cam) => horseAt(cam, -5.5, 8.0, t, { vx: 1.5, rider: "THOMAS", gait: "trot", cloth: "#2E3A30", riderExpr: { eyes: "half", mouth: "smirk" }, id: "rin" }), word: W("NEWS", undefined, 64, 0.4) }],
+    overlay: (t, cam) => horseAt(cam, -5.0, 6.0, t, { vx: 1.4, rider: "THOMAS", gait: "trot", cloth: "#2E3A30", riderExpr: { eyes: "half", mouth: "smirk" }, id: "rin" }), word: W("NEWS", undefined, 64, 0.4) }],
     { setProps: { time: "dusk" } }),
   // L35 "...Margaret of Austria in the NETHERLANDS ... the finest school for young ladies"
   S("mapNL", "black", BLACK, [], [{ line: 35, atWord: "Margaret", frame: { kind: "wide" }, overlay: ins((t, d) => <MapInsert t={t} dur={d} view="channel" route={["HEVER", "DOVER", "MECHELEN"]} icon="ship" title="THE NETHERLANDS" />) }]),
   S("margaret", "hall_fr", { pos: [0, 2.2, 10], look: [0, 1.7, 1.4], fov: 42 },
-    [{ id: "mg", cast: "MARGARET", at: [0, 0.3, 1.5], expr: "flat" }, { id: "g1", cast: "ANNE_TEEN", at: [-2.0, 0, 3.0], turn: 0.3 }, { id: "g2", cast: "COURTIER_B", at: [-0.7, 0, 3.2], turn: 0.1 }, { id: "g3", cast: "COURTIER_C", at: [0.7, 0, 3.2], turn: -0.1 }, { id: "g4", cast: "JANE", at: [2.0, 0, 3.0], turn: -0.3 }],
-    [{ line: 35, atWord: "finest", frame: { kind: "wide" }, act: { g1: "curtsy", g2: { do: "curtsy", at: 0.25 }, g3: { do: "curtsy", at: 0.5 }, g4: { do: "curtsy", at: 0.75 }, mg: { do: "nod", at: 1.1 } }, move: "panL", word: W("FINISHING SCHOOL", "MARGARET OF AUSTRIA", 50) }]),
+    [{ id: "mg", cast: "MARGARET", at: [0, 0, 1.9], expr: "flat" }, { id: "g1", cast: "ANNE_TEEN", at: [-2.0, 0, 3.0], turn: 0.3 }, { id: "g2", cast: "COURTIER_B", at: [-0.7, 0, 3.2], turn: 0.1 }, { id: "g3", cast: "COURTIER_C", at: [0.7, 0, 3.2], turn: -0.1 }, { id: "g4", cast: "JANE", at: [2.0, 0, 3.0], turn: -0.3 }],
+    [{ line: 35, atWord: "finest", frame: { kind: "wide" }, act: { g1: "curtsy", g2: { do: "curtsy", at: 0.25 }, g3: { do: "curtsy", at: 0.5 }, g4: { do: "curtsy", at: 0.75 }, mg: { do: "nod", at: 1.1 } }, move: "panL", word: W("FINISHING SCHOOL", "MARGARET OF AUSTRIA", 50) }], { setProps: { throne: false } }),
 ];
 
 // ================================================================================================ ACT 2 (lines 41-75)
@@ -124,7 +126,7 @@ const A2: Scene[] = [
   S("gossip", "garden", GARDEN, [{ id: "g1", cast: "COURTIER_B", at: [-0.7, 0, 2.6], turn: 0.5, expr: "smug" }, { id: "g2", cast: "COURTIER_A", at: [0.7, 0, 2.6], turn: -0.5, expr: "shock" }],
     [{ line: 47, atWord: "wore", frame: { kind: "two", a: "g1", b: "g2" }, act: { g1: "giggle", g2: "cheeks" }, move: "arc", word: W("\"WORE HIM OUT\"", undefined, 50) }], { setProps: { time: "dusk" } }),
   // L49 "...the young widow SECRETLY marries ... Charles Brandon, her brother's BEST friend"
-  S("secretwed", "chapel", { pos: [0, 1.7, 5.6], look: [0, 1.5, 1.6], fov: 40 }, [{ id: "mt", cast: "MARY_TUDOR", at: [-0.55, 0, 2.0], turn: 0.4, expr: "love" }, { id: "br", cast: "BRANDON", at: [0.55, 0, 2.0], turn: -0.4, expr: "love" }, { id: "pr", cast: "PRIEST", at: [0, 0, 1.45], expr: "worried" }],
+  S("secretwed", "chapel", { pos: [0, 1.7, 5.6], look: [0, 1.5, 1.6], fov: 40 }, [{ id: "mt", cast: "MARY_TUDOR", at: [-0.8, 0, 2.1], turn: 0.4, expr: "love" }, { id: "br", cast: "BRANDON", at: [0.8, 0, 2.1], turn: -0.4, expr: "love" }, { id: "pr", cast: "PRIEST", at: [0, 0, 1.3], expr: "worried" }],
     [{ line: 49, atWord: "secretly", frame: { kind: "wide" }, act: { mt: "heart", br: { do: "heart", at: 0.3 }, pr: { do: "sweat", at: 0.2 } }, move: "push", word: W("SECRETLY", undefined, 60) }], { setProps: { dark: true } }),
   S("bff", "hall_en", { pos: [0, 1.9, 7.2], look: [0, 1.6, 2.4], fov: 38 }, [{ id: "henry", cast: "HENRY", at: [-0.5, 0, 2.6], turn: 0.3, expr: "laugh" }, { id: "br", cast: "BRANDON", at: [0.55, 0, 2.6], turn: -0.3, expr: "laugh" }],
     [{ line: 49, atWord: "best", frame: { kind: "two", a: "henry", b: "br" }, act: { henry: "laugh", br: "toast" }, move: "pull", word: W("THE KING'S BEST FRIEND", undefined, 46) }]),
@@ -155,7 +157,7 @@ const A2: Scene[] = [
   S("annearrives", "harbor", HARBOR, [{ id: "anne", cast: "ANNE_TEEN", at: [2.0, 0, 0.9], turn: -0.2, expr: "smug" }],
     [{ line: 60, frame: { kind: "wide" }, act: { anne: [{ do: "drag", prop: "trunk" }, { do: "walk", to: [0, 0, 3.0], walk: 2.2 }] }, move: "push", word: W("ANNE ARRIVES", undefined, 56, 0.2) }], { setProps: { kind: "calais" } }),
   // L61 "Queen Claude is pious, kind, and almost permanently PREGNANT. Her ladies ... VIRTUOUS."
-  S("claude", "chapel", { pos: [0, 1.8, 7.2], look: [0, 1.4, 2.0], fov: 40 }, [{ id: "cl", cast: "CLAUDE", at: [0, 0, 2.2], expr: "happy" }, { id: "l1", cast: "ANNE_TEEN", at: [-1.3, 0, 2.6], turn: 0.3 }, { id: "l2", cast: "COURTIER_C", at: [1.3, 0, 2.6], turn: -0.3 }],
+  S("claude", "chapel", { pos: [0, 2.6, 7.4], look: [0, 1.2, 1.9], fov: 38 }, [{ id: "cl", cast: "CLAUDE", at: [0, 0, 1.9], expr: "happy" }, { id: "l1", cast: "ANNE_TEEN", at: [-1.0, 0, 2.1], turn: 0.3 }, { id: "l2", cast: "COURTIER_C", at: [1.0, 0, 2.1], turn: -0.3 }],
     [{ line: 61, frame: { kind: "wide" }, act: { cl: "pray", l1: "pray", l2: "pray" }, move: "push", word: W("QUEEN CLAUDE", undefined, 56, 0.2) },
      { line: 61, atWord: "pregnant", frame: { kind: "close", a: "cl" }, act: { cl: "clasp" }, move: "punch", word: W("PREGNANT. AGAIN.", undefined, 52) },
      { line: 61, atWord: "virtuous", frame: { kind: "two", a: "l1", b: "cl" }, act: { l1: "pray" }, expr: { l1: "flat" }, move: "panR", word: W("VIRTUOUS", undefined, 56) }]),
@@ -192,7 +194,7 @@ const A3a: Scene[] = [
     [{ line: 81, frame: { kind: "wide" }, act: { s1: [{ do: "shake" }, { do: "walk", to: [3.5, 0, 2.6], walk: 1.4, at: 0.9 }], s2: { do: "shake", at: 0.5 }, s3: { do: "facepalm", at: 0.8 } }, move: "panR", word: W("HARD TO SELL", undefined, 60, 0.5) }], { setProps: { throne: false } }),
   S("fastdad", "study", STUDY, [{ id: "dad", cast: "THOMAS", at: [0, 0, 0.9], expr: "angry" }],
     [{ line: 81, atWord: "father", frame: { kind: "wide" }, act: { dad: "write" }, move: "punch", word: W("MOVES FAST", undefined, 62, 0.2),
-      overlay: ins((t) => <g>{[0, 1, 2, 3].map((k) => { const u = ((t * 1.3 + k * 0.25) % 1); return <rect key={k} x={560 + k * 50 + u * 300 * (k % 2 ? 1 : -1)} y={420 - u * 380} width={70} height={90} fill="#F2E8D4" stroke="#1c100c" strokeWidth={3} transform={`rotate(${u * 200 * (k % 2 ? 1 : -1)} ${600 + k * 50} ${420 - u * 380})`} opacity={1 - u} />; })}</g>) }],
+      overlay: ins((t) => <g>{[0, 1, 2, 3].map((k) => { const u = ((t * 1.3 + k * 0.25) % 1), sd = k % 2 ? 1 : -1, x = 640 + sd * (190 + u * 380), y = 470 - u * 260 + u * u * 120; return <rect key={k} x={x - 35} y={y - 45} width={70} height={90} fill="#F2E8D4" stroke="#1c100c" strokeWidth={3} transform={`rotate(${u * 200 * sd} ${x} ${y})`} opacity={1 - u} />; })}</g>) }],
     { setProps: { theme: "boleyn", papers: 2 } }),
 ];
 
@@ -209,8 +211,8 @@ const PATCH: Record<string, [number, number, Partial<Beat> | null][]> = {
   catherine: [[76, 0, { atWord: "Catherine" }]],
   fastsale: [[81, 0, null]],
 };
-export const patchScenes = (scenes: Scene[]): Scene[] => scenes.map((sc) => {
-  const P = PATCH[sc.id]; if (!P) return sc;
+export const patchScenes = (scenes: Scene[], extra: Record<string, [number, number, Partial<Beat> | null][]> = {}): Scene[] => scenes.map((sc) => {
+  const P = [...(PATCH[sc.id] ?? []), ...(extra[sc.id] ?? [])]; if (!P.length) return sc;
   const seen: Record<number, number> = {};
   const beats: Beat[] = [];
   for (const b of sc.beats) {

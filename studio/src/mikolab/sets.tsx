@@ -114,9 +114,9 @@ export const QuartersSet: React.FC<{ cam: SetCam; window?: string }> = ({ cam, w
     <LightDecal p={[-3.4, 1.9, 0.02]} size={[3.2, 2.6]} color={[255, 196, 130]} strength={0.55} kind="cone" />
     <LightDecal p={[-2.0, 0.05, 1.8]} size={[2.2, 2.6]} color={[120, 140, 230]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0.25]} />
     {/* rug, wall niche with a small lamp, hanging herbs, basket, stool */}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.06, 2.3]}><planeGeometry args={[3.2, 1.6]} /><meshLambertMaterial color="#8a4a40" /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.07, 2.3]}><planeGeometry args={[2.8, 1.25]} /><meshLambertMaterial color="#b8784a" /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.08, 2.3]}><planeGeometry args={[2.5, 0.95]} /><meshLambertMaterial color="#8a4a40" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.06, 2.3]}><planeGeometry args={[3.2, 1.6, 4, 2]} /><meshLambertMaterial color="#8a4a40" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.07, 2.3]}><planeGeometry args={[2.8, 1.25, 4, 2]} /><meshLambertMaterial color="#b8784a" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.6, 0.08, 2.3]}><planeGeometry args={[2.5, 0.95, 4, 2]} /><meshLambertMaterial color="#8a4a40" /></mesh>
     <group position={[0.2, 2.6, 0.02]}>
       <B p={[0, 0, 0]} s={[0.7, 0.9, 0.04]} c="#4e3436" e={false} />
       <mesh position={[0, 0.45, 0.01]}><circleGeometry args={[0.35, 24, 0, Math.PI]} /><meshLambertMaterial color="#4e3436" /></mesh>
@@ -269,7 +269,7 @@ export const RomeNightSet: React.FC<{ cam: SetCam }> = ({ cam }) => (
     {/* terracotta roof edges */}
     <mesh position={[-4.25, 6, 0.0]}><planeGeometry args={[1.32, 12, 3, 20]} /><meshLambertMaterial color="#a88080" /></mesh>
     <mesh position={[4.25, 6, 0.0]}><planeGeometry args={[1.32, 12, 3, 20]} /><meshLambertMaterial color="#987278" /></mesh>
-    <mesh position={[0, 11.15, -5.3]}><boxGeometry args={[7.6, 0.35, 0.6]} /><meshLambertMaterial color="#9a4a34" /></mesh>
+    <mesh position={[0, 11.15, -5.3]}><boxGeometry args={[7.6, 0.35, 0.6, 10, 1, 1]} /><meshLambertMaterial color="#9a4a34" /></mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -2]}><planeGeometry args={[30, 30, 50, 50]} /><meshLambertMaterial color="#5e4670" /></mesh>
     {/* torches */}
     {([[-1.2, -3.8], [1.3, -3.8], [-2.3, 2.2], [2.6, 1.6]] as [number, number][]).map(([x, z], i) => (

@@ -128,7 +128,7 @@ export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
         <B p={[0, 3, 0]} s={[14, 6, 6]} c={brick} />
         <B p={[-9, 2.6, 1.5]} s={[5, 5.2, 9]} c={brick2} />
         <B p={[9, 2.6, 1.5]} s={[5, 5.2, 9]} c={brick2} />
-        <mesh position={[0, 7.2, 0]} rotation={[0, 0, Math.PI / 4]} scale={[1, 1, 1]}><boxGeometry args={[3.0, 3.0, 6]} /><meshLambertMaterial color={roof} /></mesh>
+        <mesh position={[0, 7.2, 0]} rotation={[0, 0, Math.PI / 4]} scale={[1, 1, 1]}><boxGeometry args={[3.0, 3.0, 6, 4, 4, 8]} /><meshLambertMaterial color={roof} /></mesh>
         <Gable p={[-9, 5.2, 6.1]} w={5} /><Gable p={[9, 5.2, 6.1]} w={5} /><Gable p={[0, 6, 3.1]} w={4} />
         {/* gatehouse with two octagonal towers */}
         <B p={[0, 3.5, 3.4]} s={[4, 7, 1.2]} c={brick} />
@@ -269,7 +269,7 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     <B p={[0, 2.6, -0.05]} s={[16, 5.2, 0.1]} c="#b49a80" e={false} />
     <B p={[0, 1.15, 0.02]} s={[16, 2.3, 0.06]} c="#6a4630" e={false} />
     {Array.from({ length: 26 }, (_, k) => <B key={"lf" + k} p={[-7.5 + k * 0.6, 1.1, 0.07]} s={[0.46, 1.8, 0.03]} c={k % 2 ? "#7a5238" : "#704a34"} e={false} />)}
-    {Array.from({ length: 26 }, (_, k) => <mesh key={"lfl" + k} position={[-7.5 + k * 0.6, 1.1, 0.09]}><planeGeometry args={[0.03, 1.6]} /><meshBasicMaterial color="#4a2e20" /></mesh>)}
+    {Array.from({ length: 26 }, (_, k) => <mesh key={"lfl" + k} position={[-7.5 + k * 0.6, 1.1, 0.09]}><planeGeometry args={[0.03, 1.6, 1, 2]} /><meshBasicMaterial color="#4a2e20" /></mesh>)}
     <B p={[0, 2.35, 0.08]} s={[16, 0.12, 0.12]} c="#4e3020" e={false} />
     {[-6, -3, 0, 3, 6].map((x) => <B key={"tb" + x} p={[x, 3.7, 0.05]} s={[0.22, 2.6, 0.1]} c="#4e3020" e={false} />)}
     <B p={[0, 4.95, 1.5]} s={[16, 0.25, 3]} c="#3e2618" e={false} />
@@ -289,7 +289,7 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
 {!DBG.includes("floor") && <>    {/* floor boards + rush mat */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 4]}><planeGeometry args={[18, 10, 30, 17]} /><meshLambertMaterial color="#5e3c2a" /></mesh>
     {Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-8 + k * 0.55, 0.012, 3.4]} s={[0.02, 0.02, 8]} c="#3e2618" e={false} />)}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.05, 2.6]}><planeGeometry args={[4.2, 2.6]} /><meshLambertMaterial color="#a8945e" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.05, 2.6]}><planeGeometry args={[4.2, 2.6, 6, 4]} /><meshLambertMaterial color="#a8945e" /></mesh>
 </>}
     {!DBG.includes("window") && <>    {/* diamond-pane window (dawn) + its light on the floor */}
     <Leaded p={[-4.2, 2.9, 0.05]} w={1.5} h={1.9} glow={window} />

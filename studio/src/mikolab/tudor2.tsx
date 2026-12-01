@@ -41,7 +41,7 @@ export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english";
       {[-7, -3.5, 0, 3.5, 7].map((x) => <B key={"bm" + x} p={[x, 7.85, 3]} s={[0.35, 0.35, 7]} c="#4e3020" />)}
       {/* floor: chequer (french) or boards (english) + long carpet */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 5]}><planeGeometry args={[24, 12, 40, 20]} /><meshLambertMaterial color={floorA} /></mesh>
-      {fr && Array.from({ length: 12 * 6 }, (_, k) => { const i = k % 12, j = Math.floor(k / 12); return (i + j) % 2 ? <mesh key={"tl" + k} rotation={[-Math.PI / 2, 0, 0]} position={[-11 + i * 2 + 1, 0.02, j * 2 + 1]}><planeGeometry args={[2, 2]} /><meshLambertMaterial color={floorB} /></mesh> : null; })}
+      {fr && Array.from({ length: 12 * 6 }, (_, k) => { const i = k % 12, j = Math.floor(k / 12); return (i + j) % 2 ? <mesh key={"tl" + k} rotation={[-Math.PI / 2, 0, 0]} position={[-11 + i * 2 + 1, 0.02, j * 2 + 1]}><planeGeometry args={[2, 2, 3, 3]} /><meshLambertMaterial color={floorB} /></mesh> : null; })}
       {!fr && Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-11 + k * 0.75, 0.004, 5]} s={[0.02, 0.005, 12]} c="#3e2618" e={false} />)}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 4.5]}><planeGeometry args={[3.2, 9, 6, 15]} /><meshLambertMaterial color={fr ? "#3a5aa0" : "#a02a34"} /></mesh>
       {/* window light on the floor */}
@@ -185,7 +185,7 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
           {[-6, 6].map((x) => <B key={"tb" + x} p={[x, 7.18, 2]} s={[2.5, 0.12, 2.5]} c="#8e8270" e={false} />)}
           {Array.from({ length: 5 }, (_, k) => <B key={"pc" + k} p={[-0.6 + k * 0.3, 2.1, 3.46]} s={[0.05, 1.9, 0.04]} c="#2a2a30" e={false} />)}
           {Array.from({ length: 5 }, (_, k) => <B key={"pr" + k} p={[0, 1.0 + k * 0.42, 3.46]} s={[1.3, 0.05, 0.04]} c="#2a2a30" e={false} />)}
-          {[-3.2, 3.2].map((x) => <group key={"rf" + x}><mesh position={[x, 7.1, -3.2]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.6, 2.6, 5.2]} /><meshLambertMaterial color="#7a3a2e" /></mesh>
+          {[-3.2, 3.2].map((x) => <group key={"rf" + x}><mesh position={[x, 7.1, -3.2]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.6, 2.6, 5.2, 4, 4, 7]} /><meshLambertMaterial color="#7a3a2e" /></mesh>
             <B p={[x + 0.9, 8.2, -3.8]} s={[0.4, 1.6, 0.4]} c="#9a5a44" /><B p={[x + 0.9, 9.05, -3.8]} s={[0.55, 0.15, 0.55]} c="#8a4a36" /></group>)}
           <C p={[0, 9.6, 2.4]} r={0.05} h={2.6} c="#3a2a1a" e={false} />
           <B p={[0.55, 10.4, 2.4]} s={[1.1, 0.7, 0.02]} c="#2a3a6a" /><B p={[0.55, 10.4, 2.42]} s={[0.5, 0.36, 0.01]} c="#D8AC3C" e={false} />
@@ -206,7 +206,7 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
           <B p={[0.6, 11, 0]} s={[1.2, 0.8, 0.02]} c="#f2ece2" /><B p={[0.6, 11, 0.02]} s={[1.2, 0.16, 0.01]} c="#c0202a" e={false} /><B p={[0.6, 11, 0.02]} s={[0.16, 0.8, 0.01]} c="#c0202a" e={false} />
           {/* lodgings with the ladies' door */}
           <B p={[-6, 1.6, 6]} s={[6, 3.2, 3]} c="#c8b8a0" />
-          <mesh position={[-6, 3.8, 6]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.3, 2.3, 3]} /><meshLambertMaterial color="#6a3a30" /></mesh>
+          <mesh position={[-6, 3.8, 6]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.3, 2.3, 3, 3, 3, 4]} /><meshLambertMaterial color="#6a3a30" /></mesh>
           <B p={[-6, 1.0, 7.52]} s={[1.0, 2.0, 0.06]} c="#5e3a24" />
           <Leaded p={[-7.8, 1.8, 7.52]} w={0.7} h={0.8} glow="#E8B070" /><Leaded p={[-4.2, 1.8, 7.52]} w={0.7} h={0.8} glow="#E8B070" />
         </group>
@@ -233,9 +233,9 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
             <B p={[0, 0.6, 6.1]} s={[13.4, 1.2, 0.4]} c="#cfc6b4" />
             {[3.5, 7.5, 11.5].map((y, r) => [-4.9, -1.6, 1.6, 4.9].map((x, c) => (
               <group key={`w${r}${c}`} position={[x, y, 6.07]}>
-                <mesh position={[0, 0, 0.01]}><planeGeometry args={[0.95, 1.5]} /><meshBasicMaterial color="#1c100c" /></mesh>
+                <mesh position={[0, 0, 0.01]}><planeGeometry args={[0.95, 1.5, 2, 2]} /><meshBasicMaterial color="#1c100c" /></mesh>
                 <mesh position={[0, 0.75, 0.011]}><circleGeometry args={[0.475, 16, 0, Math.PI]} /><meshBasicMaterial color="#1c100c" /></mesh>
-                <mesh position={[0, -0.1, 0.02]}><planeGeometry args={[0.7, 1.2]} /><meshBasicMaterial color={time === "night" || (r + c) % 3 === 0 ? "#E8B070" : "#3a3a5a"} toneMapped={false} /></mesh>
+                <mesh position={[0, -0.1, 0.02]}><planeGeometry args={[0.7, 1.2, 1, 2]} /><meshBasicMaterial color={time === "night" || (r + c) % 3 === 0 ? "#E8B070" : "#3a3a5a"} toneMapped={false} /></mesh>
               </group>
             )))}
             {Array.from({ length: 13 }, (_, k) => <B key={"bt" + k} p={[-6.2 + k * 1.03, 15.4, 5.75]} s={[0.55, 0.8, 0.6]} c="#e6dfd0" />)}
@@ -256,7 +256,7 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
             <B p={[0, 2.4, 0]} s={[6, 4.8, 3.4]} c="#f0e8d8" />
             {[-2.6, -1.3, 0, 1.3, 2.6].map((x) => <B key={x} p={[x, 2.4, 1.72]} s={[0.18, 4.8, 0.06]} c="#2a1a14" e={false} />)}
             {[1.6, 3.2].map((y) => <B key={y} p={[0, y, 1.72]} s={[6, 0.16, 0.06]} c="#2a1a14" e={false} />)}
-            <mesh position={[0, 5.6, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.6, 2.6, 3.6]} /><meshLambertMaterial color="#5a3a3a" /></mesh>
+            <mesh position={[0, 5.6, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[2.6, 2.6, 3.6, 4, 4, 5]} /><meshLambertMaterial color="#5a3a3a" /></mesh>
             {[-1.95, 1.95].map((x) => <Leaded key={x} p={[x, 2.6, 1.74]} w={0.8} h={1.0} glow={time === "night" ? "#E8B070" : "#ffe2b0"} />)}
           </group>
           {/* the scaffold: timber platform draped in black, rails, steps */}
@@ -274,7 +274,7 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
       {kind === "rochford" && (
         <group position={[0, 0, -18]}>
           <B p={[0, 2.4, 0]} s={[14, 4.8, 6]} c="#9a5244" />
-          <mesh position={[0, 5.6, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[3, 3, 6]} /><meshLambertMaterial color="#5a3a3a" /></mesh>
+          <mesh position={[0, 5.6, 0]} rotation={[0, 0, Math.PI / 4]}><boxGeometry args={[3, 3, 6, 4, 4, 8]} /><meshLambertMaterial color="#5a3a3a" /></mesh>
           {[-4, 4].map((x) => <C key={x} p={[x, 7, -1]} r={0.3} h={3} c="#a45a48" seg={8} />)}
           {[-4.5, -1.5, 1.5, 4.5].map((x, i) => <Leaded key={i} p={[x, 2.6, 3.02]} w={1.1} h={1.3} glow={i % 2 ? "#E8B070" : "#3a3a5a"} />)}
           <B p={[0, 1.1, 3.04]} s={[1.2, 2.2, 0.06]} c="#5e3a24" />

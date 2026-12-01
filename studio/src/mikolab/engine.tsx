@@ -576,7 +576,10 @@ const deriveScene = (sc: Scene, tl: Timeline, startOf: (b: Beat) => number): Sce
   });
   // props are solid: nobody stands inside one, and walks go around them (along the camera-side edge)
   const obs = obstaclesFor(sc.set, (sc.setProps ?? {}) as Record<string, unknown>);
-  const place = (v: V3): V3 => { if (v[1] > 0.2 || v[2] < 0.05) return v; const [x, z] = pushOut(v[0], v[2], obs); return [x, v[1], z]; };
+  const throneOn = (sc.set === "hall_en" || sc.set === "hall_fr") && (sc.setProps as Record<string, unknown> | undefined)?.throne !== false;
+  const place = (v: V3): V3 => {
+    if (throneOn && Math.abs(v[0]) < 0.8 && v[2] < 2.0) return [v[0] < 0 ? -1.3 : 1.3, Math.max(v[1], 0.3), Math.max(1.1, v[2])];   // beside the throne, never pasted on it
+    if (v[1] > 0.2 || v[2] < 0.05) return v; const [x, z] = pushOut(v[0], v[2], obs); return [x, v[1], z]; };
   const route = (a: Actor) => {
     const list = (walks[a.id] ?? []).sort((x, y) => x.s - y.s), out: { s: number; dur: number; to: V3 }[] = [];
     let cur: V3 = place(a.at);
