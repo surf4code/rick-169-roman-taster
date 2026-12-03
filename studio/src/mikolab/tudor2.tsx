@@ -1,6 +1,7 @@
 import React from "react";
 import { Rig, SetCam, LightDecal } from "./sets";
 import { B, C, Emit, Leaded, InkW, Puff, Tree, rnd } from "./tudor";
+import { SetLights, useRig, decalK } from "./lightrig";
 
 /**
  * More Tudor sets for the full King's Mistress video (Miko look: flat albedo, unity light, painted glows, ink outlines).
@@ -17,10 +18,11 @@ export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english";
   const fr = theme === "french";
   const wall = fr ? "#c8bca8" : "#c4ae94", hang = fr ? "#2A4A8A" : "#8A1E2A", hang2 = fr ? "#1E3A72" : "#6E1620", gold = "#D8AC3C";
   const floorA = fr ? "#8a7a62" : "#6e4a32", floorB = fr ? "#d8ccb4" : "#5e3e2a";
+  const dk = decalK(useRig());
   return (
     <>
       <Rig cam={cam} />
-      <ambientLight intensity={Math.PI * 0.95} color="#fff2e6" />
+      <SetLights><ambientLight intensity={Math.PI * 0.95} color="#fff2e6" /></SetLights>
       <color attach="background" args={["#140e0c"]} />
       {/* back wall, stone pilasters, tall windows, tapestries between them */}
       <B p={[0, 4, -0.05]} s={[22, 8, 0.1]} c={wall} e={false} />
@@ -54,7 +56,7 @@ export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english";
           {Array.from({ length: 8 }, (_, k) => { const a = (k / 8) * Math.PI * 2; return <mesh key={k} position={[Math.cos(a) * 0.8, 0.18, Math.sin(a) * 0.8]}><sphereGeometry args={[0.06 * candles, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>; })}
         </group>
       ))}
-      <LightDecal p={[0, 4.6, 0.04]} size={[14, 6]} color={[255, 190, 120]} strength={0.18 * candles} kind="cone" />
+      <LightDecal p={[0, 4.6, 0.04]} size={[14, 6]} color={[255, 190, 120]} strength={0.18 * candles * dk} kind="cone" />
       {/* throne dais under a cloth of estate */}
       {throne && (
         <group position={[0, 0, 0.9]}>
@@ -96,10 +98,11 @@ export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english";
 export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean }> = ({ cam, abbey = false, dark = false }) => {
   const stone = abbey ? "#cfc4b2" : "#b8ab98", stone2 = abbey ? "#b4a894" : "#9e927e";
   const H = abbey ? 12 : 7;
+  const dk = decalK(useRig());
   return (
     <>
       <Rig cam={cam} />
-      <ambientLight intensity={Math.PI * (dark ? 0.47 : 0.92)} color={dark ? "#8e98d8" : "#f4eef8"} />
+      <SetLights><ambientLight intensity={Math.PI * (dark ? 0.47 : 0.92)} color={dark ? "#8e98d8" : "#f4eef8"} /></SetLights>
       <color attach="background" args={[dark ? "#2a2634" : "#6e6458"]} />
       <B p={[0, H / 2, -0.05]} s={[22, H, 0.1]} c={stone} e={false} />
       {/* side walls + vault: the nave is closed, never a black void at the frame edge */}
@@ -112,8 +115,8 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
       </group>)}
       <B p={[0, H + 0.05, 6]} s={[abbey ? 13.4 : 11, 0.1, 13]} c={stone2} e={false} />
       <B p={[0, H / 2, 12.5]} s={[abbey ? 13.4 : 11, H, 0.1]} c={stone} e={false} />{/* west wall behind the pews: no void when the camera looks back */}
-      {dark && [-1, 1].map((sd) => <LightDecal key={"cg" + sd} p={[sd * 1.0, 1.7, 0.1]} size={[2.6, 2.6]} color={[255, 190, 110]} strength={0.55} kind="cone" />)}
-      {dark && <LightDecal p={[0, 0.065, 2.6]} size={[4, 3]} color={[255, 180, 100]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
+      {dark && [-1, 1].map((sd) => <LightDecal key={"cg" + sd} p={[sd * 1.0, 1.7, 0.1]} size={[2.6, 2.6]} color={[255, 190, 110]} strength={0.55 * dk} kind="cone" />)}
+      {dark && <LightDecal p={[0, 0.065, 2.6]} size={[4, 3]} color={[255, 180, 100]} strength={0.35 * dk} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
       {/* stained-glass east window (pointed) */}
       <group position={[0, H * 0.55, 0.06]}>
         <mesh><planeGeometry args={[abbey ? 4 : 2.6, abbey ? 6 : 3.6]} /><meshBasicMaterial color="#1c100c" /></mesh>
@@ -147,12 +150,13 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
 export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "tower" | "rochford"; time?: "day" | "dusk" | "night"; bridge?: number; t?: number }> = ({ cam, kind, time = "day", bridge = 1, t = 0 }) => {
   const sky = time === "night" ? ["#141838", "#1c2148", "#262a58", "#33346a"] : time === "dusk" ? ["#4a3e7e", "#7a5890", "#b87a8a", "#ecb890"] : ["#6a9ad8", "#86b0e0", "#a6c6ea", "#cfe0f2"];
   const grass = kind === "calais" ? "#8a9a6a" : "#5a7a5a", stone = kind === "tower" ? "#d8d0c0" : kind === "calais" ? "#b8ac94" : "#a89a86";
+  const rig = useRig();   // a LightRig brings its own gradient sky dome + fog
   return (
     <InkW.Provider value={0.05}>
       <Rig cam={cam} />
-      <ambientLight intensity={Math.PI * (time === "night" ? 0.7 : 0.85)} color={time === "night" ? "#b8c4ff" : "#fff2e6"} />
+      <SetLights><ambientLight intensity={Math.PI * (time === "night" ? 0.7 : 0.85)} color={time === "night" ? "#b8c4ff" : "#fff2e6"} /></SetLights>
       <color attach="background" args={[sky[0]]} />
-      {sky.map((c, k) => <mesh key={"sky" + k} position={[0, 40 - k * 10, -140]}><planeGeometry args={[400, 10.4, 120, 18]} /><meshBasicMaterial color={c} fog={false} /></mesh>)}
+      {!rig?.sky && sky.map((c, k) => <mesh key={"sky" + k} position={[0, 40 - k * 10, -140]}><planeGeometry args={[400, 10.4, 120, 18]} /><meshBasicMaterial color={c} fog={false} /></mesh>)}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -20]}><planeGeometry args={[300, 300, 120, 120]} /><meshLambertMaterial color={grass} /></mesh>
       {kind === "hever" && (
         <group position={[0, 0, -24]}>
@@ -168,12 +172,12 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
           {Array.from({ length: 14 }, (_, k) => { const a = (k / 14) * Math.PI * 2, R = 9.2 + (k % 3) * 0.7; return <mesh key={"rp" + k} rotation={[-Math.PI / 2, 0, a]} position={[Math.cos(a) * R + Math.sin(t * 0.8 + k) * 0.15, 0.15, Math.sin(a) * R * 0.85 + 0.8]}><planeGeometry args={[1.1, 0.06]} /><meshBasicMaterial color="#9ab0d8" /></mesh>; })}
           {[[-7.5, 6.2], [-8.6, 5.1], [7.8, 5.6], [8.8, 4.2], [-9.2, -3], [9.4, -1]].map(([x, z], k) => <mesh key={"ly" + k} rotation={[-Math.PI / 2, 0, k]} position={[x, 0.175, z]}><circleGeometry args={[0.38, 12, 0.3, 5.6]} /><meshLambertMaterial color="#5a8a4a" /></mesh>)}
           {/* drawbridge on its hinge at the gate (bridge = 1 down, 0 raised), with chains to the gatehouse */}
-          <group position={[0, 0.32, 3.5]} rotation={[-(1 - bridge) * 1.35, 0, 0]}>
+          <group position={[0, 0.32, 3.5]} rotation={[-(1 - bridge) * 1.35, 0, 0]} userData={{ noCast: true }}>
             <B p={[0, 0, 3]} s={[2.4, 0.25, 6]} c="#6a4a32" />
             {Array.from({ length: 7 }, (_, k) => <B key={"pl" + k} p={[0, 0.13, 0.4 + k * 0.85]} s={[2.3, 0.02, 0.05]} c="#3e2a1c" e={false} />)}
           </group>
           {bridge < 0.97 && [-1.1, 1.1].map((x) => Array.from({ length: 18 }, (_, k) => { const f = (k + 0.5) / 18, a = -(1 - bridge) * 1.35, ex = 0.32 - 5.8 * Math.sin(a), ez = 3.5 + 5.8 * Math.cos(a);
-            return <mesh key={`ch${x}${k}`} position={[x, 3.4 + (ex - 3.4) * f, 3.5 + (ez - 3.5) * f]}><sphereGeometry args={[0.085, 6, 4]} /><meshLambertMaterial color="#2a2a30" /></mesh>; }))}
+            return <mesh key={`ch${x}${k}`} position={[x, 3.4 + (ex - 3.4) * f, 3.5 + (ez - 3.5) * f]} userData={{ noCast: true }}><sphereGeometry args={[0.085, 6, 4]} /><meshLambertMaterial color="#2a2a30" /></mesh>; }))}
           <Leaded p={[-1.4, 5.2, 3.42]} w={0.8} h={1.0} glow="#E8B070" /><Leaded p={[1.4, 5.2, 3.42]} w={0.8} h={1.0} glow="#3a3a5a" />
           {/* --- detail pass: stone courses, more windows, arrow slits, tower crenels, portcullis, inner Tudor house roofs + chimneys, banner, hedges, path --- */}
           {Array.from({ length: 6 }, (_, k) => <B key={"sc" + k} p={[0, 0.8 + k * 0.95, 2.02]} s={[11.9, 0.04, 0.02]} c="#8e8270" e={false} />)}

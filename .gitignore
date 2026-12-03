@@ -10,3 +10,10 @@ studio/out/chunks/
 Thumbs.db
 refs-local/
 studio/out/f/
+# ElevenLabs per-chunk scratch audio (only vo_full.mp3 + plan.json are kept)
+projects/kings_mistress/audio/eleven/
+projects/kings_mistress/audio/eleven3/
+projects/kings_mistress/audio/eleven4/c*_*.*
+projects/kings_mistress/audio/eleven4/_fc.txt
+projects/kings_mistress/audio/eleven4/vo_raw.wav
+projects/kings_mistress/audio/eleven4/vo_full.wav

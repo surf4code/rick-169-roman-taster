@@ -57,6 +57,7 @@ export const obstaclesFor = (set: string, props: Record<string, unknown> = {}): 
     case "study": return [box("desk", 0, 1.6, 2.4, 1.1, 0.88, { pad: 0.05 }), box("chair", 0, 0.42, 0.8, 0.6, 2.2, { pad: 0.02 }), box("shelf", -4.6, 0.35, 2.6, 0.6, 3.6), box("chest", 5.2, 1.6, 1.24, 0.64, 0.65), box("globe", -2.6, 1.0, 0.6, 0.6, 1.3, { pad: 0.12 })];
     case "papal": return [box("pdais", 0, 0.9, 4.4, 2.0, 0.4, { plat: true }), box("pthrone", 0, 0.75, 1.3, 1.0, 3.2)];
     case "stable": return [box("hay", -6.5, 3.1, 1.2, 1.8, 1.2), box("saddle", 6.4, 2.6, 0.8, 1.3, 1.2)];
+    case "calais_corridor": return [box("cbench", -5.2, 0.5, 1.8, 0.45, 0.5, { pad: 0.15 }), box("cchest", 5.6, 0.55, 1.04, 0.64, 0.66, { pad: 0.15 })];
     default: return [];
   }
 };

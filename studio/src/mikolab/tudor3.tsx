@@ -1,6 +1,7 @@
 import React from "react";
 import { Rig, SetCam, LightDecal } from "./sets";
 import { B, C, Emit, Leaded, InkW, Puff, Tree, rnd } from "./tudor";
+import { SetLights, useRig, decalK } from "./lightrig";
 
 /**
  * Even more Tudor sets (round 2 of the King's Mistress video: "new places, not the same room for 20 s").
@@ -17,7 +18,7 @@ import { B, C, Emit, Leaded, InkW, Puff, Tree, rnd } from "./tudor";
 type V3 = [number, number, number];
 const SKY_DAY = ["#6a9ad8", "#86b0e0", "#a6c6ea", "#cfe0f2"], SKY_DUSK = ["#4a3e7e", "#7a5890", "#b87a8a", "#ecb890"], SKY_NIGHT = ["#141838", "#1c2148", "#262a58", "#33346a"];
 const skyOf = (time: string) => (time === "night" ? SKY_NIGHT : time === "dusk" ? SKY_DUSK : SKY_DAY);
-const Sky: React.FC<{ time: string; z?: number }> = ({ time, z = -120 }) => (
+const Sky: React.FC<{ time: string; z?: number }> = ({ time, z = -120 }) => useRig()?.sky ? null : (
   <>{skyOf(time).map((c, k) => <mesh key={"sky" + k} position={[0, 34 - k * 9, z]}><planeGeometry args={[420, 9.4, 120, 16]} /><meshBasicMaterial color={c} /></mesh>)}
     <mesh position={[0, -6, z + 0.5]}><planeGeometry args={[420, 20, 120, 8]} /><meshBasicMaterial color={skyOf(time)[3]} /></mesh></>
 );
@@ -63,7 +64,7 @@ export const GardenSet: React.FC<{ cam: SetCam; time?: "day" | "dusk" | "night";
   return (
     <InkW.Provider value={0.035}>
       <Rig cam={cam} />
-      <ambientLight intensity={Math.PI * (time === "night" ? 0.62 : 0.92)} color={time === "night" ? "#b8c4ff" : "#fff4e8"} />
+      <SetLights><ambientLight intensity={Math.PI * (time === "night" ? 0.62 : 0.92)} color={time === "night" ? "#b8c4ff" : "#fff4e8"} /></SetLights>
       <color attach="background" args={[skyOf(time)[0]]} />
       <Sky time={time} />
       {[-30, -18, 18, 30].map((x, k) => <Tree key={"bt" + k} p={[x, 0, -22 - (k % 2) * 4]} k={k + 3} sc={2.2} />)}
@@ -116,7 +117,7 @@ export const GardenSet: React.FC<{ cam: SetCam; time?: "day" | "dusk" | "night";
 export const ParkSet: React.FC<{ cam: SetCam; time?: "day" | "dusk" | "night"; road?: boolean; fence?: boolean; t?: number }> = ({ cam, time = "day", road = true, fence = true }) => (
   <InkW.Provider value={0.045}>
     <Rig cam={cam} />
-    <ambientLight intensity={Math.PI * (time === "night" ? 0.65 : 0.9)} color={time === "night" ? "#b8c4ff" : "#fff2e6"} />
+    <SetLights><ambientLight intensity={Math.PI * (time === "night" ? 0.65 : 0.9)} color={time === "night" ? "#b8c4ff" : "#fff2e6"} /></SetLights>
     <color attach="background" args={[skyOf(time)[0]]} />
     <Sky time={time} />
     {/* rolling hills, far tree line, a church spire in the distance */}
@@ -145,7 +146,7 @@ export const ParkSet: React.FC<{ cam: SetCam; time?: "day" | "dusk" | "night"; r
 const Ship: React.FC<{ p: V3; t: number; s?: number; flag?: string }> = ({ p, t, s = 1, flag = "#C8303C" }) => {
   const bob = Math.sin(t * 1.1) * 0.06, roll = Math.sin(t * 0.8) * 0.012;
   return (
-    <group position={[p[0], p[1] + bob, p[2]]} rotation={[0, 0, roll]} scale={s}>
+    <group position={[p[0], p[1] + bob, p[2]]} rotation={[0, 0, roll]} scale={s} userData={{ noCast: true }}>
       {/* hull: dark wood with a yellow wale, gun ports, high castles fore and aft */}
       <B p={[0, 0.9, 0]} s={[12, 2.2, 2.8]} c="#5a3a24" />
       <B p={[0, 1.6, 1.42]} s={[12.1, 0.22, 0.06]} c="#D8AC3C" e={false} />
@@ -181,7 +182,7 @@ const Ship: React.FC<{ p: V3; t: number; s?: number; flag?: string }> = ({ p, t,
 export const HarborSet: React.FC<{ cam: SetCam; kind?: "dover" | "calais"; time?: "day" | "dusk" | "night"; ship?: boolean; t?: number }> = ({ cam, kind = "dover", time = "day", ship = true, t = 0 }) => (
   <InkW.Provider value={0.04}>
     <Rig cam={cam} />
-    <ambientLight intensity={Math.PI * (time === "night" ? 0.65 : 0.9)} color={time === "night" ? "#b8c4ff" : "#fff2e6"} />
+    <SetLights><ambientLight intensity={Math.PI * (time === "night" ? 0.65 : 0.9)} color={time === "night" ? "#b8c4ff" : "#fff2e6"} /></SetLights>
     <color attach="background" args={[skyOf(time)[0]]} />
     <Sky time={time} />
     {/* the sea, with drifting wave strokes */}
@@ -245,7 +246,7 @@ const House: React.FC<{ p: V3; w: number; side: 1 | -1; k: number; plague?: bool
 export const StreetSet: React.FC<{ cam: SetCam; time?: "day" | "dusk" | "night"; plague?: boolean; banners?: boolean; t?: number }> = ({ cam, time = "day", plague = false, banners = false, t = 0 }) => (
   <InkW.Provider value={0.03}>
     <Rig cam={cam} />
-    <ambientLight intensity={Math.PI * (time === "night" ? 0.6 : plague ? 0.78 : 0.9)} color={time === "night" ? "#b8c4ff" : plague ? "#e8e6d8" : "#fff2e6"} />
+    <SetLights><ambientLight intensity={Math.PI * (time === "night" ? 0.6 : plague ? 0.78 : 0.9)} color={time === "night" ? "#b8c4ff" : plague ? "#e8e6d8" : "#fff2e6"} /></SetLights>
     <color attach="background" args={[skyOf(time)[0]]} />
     <Sky time={time} />
     <Ground c="#8a8478" />
@@ -273,7 +274,7 @@ export const StreetSet: React.FC<{ cam: SetCam; time?: "day" | "dusk" | "night";
 export const TiltyardSet: React.FC<{ cam: SetCam; empty?: boolean; t?: number }> = ({ cam, empty = false, t = 0 }) => (
   <InkW.Provider value={0.04}>
     <Rig cam={cam} />
-    <ambientLight intensity={Math.PI * 0.92} color="#fff4e8" />
+    <SetLights><ambientLight intensity={Math.PI * 0.92} color="#fff4e8" /></SetLights>
     <color attach="background" args={[SKY_DAY[0]]} />
     <Sky time="day" />
     {Array.from({ length: 14 }, (_, k) => <Tree key={"tt" + k} p={[-40 + k * 6.2, 0, -30 - rnd(k) * 6]} k={k} sc={2} />)}
@@ -316,7 +317,7 @@ export const StudySet: React.FC<{ cam: SetCam; theme?: "boleyn" | "cromwell" | "
   return (
     <InkW.Provider value={0.018}>
       <Rig cam={cam} />
-      <ambientLight intensity={Math.PI * 0.88} color="#fff0e0" />
+      <SetLights><ambientLight intensity={Math.PI * 0.88} color="#fff0e0" /></SetLights>
       <color attach="background" args={["#140e0c"]} />
       <B p={[0, 2.8, -0.05]} s={[14, 5.6, 0.1]} c={wall} e={false} />
       <B p={[0, 0.9, 0.02]} s={[14, 1.8, 0.06]} c={panel} e={false} />
@@ -372,10 +373,10 @@ export const StudySet: React.FC<{ cam: SetCam; theme?: "boleyn" | "cromwell" | "
 };
 
 // ------------------------------------------------------------------------------------------------ the Pope's hall
-export const PapalSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t = 0 }) => (
+export const PapalSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t = 0 }) => { const dk = decalK(useRig()); return (
   <InkW.Provider value={0.02}>
     <Rig cam={cam} />
-    <ambientLight intensity={Math.PI * 0.95} color="#fff4ea" />
+    <SetLights><ambientLight intensity={Math.PI * 0.95} color="#fff4ea" /></SetLights>
     <color attach="background" args={["#140e0c"]} />
     <B p={[0, 5, -0.05]} s={[24, 10, 0.1]} c="#e8dccc" e={false} />
     <B p={[0, 10.1, 4]} s={[24, 0.2, 9]} c="#c8b896" e={false} />
@@ -399,15 +400,15 @@ export const PapalSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t = 0 }) 
     </group>
     {/* candlesticks */}
     {[-3, 3].map((x) => <group key={"cd" + x}><C p={[x, 0.9, 2.2]} r={0.06} h={1.8} c="#D8AC3C" /><C p={[x, 1.95, 2.2]} r={0.05} h={0.3} c="#F2ECE2" /><mesh position={[x, 2.18 + Math.sin(t * 8 + x) * 0.006, 2.2]} scale={[0.6, 1, 0.6]}><sphereGeometry args={[0.06, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh></group>)}
-    <LightDecal p={[0, 5, 0.03]} size={[12, 8]} color={[255, 210, 150]} strength={0.2} kind="cone" />
+    <LightDecal p={[0, 5, 0.03]} size={[12, 8]} color={[255, 210, 150]} strength={0.2 * dk} kind="cone" />
   </InkW.Provider>
-);
+); };
 
 // ------------------------------------------------------------------------------------------------ stable
-export const StableSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t = 0 }) => (
+export const StableSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t = 0 }) => { const dk = decalK(useRig()); return (
   <InkW.Provider value={0.02}>
     <Rig cam={cam} />
-    <ambientLight intensity={Math.PI * 0.86} color="#fff0dc" />
+    <SetLights><ambientLight intensity={Math.PI * 0.86} color="#fff0dc" /></SetLights>
     <color attach="background" args={["#140e0c"]} />
     <B p={[0, 2.6, -0.05]} s={[16, 5.2, 0.1]} c="#7a5a3e" e={false} />
     {Array.from({ length: 22 }, (_, k) => <mesh key={"bd" + k} position={[-7.7 + k * 0.73, 2.6, 0.01]}><planeGeometry args={[0.03, 5.2, 1, 7]} /><meshBasicMaterial color="#4a3424" /></mesh>)}
@@ -429,10 +430,10 @@ export const StableSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t = 0 })
     {[[-6.6, 2.6], [-6.4, 3.6], [-6.5, 3.1, 1]].map(([x, z, up], k) => <B key={"hay" + k} p={[x, 0.3 + (up ? 0.6 : 0), z]} s={[1.0, 0.6, 0.7]} c="#d8b860" />)}
     <group position={[6.4, 0, 2.6]}><B p={[0, 0.9, 0]} s={[0.1, 0.1, 1.2]} c="#4a2e1e" /><B p={[0, 1.08, 0]} s={[0.7, 0.3, 0.6]} c="#6A2A1A" /><B p={[0, 0.45, 0.55]} s={[0.1, 0.9, 0.1]} c="#4a2e1e" /><B p={[0, 0.45, -0.55]} s={[0.1, 0.9, 0.1]} c="#4a2e1e" /></group>
     <group position={[2.1, 3.3, 0.5]}><C p={[0, 0, 0]} r={0.12} h={0.3} c="#2a2a2e" /><mesh position={[0, 0, 0.13]}><circleGeometry args={[0.08, 10]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh></group>
-    <LightDecal p={[2.1, 3.0, 0.02]} size={[3, 3]} color={[255, 200, 120]} strength={0.3 + 0.03 * Math.sin(t * 7)} kind="cone" />
+    <LightDecal p={[2.1, 3.0, 0.02]} size={[3, 3]} color={[255, 200, 120]} strength={(0.3 + 0.03 * Math.sin(t * 7)) * dk} kind="cone" />
     <B p={[-5.6, 1.2, 4.6]} s={[0.05, 2.4, 0.05]} c="#6a4a2e" rot={[0, 0, 0.2]} />
   </InkW.Provider>
-);
+); };
 
 /** stall door tops (for drawing horse heads over the half doors): world points */
 export const STALLS: V3[] = [[-4.2, 1.3, 1.3], [0, 1.3, 1.3], [4.2, 1.3, 1.3]];

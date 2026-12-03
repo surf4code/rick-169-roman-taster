@@ -3,6 +3,7 @@ import { getInputProps } from "remotion";
 import * as THREE from "three";
 import { Edges } from "@react-three/drei";
 import { Rig, SetCam, LightDecal } from "./sets";
+import { SetLights, useRig, haloFor, decalK, GLOW } from "./lightrig";
 
 /**
  * Tudor England sets for "Why It Sucks to Be the King's Mistress" (Miko look: flat albedo, unity light, painted glows).
@@ -83,8 +84,12 @@ const latticeSegs = (w: number, h: number): [number, number, number, number][] =
   return out;
 };
 /** leaded window: frame + glowing pane + diamond lattice lines */
-export const Leaded: React.FC<{ p: V3; w: number; h: number; glow: string; rotY?: number; frame?: string }> = ({ p, w, h, glow, rotY = 0, frame = "#4a3424" }) => (
+export const Leaded: React.FC<{ p: V3; w: number; h: number; glow: string; rotY?: number; frame?: string }> = ({ p, w, h, glow, rotY = 0, frame = "#4a3424" }) => {
+  const halo = haloFor(useRig(), glow);   // lit windows bloom a little (additive, in front of the lattice; only when a LightRig drives the set)
+  return (
   <group position={p} rotation={[0, rotY, 0]}>
+    {halo > 0 && <mesh position={[0, 0, 0.09]} renderOrder={2}><planeGeometry args={[w * 1.5, h * 1.4, sg(w * 1.5), sg(h * 1.4)]} />
+      <meshBasicMaterial map={GLOW()} color={glow} transparent opacity={halo} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} fog={false} /></mesh>}
     <mesh position={[0, 0, -0.02]}><planeGeometry args={[w + 0.3, h + 0.3]} /><meshBasicMaterial color={INK} /></mesh>
     <B p={[0, 0, 0]} s={[w + 0.2, h + 0.2, 0.06]} c={frame} e={false} />
     <Emit p={[0, 0, 0.04]} s={[w, h]} c={glow} />
@@ -96,7 +101,8 @@ export const Leaded: React.FC<{ p: V3; w: number; h: number; glow: string; rotY?
     ))}
     <B p={[0, 0, 0.06]} s={[0.05, h, 0.03]} c={frame} e={false} />
   </group>
-);
+  );
+};
 
 export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
   const brick = "#9a5244", brick2 = "#8a4a40", stone = "#c8b8a0", roof = "#5a3a3a";
@@ -107,7 +113,7 @@ export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
   return (
     <InkW.Provider value={0.07}>
       <Rig cam={cam} />
-      <ambientLight intensity={Math.PI * 0.78} color="#ffe6f0" />
+      <SetLights><ambientLight intensity={Math.PI * 0.78} color="#ffe6f0" /></SetLights>
       <color attach="background" args={["#5a4a88"]} />
       <fog attach="fog" args={["#8a6a98", 30, 120]} />
       {/* dawn sky: graded bands, purple top to peach horizon */}
@@ -260,10 +266,12 @@ const BedSleepers: React.FC<{ who: Sleeper[]; color?: string }> = ({ who, color 
 };
 
 const DBG = String((getInputProps() as Record<string, unknown>).dbg ?? "");
-export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number; sleepers?: Sleeper[]; dark?: boolean; breakfast?: boolean }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0, sleepers, dark = false, breakfast = false }) => (
+export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number; sleepers?: Sleeper[]; dark?: boolean; breakfast?: boolean }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0, sleepers, dark = false, breakfast = false }) => {
+  const dk = decalK(useRig());   // the fire is a real point light under a LightRig: its painted glow is turned down
+  return (
   <>
     <Rig cam={cam} />
-    <ambientLight intensity={Math.PI * (dark ? 0.5 : 0.95)} color={dark ? "#a8b4f0" : "#fff0e4"} />
+    <SetLights><ambientLight intensity={Math.PI * (dark ? 0.5 : 0.95)} color={dark ? "#a8b4f0" : "#fff0e4"} /></SetLights>
     <color attach="background" args={["#6a4c38"]} />
     {/* back wall: oak linenfold panelling below, plaster + timber above */}
     <B p={[0, 2.6, -0.05]} s={[16, 5.2, 0.1]} c="#b49a80" e={false} />
@@ -330,8 +338,8 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
       })}
       <B p={[0, 0.16, 0.36]} s={[1.0, 0.12, 0.2]} c="#3a2418" e={false} />
     </group>
-    <LightDecal p={[2.6, 1.6, 0.04]} size={[4.6, 3.6]} color={[255, 170, 90]} strength={0.45} kind="cone" />
-    <LightDecal p={[2.6, 0.065, 1.8]} size={[3.6, 2.6]} color={[255, 160, 80]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />
+    <LightDecal p={[2.6, 1.6, 0.04]} size={[4.6, 3.6]} color={[255, 170, 90]} strength={0.45 * dk} kind="cone" />
+    <LightDecal p={[2.6, 0.065, 1.8]} size={[3.6, 2.6]} color={[255, 160, 80]} strength={0.35 * dk} kind="patch" rot={[-Math.PI / 2, 0, 0]} />
 </>}
         {/* breakfast trestle table: bread, a jug of small ale, wooden cups, a candle */}
     {breakfast && <group position={[0.3, 0, 1.45]}>
@@ -377,13 +385,14 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     {/* door: oak frame, a lit corridor behind the opening, the leaf swings into the room on its left hinge */}
     <B p={[7.2, 1.3, 0.04]} s={[1.4, 2.6, 0.06]} c="#4a2e1e" />
     <Emit p={[7.2, 1.2, 0.075]} s={[1.0, 2.2]} c={door > 0.02 ? "#FFE2B0" : "#2a1a14"} />
-    <group position={[6.7, 1.2, 0.1]} rotation={[0, door * 1.75, 0]}>
+    <group position={[6.7, 1.2, 0.1]} rotation={[0, door * 1.75, 0]} userData={{ noCast: true }}>
       <B p={[0.5, 0, 0.025]} s={[1.0, 2.2, 0.05]} c="#5e3a24" />
       {[-0.6, 0, 0.6].map((y) => <B key={"db" + y} p={[0.5, y, 0.06]} s={[0.9, 0.08, 0.02]} c="#3e2618" e={false} />)}
       <mesh position={[0.85, 0, 0.07]}><sphereGeometry args={[0.04, 8, 6]} /><meshBasicMaterial color="#C9A24A" /></mesh>
     </group>
     {door > 0.02 && <LightDecal p={[7.2, 0.07, 1.2]} size={[1.6 * door + 0.2, 2.4]} color={[255, 220, 160]} strength={0.5 * door} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
   </>
-);
+  );
+};
 
 export const TudorCam = THREE; // keep THREE import used (tree-shaking guard)

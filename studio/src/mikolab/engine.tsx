@@ -10,8 +10,11 @@ import { SetCam } from "./sets";
 import { TudorManorSet, TudorRoomSet, Sleeper } from "./tudor";
 import { CourtHallSet, ChapelSet, CastleExtSet } from "./tudor2";
 import { GardenSet, ParkSet, HarborSet, StreetSet, TiltyardSet, StudySet, PapalSet, StableSet } from "./tudor3";
+import { CalaisCorridorSet } from "./tudor4";
 import { TudorFigure, TudorFigureProps, tudorArm } from "./tudorchars";
 import { poseAt, Act, Pose } from "./acting";
+import { rigFor, RigCtx, Look3D, prepShadows, SHADOWS, probeAt, Rig } from "./lightrig";
+import { OLD_GRADE, COOL, LookDefs, ActorLightFilter, ContactShadow, LookOverlay, vignetteFor, backlit, mixHex, figureRegion } from "./look";
 
 /**
  * Scene engine for long Miko-look videos.
@@ -113,7 +116,7 @@ const envAt = (tl: Timeline, t: number) => tl.env[Math.max(0, Math.min(tl.env.le
 
 // ------------------------------------------------------------------ scene spec
 export type SetId = "manor" | "room" | "hall_fr" | "hall_en" | "chapel" | "abbey" | "hever" | "calais" | "tower" | "rochford" | "black"
-  | "garden" | "park" | "harbor" | "street" | "tiltyard" | "study" | "papal" | "stable";
+  | "garden" | "park" | "harbor" | "street" | "tiltyard" | "study" | "papal" | "stable" | "calais_corridor";
 export type Actor = { id: string; cast: string; at: V3; turn?: number; expr?: string; hold?: "baby" | "babycry"; walk?: [V3, V3, number, number]; hide?: boolean; lying?: boolean;
   gaze?: [number, number]; rest?: string; exit?: { x0: number; x1: number; y1: number; z: number };   // walks out through this doorway: drawn only inside the opening once past it
   loop?: "talk" | "drink" | "laugh" | "nod" | "fan" | "look" | "walk"; patrol?: [number, number, number];
@@ -243,11 +246,13 @@ const altFrame = (sc: Scene, f: Frame): Frame => {
 // ------------------------------------------------------------------ rendering one scene beat
 /** A freshly mounted 3D canvas (each shot, and each parallel render tab's first frame) must not be captured half-built:
  *  compile every material, draw a few times, and only then let Remotion take the frame (stops objects blinking out). */
-const Warmup: React.FC = () => {
+const Warmup: React.FC<{ rig?: Rig | null }> = ({ rig = null }) => {
   const { gl, scene, camera } = useThree();
   const [h] = React.useState(() => delayRender("3d warm-up"));
   React.useEffect(() => {
     let n = 0, live = true;
+    // static shadow map: casters flagged once, the map drawn once per shot (camera-independent, so moves never shimmer it)
+    try { if (prepShadows(scene, rig)) gl.shadowMap.needsUpdate = true; } catch { /* ignore */ }
     try { gl.compile(scene, camera); } catch { /* ignore */ }
     const tick = () => { if (!live) return; try { gl.render(scene, camera); } catch { /* ignore */ } if (++n < 4) requestAnimationFrame(tick); else continueRender(h); };
     requestAnimationFrame(tick);
@@ -275,6 +280,7 @@ const SetView: React.FC<{ sc: Scene; cam: SetCam; t: number; T: number }> = ({ s
     case "study": return <StudySet cam={cam} t={T} {...p} />;
     case "papal": return <PapalSet cam={cam} t={T} />;
     case "stable": return <StableSet cam={cam} t={T} />;
+    case "calais_corridor": return <CalaisCorridorSet cam={cam} t={T} {...p} />;
     default: return null;
   }
 };
@@ -295,15 +301,19 @@ const INK_ = "#1c1424";
 const DEFAULT_LIGHT: Partial<Record<SetId, V3>> = { room: [2.6, 1.0, 0.6], hall_fr: [-6, 4.4, 0.2], hall_en: [-6, 4.4, 0.2], chapel: [0, 4, 0.1], abbey: [0, 7, 0.1], hever: [-30, 40, -60], calais: [-30, 40, -60], tower: [-30, 40, -60], rochford: [-30, 40, -60], manor: [18, 6, -110] };
 const DEFAULT_REST: Record<string, string> = { HENRY: "hips", MARY: "clasp", MARY_TEEN: "clasp", MARY_WIDOW: "clasp", ANNE: "hand_hip", ANNE_TEEN: "hand_hip", ANNE_QUEEN: "hand_hip",
   THOMAS: "hand_hip", CATHERINE: "pray", ELIZABETH: "clasp", FRANCIS: "hand_hip", CAREY: "clasp", STAFFORD: "hips", MIDWIFE: "clasp", ELIZABETH_I: "clasp", CROMWELL: "clasp", JANE: "clasp", LOUIS: "clasp", MARY_TUDOR: "clasp", BRANDON: "hips" };
-const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; turnFace?: number; gazeAuto?: [number, number]; obs?: Obstacle[]; clearShot?: boolean; isExtra?: boolean; light?: V3 }> = ({ a, cam, t, T, expr, talking, focusZ, seed, narr, listening, turnAuto, turnFace, gazeAuto, isExtra, light, obs, clearShot }) => {
+const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; turnFace?: number; gazeAuto?: [number, number]; obs?: Obstacle[]; clearShot?: boolean; isExtra?: boolean; light?: V3; rig?: Rig | null }> = ({ a, cam, t, T, expr, talking, focusZ, seed, narr, listening, turnAuto, turnFace, gazeAuto, isExtra, light, obs, clearShot, rig = null }) => {
   const c = CAST[a.cast]; if (!c || a.hide) return null;
   const P = actorPos(a, T), pr = project(cam, P);
   if (pr.z < 0.3) return null;
   const k = (c.h * pr.ppu) / 6.15 / 42;
   const walking = walkingAt(a, T);
-  // face light: screen direction from this head toward the scene's key light (window / fire / sun)
+  // face light: screen direction from this head toward the scene's key light (window / fire / sun); with a rig and no
+  // practical, toward the key directional (a point 2 m from the head along the light direction)
   let lightDir: [number, number] = [-0.55, -0.75];
-  if (light) { const hp = project(cam, headPos(a, T)), lp = project(cam, light); if (lp.z > 0.05) { const dx = lp.x - hp.x, dy = lp.y - hp.y, L = Math.hypot(dx, dy) || 1; lightDir = [dx / L, dy / L]; } }
+  const HP = headPos(a, T), kd = rig?.key?.dir, Lw: V3 | undefined = light ?? (kd ? [HP[0] + kd[0] * 2, HP[1] + kd[1] * 2, HP[2] + kd[2] * 2] : undefined);
+  let back = 0;
+  if (Lw) { const hp = project(cam, HP), lp = project(cam, Lw); if (lp.z > 0.05) { const dx = lp.x - hp.x, dy = lp.y - hp.y, L = Math.hypot(dx, dy) || 1; lightDir = [dx / L, dy / L]; }
+    back = light ? backlit(lp.z - hp.z) : kd ? backlit(dot(kd, norm(sub(cam.look, cam.pos))) * 3) : 0; }
   // extras' loops become scheduled acts on a seeded rhythm
   let acts = a.__acts ?? [];
   let loopTalk = 0;
@@ -317,7 +327,10 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
   const e = { ...(EXPR[expr] ?? {}), ...(pose.expr ? EXPR[pose.expr] ?? {} : {}) };
   const baseMouth = (e.mouth ?? c.fig.head.mouth) as HeadProps["mouth"];
   const mouth: HeadProps["mouth"] = talking > 0.06 ? "talk" : baseMouth;
-  const head = { ...c.fig.head, ...e, shade: lightDir, mouth, mouthScale: 1, mouthOpen: Math.min(1, talking * 1.6), lid: e.eyes === "closed" || e.eyes === "squeeze" ? 0 : lidAt(t, seed), gaze: a.gaze ?? (gazeAuto ? (() => { const g = gazeAt(t, seed); return [gazeAuto[0] + g[0] * 0.25, gazeAuto[1] + g[1] * 0.25] as [number, number]; })() : gazeAt(t, seed)) } as Omit<HeadProps, "cx" | "cy" | "r">;
+  // with a rig: cool skin albedo, and the head's fill gradient runs from the lit side (toward the light) to the shade side
+  const L0 = c.fig.head.light, coolFill = L0 === SKIN ? COOL.SKIN : L0 === LADY ? COOL.LADY : null;
+  const relit = rig ? { light: { ...L0, ...(coolFill ? { fill: coolFill } : {}), angle: (Math.atan2(-lightDir[1], -lightDir[0]) * 180) / Math.PI } } : {};
+  const head = { ...c.fig.head, ...e, ...relit, shade: lightDir, mouth, mouthScale: 1, mouthOpen: Math.min(1, talking * 1.6), lid: e.eyes === "closed" || e.eyes === "squeeze" ? 0 : lidAt(t, seed), gaze: a.gaze ?? (gazeAuto ? (() => { const g = gazeAt(t, seed); return [gazeAuto[0] + g[0] * 0.25, gazeAuto[1] + g[1] * 0.25] as [number, number]; })() : gazeAt(t, seed)) } as Omit<HeadProps, "cx" | "cy" | "r">;
   const dir = walking ? walkDir(a, T) : 0;
   const turn = Math.max(-0.65, Math.min(0.65, (walking && Math.abs(dir) > 0.002 ? Math.sign(dir) * 0.55 : turnFace ?? a.turn ?? turnAuto ?? 0) + pose.turnAdd));
   const build = c.fig.build ?? 1;
@@ -373,9 +386,37 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
         })()}</mask></defs>;
     }
   }
-  return (<>{clipEl}{maskEl}<g clipPath={clip ? `url(#${clip})` : undefined} mask={maskId ? `url(#${maskId})` : undefined}>
-    <g transform={`translate(${pr.x} ${pr.y}) scale(${k}) translate(-640 -556)`} style={blurPx > 0.4 ? { filter: `blur(${blurPx / k}px)` } : undefined}>
-    {!c.baby && <ellipse cx={640} cy={553} rx={58 * Math.sqrt(build) * (1 - Math.min(0.5, -pose.dy * 0.8))} ry={10} fill="#1a0e0a" opacity={0.3 * (1 - Math.min(0.6, -pose.dy))} />}
+  // ---- scene light on the figure (rig only): tint + light-probe warmth, rim on the lit side (main actors), contact shadow
+  const tf = `translate(${pr.x} ${pr.y}) scale(${k}) translate(-640 -556)`, blurSt = blurPx > 0.4 ? { filter: `blur(${blurPx / k}px)` } : undefined;
+  const lift = 1 - Math.min(0.6, -pose.dy), shrink = 1 - Math.min(0.5, -pose.dy * 0.8);
+  let shadowEl: React.ReactNode = null, lightEl: React.ReactNode = null, lightId: string | undefined;
+  if (!rig) { if (!c.baby) shadowEl = <ellipse cx={640} cy={553} rx={58 * Math.sqrt(build) * shrink} ry={10} fill="#1a0e0a" opacity={0.3 * lift} />; }
+  else {
+    if (!c.baby) {
+      const v = norm(sub(P, cam.pos)), ratio = Math.min(0.9, Math.max(0.12, -v[1])), sb = Math.sqrt(build);
+      let sun: { dx: number; dy: number; k: number } | undefined;
+      const sh = rig.key?.shadow && !rig.interior ? rig.key.dir : undefined;
+      if (sh) {   // day/dusk exteriors: a soft streak away from the sun, as long as the low sun makes it
+        const hz = Math.hypot(sh[0], sh[2]) || 1, len = Math.min(2.2, Math.max(0.5, (c.h * 0.6 * hz) / Math.max(0.15, sh[1])));
+        const ps = project(cam, [P[0] - (sh[0] / hz) * len, P[1], P[2] - (sh[2] / hz) * len]);
+        if (ps.z > 0.05) sun = { dx: (ps.x - pr.x) / k, dy: (ps.y - pr.y) / k, k: 0.32 };
+      }
+      shadowEl = <ContactShadow ratio={ratio} sb={sb} lift={lift} shrink={shrink} sun={sun} />;
+    }
+    if (isExtra || c.baby) lightId = "eTintX";
+    else {
+      const pb = probeAt(rig, P), kk = Math.min(1.5, Math.max(0.4, k)), add0 = rig.tintAdd ?? [0, 0, 0];
+      const pc = pb.best >= 0 ? rig.points[pb.best].color : rig.rim.color, rimCol = mixHex(rig.rim.color, pc, (pb.bw - 0.12) / 0.25);
+      const strength = k < 0.3 ? 0 : Math.min(0.9, rig.rim.k * (1 + 0.4 * back) + pb.sw * 0.3);
+      lightId = `al_${a.id}`;
+      lightEl = <defs><ActorLightFilter id={lightId} m={rig.tint} add={[add0[0] + pb.add[0], add0[1] + pb.add[1], add0[2] + pb.add[2]]} dx={lightDir[0] * 3.6 * kk} dy={lightDir[1] * 3.6 * kk}
+        color={rimCol} strength={strength} halo={1.5 * kk} soft={2.2 * kk} region={figureRegion(pr.x, pr.y + dy * k, k)} /></defs>;
+    }
+  }
+  return (<>{clipEl}{maskEl}{lightEl}<g clipPath={clip ? `url(#${clip})` : undefined} mask={maskId ? `url(#${maskId})` : undefined}>
+    {shadowEl && <g transform={tf} style={blurSt}>{shadowEl}</g>}
+    <g filter={lightId ? `url(#${lightId})` : undefined}>
+    <g transform={tf} style={blurSt}>
     <g transform={`translate(640 ${556 + dy}) scale(${1 / Math.sqrt(sq)} ${sq}) translate(-640 -556)`}>
       <g>
         {c.baby ? <g><Baby x={640} y={492} r={40} eyes={expr === "cry" ? "closed" : "open"} lid={lidAt(t, seed)} cry={expr === "cry" ? 1 : 0} t={t} />
@@ -387,6 +428,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
               handL={hold ? undefined : pose.handL} handR={hold ? undefined : pose.handR} propL={pose.propL} propR={pose.propR ?? (a.loop === "fan" ? "fan" : a.loop === "drink" ? "goblet" : undefined)} />}
         <FX kind={pose.fx} t={t} />
       </g>
+    </g>
     </g>
     </g>
     </g>{lip}</>
@@ -484,13 +526,26 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sc, bi, alt, t0]);
   const order = [...sc.actors, ...crowd].filter((a) => !culled.has(a.id) && !bh.has(a.id)).map((a) => ({ a, z: project(cam, actorPos(a, T)).z })).sort((p, q) => q.z - p.z);
+  // ---- lighting & look (lightrig.tsx / look.tsx): one rig per scene; vignette centre + light leak decided once per shot
+  const rig = React.useMemo(() => (sc.set === "black" ? null : rigFor(sc.set, (sc.setProps ?? {}) as Record<string, unknown>)), [sc]);
+  const faceLight = sc.light ?? (rig ? (rig.interior ? rig.face ?? DEFAULT_LIGHT[sc.set] : undefined) : DEFAULT_LIGHT[sc.set]);
+  const vig = React.useMemo(() => {
+    if (!rig) return vignetteFor(null);
+    const kd = rig.key?.dir, Lw: V3 | undefined = faceLight ?? (kd ? [cam0.look[0] + kd[0] * 20, cam0.look[1] + kd[1] * 20, cam0.look[2] + kd[2] * 20] : undefined);
+    return vignetteFor(Lw ? project(cam0, Lw) : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sc, bi, alt, t0, rig]);
+  const flick = 1 + 0.4 * (0.12 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23));   // practical lights: +-7 %, the flames keep their own wobble
   return (
-    <AbsoluteFill style={{ background: "#000" }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: "saturate(0.72) contrast(0.92) brightness(1.13)" }}>
+    <AbsoluteFill style={{ background: "#000" }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: rig ? rig.grade.filter : OLD_GRADE }}>
       {sc.set !== "black" && (
         <div style={{ position: "absolute", inset: 0, filter: `blur(${(b.blur ?? (close ? 6 : 1.2)) * (W / 1280)}px) saturate(0.94)` }}>
-          <ThreeCanvas width={W} height={H} gl={{ antialias: true, stencil: true, depth: true, logarithmicDepthBuffer: true }} camera={{ fov: 40, near: 0.3, far: 400 }}>
-            <SetView sc={sc} cam={cam} t={t} T={T} />
-            <Warmup />
+          <ThreeCanvas width={W} height={H} gl={{ antialias: true, stencil: true, depth: true, logarithmicDepthBuffer: true }} camera={{ fov: 40, near: 0.3, far: 400 }} shadows={rig?.key?.shadow ? SHADOWS : undefined}>
+            <RigCtx.Provider value={rig}>
+              <SetView sc={sc} cam={cam} t={t} T={T} />
+              {rig && <Look3D rig={rig} cam={cam} t={T} obs={sceneObs} flick={flick} />}
+            </RigCtx.Provider>
+            <Warmup rig={rig} />
           </ThreeCanvas>
         </div>
       )}
@@ -499,7 +554,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           <RimDefs id="eRim" dx={3} dy={-2} color="#FFC878" strength={sc.setProps && (sc.setProps as Record<string, unknown>).dark ? 0.15 : 0.45} halo={1.5} edge={1.6} />
           <filter id="eGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           <linearGradient id="eStage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a0e14" stopOpacity={0.12} /><stop offset="0.22" stopColor="#1a0e14" stopOpacity={0} /><stop offset="0.66" stopColor="#1a0e14" stopOpacity={0} /><stop offset="1" stopColor="#1a0e14" stopOpacity={0.18} /></linearGradient>
-          <radialGradient id="eVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.66" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#0a0408" stopOpacity="0.28" /></radialGradient>
+          <LookDefs rig={rig} vc={vig.vc} />
         </defs>
         {order.map(({ a }) => {
           const isExtra = a.id.startsWith("x");
@@ -519,9 +574,11 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
             if (tgt) { const p0 = project(cam, headPos(a, T)), p1 = project(cam, headPos(tgt, T)), dx = p1.x - p0.x, dy = p1.y - p0.y, Ld = Math.hypot(dx, dy) || 1; gazeAuto = [0.1 * dx / Ld, Math.max(-0.05, Math.min(0.06, 0.06 * dy / Ld))];
               if (L && L.speaker !== "NARRATOR" && (speaking || tgt === spk)) turnFace = Math.sign(dx) * 0.42; }
           }
-          return <ActorView key={a.id} clearShot={!isExtra && (((b.frame.kind === "close" || b.frame.kind === "ots") && b.frame.a === a.id) || (b.frame.kind === "two" && (b.frame.a === a.id || b.frame.b === a.id)))} obs={sceneObs} gazeAuto={gazeAuto} turnFace={turnFace} light={sc.light ?? DEFAULT_LIGHT[sc.set]} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
+          return <ActorView key={a.id} clearShot={!isExtra && (((b.frame.kind === "close" || b.frame.kind === "ots") && b.frame.a === a.id) || (b.frame.kind === "two" && (b.frame.a === a.id || b.frame.b === a.id)))} obs={sceneObs} gazeAuto={gazeAuto} turnFace={turnFace} light={faceLight} rig={rig} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
         })}
-        {b.overlay && b.overlay(t + tOff, cam, { ...ctx, dur: full ?? dur + tOff })}
+        {b.overlay && (rig ? <g filter="url(#eTintO)">{b.overlay(t + tOff, cam, { ...ctx, dur: full ?? dur + tOff })}</g> : b.overlay(t + tOff, cam, { ...ctx, dur: full ?? dur + tOff }))}
+        {/* with a rig the stage gradient + (stronger) vignette sit UNDER the words and labels, so text keeps full brightness */}
+        {rig && <><rect x={0} y={0} width={1280} height={720} fill="url(#eStage)" /><rect x={0} y={0} width={1280} height={720} fill="url(#eVig)" /></>}
         {b.word && (() => { const w = b.word!; const size = w.size ?? 72;
           // placed once per shot (opening camera) so the word never jumps between spots
           const bx0 = boxAt(cam0, t0), anA = w.anchor ? sc.actors.find((x) => x.id === w.anchor) : undefined, anB = anA ? bx0(anA) : null;
@@ -537,10 +594,10 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           const spoken = wordTime(tl, b.line, w.text, t0 - 0.3); const at = spoken !== null && spoken - t0 < dur - 0.3 ? Math.max(0.03, spoken - t0 - 0.06) : w.at ?? 0.15;
           return <GlowWord x={x} y={y} text={w.text} small={w.small} size={size} t={t} at={at} until={w.until} />; })()}
         {b.label && <text x={1225} y={100} textAnchor="end" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={38} fill="#FFFEFC" opacity={ss(t / 0.3)} filter="url(#eGlow)">{b.label}</text>}
-        <rect x={0} y={0} width={1280} height={720} fill="url(#eStage)" />
-        <rect x={0} y={0} width={1280} height={720} fill="url(#eVig)" />
+        {!rig && <><rect x={0} y={0} width={1280} height={720} fill="url(#eStage)" /><rect x={0} y={0} width={1280} height={720} fill="url(#eVig)" /></>}
         <Grain seed={(frame % 6) + 1} amount={0.045} />
       </svg>
+      <LookOverlay rig={rig} leakAt={vig.leak} />
     </AbsoluteFill>
       <svg width={W} height={H} viewBox="0 0 1280 720" style={{ position: "absolute", inset: 0 }}><rect x={0} y={0} width={1280} height={45} fill="#000" /><rect x={0} y={675} width={1280} height={45} fill="#000" /></svg>
     </AbsoluteFill>
