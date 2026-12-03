@@ -7,6 +7,7 @@ import { TudorFigure } from "./tudorchars";
 import { bedScene } from "./km_act1";
 import { S, W, ins, tag, horseAt, BLACK, GARDEN, HARBOR, STUDY, PARK, HEVER, ROOM } from "./km_more";
 import { horseHead } from "./km_more2";
+import { Hen } from "./hens";
 import { MapInsert, DocInsert, LadderInsert, CandleInsert, TriangleInsert, Gulls, Deer } from "./km_fx";
 
 /**
@@ -41,7 +42,7 @@ Object.assign(CAST, {
   CATHERINE_CHILD: { h: 0.95, fig: { outfit: "gown", build: 0.85, color: ["#C8506A", "#A83E58"], accent: "#E8DCCC", under: "#F2D8C8", hair: "girl", hairColor: "#9A4E2A", head: { eyes: "open", brows: "sad", mouth: "flat", curl: false, shape: "egg", light: LADY } } },
   KID_A: { h: 0.92, fig: { outfit: "gown", build: 0.85, color: ["#9A6A3A", "#7E5630"], accent: "#E8DCCC", under: "#F2E6D0", hair: "girl", hairColor: "#6a3a1e", head: { eyes: "happy", brows: "raised", mouth: "grin", curl: false, shape: "egg", light: LADY } } },
   KID_B: { h: 0.86, fig: { outfit: "doublet", build: 0.85, color: ["#7A5232", "#62422A"], accent: "#B89060", legs: "#4A4A3A", hair: "short", hairColor: "#4A3020", head: { eyes: "happy", brows: "raised", mouth: "laugh", curl: false, shape: "round", light: SKIN } } },
-  MARY_PREG: { ...CAST.MARY_WIDOW, fig: { ...CAST.MARY_WIDOW.fig, build: 1.05, preg: 1 } },
+  MARY_PREG: { ...CAST.MARY_WIDOW, fig: { ...CAST.MARY_WIDOW.fig, build: 1.05, preg: 1.4 } },
 });
 
 // ================================================================================================ small drawing helpers
@@ -264,12 +265,10 @@ const oneHorse: Ov = (t, cam) => { const q = project(cam, [0, 1.6, 0.9]); if (q.
   return <g>{horseHead(q.x, q.y, s, t, "#9a7a5a")}<g transform={`translate(${q.x} ${q.y}) scale(${s}) translate(-10 70)`}><rect x={-70} y={-22} width={140} height={44} rx={4} fill="#F2E6C8" stroke={INK} strokeWidth={5} /><text x={0} y={10} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={26} fill="#3a2418">FOR HIRE</text></g></g>; };
 /** L189: the camera drops down the ladder */
 const ladderDrop = ins((t, d) => <g transform={`translate(0 ${-ss(t / d) * 420})`}><LadderInsert t={9} dur={8} /></g>);
-/** chickens scattering ahead of the children (Rochford) */
+/** chickens scattering ahead of the children (Rochford): running hens, wings half open */
 const chickens: Ov = (t, cam) => <g>{([[0.4, 9.3, -1.5], [-0.2, 8.9, -1.2], [1.0, 9.6, -1.7], [-0.8, 9.4, -1.3], [0.7, 8.7, -1.1]] as V3[]).map(([x0, z, vx], k) => {
-  const q = project(cam, [x0 + vx * Math.min(t, 2.2), 0, z]); if (q.z < 0.3) return null; const s = q.ppu * 0.0042, bob = Math.abs(Math.sin(t * 14 + k)) * 6;
-  return <g key={k} transform={`translate(${q.x} ${q.y}) scale(${-s} ${s})`}><path d={`M -30 0 L -36 30 M 0 0 L 6 30`} stroke="#D8A030" strokeWidth={6} transform="translate(0 -30)" />
-    <g transform={`translate(0 ${-60 - bob})`}><ellipse rx={44} ry={32} fill="#F6F2EA" stroke={INK} strokeWidth={6} /><path d="M -44 -6 Q -70 -30 -58 -46 Q -46 -20 -30 -18" fill="#F6F2EA" stroke={INK} strokeWidth={5} />
-      <circle cx={34} cy={-36} r={20} fill="#F6F2EA" stroke={INK} strokeWidth={5} /><path d="M 28 -56 q 6 -14 12 -2 q 6 -12 10 2 Z" fill="#E0303A" stroke={INK} strokeWidth={3} /><path d="M 52 -38 l 16 6 l -16 6 Z" fill="#E8B030" stroke={INK} strokeWidth={3} /><circle cx={40} cy={-40} r={3.5} fill={INK} /></g></g>; })}</g>;
+  const q = project(cam, [x0 + vx * Math.min(t, 2.2), 0, z]); if (q.z < 0.3) return null;
+  return <Hen key={k} x={q.x} y={q.y} s={q.ppu * 0.0055} t={t} dir={vx < 0 ? -1 : 1} look={k} seed={k} state={t < 2.2 ? "run" : "peck"} />; })}</g>;
 /** a royal cradle with nobody in it (chapel) */
 const emptyCradle = (cam: SetCam, x: number, z: number) => { const q = project(cam, [x, 0, z]); if (q.z < 0.3) return null; const s = q.ppu;
   return <g transform={`translate(${q.x} ${q.y})`}><path d={`M ${-0.55 * s} 0 Q 0 ${0.12 * s} ${0.55 * s} 0`} fill="none" stroke={INK} strokeWidth={Math.max(3, s * 0.05)} strokeLinecap="round" /><path d={`M ${-0.55 * s} 0 Q 0 ${0.12 * s} ${0.55 * s} 0`} fill="none" stroke="#8a5a32" strokeWidth={Math.max(2, s * 0.03)} strokeLinecap="round" />

@@ -288,14 +288,7 @@ export const CastleExtSet: React.FC<{ cam: SetCam; kind: "hever" | "calais" | "t
           {[-4, 4].map((x) => <C key={x} p={[x, 7, -1]} r={0.3} h={3} c="#a45a48" seg={8} />)}
           {[-4.5, -1.5, 1.5, 4.5].map((x, i) => <Leaded key={i} p={[x, 2.6, 3.02]} w={1.1} h={1.3} glow={i % 2 ? "#E8B070" : "#3a3a5a"} />)}
           <B p={[0, 1.1, 3.04]} s={[1.2, 2.2, 0.06]} c="#5e3a24" />
-          {/* chickens */}
-          {Array.from({ length: 7 }, (_, k) => (
-            <group key={"hen" + k} position={[-3 + rnd(k) * 6, 0, 6 + rnd(k + 2) * 4]} rotation={[0, rnd(k + 5) * 6, 0]}>
-              <Puff p={[0, 0.25, 0]} s={[0.25, 0.2, 0.18]} c={k % 3 ? "#e8dcc8" : "#a0582a"} />
-              <Puff p={[0.18, 0.42, 0]} s={[0.1, 0.1, 0.1]} c={k % 3 ? "#e8dcc8" : "#a0582a"} />
-              <mesh position={[0.2, 0.52, 0]}><sphereGeometry args={[0.035, 6, 6]} /><meshBasicMaterial color="#c0202a" /></mesh>
-            </group>
-          ))}
+          {/* the hens are drawn by the engine (hens.tsx henYard), behind the people */}
         </group>
       )}
       {Array.from({ length: 30 }, (_, k) => { const sd = k % 2 ? 1 : -1; return <Tree key={"tr" + k} k={k + 200} p={[sd * (12 + rnd(k) * 30), 0, -10 - rnd(k + 1) * 50]} sc={1 + rnd(k + 2) * 0.6} />; })}

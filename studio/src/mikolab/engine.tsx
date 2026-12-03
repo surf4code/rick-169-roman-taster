@@ -14,6 +14,7 @@ import { CalaisCorridorSet } from "./tudor4";
 import { TudorFigure, TudorFigureProps, tudorArm } from "./tudorchars";
 import { poseAt, Act, Pose } from "./acting";
 import { rigFor, RigCtx, Look3D, prepShadows, SHADOWS, probeAt, Rig } from "./lightrig";
+import { henYard } from "./hens";
 import { OLD_GRADE, COOL, LookDefs, ActorLightFilter, ContactShadow, LookOverlay, vignetteFor, backlit, mixHex, figureRegion, clampTint } from "./look";
 
 /**
@@ -200,6 +201,8 @@ const actorPos = (a: Actor, T: number): V3 => {
 };
 const ssw = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k < 0.12 ? (k * k) / 0.24 : k > 0.88 ? 1 - ((1 - k) * (1 - k)) / 0.24 : (k - 0.06) / 0.88; };
 const walkingAt = (a: Actor, T: number) => !!a.patrol || (a.__walks ?? []).some((w) => T > w.s && T < w.s + w.dur) || (!!a.walk && T > a.walk[2] && T < a.walk[3]);
+/** the desk / table a person stands or sits behind (writing hands rest on its top) */
+const deskFor = (obs: Obstacle[] | undefined, P: V3) => obs?.find((o) => P[0] > o.x0 - 0.1 && P[0] < o.x1 + 0.1 && o.z0 > P[2] - 0.2 && o.z0 < P[2] + 1.4 && o.h > 0.55 && o.h < 1.25 && !o.plat);
 /** 0..1: how much this actor is walking right now (ramps in / out over 0.22 s at each walk's start / end) */
 const walkW = (a: Actor, T: number) => { if (a.patrol) return 1; let w = 0; for (const x of a.__walks ?? []) w = Math.max(w, ss((T - x.s) / 0.22) * ss((x.s + x.dur - T) / 0.22));
   if (a.walk) w = Math.max(w, ss((T - a.walk[2]) / 0.22) * ss((a.walk[3] - T) / 0.22)); return w; };
@@ -354,7 +357,13 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
     // without this a figure facing away from its drinking hand holds the cup at its ear
     const prop = sd > 0 ? pose.propR ?? (a.loop === "drink" ? "goblet" : undefined) : pose.propL;
     if (j[1][1] < -0.3 && (prop === "goblet" || prop === "cup")) hx = 640 + 42 * (Math.sin(0.85 * turn) + 0.03 + pose.headDx) + sd * 5;
-    return [[S[0], Sy], [S[0] + sd * j[0][0] * 42, Sy + j[0][1] * 42], [hx, Sy + j[1][1] * 42]];
+    let hy = Sy + j[1][1] * 42;
+    // writing: the quill nib sits ON the desk in front of the writer (desk top from the set's obstacles), not under it
+    if (prop === "quill" && j[1][1] > 0.7 && obs) {
+      const desk = deskFor(obs, P);
+      if (desk) { const ppm = (6.15 * 42) / c.h; hy = 556.3 - (desk.h - P[1]) * ppm - 0.1 * 42; }
+    }
+    return [[S[0], Sy], [S[0] + sd * j[0][0] * 42, Sy + j[0][1] * 42], [hx, hy]];
   };
   const hold = !!a.hold;
   const blurPx = focusZ === null ? 0 : Math.min(isExtra ? 3 : 7, Math.abs(pr.z - focusZ) * 2.2);
@@ -403,7 +412,9 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
           const shape = (o: Obstacle) => { const cs: V3[] = []; for (const x of [o.x0, o.x1]) for (const z of [o.z0, o.z1]) for (const y of [o.y0 ?? 0, o.h]) cs.push([x, y, z]);
             const pr2 = cs.map((v) => project(cam, v)); if (pr2.some((v) => v.z < 0.05)) return null; const hl = hull(pr2);
             return <path key={o.name} d={`M ${hl.map((v) => `${v.x.toFixed(1)} ${v.y.toFixed(1)}`).join(" L ")} Z`} fill="#000" />; };
-          return <>{front.filter((o) => o.h < headTop).map(shape)}<rect x={-200} y={-200} width={1680} height={hp.y + rr * 1.55 + 200} fill="#fff" />{front.filter((o) => o.h >= headTop).map(shape)}</>;
+          return <>{front.filter((o) => o.h < headTop).map(shape)}<rect x={-200} y={-200} width={1680} height={(() => { let yy = hp.y + rr * 1.55; const dk = pose.propR === "quill" ? deskFor(obs, P) : undefined;
+            if (dk) yy = Math.max(yy, project(cam, [P[0], dk.h, P[2]]).y + 3);   // the writing hand + quill on the desk top stay visible
+            return yy + 200; })()} fill="#fff" />{front.filter((o) => o.h >= headTop).map(shape)}</>;
         })()}</mask></defs>;
     }
   }
@@ -603,6 +614,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           <linearGradient id="eStage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1a0e14" stopOpacity={0.12} /><stop offset="0.22" stopColor="#1a0e14" stopOpacity={0} /><stop offset="0.66" stopColor="#1a0e14" stopOpacity={0} /><stop offset="1" stopColor="#1a0e14" stopOpacity={0.18} /></linearGradient>
           <LookDefs rig={rig} vc={vig.vc} />
         </defs>
+        {sc.set === "rochford" && (rig ? <g filter="url(#eTintO)">{henYard((P) => project(cam, P), T, [[-3.4, 4.6], [-2.5, 5.4], [2.4, 5.0], [3.3, 4.2], [1.4, 5.9]])}</g> : henYard((P) => project(cam, P), T, [[-3.4, 4.6], [-2.5, 5.4], [2.4, 5.0], [3.3, 4.2], [1.4, 5.9]]))}
         {order.map(({ a }) => {
           const isExtra = a.id.startsWith("x");
           const speaking = !!L && CAST[a.cast]?.speaker === L.speaker;

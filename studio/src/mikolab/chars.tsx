@@ -541,12 +541,14 @@ export const Beard: React.FC<{ color?: string; seed?: number }> = ({ color = "#A
   let a = seed * 9301 + 49297;
   for (let i = 0; i < 46; i++) {
     a = (a * 9301 + 49297) % 233280; const x = -0.85 + (a / 233280) * 1.7;
-    a = (a * 9301 + 49297) % 233280; const y = 0.38 + (a / 233280) * 0.6;
+    a = (a * 9301 + 49297) % 233280; const y = 0.5 + (a / 233280) * 0.48;
     dots.push(<circle key={i} cx={x} cy={y} r={0.012} fill="#3a2a2a" opacity={0.7} />);
   }
   return (
     <g>
-      <path d="M -1.0 0.28 C -0.7 0.42 -0.4 0.36 -0.2 0.3 C 0 0.22 0.3 0.36 0.55 0.3 C 0.75 0.26 0.9 0.18 1.0 0.12 L 1.0 1.2 L -1.0 1.2 Z" fill={color} />
+      {/* a real beard, not a mask: sideburns from the ears, along the jaw, a moustache over the mouth, the chin below it -
+          the cheeks between the eyes and the jaw stay skin */}
+      <path d="M -1.0 -0.02 C -0.93 0.24 -0.8 0.42 -0.56 0.47 C -0.36 0.51 -0.26 0.37 -0.12 0.33 C -0.05 0.31 0.05 0.31 0.12 0.33 C 0.26 0.37 0.36 0.51 0.56 0.47 C 0.8 0.42 0.93 0.24 1.0 -0.02 L 1.0 1.2 L -1.0 1.2 Z" fill={color} />
       {dots}
     </g>
   );
