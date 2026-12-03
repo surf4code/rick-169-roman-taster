@@ -229,7 +229,7 @@ export const ACT5: Scene[] = [
      { line: 172, act: { dad: "arms_crossed", george: "laugh" },  frame: close("dad"), word: { text: "CUT OFF", y: 160, size: 64, at: 0.2 } },
      { line: 172, at: 0.4, frame: close("mum"), move: "static" }, { line: 172, at: 0.75, frame: close("george"), move: "punch" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 135 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 136 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 137 }] }),
 
-  S("letter", "room", { pos: [4.0, 1.5, 4.6], look: [5.0, 1.0, 1.4], fov: 38 }, [{ id: "mary", cast: "MARY_WIDOW", at: [4.4, 0, 2.3], turn: 0.35, expr: "flat" }],
+  S("letter", "room", { pos: [4.0, 1.5, 4.6], look: [5.0, 1.0, 1.4], fov: 38 }, [{ id: "mary", cast: "MARY_WIDOW", at: [5.15, 0, 0.7], turn: -0.2, expr: "flat" }],   // behind the desk: she writes ON it
     [{ line: 173, act: { mary: "write" },  frame: { kind: "wide" }, word: { text: "THOMAS CROMWELL", small: "THE KING'S CHIEF MINISTER", y: 150, size: 50, at: 0.4 } },
      { line: 174, act: { mary: "write" },  frame: close("mary", -0.3) },
      { line: 175, frame: { kind: "cam", cam: { pos: [4.8, 1.4, 3.0], look: [5.0, 1.0, 1.4], fov: 34 } }, blur: 8, overlay: (t) => <Letter x={640} y={380} t={t} lines={["I had rather beg my bread", "with him than be the", "greatest queen christened."]} /> }]),
@@ -265,7 +265,7 @@ export const ACT6: Scene[] = [
     [{ line: 187, frame: { kind: "wide" }, word: { text: "EVERYBODY SIGNS", y: 150, size: 56, at: 0.6 } },
      { line: 188, act: { dad: "arms_crossed" },  frame: close("dad"), move: "static" }, { line: 189, frame: close("dad", 0.3), expr: { dad: "sad" }, move: "pull" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 140 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 141 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 142 }] }),
 
-  S("nobodywrites", "room", { pos: [4.0, 1.5, 4.6], look: [5.0, 1.0, 1.4], fov: 38 }, [{ id: "mary", cast: "MARY_WIDOW", at: [4.4, 0, 2.3], turn: 0.35, expr: "worried" }],
+  S("nobodywrites", "room", { pos: [4.0, 1.5, 4.6], look: [5.0, 1.0, 1.4], fov: 38 }, [{ id: "mary", cast: "MARY_WIDOW", at: [5.15, 0, 0.7], turn: -0.2, expr: "worried" }],
     [{ line: 190, act: { mary: "write" },  frame: close("mary", -0.3), move: "static" }]),
   S("scaffold", "tower", { pos: [0, 3.2, -5.2], look: [0, 2.2, -16], fov: 42 },
     [{ id: "anne", cast: "ANNE_QUEEN", at: [0, 1.24, -16], expr: "flat" }, { id: "george", cast: "GEORGE", at: [0, 1.24, -16], hide: true }],

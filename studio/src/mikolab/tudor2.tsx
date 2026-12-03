@@ -146,7 +146,11 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
       {[-1, 1].map((sd) => <group key={sd}><C p={[sd * 1.0, 1.4, 0.8]} r={0.05} h={0.5} c="#f2ece0" e={false} /><mesh position={[sd * 1.0, 1.7, 0.8]}><sphereGeometry args={[0.05, 8, 6]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh></group>)}
       <B p={[0, 1.6, 0.6]} s={[0.08, 0.8, 0.08]} c="#D8AC3C" /><B p={[0, 1.75, 0.6]} s={[0.45, 0.08, 0.08]} c="#D8AC3C" />
       {/* pews (chapel) */}
-      {!abbey && [0, 1, 2].map((k) => [-1, 1].map((sd) => <group key={`pw${k}${sd}`}><B p={[sd * 1.8, 0.45, 3 + k * 1.3]} s={[2.2, 0.1, 0.5]} c="#5a3420" /><B p={[sd * 1.8, 0.75, 3.25 + k * 1.3]} s={[2.2, 0.6, 0.08]} c="#5a3420" /></group>))}
+      {/* real pews: seat, back with a lighter top rail, carved end panels; warm wood that stays readable in the dark chapel (never a black void) */}
+      {!abbey && [0, 1, 2].map((k) => [-1, 1].map((sd) => { const wood = dark ? "#9A6440" : "#6A4028", rail = dark ? "#B87C52" : "#8A5636";
+        return <group key={`pw${k}${sd}`}><B p={[sd * 1.8, 0.45, 3 + k * 1.3]} s={[2.2, 0.1, 0.5]} c={wood} /><B p={[sd * 1.8, 0.75, 3.25 + k * 1.3]} s={[2.2, 0.6, 0.08]} c={wood} />
+          <B p={[sd * 1.8, 1.07, 3.25 + k * 1.3]} s={[2.26, 0.06, 0.12]} c={rail} />
+          {[-1.12, 1.12].map((ex) => <B key={ex} p={[sd * 1.8 + ex, 0.55, 3.1 + k * 1.3]} s={[0.07, 1.1, 0.62]} c={rail} />)}</group>; }))}
     </>
   );
 };
