@@ -1,14 +1,37 @@
 name: Stills on push (stills-request.json)
-# Renders check stills in the cloud (never on the T430). stills-request.json:
-#   {"composition": "KM-Act1", "scale": 0.5, "frames": [123, 456, ...], "strips": [[t0, ...6 frames], ...], "rerun": 1}
+# Renders check stills in the cloud (never on the T430), split over up to 40 runners. stills-request.json:
+#   {"composition": "KM-Full", "scale": 0.5, "frames": [...], "strips": [[6 frames], ...], "shards": 40,
+#    "grid": [4, 3], "labels": {"<frame>": "text"}, "dbg": [""], "rerun": 1}
+# Artifacts: "sheets" (small JPG contact sheets - the only thing the laptop downloads) and "stills" (all PNGs).
 on:
   push:
     paths:
       - "stills-request.json"
   workflow_dispatch:
 jobs:
-  stills:
+  plan:
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: split
+        run: |
+          python3 - << 'EOF'
+          import json, os
+          r = json.load(open("stills-request.json"))
+          frames = [int(f) for f in r.get("frames", [])]
+          for s in r.get("strips", []): frames += [int(f) for f in s]
+          frames = sorted(set(frames)); n = max(1, min(40, int(r.get("shards", 1)), len(frames)))
+          items = [{"idx": f"{i:02d}", "frames": " ".join(map(str, frames[i::n]))} for i in range(n)]
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps({"include": items}) + "\n")
+          EOF
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,19 +48,34 @@ jobs:
           python3 - << 'EOF'
           import json, subprocess, os
           r = json.load(open("../stills-request.json"))
-          frames = [str(f) for f in r.get("frames", [])]
-          for s in r.get("strips", []): frames += [str(f) for f in s]
+          frames = "${{ matrix.frames }}".split()
           subprocess.run(["node", "scripts/stills.mjs", r["composition"], "../out_stills", str(r.get("scale", 0.5)), *frames], check=True, env={**os.environ, "DBG": ",".join(r.get("dbg", [""]))})
           EOF
-      # contact sheets made HERE (the laptop only downloads a few small JPGs): one row per strip, frames in 3x2 grids
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.idx }}
+          path: out_stills/
+          retention-days: 3
+  sheets:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          merge-multiple: true
+          path: out_stills
+      # contact sheets made HERE: one row per strip; frames in cols x rows grids with their labels
       - name: Contact sheets
-        if: always()
         run: |
           pip install -q pillow
           python3 - << 'EOF'
           import json, os
           from PIL import Image, ImageDraw
           r = json.load(open("stills-request.json")); src = "out_stills"; out = "out_sheets"; os.makedirs(out, exist_ok=True)
+          labels = {str(k): v for k, v in r.get("labels", {}).items()}
           def load(f):
               p = os.path.join(src, f"f{int(f):04d}.png")
               return Image.open(p).convert("RGB") if os.path.exists(p) else None
@@ -51,22 +89,21 @@ jobs:
                       im = load(f)
                       if im: sh.paste(im.resize((W - 4, (W - 4) * 9 // 16)), (j * W, y + 16))
               sh.save(f"{out}/strips_{g // 6:02d}.jpg", quality=85)
-          fr = r.get("frames", [])
-          for g in range(0, len(fr), 6):
-              sh = Image.new("RGB", (1920, 2 * 560), "white"); d = ImageDraw.Draw(sh)
-              for j, f in enumerate(fr[g:g + 6]):
-                  im = load(f); x, y = (j % 3) * 640, (j // 3) * 560
-                  d.text((x + 4, y + 2), f"f{f}", fill="black")
-                  if im: sh.paste(im.resize((636, 358)), (x, y + 16))
-              sh.save(f"{out}/frames_{g // 6:02d}.jpg", quality=85)
+          fr = r.get("frames", []); C, R = r.get("grid", [3, 2]); cw = 1920 // C; ch = cw * 9 // 16
+          for g in range(0, len(fr), C * R):
+              sh = Image.new("RGB", (1920, R * (ch + 18)), "white"); d = ImageDraw.Draw(sh)
+              for j, f in enumerate(fr[g:g + C * R]):
+                  im = load(f); x, y = (j % C) * cw, (j // C) * (ch + 18)
+                  d.text((x + 4, y + 3), (labels.get(str(f)) or f"f{f}")[:70], fill="black")
+                  if im: sh.paste(im.resize((cw - 4, ch)), (x, y + 17))
+              sh.save(f"{out}/frames_{g // (C * R):02d}.jpg", quality=84)
+          print(len(os.listdir(src)), "stills,", len(os.listdir(out)), "sheets")
           EOF
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: sheets
           path: out_sheets/
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: stills
           path: out_stills/
