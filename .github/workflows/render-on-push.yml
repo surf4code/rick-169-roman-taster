@@ -118,11 +118,51 @@ jobs:
           ffmpeg -y -f concat -safe 0 -i list.txt -c copy out/silent.mp4
           VOICE=$(python3 -c "import json;print(json.load(open('render-request.json')).get('audio','studio/public/audio/voice.wav'))")
           echo "audio track: $VOICE"
-          if [ -f "$VOICE" ]; then
+          READY=$(python3 -c "import json;print(1 if json.load(open('render-request.json')).get('audio_ready') else 0)")
+          if [ -f "$VOICE" ] && [ "$READY" = "1" ]; then
+            # the mix is already mastered (audio.yml: two-pass loudnorm -14 LUFS, TP -1.5): no second (dynamic) loudnorm
+            ffmpeg -y -i out/silent.mp4 -i "$VOICE" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -shortest out/final.mp4
+          elif [ -f "$VOICE" ]; then
             ffmpeg -y -i out/silent.mp4 -i "$VOICE"               -map 0:v:0 -map 1:a:0 -c:v copy               -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 192k               -shortest out/final.mp4
           else
             cp out/silent.mp4 out/final.mp4
           fi
+      # consecutive-frame flicker scan: per-frame luma difference; a flicker is a spike that comes straight BACK (A-B-A),
+      # unlike a cut (A-B-B). Suspects (time + frame) go to out/qa/flicker.txt with a 6-frame contact strip each.
+      - name: Flicker scan
+        run: |
+          ffmpeg -v error -i out/final.mp4 -vf "scale=320:-2,signalstats,metadata=print:key=lavfi.signalstats.YDIF:file=out/qa/ydif.txt" -f null -
+          pip install -q pillow
+          python3 - << 'EOF'
+          import re, subprocess, os
+          from PIL import Image
+          v = [float(m) for m in re.findall(r"YDIF=([\d.]+)", open("out/qa/ydif.txt").read())]
+          n = len(v); sus = []
+          for i in range(2, n - 3):
+              loc = sorted(v[max(0, i - 8):i - 1] + v[i + 3:i + 10]); med = loc[len(loc) // 2] if loc else 0
+              # a jump in and a jump straight back out on the next frame, both well above the local motion
+              if v[i] > max(6.0, 4 * med) and v[i + 1] > max(6.0, 4 * med) and abs(v[i] - v[i + 1]) < 0.6 * max(v[i], v[i + 1]):
+                  sus.append(i)
+          with open("out/qa/flicker.txt", "w") as fh:
+              fh.write(f"frames {n}, suspects {len(sus)}\n")
+              for i in sus: fh.write(f"frame {i}  t={i / 60:.2f}s  ydif {v[i]:.1f} / {v[i + 1]:.1f}\n")
+          print(open("out/qa/flicker.txt").read()[:3000])
+          os.makedirs("out/qa/flicker", exist_ok=True)
+          for i in sus[:40]:
+              ims = []
+              for k in range(i - 2, i + 4):
+                  fn = f"/tmp/f{k}.png"
+                  subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{k / 60:.4f}", "-i", "out/final.mp4", "-frames:v", "1", "-vf", "scale=320:-2", fn])
+                  if os.path.exists(fn): ims.append(Image.open(fn).convert("RGB"))
+              if ims:
+                  sh = Image.new("RGB", (320 * len(ims), ims[0].height), "white")
+                  for j, im in enumerate(ims): sh.paste(im, (j * 320, 0))
+                  sh.save(f"out/qa/flicker/f{i:06d}.jpg", quality=80)
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qa-small
+          path: out/qa/
       - uses: actions/upload-artifact@v4
         with:
           name: final-video-and-qa
