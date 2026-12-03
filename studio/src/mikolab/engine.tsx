@@ -525,7 +525,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
     }
   }
   // whip-pan between locations (Miko: ~0.25 s): the outgoing shot whips away, the incoming one lands out of the same whip
-  const WH = 0.22, wOut = cut.whipOut ? ss((t - (dur - WH)) / WH) : 0, wIn = cut.whipIn ? 1 - ss(t / WH) : 0, whip = Math.max(wOut, wIn), wDir = cut.whipOut ?? cut.whipIn ?? 1;
+  const WH = 0.13, wOut = cut.whipOut ? ss((t - (dur - WH)) / WH) : 0, wIn = cut.whipIn ? 1 - ss(t / WH) : 0, whip = Math.max(wOut, wIn), wDir = cut.whipOut ?? cut.whipIn ?? 1;
   if (whip > 0.001) { const a = wDir * (wOut > 0 ? wOut : -wIn) * 0.42; cam = { ...cam, look: add(cam.pos, rotY(sub(cam.look, cam.pos), -a)) }; }
   const punch = 1;
   const L = lineAt(tl, T);
@@ -584,7 +584,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   }, [sc, bi, alt, t0, rig]);
   const flick = 1 + 0.4 * (0.12 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23));   // practical lights: +-7 %, the flames keep their own wobble
   return (
-    <AbsoluteFill style={{ background: "#000", ...(whip > 0.001 ? { transform: `translateX(${(-wDir * (wOut > 0 ? wOut : -wIn) * 0.16 * W).toFixed(1)}px) scale(${1 + 0.12 * whip})`, filter: `blur(${(whip * 16 * W / 1280).toFixed(2)}px)` } : {}) }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: rig ? rig.grade.filter : OLD_GRADE }}>
+    <AbsoluteFill style={{ background: "#000", ...(whip > 0.001 ? { transform: `translateX(${(-wDir * (wOut > 0 ? wOut : -wIn) * 0.14 * W).toFixed(1)}px) scale(${1 + 0.34 * whip})`, filter: `blur(${(whip * 16 * W / 1280).toFixed(2)}px)` } : {}) }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: rig ? rig.grade.filter : OLD_GRADE }}>
       {sc.set !== "black" && (
         <div style={{ position: "absolute", inset: 0, filter: `blur(${(b.blur ?? (close ? 6 : 1.2)) * (W / 1280)}px) saturate(0.94)` }}>
           <ThreeCanvas width={W} height={H} gl={{ antialias: true, stencil: true, depth: true, logarithmicDepthBuffer: true }} camera={{ fov: 40, near: 0.3, far: 400 }} shadows={rig?.key?.shadow ? SHADOWS : undefined}>
