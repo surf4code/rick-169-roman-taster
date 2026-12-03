@@ -27,6 +27,21 @@ export const B: React.FC<{ p: V3; s: V3; c: string; e?: boolean; rot?: V3 }> = (
     </group>
   );
 };
+/** a real gable roof (triangular prism) sitting on a wall top at p (eave level, centre). axis = direction of the ridge:
+ *  "x" = ridge left-right (slopes face the camera), "z" = ridge front-back (a triangular gable end faces the camera).
+ *  Replaces the old 45-degree-rotated boxes whose lower half hung below the eaves and read as a diamond. */
+export const Roof: React.FC<{ p: V3; w: number; d: number; h: number; c: string; axis?: "x" | "z"; e?: boolean }> = ({ p, w, d, h, c, axis = "x", e = true }) => {
+  const o = React.useContext(InkW);
+  const geo = React.useMemo(() => { const s = new THREE.Shape(); s.moveTo(-d / 2, 0); s.lineTo(d / 2, 0); s.lineTo(0, h); s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: w, steps: sg(w), bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, -w / 2); g.computeVertexNormals(); return g; }, [w, d, h]);
+  const k = 1 + (2 * o) / Math.max(0.5, Math.min(w, d, h));
+  return (
+    <group position={p} rotation={axis === "x" ? [0, Math.PI / 2, 0] : undefined}>
+      <mesh geometry={geo}><meshLambertMaterial color={c} />{e && <Edges color={EDGE} threshold={20} />}</mesh>
+      {e && <mesh geometry={geo} scale={[k, 1 + (2 * o) / h, k]} position={[0, -o, 0]}><meshBasicMaterial color={INK} side={THREE.BackSide} /></mesh>}
+    </group>
+  );
+};
 export const C: React.FC<{ p: V3; r: number; h: number; c: string; r2?: number; e?: boolean; seg?: number }> = ({ p, r, h, c, r2, e = true, seg = 20 }) => {
   const o = React.useContext(InkW);
   return (
@@ -134,7 +149,7 @@ export const TudorManorSet: React.FC<{ cam: SetCam }> = ({ cam }) => {
         <B p={[0, 3, 0]} s={[14, 6, 6]} c={brick} />
         <B p={[-9, 2.6, 1.5]} s={[5, 5.2, 9]} c={brick2} />
         <B p={[9, 2.6, 1.5]} s={[5, 5.2, 9]} c={brick2} />
-        <mesh position={[0, 7.2, 0]} rotation={[0, 0, Math.PI / 4]} scale={[1, 1, 1]}><boxGeometry args={[3.0, 3.0, 6.4, 4, 4, 8]} /><meshLambertMaterial color={roof} /></mesh>
+        <Roof p={[0, 6, 0]} w={14.4} d={6.6} h={2.6} c={roof} />
         <Gable p={[-9, 5.2, 6.1]} w={5} /><Gable p={[9, 5.2, 6.1]} w={5} /><Gable p={[0, 6, 3.1]} w={4} />
         {/* gatehouse with two octagonal towers */}
         <B p={[0, 3.5, 3.4]} s={[4, 7, 1.2]} c={brick} />

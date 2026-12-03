@@ -60,7 +60,7 @@ export const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
       <g opacity={a} transform={`translate(${bx} ${by}) scale(${0.85 + 0.15 * a}) translate(${-bx} ${-by})`}>
         {[0.55, 0.32].map((f, i) => <circle key={i} cx={it.H.x + (bx - it.H.x) * f} cy={it.H.y - it.r * 1.1 + (by - it.H.y + it.r * 1.1) * f * 0.8} r={R * (0.08 + i * 0.05)} fill="#FFFFFF" stroke={INKB} strokeWidth={3} />)}
         <ellipse cx={bx} cy={by} rx={R * (it.w.bubble === "husbands" ? 1.9 : 1.15)} ry={R * 0.95} fill="#FFFFFF" stroke={INKB} strokeWidth={4} />
-        {it.w.bubble === "duke" ? head(0, "duke", 0.55) : it.w.bubble === "laugh" ? <g>{head(0, "hand", 0.55)}<text x={bx} y={by - R * 1.08} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={R * 0.36} fill="#FFFEFC" stroke={INKB} strokeWidth={R * 0.07} paintOrder="stroke" strokeLinejoin="round">HA HA</text></g> : <>{head(-1.15, "old")}{head(0, "fat")}{head(1.15, "hand")}</>}
+        {it.w.bubble === "duke" ? head(0, "duke", 0.55) : it.w.bubble === "laugh" ? <g>{head(0, "hand", 0.55)}<text x={bx - R * 1.15 - 130 > 20 ? bx - R * 1.2 : bx + R * 1.2} y={by + R * 0.12} textAnchor={bx - R * 1.15 - 130 > 20 ? "end" : "start"} fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={R * 0.36} fill="#FFFEFC" stroke={INKB} strokeWidth={R * 0.07} paintOrder="stroke" strokeLinejoin="round">HA HA</text></g> : <>{head(-1.15, "old")}{head(0, "fat")}{head(1.15, "hand")}</>}
       </g>
     );
   };

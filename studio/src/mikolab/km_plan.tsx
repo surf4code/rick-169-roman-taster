@@ -28,7 +28,8 @@ type Ov = (t: number, cam: SetCam, ctx: OverlayCtx) => React.ReactNode;
 const WIDE: Frame = { kind: "wide" };
 
 // ================================================================================================ extra cast
-const NOSE = <path d="M 0.02 -0.06 C 0.36 -0.02 0.78 0.12 0.86 0.24 C 0.7 0.33 0.32 0.31 0.04 0.26 Z" fill="#FFE8DC" stroke={INK} strokeWidth={0.05} strokeLinejoin="round" />;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const NOSE_UNUSED = <path d="M 0.02 -0.06 C 0.36 -0.02 0.78 0.12 0.86 0.24 C 0.7 0.33 0.32 0.31 0.04 0.26 Z" fill="#FFE8DC" stroke={INK} strokeWidth={0.05} strokeLinejoin="round" />;
 Object.assign(CAST, {
   ENVOY: { h: 1.74, fig: { outfit: "doublet", build: 1.0, color: ["#2A4A8A", "#1E3A72"], accent: "#E8C860", legs: "#E8DCCC", hair: "feathercap", hairColor: "#3a2418", head: { eyes: "half", brows: "raised", mouth: "smirk", curl: false, shape: "box", under: <Beard color="#3a2418" seed={51} />, light: SKIN } } },
   LADY_D: { h: 1.56, fig: { outfit: "gown", build: 0.95, color: ["#4A6A4A", "#3C5A3C"], accent: "#E8C878", under: "#F2E6D0", hair: "frenchhood", hairColor: "#6a4a2a", head: { eyes: "half", brows: "flat", mouth: "smile", curl: false, shape: "egg", light: LADY } } },
@@ -36,7 +37,7 @@ Object.assign(CAST, {
   TOWN_KID: { h: 1.0, fig: { outfit: "doublet", build: 0.85, color: ["#7A6A4A", "#62553a"], accent: "#B89060", legs: "#4A4A3A", hair: "short", hairColor: "#6a4a2a", head: { eyes: "happy", brows: "raised", mouth: "smile", curl: false, shape: "round", light: SKIN } } },
   MUSICIAN: { h: 1.7, fig: { outfit: "robe", build: 1.05, color: ["#3A5A3A", "#2E4A2E"], accent: "#D8AC3C", legs: "#2a2a34", hair: "feathercap", hairColor: "#5a3a2a", head: { eyes: "happy", brows: "raised", mouth: "smile", curl: false, shape: "egg", under: <Beard color="#5a3a2a" seed={53} />, light: SKIN } } },
   GRANDPA_BOLEYN: { h: 1.7, fig: { outfit: "doublet", build: 1.2, color: ["#2E3A30", "#243028"], accent: "#C9A24A", legs: "#2a2a34", hair: "flatcap", hairColor: "#C8C4BC", head: { eyes: "happy", brows: "flat", mouth: "smile", curl: false, shape: "box", under: <Beard color="#D8D4CC" seed={7} />, light: SKIN } } },
-  FRANCIS_NOSE: { ...CAST.FRANCIS, fig: { ...CAST.FRANCIS.fig, head: { ...CAST.FRANCIS.fig.head, extra: NOSE } } },
+  FRANCIS_NOSE: CAST.FRANCIS,   // user: no stuck-on nose prop, ever - Francis looks like himself
   CATHERINE_CHILD: { h: 0.95, fig: { outfit: "gown", build: 0.85, color: ["#C8506A", "#A83E58"], accent: "#E8DCCC", under: "#F2D8C8", hair: "girl", hairColor: "#9A4E2A", head: { eyes: "open", brows: "sad", mouth: "flat", curl: false, shape: "egg", light: LADY } } },
   KID_A: { h: 0.92, fig: { outfit: "gown", build: 0.85, color: ["#9A6A3A", "#7E5630"], accent: "#E8DCCC", under: "#F2E6D0", hair: "girl", hairColor: "#6a3a1e", head: { eyes: "happy", brows: "raised", mouth: "grin", curl: false, shape: "egg", light: LADY } } },
   KID_B: { h: 0.86, fig: { outfit: "doublet", build: 0.85, color: ["#7A5232", "#62422A"], accent: "#B89060", legs: "#4A4A3A", hair: "short", hairColor: "#4A3020", head: { eyes: "happy", brows: "raised", mouth: "laugh", curl: false, shape: "round", light: SKIN } } },
@@ -212,7 +213,7 @@ const FamilyTree: React.FC<{ t: number; stage: 0 | 1 | 2; dur: number }> = ({ t,
               {k === 0 ? <Head2 x={900} y={y} r={46} cast="CATHERINE_CAREY" /> : k === gens.length - 1 ? <path d={`M 860 ${y + 20} L 860 ${y - 20} L 880 ${y} L 900 ${y - 34} L 920 ${y} L 940 ${y - 20} L 940 ${y + 20} Z`} fill="#D8AC3C" stroke={INK} strokeWidth={5} /> : null}
               <Txt x={900} y={y + (k === 0 ? 76 : k === gens.length - 1 ? 74 : 12)} s={g} size={k === gens.length - 1 ? 36 : 28} fill={k === gens.length - 1 ? "#E8C860" : "#FFFEFC"} /></g>; })}
         </g>
-        {stage === 1 && <Txt x={640} y={650} s="YOURS DOESN'T." size={56} a={ss((t - 0.1) / 0.2)} />}
+        {stage === 1 && <Txt x={700} y={652} s="YOURS DOESN'T." size={56} a={ss((t - 0.1) / 0.2)} />}
       </g>
     </g>
   );
@@ -277,7 +278,7 @@ const emptyCradle = (cam: SetCam, x: number, z: number) => { const q = project(c
     <path d={`M ${-0.12 * s} ${-0.42 * s} L ${-0.12 * s} ${-0.26 * s} L ${0.18 * s} ${-0.26 * s} L ${0.18 * s} ${-0.42 * s} L ${0.11 * s} ${-0.34 * s} L ${0.03 * s} ${-0.46 * s} L ${-0.05 * s} ${-0.34 * s} Z`} fill="#D8AC3C" stroke={INK} strokeWidth={Math.max(2, s * 0.012)} />
     <path d={`M ${-0.4 * s} ${-0.56 * s} Q 0 ${-0.66 * s} ${0.4 * s} ${-0.56 * s}`} fill="#F2ECE2" stroke={INK} strokeWidth={Math.max(2, s * 0.012)} /></g>; };
 /** a little model of the Mary Boleyn on Thomas's desk; he flicks it over */
-const modelShip: Ov = (t, cam) => { const q = project(cam, [0.5, 0.9, 1.75]); if (q.z < 0.3) return null; const s = q.ppu * 0.0024 * backOut(t / 0.35), tip = Math.sin(t * 2.2) * 3;
+const modelShip: Ov = (t, cam) => { const q = project(cam, [0.02, 0.9, 1.9]); if (q.z < 0.3) return null; const s = q.ppu * 0.0024 * backOut(t / 0.35), tip = Math.sin(t * 2.2) * 3;
   if (s <= 0) return null;
   return <g transform={`translate(${q.x} ${q.y}) scale(${s}) rotate(${tip} 0 0)`}><ellipse cx={0} cy={4} rx={120} ry={10} fill="#1a0e0a" opacity={0.35} /><path d="M -110 -30 L 110 -30 L 84 0 L -90 0 Z" fill="#7A4A2A" stroke={INK} strokeWidth={8} strokeLinejoin="round" /><path d="M -104 -18 L 100 -18" stroke="#D8AC3C" strokeWidth={6} />
     {[-40, 40].map((mx, i) => <g key={mx}><path d={`M ${mx} -30 L ${mx} ${-170 + i * 20}`} stroke={INK} strokeWidth={7} /><path d={`M ${mx - 44} ${-150 + i * 20} Q ${mx} ${-128 + i * 20} ${mx + 44} ${-150 + i * 20} L ${mx + 40} -54 Q ${mx} -40 ${mx - 40} -54 Z`} fill="#F2ECE0" stroke={INK} strokeWidth={6} /></g>)}
@@ -377,7 +378,7 @@ const NEW: Scene[] = [
     [{ line: 52, frame: { kind: "close", a: "mary", side: 0.2 }, act: { mary: "heart" }, expr: { mary: "love" } },
      { line: 53, frame: { kind: "close", a: "mary", side: -0.25 }, act: { mary: "slump" }, expr: { mary: "flat" } }], { setProps: { spring: true } }),
   // L57 his nose is SO long (profile)
-  S("p_nose", "hall_fr", { pos: [0, 1.8, 6.6], look: [0, 1.6, 2.6], fov: 38 }, [{ id: "fr", cast: "FRANCIS_NOSE", at: [0, 0, 2.7], turn: 0.65, expr: "smug" }],
+  S("p_nose", "hall_fr", { pos: [0, 1.8, 6.6], look: [0, 1.6, 2.6], fov: 38 }, [{ id: "fr", cast: "FRANCIS_NOSE", at: [0, 0, 2.7], turn: 0.45, expr: "smug" }],
     [{ line: 57, frame: { kind: "close", a: "fr", side: -0.3 }, act: { fr: "chin_up" } }], { setProps: { throne: false, candles: 1.3 } }),
   // L62 Anne already knows how to read people
   S("p_annereads", "hall_fr", HALLX, [{ id: "c1", cast: "COURTIER_B", at: [0.5, 0, 2.4], turn: 0.45, expr: "smug" }, { id: "c2", cast: "COURTIER_C", at: [1.3, 0, 2.4], turn: -0.45, expr: "shock" }, { id: "anne", cast: "ANNE_TEEN", at: [-1.1, 0, 3.0], turn: 0.4, expr: "smug" }],
@@ -852,7 +853,7 @@ const PLAN: Row[] = [
   [313, 176, "You", "stable", 0, { mid: true, move: "panR", word: W("A RENTED HORSE", undefined, 56, 0.2, 648), expr: { mary: "happy" } }],
   [314, 176, 0.5479, "stable", 0, { frame: { kind: "close", a: "mary" }, move: "push", ov: false, expr: { mary: "worried" }, act: { mary: "purse" } }],   // "because"
   [315, 177, "The", "stable", 1, { move: "pull", expr: { boy: "happy" } }],
-  [316, 178, "A", "stable", 2, { move: "push", word: W("A HACKNEY", undefined, 60, 0.05, 140), frame: { kind: "cam", cam: { pos: [-0.4, 1.6, 6.2], look: [0.4, 1.3, 1.8], fov: 40 } }, overlay: oneHorse, act: { boy: "present" } }],
+  [316, 178, "A", "stable", 2, { move: "push", word: W("A HACKNEY", undefined, 60, 0.05, 140), frame: { kind: "cam", cam: { pos: [-0.4, 1.6, 6.2], look: [0.4, 1.3, 1.8], fov: 40 } }, overlay: oneHorse, act: { boy: "present" }, hide: ["mary", "st"] }],
   [317, 178, 0.3845, "flashfr", 0, { move: "pull", expr: { fr: "laugh" } }],   // "a"
   [318, 178, "can", "stable", 4, { move: "push", word: W("ANYONE CAN RIDE IT. FOR A PRICE.", undefined, 40, 0.2), expr: { mary: "shock" } }],
   [319, 179, "That", "stable", 3, { move: "pull", expr: { mary: "flat" } }],

@@ -1,6 +1,6 @@
 import React from "react";
 import { Rig, SetCam, LightDecal } from "./sets";
-import { B, C, Emit, Leaded, InkW, Puff, Tree, rnd } from "./tudor";
+import { B, C, Emit, Leaded, InkW, Puff, Tree, rnd, Roof } from "./tudor";
 import { SetLights, useRig, decalK } from "./lightrig";
 
 /**
@@ -37,29 +37,38 @@ const Blossom: React.FC<{ p: V3; k: number; sc?: number }> = ({ p, k, sc = 1 }) 
     <Puff p={[0, 2.5, 0]} s={[1.3, 1.1, 1.3]} c={k % 2 ? "#F2B8C8" : "#F6CCD8"} /><Puff p={[-0.75, 2.1, 0.2]} s={[0.8, 0.7, 0.8]} c="#EAA4B8" /><Puff p={[0.8, 2.2, -0.1]} s={[0.85, 0.75, 0.85]} c="#F6CCD8" /></group>
 );
 /** red-brick Tudor palace front (Greenwich / Hampton Court look): two gate towers, white stone trim, rows of leaded windows */
-const PalaceFront: React.FC<{ z: number; w?: number }> = ({ z, w = 30 }) => (
+const PalaceFront: React.FC<{ z: number; w?: number; french?: boolean }> = ({ z, w = 30, french = false }) => {
+  // English: red-brick Tudor palace with crenels and a dark diaper pattern. French: pale limestone chateau, steep blue-grey
+  // slate roof with dormers, tall pointed tower roofs, blue fleur-de-lis banners (so France never looks like England).
+  const wall = french ? "#E6DCC8" : "#a8503a", tower = french ? "#DCD0BA" : "#b45a42", slate = "#4E5A70", trim = french ? "#F4ECDC" : "#e8dcc4";
+  return (
   <group position={[0, 0, z]}>
-    <B p={[0, 3.6, 0]} s={[w, 7.2, 1]} c="#a8503a" />
-    <B p={[0, 7.35, 0]} s={[w + 0.2, 0.3, 1.2]} c="#e8dcc4" />
-    {Array.from({ length: Math.floor(w / 1.4) }, (_, k) => <B key={"cr" + k} p={[-w / 2 + 0.5 + k * 1.4, 7.8, 0]} s={[0.7, 0.7, 1.1]} c="#a8503a" />)}
+    <B p={[0, 3.6, 0]} s={[w, 7.2, 1]} c={wall} />
+    <B p={[0, 7.35, 0]} s={[w + 0.2, 0.3, 1.2]} c={trim} />
+    {french ? <group><Roof p={[0, 7.5, -0.4]} w={w} d={2.4} h={2.2} c={slate} />
+        {Array.from({ length: Math.floor(w / 4) }, (_, k) => { const x = -w / 2 + 2.6 + k * 4; return Math.abs(x) < 2.5 ? null : <group key={"dm" + k}><B p={[x, 8.3, 0.55]} s={[0.9, 1.1, 0.5]} c={trim} /><Roof p={[x, 8.85, 0.55]} w={0.5} d={1.1} h={0.6} c={slate} axis="z" /><Leaded p={[x, 8.25, 0.82]} w={0.5} h={0.7} glow="#d8e4f2" /></group>; })}</group>
+      : Array.from({ length: Math.floor(w / 1.4) }, (_, k) => <B key={"cr" + k} p={[-w / 2 + 0.5 + k * 1.4, 7.8, 0]} s={[0.7, 0.7, 1.1]} c={wall} />)}
     {Array.from({ length: Math.floor(w / 3.2) }, (_, k) => { const x = -w / 2 + 2 + k * 3.2; return Math.abs(x) < 2.5 ? null : <group key={"w" + k}>
-      <Leaded p={[x, 2.6, 0.52]} w={1.1} h={1.6} glow="#d8e4f2" /><Leaded p={[x, 5.4, 0.52]} w={1.1} h={1.5} glow="#d8e4f2" /></group>; })}
-    {[-3.2, 3.2].map((x) => <group key={"tw" + x}><B p={[x, 5, 0.6]} s={[2.2, 10, 2.2]} c="#b45a42" />
-      <B p={[x, 10.1, 0.6]} s={[2.4, 0.25, 2.4]} c="#e8dcc4" />
-      <mesh position={[x, 11.0, 0.6]}><coneGeometry args={[1.25, 1.8, 8]} /><meshLambertMaterial color="#3a3a4a" /></mesh>
-      <mesh position={[x, 12.2, 0.6]}><sphereGeometry args={[0.16, 10, 8]} /><meshBasicMaterial color="#D8AC3C" /></mesh>
+      <Leaded p={[x, 2.6, 0.52]} w={1.1} h={1.6} glow="#d8e4f2" /><Leaded p={[x, 5.4, 0.52]} w={1.1} h={1.5} glow="#d8e4f2" />
+      {french && [-1, 1].map((sd) => <B key={sd} p={[x + sd * 0.78, 2.6, 0.53]} s={[0.38, 1.6, 0.05]} c="#3A5A92" e={false} />)}</group>; })}
+    {[-3.2, 3.2].map((x) => <group key={"tw" + x}><B p={[x, 5, 0.6]} s={[2.2, 10, 2.2]} c={tower} />
+      <B p={[x, 10.1, 0.6]} s={[2.4, 0.25, 2.4]} c={trim} />
+      <mesh position={[x, french ? 12.0 : 11.0, 0.6]}><coneGeometry args={[french ? 1.45 : 1.25, french ? 3.6 : 1.8, french ? 16 : 8]} /><meshLambertMaterial color={french ? slate : "#3a3a4a"} /></mesh>
+      <mesh position={[x, french ? 14.0 : 12.2, 0.6]}><sphereGeometry args={[0.16, 10, 8]} /><meshBasicMaterial color="#D8AC3C" /></mesh>
       <Leaded p={[x, 7.2, 1.72]} w={0.9} h={1.4} glow="#d8e4f2" /></group>)}
-    <B p={[0, 1.9, 0.6]} s={[3.6, 3.8, 0.3]} c="#e8dcc4" />
+    <B p={[0, 1.9, 0.6]} s={[3.6, 3.8, 0.3]} c={trim} />
     <mesh position={[0, 1.7, 0.78]}><planeGeometry args={[2.0, 3.0, 3, 4]} /><meshBasicMaterial color="#2a1a14" /></mesh>
-    {/* diaper pattern in darker brick */}
-    {Array.from({ length: 40 }, (_, k) => { const x = -w / 2 + 1 + (k % 20) * (w / 20), y = 1.2 + Math.floor(k / 20) * 2.9; return Math.abs(x) < 4.6 ? null : <mesh key={"dp" + k} position={[x, y, 0.505]} rotation={[0, 0, Math.PI / 4]}><planeGeometry args={[0.3, 0.3]} /><meshBasicMaterial color="#7a3428" /></mesh>; })}
+    {french ? [-6.4, 6.4].map((x) => <group key={"bn" + x}><B p={[x, 4.4, 0.56]} s={[1.3, 3.0, 0.04]} c="#2A4A92" e={false} />
+        {[[0, 0.7], [-0.32, 0.1], [0.32, 0.1], [0, -0.5]].map(([dx, dy], k) => <mesh key={k} position={[x + dx, 4.4 + dy, 0.59]}><circleGeometry args={[0.13, 14]} /><meshBasicMaterial color="#E8C860" /></mesh>)}</group>)
+      : <>{/* diaper pattern in darker brick */}
+    {Array.from({ length: 40 }, (_, k) => { const x = -w / 2 + 1 + (k % 20) * (w / 20), y = 1.2 + Math.floor(k / 20) * 2.9; return Math.abs(x) < 4.6 ? null : <mesh key={"dp" + k} position={[x, y, 0.505]} rotation={[0, 0, Math.PI / 4]}><planeGeometry args={[0.3, 0.3]} /><meshBasicMaterial color="#7a3428" /></mesh>; })}</>}
     {/* chimneys */}
-    {[-9, -6, 6, 9].map((x) => <group key={"chm" + x}><B p={[x, 8.6, 0]} s={[0.5, 1.8, 0.5]} c="#9a4834" /><C p={[x, 9.6, 0]} r={0.2} h={0.3} c="#8a3e2c" /></group>)}
+    {[-9, -6, 6, 9].map((x) => <group key={"chm" + x}><B p={[x, french ? 9.6 : 8.6, 0]} s={[0.5, 1.8, 0.5]} c={french ? "#CFC2AA" : "#9a4834"} /><C p={[x, french ? 10.6 : 9.6, 0]} r={0.2} h={0.3} c={french ? "#B8AA92" : "#8a3e2c"} /></group>)}
   </group>
-);
+  ); };
 
 // ------------------------------------------------------------------------------------------------ garden
-export const GardenSet: React.FC<{ cam: SetCam; time?: "day" | "dusk" | "night"; spring?: boolean; t?: number }> = ({ cam, time = "day", spring = false, t = 0 }) => {
+export const GardenSet: React.FC<{ cam: SetCam; time?: "day" | "dusk" | "night"; spring?: boolean; t?: number; french?: boolean }> = ({ cam, time = "day", spring = false, t = 0, french = false }) => {
   const hedge = "#2e5a34", gravel = "#d8ccae";
   return (
     <InkW.Provider value={0.035}>
@@ -68,7 +77,7 @@ export const GardenSet: React.FC<{ cam: SetCam; time?: "day" | "dusk" | "night";
       <color attach="background" args={[skyOf(time)[0]]} />
       <Sky time={time} />
       {[-30, -18, 18, 30].map((x, k) => <Tree key={"bt" + k} p={[x, 0, -22 - (k % 2) * 4]} k={k + 3} sc={2.2} />)}
-      <PalaceFront z={-9} />
+      <PalaceFront z={-9} french={french} />
       <Ground c="#5e8a4e" />
       {/* gravel walks: a cross through the knot + the walk along the palace */}
       <Flat p={[0, 0.01, 2.5]} s={[3.0, 16]} c={gravel} />

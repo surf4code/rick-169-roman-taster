@@ -257,11 +257,16 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
       {/* side shading of the torso (Miko: darker flank) */}
       <path d={`M ${bx + sW - 0.12 * r} ${top + 0.35 * r} C ${bx + sW - 0.1 * r + belly * 0.1} ${top + 0.9 * r} ${bx + wW + belly * 0.8 - 0.1 * r} ${waist - 0.5 * r} ${bx + wW - 0.06 * r} ${waist - 0.05 * r}`} fill="none" stroke={fill1} strokeWidth={0.16 * r} strokeLinecap="round" opacity={0.8} />
       {torsoDetail}
-      {preg > 0 && (() => { const px = bx + turn * 0.55 * r, py = waist + 0.12 * r, rx = 0.72 * r * preg, ry = 0.66 * r * preg;
-        return <g><ellipse cx={px} cy={py} rx={rx} ry={ry} fill={fill0} stroke={ink} strokeWidth={lw} />
-          <path d={`M ${px - rx * 0.55} ${py - ry * 0.35} Q ${px - rx * 0.2} ${py - ry * 0.85} ${px + rx * 0.35} ${py - ry * 0.7}`} fill="none" stroke="#FFFFFF" strokeWidth={0.08 * r} strokeLinecap="round" opacity={0.35} />
-          <path d={`M ${px + rx * 0.62} ${py - ry * 0.3} Q ${px + rx * 0.82} ${py + ry * 0.2} ${px + rx * 0.45} ${py + ry * 0.7}`} fill="none" stroke={fill1} strokeWidth={0.14 * r} strokeLinecap="round" opacity={0.8} />
-          <path d={`M ${px - rx * 0.9} ${py - ry * 0.05} Q ${px} ${py + ry * 0.28} ${px + rx * 0.9} ${py - ry * 0.05}`} fill="none" stroke={accent} strokeWidth={0.07 * r} opacity={0.9} /></g>; })()}
+      {preg > 0 && (() => {
+        // a pregnant belly is part of the dress: it bulges out past the torso on the side she faces (3/4 view), a little on
+        // both sides from the front; only the outer curve gets an ink line, the front gets a soft highlight (no disc)
+        const yT = top + 1.05 * r, yB = waist + 0.75 * r, sides: number[] = [-1, 1];
+        return <g>{sides.map((sd) => { const k = preg * (0.22 + 0.78 * Math.max(0, Math.min(1, (sd * turn) / 0.6))), xo = bx + sd * (wW + belly + 0.55 * r * k), xi = bx + sd * wW * 0.6;
+            const d = `M ${xi} ${yT} L ${bx + sd * sW * 0.92} ${yT} C ${xo} ${yT + 0.25 * r} ${xo + sd * 0.05 * r} ${yB - 0.45 * r} ${bx + sd * (wW + 0.28 * r)} ${yB} L ${xi} ${yB} Z`;
+            const edge = `M ${bx + sd * sW * 0.92} ${yT} C ${xo} ${yT + 0.25 * r} ${xo + sd * 0.05 * r} ${yB - 0.45 * r} ${bx + sd * (wW + 0.28 * r)} ${yB}`;
+            return <g key={sd}><path d={d} fill={fill0} /><path d={edge} fill="none" stroke={ink} strokeWidth={lw} strokeLinecap="round" /></g>; })}
+          <ellipse cx={bx + turn * 0.45 * r} cy={waist - 0.05 * r} rx={0.42 * r * preg} ry={0.34 * r * preg} fill="#FFFFFF" opacity={0.14} />
+          <path d={`M ${bx + turn * 0.3 * r - 0.5 * r * preg} ${waist + 0.32 * r} Q ${bx + turn * 0.4 * r} ${waist + 0.5 * r} ${bx + turn * 0.3 * r + 0.5 * r * preg} ${waist + 0.32 * r}`} fill="none" stroke={fill1} strokeWidth={0.1 * r} strokeLinecap="round" opacity={0.6} /></g>; })()}
       {royal && (() => {
         const gW = sW + 0.28 * r, gHem = cy + 4.25 * r, oW = wW + belly + 0.42 * r;
         return (<g>

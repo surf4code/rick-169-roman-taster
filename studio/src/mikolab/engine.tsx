@@ -272,7 +272,8 @@ const SetView: React.FC<{ sc: Scene; cam: SetCam; t: number; T: number }> = ({ s
     case "chapel": return <ChapelSet cam={cam} {...p} />;
     case "abbey": return <ChapelSet cam={cam} abbey />;
     case "hever": case "calais": case "tower": case "rochford": return <CastleExtSet cam={cam} kind={sc.set} t={T} {...(sc.door ? { bridge: sc.door(T) } : {})} {...p} />;
-    case "garden": return <GardenSet cam={cam} t={T} {...p} />;
+    // gardens in the France years (script lines 41-75) are the French chateau garden; setProps.french overrides
+    case "garden": return <GardenSet cam={cam} t={T} french={sc.beats.length > 0 && sc.beats[0].line >= 41 && sc.beats[0].line <= 75} {...p} />;
     case "park": return <ParkSet cam={cam} t={T} {...p} />;
     case "harbor": return <HarborSet cam={cam} t={T} {...p} />;
     case "street": return <StreetSet cam={cam} t={T} {...p} />;
@@ -336,7 +337,12 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
   const build = c.fig.build ?? 1;
   const arm = (sd: -1 | 1, j: [[number, number], [number, number]]): [number, number][] => {
     const S = tudorArm(sd, 640, 340, 42, build, turn)[0], Sy = S[1] + pose.shoulderDy * 42;
-    return [[S[0], Sy], [S[0] + sd * j[0][0] * 42, Sy + j[0][1] * 42], [S[0] + sd * j[1][0] * 42, Sy + j[1][1] * 42]];
+    let hx = S[0] + sd * j[1][0] * 42;
+    // a raised cup / goblet goes to the MOUTH, which moves with the head turn (the ball head's face centre is at sin(yaw)*r);
+    // without this a figure facing away from its drinking hand holds the cup at its ear
+    const prop = sd > 0 ? pose.propR ?? (a.loop === "drink" ? "goblet" : undefined) : pose.propL;
+    if (j[1][1] < -0.3 && (prop === "goblet" || prop === "cup")) hx = 640 + 42 * (Math.sin(0.85 * turn) + 0.03 + pose.headDx) + sd * 5;
+    return [[S[0], Sy], [S[0] + sd * j[0][0] * 42, Sy + j[0][1] * 42], [hx, Sy + j[1][1] * 42]];
   };
   const hold = !!a.hold;
   const blurPx = focusZ === null ? 0 : Math.min(isExtra ? 3 : 7, Math.abs(pr.z - focusZ) * 2.2);
@@ -363,9 +369,12 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
   }
   // props in front of this character (on the floor line between camera and feet) mask what they cover
   let maskEl: React.ReactNode = null, maskId: string | undefined;
-  if (obs && obs.length && !c.baby && !clearShot) {   // the subject of a close / two-shot is framed clear of foreground furniture
+  if (obs && obs.length && !c.baby) {
+    // the subject of a close / two-shot is never hidden by TALL furniture, but desks / pews / tables in front of them still hide
+    // their legs and body (the face always stays clear) - nobody floats over a pew in a close-up
     const cx = cam.pos[0], cz = cam.pos[2];
     const front = obs.filter((o) => {
+      if (clearShot && o.h >= P[1] + c.h * 0.95) return false;
       if (o.plat && P[1] >= 0.25) return false;
       if (P[0] > o.x0 && P[0] < o.x1 && P[2] > o.z0 && P[2] < o.z1) return false;      // standing on / inside it
       if (o.h <= P[1] + 0.05) return false;
@@ -587,7 +596,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
           const anchor = anB ? { x: anB.x, y: anB.hy, r: anB.r } : null;
           const faces = order.filter(({ a }) => !a.hide).map(({ a }) => bx0(a)).filter((f) => f.z > 0.2 && f.r > 6);
           const hw = Math.min(620, w.text.length * size * 0.36 + 14), top = size * 0.85, bot = size * (w.small ? 0.65 : 0.25);
-          const hits = (x: number, y: number) => y - top < 52 || y + bot > 668 || faces.some((f) => Math.abs(f.x - x) < hw + f.r * 1.15 && y + bot > f.hy - f.r * 1.45 && y - top < f.hy + f.r * 1.25);
+          const hits = (x: number, y: number) => y - top < 52 || y + bot > 668 || faces.some((f) => Math.abs(f.x - x) < hw + f.r * 1.15 && y + bot > f.hy - f.r * 1.8 && y - top < f.hy + f.r * 1.25);
           const x0 = Math.max(hw + 20, Math.min(1260 - hw, anchor ? anchor.x : w.x ?? 640));
           const cands: [number, number][] = [[x0, anchor ? anchor.y - anchor.r * 2.2 : w.y ?? 200]];
           const hiFace = faces.length ? Math.min(...faces.map((f) => f.hy - f.r * 1.5)) : 400;
