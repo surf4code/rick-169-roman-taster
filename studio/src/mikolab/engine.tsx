@@ -30,6 +30,13 @@ const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k 
 const easeOut = (x: number) => { const k = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - k, 3); };
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 const lerp3 = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+/** Miko's measured camera profile (km_research/density.md): the camera is already moving when the shot starts, the speed peaks
+ *  at ~35 % of the shot and the move is finished by 78 % - the last fifth holds still so the cut lands on stillness.
+ *  SETTLE(u) = travelled fraction of the move at shot fraction u (0..1), from a velocity (u + 0.22) * (0.78 - u)^1.5. */
+const SETTLE_T = (() => { const n = 200, v = Array.from({ length: n }, (_, i) => { const u = (i + 0.5) / n; return u < 0.78 ? (u + 0.22) * Math.pow(0.78 - u, 1.5) : 0; });
+  const c = [0]; for (const x of v) c.push(c[c.length - 1] + x); return c.map((x) => x / c[n]); })();
+export const SETTLE = (u: number) => { const x = Math.min(1, Math.max(0, u)) * 200, i = Math.floor(x); return i >= 200 ? 1 : SETTLE_T[i] + (SETTLE_T[i + 1] - SETTLE_T[i]) * (x - i); };
+const rotY = (v: V3, a: number): V3 => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], -v[0] * Math.sin(a) + v[2] * Math.cos(a)];
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -127,7 +134,7 @@ export type Beat = {
   act?: Record<string, ActSpec | ActSpec[]>;  // actor id -> action(s) starting at this beat (at = seconds offset); {do:"walk", to, walk: seconds}
   line: number; at?: number;              // start at line `line` (+ `at` fraction of that line's duration)
   atWord?: string;                         // ...or cut exactly when the narrator says this word (whisper word timestamps)
-  frame: Frame; move?: "push" | "static" | "pull" | "punch" | "panR" | "panL" | "tiltD" | "tiltU" | "arc";
+  frame: Frame; move?: "push" | "static" | "pull" | "punch" | "panR" | "panL" | "tiltD" | "tiltU" | "arc" | "orbit" | "crane" | "arrive" | "track";
   expr?: Record<string, string>;           // actor id -> expression from this beat on
   word?: { text: string; small?: string; x?: number; y?: number; size?: number; at?: number; anchor?: string; until?: number };
   label?: string;                          // age / time label bottom-left
@@ -454,7 +461,8 @@ export const GlowWord: React.FC<{ x: number; y: number; text: string; size: numb
   );
 };
 
-const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur: number; alt?: boolean; tOff?: number; part?: number; full?: number }> = ({ sc, bi, tl, t0, dur, alt, tOff = 0, part = 0, full }) => {
+type Cut = { mv?: Beat["move"]; whipIn?: number; whipOut?: number; trackId?: string };
+const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur: number; alt?: boolean; tOff?: number; part?: number; full?: number; cut?: Cut }> = ({ sc, bi, tl, t0, dur, alt, tOff = 0, part = 0, full, cut = {} }) => {
   const frame = useCurrentFrame();
   const { fps, width: W, height: H } = useVideoConfig();
   const t = frame / fps, T = t0 + t, b0 = sc.beats[bi], u = Math.min(1, t / dur);
@@ -474,23 +482,46 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   // Miko calm: mostly a slow push in; the occasional slow pan/pull for variety; a split shot keeps its direction
   void IN; void OUT; void OPP;
   const calm = (m?: string) => (m === "punch" || m === undefined ? undefined : m === "tiltD" || m === "tiltU" ? "push" : m);
-  const base = calm(b0.move) ?? (["push", "push", "panR", "push", "pull", "push", "panL"] as const)[(bi + sc.id.length) % 7];
+  const base = cut.mv ?? calm(b0.move) ?? (["push", "push", "panR", "push", "pull", "push", "panL"] as const)[(bi + sc.id.length) % 7];
   const move = base as NonNullable<Beat["move"]>;
+  const hsh = (sc.id.length * 7 + bi * 13 + part * 5 + Math.round(t0 * 10)) % 12;      // per-shot variety, stable per shot
   let cam: SetCam;
   if (b.frame.kind === "cam" && b.frame.cam1) cam = { pos: lerp3(cam0.pos, cam1.pos, ss(u)), look: lerp3(cam0.look, cam1.look, ss(u)), fov: lerp(cam0.fov ?? 36, cam1.fov ?? 36, ss(u)) };
   else {
     const dir = norm(sub(cam0.look, cam0.pos)), dist = Math.hypot(...sub(cam0.look, cam0.pos));
-    // camera never stops: push / pull / arc with an eased u^0.8 profile (velocity peaks ~40%), static = slow creep
-    const e = 0.15 * u + 0.85 * ss(u);   // slow, steady, eased at both ends
-    const amt = move === "static" ? 0.004 * dist * dur : move === "pull" ? -0.016 * dist * Math.min(dur, 6) : move === "arc" ? 0.006 * dist * Math.min(dur, 6) : 0.015 * dist * Math.min(dur, 6);
-    const side = norm(cross(dir, [0, 1, 0])), arcAmt = move === "arc" ? 0.025 * dist * Math.min(dur, 6) * (sc.id.length % 2 ? 1 : -1) : 0;
-    if (move === "panR" || move === "panL" || move === "tiltD" || move === "tiltU") {
-      // truck / pedestal: camera and its aim slide together, centred on the framed position (subject stays in the middle on average)
+    const side = norm(cross(dir, [0, 1, 0]));
+    // every move is front-loaded and settles (SETTLE); arrival moves (orbit / crane / arrive) START away and END on the designed framing
+    const e = SETTLE(u), sgn = hsh % 2 ? 1 : -1;
+    if (move === "orbit") {
+      const th = sgn * (0.18 + 0.03 * (hsh % 4)) * (1 - e);                                 // 10-17 deg around the subject
+      const rel = rotY(sub(cam0.pos, cam0.look), th), push = 1 - 0.05 * e;
+      cam = { ...cam0, pos: add(cam0.look, [rel[0] * push, rel[1], rel[2] * push]) };
+    } else if (move === "crane") {
+      const k = 1 - e;                                                                       // drops in from above and behind
+      cam = { ...cam0, pos: add(cam0.pos, [-dir[0] * dist * 0.16 * k, dist * 0.32 * k, -dir[2] * dist * 0.16 * k]), look: add(cam0.look, [0, dist * 0.1 * k, 0]) };
+    } else if (move === "arrive") {
+      const k = 1 - SETTLE(Math.min(1, u * 1.5));                                            // fast push in that lands early
+      cam = { ...cam0, pos: add(cam0.pos, [-dir[0] * dist * 0.3 * k + side[0] * sgn * dist * 0.06 * k, -dir[1] * dist * 0.3 * k, -dir[2] * dist * 0.3 * k + side[2] * sgn * dist * 0.06 * k]) };
+    } else if (move === "track" && cut.trackId) {
+      const ta = sc.actors.find((x) => x.id === cut.trackId);
+      const p0 = ta ? actorPos(ta, t0) : [0, 0, 0] as V3, p1 = ta ? actorPos(ta, T) : p0;
+      const off: V3 = [(p1[0] - p0[0]) * 0.7, 0, (p1[2] - p0[2]) * 0.7];                   // the camera trucks along with the walker
+      cam = { ...cam0, pos: add(add(cam0.pos, off), [dir[0] * dist * 0.04 * e, 0, dir[2] * dist * 0.04 * e]), look: add(cam0.look, off) };
+    } else if (move === "panR" || move === "panL" || move === "tiltD" || move === "tiltU") {
+      // truck / pedestal: camera and its aim slide together, centred on the framed position
       const k = (e - 0.5) * 0.032 * dist * Math.min(dur, 6) * (move === "panL" || move === "tiltU" ? -1 : 1);
       const off: V3 = move === "panR" || move === "panL" ? [side[0] * k, 0, side[2] * k] : [0, -k * 0.6, 0];
       cam = { ...cam0, pos: add(cam0.pos, off), look: add(cam0.look, off) };
-    } else cam = { ...cam0, pos: add(cam0.pos, [dir[0] * amt * e + side[0] * arcAmt * e, dir[1] * amt * e, dir[2] * amt * e + side[2] * arcAmt * e]) };
+    } else {
+      // push / pull: 8-12 % of the distance (Miko median 7 %, p75 17 %); static = a slow creep; arc = push + slide
+      const amt = move === "static" ? 0.012 * dist : move === "pull" ? -(0.08 + 0.01 * (hsh % 5)) * dist : (0.08 + 0.01 * (hsh % 5)) * dist;
+      const arcAmt = move === "arc" ? 0.07 * dist * sgn : 0;
+      cam = { ...cam0, pos: add(cam0.pos, [dir[0] * amt * e + side[0] * arcAmt * e, dir[1] * amt * e, dir[2] * amt * e + side[2] * arcAmt * e]) };
+    }
   }
+  // whip-pan between locations (Miko: ~0.25 s): the outgoing shot whips away, the incoming one lands out of the same whip
+  const WH = 0.22, wOut = cut.whipOut ? ss((t - (dur - WH)) / WH) : 0, wIn = cut.whipIn ? 1 - ss(t / WH) : 0, whip = Math.max(wOut, wIn), wDir = cut.whipOut ?? cut.whipIn ?? 1;
+  if (whip > 0.001) { const a = wDir * (wOut > 0 ? wOut : -wIn) * 0.42; cam = { ...cam, look: add(cam.pos, rotY(sub(cam.look, cam.pos), -a)) }; }
   const punch = 1;
   const L = lineAt(tl, T);
   const env = (envAt(tl, T - 1 / 30) + 2 * envAt(tl, T) + envAt(tl, T + 1 / 30)) / 4;
@@ -548,7 +579,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   }, [sc, bi, alt, t0, rig]);
   const flick = 1 + 0.4 * (0.12 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23));   // practical lights: +-7 %, the flames keep their own wobble
   return (
-    <AbsoluteFill style={{ background: "#000" }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: rig ? rig.grade.filter : OLD_GRADE }}>
+    <AbsoluteFill style={{ background: "#000", ...(whip > 0.001 ? { transform: `translateX(${(-wDir * (wOut > 0 ? wOut : -wIn) * 0.16 * W).toFixed(1)}px) scale(${1 + 0.12 * whip})`, filter: `blur(${(whip * 16 * W / 1280).toFixed(2)}px)` } : {}) }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: rig ? rig.grade.filter : OLD_GRADE }}>
       {sc.set !== "black" && (
         <div style={{ position: "absolute", inset: 0, filter: `blur(${(b.blur ?? (close ? 6 : 1.2)) * (W / 1280)}px) saturate(0.94)` }}>
           <ThreeCanvas width={W} height={H} gl={{ antialias: true, stencil: true, depth: true, logarithmicDepthBuffer: true }} camera={{ fov: 40, near: 0.3, far: 400 }} shadows={rig?.key?.shadow ? SHADOWS : undefined}>
@@ -643,6 +674,36 @@ const deriveScene = (sc: Scene, tl: Timeline, startOf: (b: Beat) => number): Sce
       const hit = VERBS.find(([re]) => re.test(L.text));
       if (hit) { const m = L.text.match(hit[0]); const wt = m ? wordTime(tl, b.line, m[0], s0 - 0.2) : null; const w = L.text.search(hit[0]), frac = Math.max(0, w) / Math.max(1, L.text.length); (acts[subj] ??= []).push({ s: wt !== null ? wt - 0.25 : L.s + frac * (L.e - L.s) - 0.2, do: hit[1] }); }
     }
+    // ---- the choreographer: everyone else in the shot REACTS to what the lead does (staggered, never all at once, not every time)
+    if (subj && sc.set !== "black") {
+      const lead = (acts[subj] ?? []).filter((x) => x.s >= s0 - 0.05 && x.s < s0 + 3.5)[0];
+      const gown = (id: string) => CAST[sc.actors.find((x) => x.id === id)?.cast ?? ""]?.fig?.outfit === "gown";
+      const react = (d: string, id: string): string | null => {
+        switch (d) {
+          case "laugh": case "giggle": case "sparkle": case "heart": return "giggle";
+          case "stomp": case "shake": return gown(id) ? "cheeks" : "sweat";
+          case "cry": case "slump": return "clasp";
+          case "cheeks": case "whisper": return "cheeks";
+          case "present": case "give": case "point": return "nod";
+          case "bow": case "curtsy": case "kneel": return gown(id) ? "curtsy" : "bow";
+          case "wave": return "wave";
+          case "cheer": case "clap": return "clap";
+          case "toast": return "toast";
+          case "think": case "shrug": return "think";
+          default: return null;
+        }
+      };
+      if (lead) {
+        let n = 0;
+        sc.actors.forEach((x, k) => {
+          if (x.id === subj || x.hide || (b.hide ?? []).includes(x.id) || explicit[x.id] || n >= 3) return;
+          const r = react(lead.do, x.id), roll = (x.id.length * 5 + k * 7 + b.line * 3) % 10;
+          if (!r || roll >= 7) return;                                                      // ~70 % of the others react
+          if ((acts[x.id] ?? []).some((q) => Math.abs(q.s - lead.s) < 1.2)) return;
+          (acts[x.id] ??= []).push({ s: lead.s + 0.3 + 0.18 * n + 0.05 * roll, do: r }); n++;
+        });
+      }
+    }
   });
   // props are solid: nobody stands inside one, and walks go around them (along the camera-side edge)
   const obs = obstaclesFor(sc.set, (sc.setProps ?? {}) as Record<string, unknown>);
@@ -694,7 +755,26 @@ export const SceneReel: React.FC<{ scenes: Scene[]; timeline: string; fromLine?:
       for (let i = 0; i < n; i++) items.push({ ...f, s: cuts[i], e: cuts[i + 1], alt: i > 0, part: i, off: cuts[i] - f.s, full: d });
     } else items.push(f);
   }
-  const shown = items.filter((f) => f.e > from && f.s < to);
+  // ---- the motion-camera crew: decide each shot's move from its neighbours (Miko: ~25-30 % fast arrivals / orbits / cranes,
+  // an arrival move on the first shot of every new place, whip-pans between places, the camera trucks with whoever walks)
+  const EXT = new Set(["garden", "park", "hever", "rochford", "calais", "tower", "harbor", "street", "manor", "tiltyard"]);
+  const cuts: Cut[] = items.map(() => ({}));
+  items.forEach((f, k) => {
+    const b = f.sc.beats[f.bi], fr = b.frame, prev = k > 0 ? items[k - 1] : null, c = cuts[k];
+    if (f.sc.set === "black" || (fr.kind === "cam" && fr.cam1) || f.part > 0) return;
+    const h = (Math.round(f.s * 10) * 7 + f.sc.id.length * 3) % 20;
+    const free = b.move === undefined || b.move === "push" || b.move === "pull" || b.move === "arc";     // a planned pan / static / punch is kept
+    const newPlace = !prev || prev.sc.set !== f.sc.set;
+    // someone in the shot starts walking near the cut: track them (wide / two shots only)
+    const walker = fr.kind !== "close" && fr.kind !== "ots" ? f.sc.actors.find((a) => !a.hide && !(b.hide ?? []).includes(a.id) && (a.__walks ?? []).some((w) => w.s < f.s + 0.6 && w.s + w.dur > f.s + 0.3 && w.dur > 0.8)) : undefined;
+    if (walker && free) { c.mv = "track"; c.trackId = walker.id; }
+    else if (newPlace && free && (fr.kind === "wide" || fr.kind === "cam")) c.mv = EXT.has(f.sc.set) ? (h % 3 ? "crane" : "arrive") : (h % 2 ? "arrive" : "orbit");
+    else if (free && (fr.kind === "wide" || fr.kind === "two") && h < 5) c.mv = "orbit";
+    else if (free && fr.kind === "close" && h < 2) c.mv = "arrive";
+    // whip-pan into a new place (about half the place changes, never from / into a black insert)
+    if (newPlace && prev && prev.sc.set !== "black" && h % 2 === 0) { const d = h % 4 ? 1 : -1; c.whipIn = d; cuts[k - 1].whipOut = d; }
+  });
+  const shown = items.map((f, k) => ({ ...f, cut: cuts[k] })).filter((f) => f.e > from && f.s < to);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {shown.map((f) => {
@@ -704,7 +784,7 @@ export const SceneReel: React.FC<{ scenes: Scene[]; timeline: string; fromLine?:
         if (f1 <= f0) return null;
         return (
           <Sequence key={f.sc.id + f.bi + "p" + f.part} from={f0} durationInFrames={f1 - f0}>
-            <BeatView sc={f.sc} bi={f.bi} tl={tl} t0={s} dur={e - s} alt={f.alt} part={f.part} full={f.full} tOff={f.alt ? f.off ?? 0 : 0} />
+            <BeatView sc={f.sc} bi={f.bi} tl={tl} t0={s} dur={e - s} alt={f.alt} part={f.part} full={f.full} tOff={f.alt ? f.off ?? 0 : 0} cut={f.cut} />
           </Sequence>
         );
       })}
