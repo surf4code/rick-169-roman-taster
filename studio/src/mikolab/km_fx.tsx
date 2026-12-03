@@ -241,7 +241,9 @@ export const MapInsert: React.FC<{ t: number; dur: number; view?: MapView; route
     let near = -1, nd = 90; SP.forEach((o, j) => { const d = Math.hypot(o[0] - q[0], o[1] - q[1]); if (j !== k && d < nd) { nd = d; near = j; } });
     const dx = near >= 0 ? SP[near][0] - q[0] : 0, dy = near >= 0 ? SP[near][1] - q[1] : 0, side = near >= 0 && Math.abs(dx) > Math.abs(dy) * 1.2;
     // neighbours side by side: the left one's name goes left, the right one's right; one above the other: above / below
-    const right = side ? dx < 0 : q[0] < 980, vert = near >= 0 && !side ? (dy >= 0 ? -1 : 1) : 0;
+    const crowd = SP.filter((o, j) => j !== k && Math.hypot(o[0] - q[0], o[1] - q[1]) < 90).length;
+    // a place squeezed between two neighbours puts its name ABOVE; pairs split left/right or above/below
+    const right = side ? dx < 0 : q[0] < 980, vert = crowd >= 2 ? -1 : near >= 0 && !side ? (dy >= 0 ? -1 : 1) : 0;
     const x = vert ? 0 : right ? 16 : -16, y = vert < 0 ? -18 : vert > 0 ? 36 : 7, anchor = vert ? "middle" : right ? "start" : "end";
     return <g key={n} transform={`translate(${q[0]} ${q[1]}) scale(${a})`}><text x={x} y={y} textAnchor={anchor} fontFamily={FONT} fontWeight={700} fontSize={26} fill="#3a2418" stroke="#F2E6C8" strokeWidth={6} paintOrder="stroke">{n}</text></g>; });
   return (

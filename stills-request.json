@@ -1,1 +1,1 @@
-{"composition": "KM-Full", "scale": 0.4, "frames": [10953, 13645, 20746, 42763], "labels": {"10953": "#72 181s L41 black/mapFR: It's 1514. The King's sister, Prin", "13645": "#89 226s L51 hall_en/henryangry: Henry is furious. He makes them pa", "20746": "#134 345s L75 black/mapHome: Your father brings you home. He do", "42763": "#279 711s L158 black/mapcalais: It happens in Calais, the last lit"}, "shards": 4, "grid": [4, 3], "rerun": 42}
+{"composition":"KM-Full","scale":0.4,"frames":[20746, 20800],"shards":2,"grid":[4,3],"rerun":43}
