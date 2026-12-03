@@ -50,8 +50,8 @@ const SKY: Record<string, string[]> = {
 const GRADE = {
   interior: { filter: "saturate(0.84) contrast(1.03) brightness(1.0)", vig: 0.5, leak: 0.07 },
   dark: { filter: "saturate(0.80) contrast(1.06) brightness(0.97)", vig: 0.6, leak: 0 },
-  day: { filter: "saturate(0.86) contrast(1.0) brightness(1.03)", vig: 0.35, leak: 0.06 },
-  dusk: { filter: "saturate(0.86) contrast(1.02) brightness(1.0)", vig: 0.45, leak: 0.08 },
+  day: { filter: "saturate(0.95) contrast(1.05) brightness(1.02)", vig: 0.35, leak: 0.05 },
+  dusk: { filter: "saturate(0.92) contrast(1.04) brightness(1.03)", vig: 0.42, leak: 0.08 },
   night: { filter: "saturate(0.80) contrast(1.06) brightness(0.97)", vig: 0.6, leak: 0 },
 };
 const NOROOM: Rig["room"] = [-1e4, 1e4, -1e4, 0, 1e4];
@@ -69,10 +69,10 @@ const exterior = (id: string, time: string, target: V3, extra: Partial<Rig> = {}
   const shadow = { box: [30, 26] as [number, number], target, map: 4096, shell: 45, maxY: 1e4 };
   if (time === "night") return { ...base, night: true, hemi: ["#8A98E0", "#4A4262", 0.7], key: { dir: nrm([0.4, 0.6, 0.5]), color: "#9AB0FF", k: 0.3 },
     fog: [hz, 20, 110], tint: [0.62, 0.66, 0.88], tintAdd: [0, 0, 0.02], rim: { color: "#A8C0FF", k: 0.5 }, grade: GRADE.night, winHalo: "warm", ...extra };
-  if (time === "dusk") return { ...base, night: false, hemi: ["#B8A0D8", "#806878", 0.6], key: { dir: nrm([-0.8, 0.28, 0.45]), color: "#FFB27A", k: 0.7, shadow },
-    fog: [hz, 25, 140], tint: [0.92, 0.82, 0.86], rim: { color: "#FFB080", k: 0.7 }, grade: GRADE.dusk, winHalo: "warm", ...extra };
-  return { ...base, night: false, hemi: ["#DCE6FF", "#A8A080", 0.7], key: { dir: nrm([-0.55, 0.65, 0.5]), color: "#FFF2DC", k: 0.75, shadow },
-    fog: [hz, 35, 140], tint: [0.98, 0.98, 1.0], rim: { color: "#FFF4E0", k: 0.3 }, grade: GRADE.day, winHalo: "none", ...extra };
+  if (time === "dusk") return { ...base, night: false, hemi: ["#C0A8DC", "#907888", 0.78], key: { dir: nrm([-0.8, 0.28, 0.45]), color: "#FFB27A", k: 0.7, shadow },
+    fog: [hz, 40, 160], tint: [0.92, 0.82, 0.86], rim: { color: "#FFB080", k: 0.7 }, grade: GRADE.dusk, winHalo: "warm", ...extra };
+  return { ...base, night: false, hemi: ["#D4DEF6", "#A8A080", 0.6], key: { dir: nrm([-0.55, 0.65, 0.5]), color: "#FFF0D8", k: 0.75, shadow },
+    fog: [hz, 55, 170], tint: [0.98, 0.98, 1.0], rim: { color: "#FFF4E0", k: 0.3 }, grade: GRADE.day, winHalo: "none", ...extra };
 };
 const lum = (h: string) => { const [r, g, b] = hex3(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const lighten = (h: string, k: number) => { const [r, g, b] = hex3(h); const f = (x: number) => Math.round(255 * (x + (1 - x) * k)).toString(16).padStart(2, "0"); return `#${f(r)}${f(g)}${f(b)}`; };
@@ -130,8 +130,8 @@ export const rigFor = (set: string, props: Record<string, unknown> = {}): Rig | 
         tint: [0.95, 0.92, 0.92], rim: { color: "#FFE8C8", k: 0.4 }, glows: [...candleGlow([-3, 2.18, 2.2]), ...candleGlow([3, 2.18, 2.2])],
         shafts: [-2.4, 2.4].map((x) => ({ c: [x, 6.4, 0.06] as V3, w: 1.1, h: 2.6, d: nrm([-Math.sign(x) * 0.15, -0.75, 0.55]), color: "#FFF0C8", k: 0.09, motes: x < 0 ? 20 : 12 })), face: [-2.4, 6.4, 0.06], blobY: 0.02 }, false);
     case "stable":
-      return interior({ id: "stable", hemi: ["#EEE6FF", "#B89878", 0.7], key: { dir: nrm([-0.4, 0.8, 0.45]), color: "#FFE2B8", k: 0.45, shadow: { box: [9, 6], target: [0, 0, 2.5], map: 2048, shell: 6, maxY: 2.6 } },
-        points: [{ p: [2.1, 3.1, 0.9], color: "#FFB060", k: 0.9, dist: 7 }], room: [-7.95, 7.95, 0, 0, 5.15], tint: [0.9, 0.86, 0.86], rim: { color: "#FFC890", k: 0.5 },
+      return interior({ id: "stable", hemi: ["#F2EAFF", "#C8A888", 0.85], key: { dir: nrm([-0.4, 0.8, 0.45]), color: "#FFE2B8", k: 0.55, shadow: { box: [9, 6], target: [0, 0, 2.5], map: 2048, shell: 6, maxY: 2.6 } },
+        points: [{ p: [2.1, 3.1, 0.9], color: "#FFB060", k: 1.2, dist: 8 }], room: [-7.95, 7.95, 0, 0, 5.15], tint: [0.9, 0.86, 0.86], rim: { color: "#FFC890", k: 0.5 },
         glows: [{ p: [2.1, 3.3, 0.66], s: 0.5, color: "#FFC878", o: 0.6 }, { p: [2.1, 3.3, 0.7], s: 1.8, color: "#FFB060", o: 0.2 }], face: [2.1, 3.3, 0.63] }, false);
     case "manor":
       // the drone opening keeps its own dawn sky + fog; only the lights change (sun low behind the house)
@@ -273,7 +273,7 @@ const SkyDome: React.FC<{ colors: string[]; at: V3 }> = ({ colors, at }) => {
     const H = [...colors].reverse().map((c) => new THREE.Color(c)), col: number[] = [], tmp = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
       const e = (Math.asin(Math.max(-1, Math.min(1, pos.getY(i) / 300))) * 180) / Math.PI;
-      const u = Math.max(0, Math.min(1, e / 22)) * (H.length - 1), j = Math.min(H.length - 2, Math.floor(u)), f = u - j;
+      const u = Math.max(0, Math.min(1, e / 14)) * (H.length - 1), j = Math.min(H.length - 2, Math.floor(u)), f = u - j;
       tmp.copy(H[j]).lerp(H[j + 1], f * f * (3 - 2 * f)); col.push(tmp.r, tmp.g, tmp.b);
     }
     g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
@@ -397,6 +397,6 @@ export const probeAt = (rig: Rig, P: V3) => {
     const d = Math.hypot(P[0] - q.p[0], P[1] + 1.2 - q.p[1], P[2] - q.p[2]), w = q.k / Math.pow(1 + d, 1.6), c = hex3(q.color);
     sw += w; acc[0] += c[0] * w; acc[1] += c[1] * w; acc[2] += c[2] * w; if (w > bw) { bw = w; best = i; }
   });
-  const a = Math.min(0.25, sw * 0.08), s = sw > 0 ? a / sw : 0;
+  const a = Math.min(0.25, sw * 0.12), s = sw > 0 ? a / sw : 0;
   return { add: [acc[0] * s, acc[1] * s, acc[2] * s] as V3, sw, bw, best };
 };

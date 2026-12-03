@@ -14,7 +14,7 @@ import { CalaisCorridorSet } from "./tudor4";
 import { TudorFigure, TudorFigureProps, tudorArm } from "./tudorchars";
 import { poseAt, Act, Pose } from "./acting";
 import { rigFor, RigCtx, Look3D, prepShadows, SHADOWS, probeAt, Rig } from "./lightrig";
-import { OLD_GRADE, COOL, LookDefs, ActorLightFilter, ContactShadow, LookOverlay, vignetteFor, backlit, mixHex, figureRegion } from "./look";
+import { OLD_GRADE, COOL, LookDefs, ActorLightFilter, ContactShadow, LookOverlay, vignetteFor, backlit, mixHex, figureRegion, clampTint } from "./look";
 
 /**
  * Scene engine for long Miko-look videos.
@@ -407,10 +407,11 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
     else {
       const pb = probeAt(rig, P), kk = Math.min(1.5, Math.max(0.4, k)), add0 = rig.tintAdd ?? [0, 0, 0];
       const pc = pb.best >= 0 ? rig.points[pb.best].color : rig.rim.color, rimCol = mixHex(rig.rim.color, pc, (pb.bw - 0.12) / 0.25);
-      const strength = k < 0.3 ? 0 : Math.min(0.9, rig.rim.k * (1 + 0.4 * back) + pb.sw * 0.3);
+      // thin rim on the lit side only: low opacity, weaker on out-of-focus figures
+      const strength = k < 0.3 ? 0 : Math.min(0.5, rig.rim.k * 0.7 * (1 + 0.4 * back) + pb.sw * 0.2) * (1 - Math.min(0.6, blurPx / 6));
       lightId = `al_${a.id}`;
-      lightEl = <defs><ActorLightFilter id={lightId} m={rig.tint} add={[add0[0] + pb.add[0], add0[1] + pb.add[1], add0[2] + pb.add[2]]} dx={lightDir[0] * 3.6 * kk} dy={lightDir[1] * 3.6 * kk}
-        color={rimCol} strength={strength} halo={1.5 * kk} soft={2.2 * kk} region={figureRegion(pr.x, pr.y + dy * k, k)} /></defs>;
+      lightEl = <defs><ActorLightFilter id={lightId} m={clampTint(rig.tint)} add={[add0[0] + pb.add[0], add0[1] + pb.add[1], add0[2] + pb.add[2]]} lx={lightDir[0]} ly={lightDir[1]} w={0.6 + 0.5 * kk}
+        color={rimCol} strength={strength} region={figureRegion(pr.x, pr.y + dy * k, k)} /></defs>;
     }
   }
   return (<>{clipEl}{maskEl}{lightEl}<g clipPath={clip ? `url(#${clip})` : undefined} mask={maskId ? `url(#${maskId})` : undefined}>

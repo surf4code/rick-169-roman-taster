@@ -20,39 +20,41 @@ export const mixHex = (a: string, b: string, u: number) => {
 };
 
 /** cool skin albedo (warmth comes from the lights, not the paint); keyed on the engine's two shared skin objects */
-export const COOL = { SKIN: ["#F6F4FA", "#DCD6EA"] as [string, string], LADY: ["#F8F4FA", "#E2DAEC"] as [string, string] };
+export const COOL = { SKIN: ["#FCF6F2", "#E8DADC"] as [string, string], LADY: ["#FDF7F4", "#ECDEE2"] as [string, string] };   // neutral-warm: lilac faces read as dead
+/** character tint, kept readable: half-way to neutral, then scaled so its brightness never drops under `floor`
+ *  (faces stay >= ~80 % of the old look after the darker grade), no channel above 1 */
+export const clampTint = (m: V3, floor = 0.95): V3 => {
+  const h: V3 = [0.5 + m[0] * 0.5, 0.5 + m[1] * 0.5, 0.5 + m[2] * 0.5], L = 0.2126 * h[0] + 0.7152 * h[1] + 0.0722 * h[2], k = L < floor ? floor / L : 1;
+  return [Math.min(1, h[0] * k), Math.min(1, h[1] * k), Math.min(1, h[2] * k)];
+};
 
 /** shared SVG defs of the 2D look (placed inside the frame's <defs>) */
 export const LookDefs: React.FC<{ rig: Rig | null; vc: [number, number] }> = ({ rig, vc }) => {
   if (!rig) return <radialGradient id="eVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.66" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#0a0408" stopOpacity="0.28" /></radialGradient>;
-  const half: V3 = [1 - (1 - rig.tint[0]) * 0.5, 1 - (1 - rig.tint[1]) * 0.5, 1 - (1 - rig.tint[2]) * 0.5];
+  const tint = clampTint(rig.tint);
   return (<>
     <radialGradient id="eCS"><stop offset="0" stopColor="#140a1e" stopOpacity={0.55} /><stop offset="0.6" stopColor="#140a1e" stopOpacity={0.22} /><stop offset="1" stopColor="#140a1e" stopOpacity={0} /></radialGradient>
-    <filter id="eTintX" x="-12%" y="-8%" width="124%" height="116%" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={tintValues(rig.tint, rig.tintAdd)} /></filter>
-    <filter id="eTintO" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={tintValues(half)} /></filter>
+    <filter id="eTintX" x="-12%" y="-8%" width="124%" height="116%" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={tintValues(tint, rig.tintAdd)} /></filter>
+    <filter id="eTintO" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={tintValues(tint)} /></filter>
     <radialGradient id="eVig" cx={vc[0]} cy={vc[1]} r="0.75"><stop offset="0.42" stopColor="#120a1e" stopOpacity="0" /><stop offset="1" stopColor="#120a1e" stopOpacity={rig.grade.vig} /></radialGradient>
   </>);
 };
 
-/** one main actor's light: scene tint + probe warmth on the figure, rim glow outside + bright edge inside on the lit side.
- *  Screen-space offsets (the filter sits on a group OUTSIDE the figure's scale transform). */
-export const ActorLightFilter: React.FC<{ id: string; m: V3; add: V3; dx: number; dy: number; color: string; strength: number; halo: number; edge?: number; soft: number; region: [number, number, number, number] }> = ({ id, m, add, dx, dy, color, strength, halo, edge = 1.6, soft, region }) => (
+/** one main actor's light: scene tint + probe warmth on the figure, and a THIN crisp rim only on the side facing the light:
+ *  the inner band of the silhouette whose neighbour toward the light is outside (w user units wide, ~1-2 px at 1080p),
+ *  barely softened, never outside the outline, nothing on the shadow side. Screen-space offsets (group outside the scale). */
+export const ActorLightFilter: React.FC<{ id: string; m: V3; add: V3; lx: number; ly: number; w: number; color: string; strength: number; region: [number, number, number, number] }> = ({ id, m, add, lx, ly, w, color, strength, region }) => (
   <filter id={id} filterUnits="userSpaceOnUse" x={region[0]} y={region[1]} width={region[2]} height={region[3]} colorInterpolationFilters="sRGB">
     <feColorMatrix in="SourceGraphic" type="matrix" values={tintValues(m, add)} result="lit" />
     {strength > 0.02 && <>
-      <feOffset in="SourceAlpha" dx={dx * 1.6} dy={dy * 1.6} result="off" />
-      <feComposite in="off" in2="SourceAlpha" operator="out" result="ring" />
-      <feGaussianBlur in="ring" stdDeviation={halo} result="ringB" />
-      <feFlood floodColor={color} floodOpacity={0.85 * strength} />
-      <feComposite in2="ringB" operator="in" result="glow" />
-      <feOffset in="SourceAlpha" dx={-dx * edge} dy={-dy * edge} result="sh" />
+      <feOffset in="SourceAlpha" dx={-lx * w} dy={-ly * w} result="sh" />
       <feComposite in="SourceAlpha" in2="sh" operator="out" result="edge" />
-      <feGaussianBlur in="edge" stdDeviation={soft} result="edgeB" />
+      <feGaussianBlur in="edge" stdDeviation={0.3} result="edgeB" />
+      <feComposite in="edgeB" in2="SourceAlpha" operator="in" result="edgeIn" />
       <feFlood floodColor={color} floodOpacity={strength} />
-      <feComposite in2="edgeB" operator="in" result="edgeC" />
-      <feComposite in="edgeC" in2="SourceAlpha" operator="in" result="edgeIn" />
+      <feComposite in2="edgeIn" operator="in" result="rim" />
     </>}
-    <feMerge>{strength > 0.02 && <feMergeNode in="glow" />}<feMergeNode in="lit" />{strength > 0.02 && <feMergeNode in="edgeIn" />}</feMerge>
+    <feMerge><feMergeNode in="lit" />{strength > 0.02 && <feMergeNode in="rim" />}</feMerge>
   </filter>
 );
 
@@ -73,8 +75,8 @@ export const ContactShadow: React.FC<{ ratio: number; sb: number; lift: number; 
   }
   return (<g>
     {streak}
-    <ellipse cx={640} cy={553} rx={80 * sb * shrink} ry={80 * sb * shrink * ratio} fill="url(#eCS)" opacity={0.8 * L} />
-    <ellipse cx={640} cy={553} rx={40 * sb * shrink} ry={40 * sb * shrink * ratio} fill="url(#eCS)" opacity={0.9 * L} />
+    <ellipse cx={640} cy={553} rx={80 * sb * shrink} ry={80 * sb * shrink * ratio} fill="url(#eCS)" opacity={0.55 * L} />
+    <ellipse cx={640} cy={553} rx={40 * sb * shrink} ry={40 * sb * shrink * ratio} fill="url(#eCS)" opacity={0.7 * L} />
   </g>);
 };
 
@@ -82,7 +84,7 @@ export const ContactShadow: React.FC<{ ratio: number; sb: number; lift: number; 
 export const LookOverlay: React.FC<{ rig: Rig | null; leakAt: [number, number] | null }> = ({ rig, leakAt }) => {
   if (!rig) return null;
   return (<>
-    <div style={{ position: "absolute", inset: 0, background: "#2a2040", mixBlendMode: "lighten", opacity: rig.night ? 0.34 : 0.3, pointerEvents: "none" }} />
+    <div style={{ position: "absolute", inset: 0, background: "#2a2040", mixBlendMode: "lighten", opacity: rig.night ? 0.22 : 0.18, pointerEvents: "none" }} />
     {leakAt && rig.grade.leak > 0 && <div style={{ position: "absolute", inset: 0, pointerEvents: "none", mixBlendMode: "screen", opacity: rig.grade.leak,
       background: `radial-gradient(circle at ${(leakAt[0] * 100).toFixed(2)}% ${(leakAt[1] * 100).toFixed(2)}%, rgba(255,216,160,1) 0%, rgba(255,216,160,0.4) 14%, rgba(255,216,160,0) 35%)` }} />}
   </>);
