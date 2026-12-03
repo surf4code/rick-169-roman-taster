@@ -7,6 +7,8 @@ on:
     paths:
       - "audio-request.json"
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   mix:
     runs-on: ubuntu-latest
@@ -44,8 +46,30 @@ jobs:
         run: python3 tools/km_cues.py studio/public/km/timeline.json out_audio/cues.json out_audio/shots.txt out_audio/beatacts.json | tee out_audio/cues_report.txt
       - name: Stems + master
         run: python3 tools/sfx_mix.py out_audio/cues.json out_audio/mix | tee out_audio/mix_report.txt
+      - name: Report
+        run: |
+          grep -E "auto-foley|shots|DROPPED|MISSING" out_audio/cues_report.txt || true
+          cat out_audio/mix_report.txt
+      # small artifact (master + reports, a few MB) for listening on the laptop; the big 24-bit stems go in their own artifact
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: audio-mix
-          path: out_audio/
+          path: |
+            out_audio/mix/mix.m4a
+            out_audio/*.txt
+            out_audio/*.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-stems
+          path: out_audio/mix/stem_*.wav
+          retention-days: 14
+      # the master goes straight into the repo for the video render (render-request "audio")
+      - name: Commit the master
+        run: |
+          cp out_audio/mix/mix.m4a studio/public/km/mix_full.m4a
+          git config user.name "km-audio-bot"; git config user.email "actions@users.noreply.github.com"
+          git add studio/public/km/mix_full.m4a
+          git commit -m "audio: new master from audio.yml run ${{ github.run_id }}" || exit 0
+          git pull --rebase -q origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }}
