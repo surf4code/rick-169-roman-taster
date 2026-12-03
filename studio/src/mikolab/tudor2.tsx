@@ -14,7 +14,7 @@ import { SetLights, useRig, decalK } from "./lightrig";
  */
 type V3 = [number, number, number];
 
-export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english"; throne?: boolean; table?: boolean; castle?: boolean; candles?: number }> = ({ cam, theme = "english", throne = true, table = false, castle = false, candles = 1 }) => {
+export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english"; throne?: boolean; table?: boolean; feast?: boolean; castle?: boolean; candles?: number }> = ({ cam, theme = "english", throne = true, table = false, feast = true, castle = false, candles = 1 }) => {
   const fr = theme === "french";
   const wall = fr ? "#c8bca8" : "#c4ae94", hang = fr ? "#2A4A8A" : "#8A1E2A", hang2 = fr ? "#1E3A72" : "#6E1620", gold = "#D8AC3C";
   const floorA = fr ? "#8a7a62" : "#6e4a32", floorB = fr ? "#d8ccb4" : "#5e3e2a";
@@ -81,8 +81,23 @@ export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english";
           <B p={[0, 0.8, 0]} s={[7, 0.1, 1.2]} c="#6a3e26" />
           <B p={[0, 0.84, 0]} s={[7.1, 0.04, 1.3]} c="#efe6d6" e={false} />
           {[-3.2, 3.2].map((x) => <B key={x} p={[x, 0.4, 0]} s={[0.15, 0.8, 1.0]} c="#4a2a1a" />)}
-          {Array.from({ length: 8 }, (_, k) => <group key={k}><C p={[-3 + k * 0.85, 0.87, 0.2]} r={0.16} h={0.02} c="#C9A24A" e={false} /><C p={[-3 + k * 0.85 + 0.25, 0.95, -0.15]} r={0.05} r2={0.07} h={0.18} c="#D8AC3C" /></group>)}
-          <mesh position={[0, 0.98, 0]}><sphereGeometry args={[0.22, 12, 8]} /><meshLambertMaterial color="#b0602a" /></mesh>
+          {feast ? <>
+            {Array.from({ length: 8 }, (_, k) => <group key={k}><C p={[-3 + k * 0.85, 0.87, 0.2]} r={0.16} h={0.02} c="#C9A24A" e={false} /><C p={[-3 + k * 0.85 + 0.25, 0.95, -0.15]} r={0.05} r2={0.07} h={0.18} c="#D8AC3C" /></group>)}
+            {/* a roast bird on a silver platter (golden-brown body, two drumsticks with bone tips), a loaf and apples - not an orange ball */}
+            <group position={[0, 0.87, 0.05]}>
+              <C p={[0, 0.01, 0]} r={0.34} h={0.02} c="#C8C8D0" e={false} />
+              <mesh position={[0, 0.12, 0]} scale={[1.25, 0.72, 0.95]}><sphereGeometry args={[0.17, 16, 12]} /><meshLambertMaterial color="#B8662E" /></mesh>
+              <mesh position={[0.02, 0.19, 0.02]} scale={[1.0, 0.4, 0.7]}><sphereGeometry args={[0.13, 14, 10]} /><meshLambertMaterial color="#D08A44" /></mesh>
+              {[-1, 1].map((sd) => <group key={sd} position={[0.17, 0.1, sd * 0.09]} rotation={[0, 0, -0.9]}><mesh scale={[0.7, 1.2, 0.7]}><sphereGeometry args={[0.06, 10, 8]} /><meshLambertMaterial color="#A85A28" /></mesh>
+                <mesh position={[0, 0.09, 0]}><cylinderGeometry args={[0.014, 0.014, 0.07, 8]} /><meshLambertMaterial color="#F2ECE0" /></mesh></group>)}
+            </group>
+            <mesh position={[-0.75, 0.93, 0.1]} scale={[1.6, 0.8, 0.9]}><sphereGeometry args={[0.1, 12, 8]} /><meshLambertMaterial color="#D8A050" /></mesh>
+            {[[0.7, 0.05], [0.82, 0.12], [0.76, -0.06]].map(([x, z], k) => <mesh key={k} position={[x, 0.92, z]}><sphereGeometry args={[0.05, 10, 8]} /><meshLambertMaterial color={k === 1 ? "#7AA03A" : "#C0303A"} /></mesh>)}
+          </> : <>
+            {/* the judges' bench: papers, an inkwell and quills, no food */}
+            {Array.from({ length: 6 }, (_, k) => <B key={k} p={[-2.6 + k * 1.05, 0.865, 0.15 + (k % 2) * 0.06]} s={[0.42, 0.01, 0.3]} c="#F2ECE0" e={false} rot={[0, (k % 3 - 1) * 0.15, 0]} />)}
+            {[-1.2, 1.2].map((x) => <group key={x}><C p={[x, 0.9, -0.2]} r={0.05} h={0.08} c="#1c1424" /><B p={[x + 0.04, 1.0, -0.2]} s={[0.012, 0.2, 0.012]} c="#F2ECE0" e={false} rot={[0, 0, -0.35]} /></group>)}
+          </>}
         </group>
       )}
       {/* Chateau Vert: green wooden pageant castle with three towers */}

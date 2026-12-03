@@ -234,6 +234,14 @@ export const MapInsert: React.FC<{ t: number; dur: number; view?: MapView; route
   // curved route path (slight arc per leg)
   const rp = pts.length > 1 ? "M " + pts.map((q, i) => i === 0 ? `${q[0]} ${q[1]}` : (() => { const a = pts[i - 1], m: P = [(a[0] + q[0]) / 2, (a[1] + q[1]) / 2], n: P = [-(q[1] - a[1]) * 0.15, (q[0] - a[0]) * 0.15]; return `Q ${m[0] + n[0]} ${m[1] + n[1]} ${q[0]} ${q[1]}`; })()).join(" ") : "";
   const show = places ?? Array.from(new Set(route));
+  // place names are drawn ON TOP of the travelling icon; two places close together put one name above and one below
+  const SP = show.map((n) => pr(PLACES[n]));
+  const dots = show.map((n, k) => { const q = SP[k], a = backOut((t - 0.1 - k * 0.12) / 0.3); return a <= 0 ? null : <circle key={n} cx={q[0]} cy={q[1]} r={9 * a} fill="#B21E2E" stroke="#3a2418" strokeWidth={3} />; });
+  const labels = show.map((n, k) => { const q = SP[k], a = backOut((t - 0.1 - k * 0.12) / 0.3); if (a <= 0) return null;
+    const near = SP.findIndex((o, j) => j !== k && Math.hypot(o[0] - q[0], o[1] - q[1]) < 90);
+    const right = q[0] < 980, vert = near >= 0 ? (q[1] <= SP[near][1] ? -1 : 1) : 0;
+    const x = vert ? 0 : right ? 16 : -16, y = vert < 0 ? -18 : vert > 0 ? 36 : 7, anchor = vert ? "middle" : right ? "start" : "end";
+    return <g key={n} transform={`translate(${q[0]} ${q[1]}) scale(${a})`}><text x={x} y={y} textAnchor={anchor} fontFamily={FONT} fontWeight={700} fontSize={26} fill="#3a2418" stroke="#F2E6C8" strokeWidth={6} paintOrder="stroke">{n}</text></g>; });
   return (
     <g>
     <g transform={`translate(640 360) scale(${zoom}) translate(-640 -360)`}>
@@ -250,15 +258,14 @@ export const MapInsert: React.FC<{ t: number; dur: number; view?: MapView; route
       <g transform="translate(1160 600)"><circle r={44} fill="#F2E6C8" stroke="#5a4428" strokeWidth={3} />{[0, 1, 2, 3].map((k) => <path key={k} d="M 0 -40 L 8 0 L 0 40 L -8 0 Z" fill={k % 2 ? "#5a4428" : "#B21E2E"} transform={`rotate(${k * 45})`} opacity={k % 2 ? 0.5 : 1} />)}<text y={-50} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={20} fill="#5a4428">N</text></g>
       {rp && <path d={rp} fill="none" stroke="#B21E2E" strokeWidth={6} strokeDasharray="14 10" strokeLinecap="round" pathLength={1000} strokeDashoffset={0} style={{ strokeDasharray: `${u * 1000} 1000` }} />}
       {rp && <path d={rp} fill="none" stroke="#F2E6C8" strokeWidth={2} strokeDasharray="6 18" opacity={0.6} />}
-      {show.map((n, k) => { const q = pr(PLACES[n]), a = backOut((t - 0.1 - k * 0.12) / 0.3), right = q[0] < 980;
-        return a <= 0 ? null : <g key={n} transform={`translate(${q[0]} ${q[1]}) scale(${a})`}><circle r={9} fill="#B21E2E" stroke="#3a2418" strokeWidth={3} />
-          <text x={right ? 16 : -16} y={7} textAnchor={right ? "start" : "end"} fontFamily={FONT} fontWeight={700} fontSize={26} fill="#3a2418" stroke="#F2E6C8" strokeWidth={6} paintOrder="stroke">{n}</text></g>; })}
+      {dots}
       {mark && (() => { const q = pr(PLACES[mark]), a = ss((t - 0.4) / 0.4), pul = 1 + 0.15 * Math.sin(t * 6); return <circle cx={q[0]} cy={q[1]} r={34 * pul} fill="none" stroke="#B21E2E" strokeWidth={5} opacity={a} />; })()}
       {pts.length > 1 && icon !== "none" && u > 0.001 && <g transform={`translate(${ip[0]} ${ip[1] - 6}) scale(${Math.cos(ang) < 0 ? -1 : 1} 1)`}>
         {icon === "ship" && <g><path d="M -30 0 L 30 0 L 22 14 L -22 14 Z" fill="#6a3a22" stroke="#2a1a12" strokeWidth={3} /><path d="M 0 0 L 0 -40" stroke="#2a1a12" strokeWidth={3} /><path d="M 2 -38 Q 24 -22 2 -6 Z" fill="#F2ECE2" stroke="#2a1a12" strokeWidth={2.5} /><path d="M -2 -34 Q -20 -20 -2 -8 Z" fill="#F2ECE2" stroke="#2a1a12" strokeWidth={2.5} /><path d="M 0 -40 l 12 4 l -12 4" fill="#B21E2E" /></g>}
         {icon === "horse" && <g><path d="M -22 -10 Q 0 -20 20 -10 L 30 -26 L 38 -20 L 26 -2 L 20 12 M -18 12 L -22 -10" fill="#8a5a3a" stroke="#2a1a12" strokeWidth={3} strokeLinejoin="round" /><circle cx={2} cy={-24} r={7} fill="#F2ECE2" stroke="#2a1a12" strokeWidth={2.5} /></g>}
         {icon === "letter" && <g transform={`rotate(${Math.sin(t * 5) * 8})`}><rect x={-22} y={-15} width={44} height={30} rx={3} fill="#F2E6C8" stroke="#2a1a12" strokeWidth={3} /><path d="M -22 -15 L 0 4 L 22 -15" fill="none" stroke="#2a1a12" strokeWidth={2.5} /><circle cx={0} cy={6} r={6} fill="#B21E2E" /></g>}
       </g>}
+      {labels}
       <rect x={-60} y={-60} width={1400} height={840} fill="url(#mapV)" />
     </g>
       {title && <text x={640} y={100} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={54} fill="#3a2418" stroke="#F2E6C8" strokeWidth={10} paintOrder="stroke" opacity={ss(t / 0.25)}>{title}</text>}

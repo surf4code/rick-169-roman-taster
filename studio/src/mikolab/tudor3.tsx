@@ -302,9 +302,9 @@ export const TiltyardSet: React.FC<{ cam: SetCam; empty?: boolean; t?: number }>
       {/* royal box */}
       <B p={[0, 2.2, 0.6]} s={[3.2, 0.2, 1.6]} c="#8A1E2A" />
       <B p={[0, 3.6, -1.1]} s={[3.2, 2.8, 0.06]} c="#8A1E2A" />
-      <mesh position={[0, 3.8, -1.05]}><circleGeometry args={[0.45, 5]} /><meshBasicMaterial color="#D8AC3C" /></mesh>
+      <group position={[0, 3.8, -1.05]}>{Array.from({ length: 5 }, (_, k) => { const a = Math.PI / 2 + (k / 5) * Math.PI * 2; return <mesh key={k} position={[Math.cos(a) * 0.270, Math.sin(a) * 0.270, 0]}><circleGeometry args={[0.225, 20]} /><meshBasicMaterial color="#B21E2E" /></mesh>; })}<mesh position={[0, 0, 0.004]}><circleGeometry args={[0.324, 28]} /><meshBasicMaterial color="#B21E2E" /></mesh><mesh position={[0, 0, 0.008]}><circleGeometry args={[0.207, 24]} /><meshBasicMaterial color="#F2ECE2" /></mesh><mesh position={[0, 0, 0.012]}><circleGeometry args={[0.090, 16]} /><meshBasicMaterial color="#D8AC3C" /></mesh></group>
       <B p={[0, 1.4, 1.42]} s={[3.2, 1.4, 0.06]} c="#8A1E2A" />
-      {[-1.2, 1.2].map((x) => <mesh key={x} position={[x, 1.4, 1.46]}><circleGeometry args={[0.28, 5]} /><meshBasicMaterial color="#D8AC3C" /></mesh>)}
+      {[-1.2, 1.2].map((x) => <group key={x}><group position={[x, 1.4, 1.46]}>{Array.from({ length: 5 }, (_, k) => { const a = Math.PI / 2 + (k / 5) * Math.PI * 2; return <mesh key={k} position={[Math.cos(a) * 0.168, Math.sin(a) * 0.168, 0]}><circleGeometry args={[0.140, 20]} /><meshBasicMaterial color="#B21E2E" /></mesh>; })}<mesh position={[0, 0, 0.004]}><circleGeometry args={[0.202, 28]} /><meshBasicMaterial color="#B21E2E" /></mesh><mesh position={[0, 0, 0.008]}><circleGeometry args={[0.129, 24]} /><meshBasicMaterial color="#F2ECE2" /></mesh><mesh position={[0, 0, 0.012]}><circleGeometry args={[0.056, 16]} /><meshBasicMaterial color="#D8AC3C" /></mesh></group></group>)}
     </group>
     {/* striped pavilions on both sides + pennants */}
     {[-14, -10.5, 10.5, 14].map((x, k) => <group key={"tent" + k} position={[x, 0, -1.5 + (k % 2) * 1.5]}>

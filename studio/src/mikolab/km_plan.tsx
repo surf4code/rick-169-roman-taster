@@ -291,8 +291,9 @@ const officialSeal: Ov = (t, _c, ctx) => { const h = ctx.head("mary"); if (!h) r
 const prinzBanner: Ov = (t, cam) => { const q = wallRect(cam, -0.8, 1.6, 2.45, 2.95, 0.08); if (q.some((p) => p.z < 0.3)) return null; const st = backOut((t - 1.55) / 0.25), drop = ss((t - 2.0) / 0.5) * 22;
   const cx = (q[0].x + q[1].x) / 2, cy = (q[0].y + q[3].y) / 2, w = q[1].x - q[0].x, h = q[3].y - q[0].y;
   return <g><g transform={`rotate(${drop} ${q[0].x} ${q[0].y})`}><path d={quad(q)} fill="#F2E6C8" stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-    <text x={cx} y={cy + h * 0.2} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={h * 0.55} textLength={w * 0.86} lengthAdjust="spacingAndGlyphs" fill="#2A4A8A">IT'S A PRINCE!</text></g>
-    {st > 0 && <g transform={`translate(${cx} ${cy + h * 1.4}) rotate(-10) scale(${st})`}><rect x={-w * 0.42} y={-h * 0.6} width={w * 0.84} height={h * 1.2} rx={8} fill="none" stroke="#E0303A" strokeWidth={8} /><text y={h * 0.32} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={h * 0.85} fill="#E0303A">CANCELLED</text></g>}</g>; };
+    <text x={cx} y={cy + h * 0.2} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={h * 0.55} textLength={w * 0.86} lengthAdjust="spacingAndGlyphs" fill="#2A4A8A">IT'S A PRINCE!</text>
+    {/* the CANCELLED stamp lands ON the banner (and falls with it) - never over the King's face */}
+    {st > 0 && <g transform={`translate(${cx} ${cy}) rotate(-8) scale(${st})`}><rect x={-w * 0.4} y={-h * 0.52} width={w * 0.8} height={h * 1.04} rx={8} fill="none" stroke="#E0303A" strokeWidth={7} /><text y={h * 0.26} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={h * 0.72} textLength={w * 0.7} lengthAdjust="spacingAndGlyphs" fill="#E0303A" opacity={0.92}>CANCELLED</text></g>}</g></g>; };
 /** L34: years pass at Hever - blossom, snow, blossom */
 const seasons: Ov = (t, _c, ctx) => { const u = t / Math.max(1, ctx.dur), winter = ss((u - 0.3) / 0.08) * (1 - ss((u - 0.66) / 0.08));
   return <g><rect x={-40} y={-40} width={1360} height={800} fill="#E8F0FF" opacity={0.28 * winter} />
@@ -507,7 +508,7 @@ const FIX: Record<string, (s: Scene) => Scene> = {
   annesno: (s) => ({ ...moveA(s, { anne: { at: [-4.4, 0, 2.2] } }), extras: s.extras?.map((e, k) => ({ ...e, seed: (e.seed ?? 1) + 40 + k })) }),   // she sweeps in; re-seeded extras (no ghost pair)
   coronation: (s) => moveA(s, { anne: { at: [-0.4, 0, 4.4] }, mary: { at: [0.6, 0, 5.4], turn: -0.2 } }),   // you walk behind her with the robe
   debts: (s) => ({ ...s, actors: [{ id: "mary", cast: "MARY_WIDOW", at: [-0.4, 0, 2.8], expr: "sad" }, { id: "kc", cast: "CATHERINE_CHILD", at: [-1.05, 0, 3.05], turn: 0.4 }, { id: "kh", cast: "HENRY_CHILD", at: [0.3, 0, 3.1], turn: -0.4 }] }),
-  jury: (s) => ({ ...s, setProps: { throne: false, table: true }, extras: s.extras?.slice(1) }),  // the judges' bench masks their bodies; nobody glued behind Thomas
+  jury: (s) => ({ ...s, setProps: { throne: false, table: true, feast: false }, extras: s.extras?.slice(1) }),  // the judges' bench masks their bodies; nobody glued behind Thomas
   scandal: (s) => addA(s, { id: "king", cast: "HENRY", at: [1.3, 0.4, 1.2], turn: -0.3, expr: "angry" }),
   cutoff: (s) => addA(s, { id: "mum", cast: "ELIZABETH", at: [1.75, 0, 1.6], turn: -0.45, expr: "flat" }),
   rochford: (s) => ({ ...recast(s, { k1: "KID_A", k2: "KID_B" }), extras: undefined }),       // no servant behind Mary
@@ -742,7 +743,7 @@ const PLAN: Row[] = [
   [203, 115, "He's", "permanent", 0, { move: "push", expr: { king: "happy" } }],
   [204, 115, "and", "walksoff", 0, { mid: true, move: "panL", word: W("NOT FOREVER", undefined, 60, 0.2), expr: { mary: "sad" } }],
   [205, 116, "In", "babies", 0, { move: "push", label: "1524", ov: false, expr: { mary: "happy", carey: "happy" }, act: { mary: "cradle" }, word: W("A GIRL: CATHERINE", undefined, 50, 0.2) }],
-  [206, 116, "Two", "babies", 0, { frame: { kind: "close", a: "carey" }, move: "pull", label: "1526", ov: false, expr: { carey: "worried" }, word: W("A BOY: HENRY", undefined, 52, 0.2) }],
+  [206, 116, "Two", "babies", 0, { frame: { kind: "close", a: "mary" }, move: "pull", label: "1526", ov: false, expr: { carey: "worried" }, word: W("A BOY: HENRY", undefined, 52, 0.2) }],
   [207, 117, -0.088, "count", 0, { move: "push", expr: { carey: "worried" } }],
   [208, 117, 0.5006, "count", 0, { move: "pull", ov: false, act: { carey: "shrug" }, expr: { carey: "flat" } }],   // "then"
   [209, 118, -0.021, "counting", 0, { mid: true, move: "panR", act: { c1: "think", c2: "think" } }],
