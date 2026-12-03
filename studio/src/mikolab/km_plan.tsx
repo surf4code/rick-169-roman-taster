@@ -481,7 +481,7 @@ const FIX: Record<string, (s: Scene) => Scene> = {
     { overlay: tagsBeside([["c1", "2 SHILLINGS"], ["c2", "WORTHLESS"], ["c3", "A DUKE?"]], [0.3, 0.65, 1.0]) }),
   nosale: (s) => beat0(s, { act: { s1: [{ do: "shake" }, { do: "facepalm", at: 0.9 }], s2: { do: "shake", at: 0.5 }, s3: { do: "facepalm", at: 0.8 } } }),   // no walk-through merge
   // the family in the chapel aisle (audit 99-122 s: nobody on / inside a pew); mother kneels at the front, clear of the pews
-  chapel5am: (s) => moveA(s, { mum: { at: [-0.95, 0, 1.85], turn: 0.45 }, mary: { at: [-0.45, 0, 3.0], turn: 0.1 }, anne: { at: [0, 0, 3.05], turn: 0 }, george: { at: [0.45, 0, 3.0], turn: -0.1 } }),
+  chapel5am: (s) => moveA(s, { mum: { at: [0.05, 0, 2.05], turn: 0 },   /* behind her children in the aisle, never inside a pew */ mary: { at: [-0.45, 0, 3.0], turn: 0.1 }, anne: { at: [0, 0, 3.05], turn: 0 }, george: { at: [0.45, 0, 3.0], turn: -0.1 } }),
   catherine: (s) => ({ ...s, set: "abbey" }), knows: (s) => ({ ...s, set: "abbey" }),          // the Queen's own (pew-less) chapel: nobody cut by a pew
   drone: (s) => beat0(s, { frame: { kind: "cam", cam: { pos: [0, 3.4, 30], look: [0, 4.2, -30], fov: 55 }, cam1: { pos: [0, 4.6, -17], look: [0, 4.6, -30], fov: 44 } } }),   // stop at the gatehouse
   scaffold: (s) => moveA(s, { george: { hide: false } }),                                       // 17 May shows George (each beat hides the other)
