@@ -248,8 +248,8 @@ export const ACT1: Scene[] = [
       { line: 19, atWord: "loan", frame: { kind: "cam", cam: { pos: [1.5, 1.55, 7.6], look: [0.9, 1.35, 3.0], fov: 40 } }, act: { dad: [{ do: "read", prop: "letter" }, { do: "sweat", at: 0.9 }] }, expr: { dad: "worried" }, word: { text: "MORTGAGE", y: 150, size: 70 } },
     ] },
   // the family prays in the aisle (mother at the altar step facing them); the camera looks down the aisle, so no pew blocks anyone
-  { id: "chapel5am", set: "chapel", setProps: { dark: true }, wide: { pos: [0.15, 2.55, 7.3], look: [0.0, 0.85, 2.2], fov: 36 },
-    actors: [{ id: "mum", cast: "ELIZABETH", at: [-1.2, 0, 2.05], turn: 0.35, expr: "flat" }, { id: "mary", cast: "MARY_CHILD", at: [-0.35, 0, 2.25], turn: -0.2, expr: "sleep" }, { id: "anne", cast: "ANNE_CHILD", at: [0.45, 0, 2.3], turn: -0.2, expr: "flat" }, { id: "george", cast: "GEORGE_CHILD", at: [1.25, 0, 2.35], turn: -0.3, expr: "sleep" }],
+  { id: "chapel5am", set: "chapel", setProps: { dark: true }, wide: { pos: [0.15, 2.95, 7.3], look: [0.0, 0.85, 1.9], fov: 36 },   // high enough to see the family over the pews
+    actors: [{ id: "mum", cast: "ELIZABETH", at: [-1.1, 0, 1.75], turn: 0.35, expr: "flat" }, { id: "mary", cast: "MARY_CHILD", at: [-0.3, 0, 1.9], turn: -0.2, expr: "sleep" }, { id: "anne", cast: "ANNE_CHILD", at: [0.45, 0, 1.95], turn: -0.2, expr: "flat" }, { id: "george", cast: "GEORGE_CHILD", at: [1.2, 0, 2.0], turn: -0.3, expr: "sleep" }],
     beats: [
       { line: 20, act: { mum: "kneel", mary: "doze", anne: "pray", george: [{ do: "pray" }, { do: "yawn", at: 1.6 }] },  frame: { kind: "wide" }, label: "5 AM" },
       { line: 22, frame: { kind: "close", a: "mum", side: 0.2 }, word: { text: "RUNS THE HOUSE", y: 150, size: 46, at: 0.3 } },

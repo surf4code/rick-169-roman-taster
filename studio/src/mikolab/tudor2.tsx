@@ -150,7 +150,7 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
       {!abbey && [0, 1, 2].map((k) => [-1, 1].map((sd) => { const wood = dark ? "#9A6440" : "#6A4028", rail = dark ? "#B87C52" : "#8A5636";
         return <group key={`pw${k}${sd}`}><B p={[sd * 1.8, 0.45, 3 + k * 1.3]} s={[2.2, 0.1, 0.5]} c={wood} /><B p={[sd * 1.8, 0.75, 3.25 + k * 1.3]} s={[2.2, 0.6, 0.08]} c={wood} />
           <B p={[sd * 1.8, 1.07, 3.25 + k * 1.3]} s={[2.26, 0.06, 0.12]} c={rail} />
-          {[-1.12, 1.12].map((ex) => <B key={ex} p={[sd * 1.8 + ex, 0.55, 3.1 + k * 1.3]} s={[0.07, 1.1, 0.62]} c={rail} />)}</group>; }))}
+          {[-1.12, 1.12].map((ex) => <B key={ex} p={[sd * 1.8 + ex, 0.42, 3.1 + k * 1.3]} s={[0.07, 0.84, 0.62]} c={rail} />)}</group>; }))}
     </>
   );
 };
