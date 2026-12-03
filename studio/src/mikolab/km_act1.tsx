@@ -18,7 +18,7 @@ const LADY: [string, string] = ["#FFF4EE", "#EEDCE0"];
 type Sleeper2 = { x: number; hair: string; eyes?: "open" | "half" | "sly" | "closed"; mouth?: "flat" | "smirk" | "smile" | "o" | "frown"; talk?: number; whisper?: boolean;
   gaze?: [number, number]; roll?: number; brows?: "flat" | "sad" | "raised" | "angry"; len?: number; bubble?: "duke" | "husbands" | "laugh" };
 const QUILT = "#9E2C36", QUILT2 = "#B23A44", SHEET = "#F4EFE6", LINEN = "#F7F2EA", INKB = "#1c1424";
-const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
+export const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
   const P = (x: number, y: number, z: number) => project(cam, [x, y, z]);
   const pt = (q: { x: number; y: number }) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
   const X0 = -3.46, X1 = -1.14, Ztop = 0.8, Zfoot = 2.72, Y = 1.02;
