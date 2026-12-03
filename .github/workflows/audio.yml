@@ -1,0 +1,51 @@
+name: Audio mix on push (audio-request.json)
+# Builds the King's Mistress soundtrack in the cloud (never on the T430):
+#   shot list + beat actions (node) -> cue sheet (tools/km_cues.py) -> stems + -14 LUFS master (tools/sfx_mix.py)
+# audio-request.json: {"vo": "projects/kings_mistress/audio/eleven4/vo_full.mp3", "rerun": 1}
+on:
+  push:
+    paths:
+      - "audio-request.json"
+  workflow_dispatch:
+jobs:
+  mix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Tools
+        run: |
+          pip install numpy
+          curl -sL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ff.tar.xz
+          mkdir -p /tmp/ff && tar -xf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1
+          echo "/tmp/ff" >> "$GITHUB_PATH"
+      - name: Install studio
+        working-directory: studio
+        run: npm ci || npm install
+      - name: Shot list + beat actions
+        working-directory: studio
+        run: |
+          mkdir -p ../out_audio
+          npx esbuild scripts/shotlist.tsx --bundle --platform=node --outfile=/tmp/shotlist.cjs --log-level=error --loader:.png=empty --loader:.ttf=empty
+          npx esbuild scripts/beatacts.tsx --bundle --platform=node --outfile=/tmp/beatacts.cjs --log-level=error --loader:.png=empty --loader:.ttf=empty
+          node /tmp/shotlist.cjs 2>/dev/null > ../out_audio/shots.txt
+          node /tmp/beatacts.cjs 2>/dev/null > ../out_audio/beatacts.json
+          tail -3 ../out_audio/shots.txt
+      - name: Voice to wav
+        run: |
+          VO=$(python3 -c "import json;print(json.load(open('audio-request.json')).get('vo','projects/kings_mistress/audio/eleven4/vo_full.mp3'))")
+          ffmpeg -v error -y -i "$VO" -ar 48000 projects/kings_mistress/audio/eleven4/vo_full.wav
+      - name: Cue sheet
+        run: python3 tools/km_cues.py studio/public/km/timeline.json out_audio/cues.json out_audio/shots.txt out_audio/beatacts.json | tee out_audio/cues_report.txt
+      - name: Stems + master
+        run: python3 tools/sfx_mix.py out_audio/cues.json out_audio/mix | tee out_audio/mix_report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audio-mix
+          path: out_audio/

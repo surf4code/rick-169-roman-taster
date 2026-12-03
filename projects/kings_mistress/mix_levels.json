@@ -1,0 +1,12 @@
+{
+ "_note": "read by tools/sfx_mix.py. Gains in dB on each stem; beds (ambience) and music are ducked under the voice by a sidechain. The final mix is loudness-normalised (two-pass loudnorm) to target_lufs with true peak <= true_peak.",
+ "vo_gain_db": 0,
+ "ambience_gain_db": 0,
+ "sfx_gain_db": -1,
+ "music_gain_db": -2,
+ "duck": { "threshold": 0.02, "ratio": 8, "attack_ms": 20, "release_ms": 450 },
+ "music_duck": { "threshold": 0.015, "ratio": 10, "attack_ms": 25, "release_ms": 600 },
+ "target_lufs": -14,
+ "true_peak": -1.5,
+ "lra": 11
+}
