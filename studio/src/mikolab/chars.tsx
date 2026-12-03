@@ -7,7 +7,8 @@ import { MK } from "./kit";
  *   ink width 0.065r | eyes +-0.34r apart, rx 0.11r, ry 0.15r | lid line 0.13r above the eye, half-width 0.155r
  *   brows 0.33r above the eyes, half-length 0.18r, width 0.06r | mouth 0.39r below the eyes
  *   neck top 0.94r below the centre, width 0.27r | shoulders 1.1r below the centre, +-1.15r wide
- * `turn` slides the face sideways (3/4 view) by turn*r; `look` moves the face up/down by look*r.
+ * `turn` rotates the head on the neck (yaw = 0.85*turn rad: 1 = 49 deg, 1.85 = profile) and `look` nods it (face centre
+ * at look*r, + = down); everything on the face is a decal on the ball - see the 2.5D block below.
  */
 const I = MK.ink;
 let _uid = 0;
@@ -41,6 +42,8 @@ export type HeadProps = {
   lid?: number; gaze?: [number, number];
   /** screen direction TOWARD the key light (unit-ish); the soft warm-grey shade falls on the far side and under the chin */
   shade?: [number, number];
+  /** draw ears on the side of the ball (they only show once the head turns; Miko's bald heads have none) */
+  ears?: boolean;
 };
 
 /** turn a quadratic brow stroke "M a Q c b" into a filled wedge: heavy at the inner end, tapering to a point outside */
@@ -114,21 +117,142 @@ export const warpNode = (node: React.ReactNode, phi: number): React.ReactNode =>
   return React.cloneElement(el, np, ...(kids === undefined ? [] : [warpNode(kids, phi)]).flat());
 };
 
-export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, mouthOpen = 0, eyeScale = 1, shape = "round", under, lid = 0, gaze = [0, 0], shade = [-0.55, -0.75] }) => {
+/* ---------- 2.5D ball head (measured on Miko, see km_research/face_perspective.md) ----------
+ * The head outline is a fixed ball (radius 1 in unit head space). Everything drawn ON the head (eyes, brows, mouth,
+ * blush, hairline, beard, cap edges) is a decal on that ball: a front-view point (x, y) sits at z = sqrt(1 - x^2 - y^2)
+ * and is rotated rigidly, first by the nod (pitch about the head's own left-right axis), then by the turn (yaw about
+ * the neck). turn -> yaw = 0.85 * turn rad (turn 1 = 49 deg, 1.85 = profile); look -> pitch = asin(look) so the face
+ * centre still lands at look * r like before. Small features are mapped with the local Jacobian of that rotation
+ * (foreshortening + shear), anything whose anchor goes behind the ball (Z < 0.04) is culled, and the rest is clipped by
+ * the outline so the far eye/brow/blush becomes a sliver under the rim exactly like Miko's. Points ON the silhouette
+ * (hair volume, cap crowns, veils: radius >= 1) never move - the hair shell keeps the ball outline and the back hair
+ * fills the trailing side, while the hairline / fringe / parting ride with the face. */
+export type BallPose = { flat: boolean; yaw: number; pitch: number; cP: number; sP: number; cT: number; sT: number };
+export const ballOf = (turn = 0, look = 0): BallPose => {
+  const yaw = Math.max(-3.1, Math.min(3.1, turn * 0.85)), pitch = Math.asin(Math.max(-0.9, Math.min(0.9, look)));
+  return { flat: !yaw && !pitch, yaw, pitch, cP: Math.cos(yaw), sP: Math.sin(yaw), cT: Math.cos(pitch), sT: Math.sin(pitch) };
+};
+/** rotate a point of the unit ball: nod first (head frame), then turn */
+export const ballRot = (B: BallPose, x: number, y: number, z: number): [number, number, number] => {
+  const y1 = y * B.cT + z * B.sT, z1 = -y * B.sT + z * B.cT;
+  return [x * B.cP + z1 * B.sP, y1, -x * B.sP + z1 * B.cP];
+};
+const sstep = (a: number, b: number, v: number) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
+export type WrapMode = "ball" | "ring" | "disc" | "pin";
+/** map a unit-space point drawn on (or around) the head. ball: decal on the sphere, silhouette points pinned;
+ *  ring(R): point on a vertical band of radius R around the head (crowns, mitres); pin: never moves */
+export const ballPt = (B: BallPose, x: number, y: number, mode: WrapMode = "ball", R = 1): [number, number] => {
+  if (B.flat || mode === "pin" || mode === "disc") return [x, y];
+  let w: number, xs = x, ys = y, z: number;
+  if (mode === "ring") { w = sstep(0.9 * R, 1.0 * R, Math.abs(x)); z = Math.sqrt(Math.max(0, R * R - x * x)); }
+  else {
+    const rho = Math.hypot(x, y); w = sstep(0.96, 1.01, rho);
+    if (w >= 1) return [x, y];
+    if (rho > 0.999) { xs = (x * 0.999) / rho; ys = (y * 0.999) / rho; }
+    z = Math.sqrt(Math.max(0, 1 - xs * xs - ys * ys));
+  }
+  if (w >= 1) return [x, y];
+  let [X, Y, Z] = ballRot(B, xs, ys, z);
+  if (Z < 0) {   // went round the back: it can only be seen at the silhouette
+    if (mode === "ring") X = Math.sign(X) * Math.min(R, Math.hypot(X, Z));
+    else { const L = Math.hypot(X, Y) || 1; X /= L; Y /= L; }
+  }
+  return [X + (x - X) * w, Y + (y - Y) * w];
+};
+/** local x / y scale of the map at a point (for circles / ellipses) */
+const ballScale = (B: BallPose, x: number, y: number, mode: WrapMode, R: number): [number, number] => {
+  const h = 0.02, a = ballPt(B, x - h, y, mode, R), b = ballPt(B, x + h, y, mode, R), c = ballPt(B, x, y - h, mode, R), d = ballPt(B, x, y + h, mode, R);
+  const k = (v: number) => Math.max(0.05, Math.min(1.5, v));
+  return [k(Math.hypot(b[0] - a[0], b[1] - a[1]) / (2 * h)), k(Math.hypot(d[0] - c[0], d[1] - c[1]) / (2 * h))];
+};
+/** map every absolute coordinate pair of an SVG path (M L C Q S T H V A Z; relative commands pass through) */
+export const mapPath = (d: string, fn: (x: number, y: number) => [number, number]) => {
+  const tk = d.match(NUM) ?? []; const out: string[] = []; let cmd = "M", buf: number[] = [], lx = 0, ly = 0;
+  const per: Record<string, number> = { M: 2, L: 2, C: 6, Q: 4, S: 4, T: 2, H: 1, V: 1, A: 7 };
+  const f = (v: number) => +v.toFixed(3) + "";
+  for (const t of tk) {
+    if (/^[A-Za-z]$/.test(t)) { cmd = t; buf = []; if (t !== "H" && t !== "V") out.push(t); continue; }
+    const n = /[A-Z]/.test(cmd) ? per[cmd] : 0;
+    if (!n) { out.push(t); continue; }
+    buf.push(parseFloat(t));
+    if (buf.length < n) continue;
+    if (cmd === "H" || cmd === "V") { const x = cmd === "H" ? buf[0] : lx, y = cmd === "V" ? buf[0] : ly, p = fn(x, y); out.push("L", f(p[0]), f(p[1])); lx = x; ly = y; }
+    else if (cmd === "A") { const p = fn(buf[5], buf[6]); out.push(...buf.slice(0, 5).map(f), f(p[0]), f(p[1])); lx = buf[5]; ly = buf[6]; }
+    else { for (let i = 0; i + 1 < buf.length; i += 2) { const p = fn(buf[i], buf[i + 1]); out.push(f(p[0]), f(p[1])); } lx = buf[n - 2]; ly = buf[n - 1]; }
+    buf = []; if (cmd === "M") cmd = "L";
+  }
+  return out.join(" ");
+};
+/** wrap an element tree drawn in unit head space around the ball. Elements may set data-wrap="ball|ring|disc|pin"
+ *  (inherited by children) and data-ring={R}. Components marked `warpable` are expanded. */
+export const ballNode = (node: React.ReactNode, B: BallPose, mode: WrapMode = "ball", R = 1): React.ReactNode => {
+  if (B.flat || node === null || node === undefined || typeof node === "boolean" || typeof node === "string" || typeof node === "number") return node;
+  if (Array.isArray(node)) return node.map((n) => ballNode(n, B, mode, R));
+  if (!React.isValidElement(node)) return node;
+  const el = node as React.ReactElement<Record<string, unknown>>;
+  if (typeof el.type === "function") {
+    const fn = el.type as ((p: unknown) => React.ReactNode) & { warpable?: boolean };
+    if (fn.warpable) return ballNode(fn(el.props), B, mode, R);
+    const c = ballRot(B, 0, 0, 1); return <g transform={`translate(${c[0]} ${c[1]})`}>{el}</g>;
+  }
+  if ((el.type as unknown) === React.Fragment) return <>{ballNode(el.props.children as React.ReactNode, B, mode, R)}</>;
+  const p = el.props, np: Record<string, unknown> = {};
+  const m = (typeof p["data-wrap"] === "string" ? p["data-wrap"] : mode) as WrapMode, rr = typeof p["data-ring"] === "number" ? (p["data-ring"] as number) : R;
+  const P = (x: number, y: number) => ballPt(B, x, y, m, rr);
+  if (typeof p.d === "string") np.d = mapPath(p.d, P);
+  if (typeof p.cx === "number") {
+    const cx = p.cx as number, cy = typeof p.cy === "number" ? (p.cy as number) : 0;
+    if (m === "disc") {   // a flat brim around the head: stays put on a turn, opens / closes on a nod
+      np.cy = cy * B.cT;
+      if (typeof p.ry === "number" && typeof p.rx === "number") np.ry = Math.max(0.03, Math.abs((p.ry as number) * B.cT + (p.rx as number) * B.sT));
+    } else {
+      const q = P(cx, cy), s = ballScale(B, cx, cy, m, rr);
+      np.cx = q[0]; if (typeof p.cy === "number") np.cy = q[1];
+      if (typeof p.rx === "number") np.rx = (p.rx as number) * s[0];
+      if (typeof p.ry === "number") np.ry = (p.ry as number) * s[1];
+      if (typeof p.r === "number") np.r = (p.r as number) * Math.sqrt(s[0] * s[1]);
+    }
+  }
+  if (typeof p.x === "number" && typeof p.width === "number") {
+    const x0 = p.x as number, y0 = typeof p.y === "number" ? (p.y as number) : 0, w = p.width as number, h = typeof p.height === "number" ? (p.height as number) : 0;
+    const a = P(x0, y0), b = P(x0 + w, y0 + h); np.x = Math.min(a[0], b[0]); np.width = Math.abs(b[0] - a[0]);
+    if (typeof p.y === "number") { np.y = Math.min(a[1], b[1]); np.height = Math.abs(b[1] - a[1]); }
+  }
+  if (typeof p.transform === "string") np.transform = (p.transform as string).replace(/rotate\(([-\d.]+)[ ,]+([-\d.]+)[ ,]+([-\d.]+)\)/g, (_m, a, x, y) => {
+    const q = m === "disc" ? [parseFloat(x), parseFloat(y) * B.cT] : P(parseFloat(x), parseFloat(y)); return `rotate(${a} ${q[0]} ${q[1]})`; });
+  const kids = p.children as React.ReactNode;
+  return React.cloneElement(el, np, ...(kids === undefined ? [] : [ballNode(kids, B, m, rr)]).flat());
+};
+/** affine map of a small feature anchored at unit point (ux, uy): the local Jacobian of the ball rotation.
+ *  Returns null when the anchor has gone round the back (cull), or the SVG matrix (pixel space, head radius r). */
+export const featureMatrix = (B: BallPose, ux: number, uy: number, r: number): { t: string; Z: number; X: number; Y: number } | null => {
+  const z = Math.sqrt(Math.max(0.04, 1 - ux * ux - uy * uy));
+  const [X, Y, Z] = ballRot(B, ux, uy, z);
+  if (Z < 0.04) return null;
+  const dzx = -ux / z, dzy = -uy / z;
+  const dz1x = B.cT * dzx, dz1y = -B.sT + B.cT * dzy;
+  const a = Math.max(0.04, B.cP + B.sP * dz1x), c = B.sP * dz1y;     // dX/dx, dX/dy
+  const b = B.sT * dzx, d = Math.max(0.04, B.cT + B.sT * dzy);       // dY/dx, dY/dy
+  const e = X * r - (a * ux + c * uy) * r, f = Y * r - (b * ux + d * uy) * r;
+  return { t: `matrix(${a.toFixed(4)} ${b.toFixed(4)} ${c.toFixed(4)} ${d.toFixed(4)} ${e.toFixed(3)} ${f.toFixed(3)})`, Z, X, Y };
+};
+
+export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, tilt = 0, brows = "flat", eyes = "half", mouth = "flat", blush, light, curl = "#8b8ea8", hair, ink = I, extra, mouthDy = 0, mouthScale = 1, mouthOpen = 0, eyeScale = 1, shape = "round", under, lid = 0, gaze = [0, 0], shade = [-0.55, -0.75], ears = false }) => {
   const id = React.useMemo(() => `mh${_uid++}`, []);
   const lw = 0.07 * r;
-  const phi = Math.max(-0.6, Math.min(0.6, turn * 0.85));
-  const W = (x: number) => warpX(x / r, phi) * r, Sx = (x: number) => warpS(x / r, phi);
-  const fx = W(0), fy = look * r;          // face offset (centre of the face, wrapped around the ball)
-  const ex = 0.34 * r, ey = -0.01 * r + fy;    // eye centres (relative)
+  const B = ballOf(turn, look), flat = B.flat;
+  const ex = 0.34 * r, ey = -0.01 * r;          // eye centres, front view (the ball rotation moves them)
   const erx = 0.115 * r * eyeScale, ery = 0.16 * r * eyeScale;
   const browY = ey - 0.33 * r, bh = 0.18 * r, bw = 0.068 * r;
   const mouthY = ey + (0.39 + mouthDy) * r;
   const a = ((light.angle ?? 0) * Math.PI) / 180;
-  const boxD = `M ${-0.98 * r} ${-0.2 * r} C ${-1.0 * r} ${-0.95 * r} ${-0.6 * r} ${-1.08 * r} 0 ${-1.08 * r} C ${0.6 * r} ${-1.08 * r} ${1.0 * r} ${-0.95 * r} ${0.98 * r} ${-0.2 * r} L ${0.95 * r} ${0.55 * r} C ${0.92 * r} ${0.98 * r} ${0.6 * r} ${1.08 * r} 0 ${1.08 * r} C ${-0.6 * r} ${1.08 * r} ${-0.92 * r} ${0.98 * r} ${-0.95 * r} ${0.55 * r} Z`;
-  const eggD = `M ${-1.0 * r} ${-0.1 * r} C ${-1.0 * r} ${0.35 * r} ${-0.55 * r} ${0.95 * r} ${-0.05 * r} ${1.0 * r} C ${0.55 * r} ${1.0 * r} ${1.02 * r} ${0.5 * r} ${1.0 * r} ${-0.1 * r} A ${r} ${r} 0 0 0 ${-1.0 * r} ${-0.1 * r} Z`;
+  // egg / box heads: the chin and jaw belong to the face, so their lower outline leans toward where the face turned
+  const jawK = shape === "egg" ? 0.2 : 0.1, jawShift = flat ? 0 : B.sP * B.cT * jawK;
+  const jaw = (d: string) => (jawShift ? mapPath(d, (x, y) => [x + jawShift * r * sstep(0.25, 1.05, y / r), y]) : d);
+  const boxD = jaw(`M ${-0.98 * r} ${-0.2 * r} C ${-1.0 * r} ${-0.95 * r} ${-0.6 * r} ${-1.08 * r} 0 ${-1.08 * r} C ${0.6 * r} ${-1.08 * r} ${1.0 * r} ${-0.95 * r} ${0.98 * r} ${-0.2 * r} L ${0.95 * r} ${0.55 * r} C ${0.92 * r} ${0.98 * r} ${0.6 * r} ${1.08 * r} 0 ${1.08 * r} C ${-0.6 * r} ${1.08 * r} ${-0.92 * r} ${0.98 * r} ${-0.95 * r} ${0.55 * r} Z`);
+  const eggD = jaw(`M ${-1.0 * r} ${-0.1 * r} C ${-1.0 * r} ${0.35 * r} ${-0.55 * r} ${0.95 * r} ${-0.05 * r} ${1.0 * r} C ${0.55 * r} ${1.0 * r} ${1.02 * r} ${0.5 * r} ${1.0 * r} ${-0.1 * r} A ${r} ${r} 0 0 0 ${-1.0 * r} ${-0.1 * r} Z`);
   const browPath = (side: -1 | 1) => {
-    const bc = W(side * ex), bhs = bh * Sx(side * ex), x0 = bc - bhs, x1 = bc + bhs;
+    const bc = side * ex, x0 = bc - bh, x1 = bc + bh;
     const inner = side < 0 ? x1 : x0, outer = side < 0 ? x0 : x1;
     switch (brows) {
       case "sad": return `M ${outer} ${browY + 0.12 * r} Q ${outer + (inner - outer) * 0.78} ${browY - 0.09 * r} ${inner} ${browY - 0.07 * r}`;
@@ -137,14 +261,15 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
       default: return `M ${x0} ${browY} Q ${(x0 + x1) / 2} ${browY - 0.025 * r} ${x1} ${browY}`;
     }
   };
+  const gzx = Math.max(-0.16, Math.min(0.16, gaze[0])), gzy = Math.max(-0.16, Math.min(0.16, gaze[1]));
   const eye = (side: -1 | 1) => {
-    const x = fx + side * ex;
+    const x = side * ex;
     if (eyes === "none") return null;
     // Rick Clips expression set: wink (right eye shut arc), squeeze (>< shut tight), shock (tiny pupils in white eyes), sly (narrow lids)
     if (eyes === "wink" && side === 1) return <path key={side} d={`M ${x - erx} ${ey + 0.01 * r} Q ${x} ${ey - 0.07 * r} ${x + erx} ${ey + 0.01 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.8} strokeLinecap="round" />;
     if (eyes === "squeeze") return <path key={side} d={`M ${x - side * erx} ${ey - 0.06 * r} L ${x + side * erx * 0.6} ${ey} L ${x - side * erx} ${ey + 0.06 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.75} strokeLinecap="round" strokeLinejoin="round" />;
     if (eyes === "shock") return (<g key={side}><ellipse cx={x} cy={ey} rx={erx * 1.25} ry={ery * 1.2} fill="#FFFFFF" stroke={ink} strokeWidth={lw * 0.6} /><circle cx={x} cy={ey} r={0.03 * r} fill={ink} /></g>);
-    const k = 1 - Math.min(1, Math.max(0, lid)), gx = gaze[0] * r, gy = gaze[1] * r;
+    const k = 1 - Math.min(1, Math.max(0, lid)), gx = gzx * r, gy = gzy * r;
     if (k < 0.14 && (eyes === "open" || eyes === "half" || eyes === "lash" || eyes === "sly")) return <path key={side} d={`M ${x - erx} ${ey + 0.03 * r} Q ${x} ${ey + 0.08 * r} ${x + erx} ${ey + 0.03 * r}`} fill="none" stroke={ink} strokeWidth={lw * 0.75} strokeLinecap="round" />;
     if (eyes === "sly") return (<g key={side}><ellipse cx={x + gx} cy={ey + 0.03 * r + gy * 0.5} rx={erx} ry={ery * 0.55 * k} fill={ink} /><path d={`M ${x - 0.16 * r} ${ey - 0.02 * r} L ${x + 0.16 * r} ${ey - 0.02 * r}`} stroke={ink} strokeWidth={lw * 0.9} strokeLinecap="round" /></g>);
     if (eyes === "closed") return <path key={side} d={`M ${x - erx} ${ey} Q ${x} ${ey + 0.06 * r} ${x + erx} ${ey}`} fill="none" stroke={ink} strokeWidth={lw * 0.75} strokeLinecap="round" />;
@@ -159,7 +284,7 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
     );
   };
   const mouthEl = (() => {
-    const x = fx + 0.03 * r;
+    const x = 0.03 * r;
     switch (mouth) {
       case "o": return <ellipse cx={x} cy={mouthY - 0.02 * r} rx={0.1 * r} ry={0.115 * r} fill="#3C0B24" stroke={ink} strokeWidth={lw * 0.5} />;
       case "talk": { // speech: the opening follows the voice (0..1): closed line -> small oval -> wide open with tongue
@@ -179,6 +304,36 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
       default: return <path d={`M ${x - 0.13 * r} ${mouthY} L ${x + 0.13 * r} ${mouthY}`} stroke={ink} strokeWidth={lw * 0.65} strokeLinecap="round" />;
     }
   })();
+  // feature placement on the ball (null = gone round the back)
+  const FM = (ux: number, uy: number) => (flat ? { t: undefined as string | undefined, Z: 1, X: ux, Y: uy } : featureMatrix(B, ux, uy, r));
+  const mouthM = FM(0.03, (mouthY) / r);
+  const faceC = flat ? [0, 0, 1] : ballRot(B, 0, 0, 1);
+  const outlineD = shape === "egg" ? eggD : boxD;
+  // near-side ear (optional; Miko's bald heads have none): sits on the side of the ball, slides in from the rim as the head turns
+  const earEl = (() => {
+    if (!ears || flat) return null;
+    return ([-1, 1] as const).map((sd) => {
+      const [X, Y, Z] = ballRot(B, sd, 0.12, 0);
+      if (Z < 0.15) return null;
+      const k = sstep(0.15, 0.35, Z), w = 0.09 * Math.min(1, Z * 1.25) * k, lit = X * shade[0] > 0;
+      const ex0 = X * 0.94 * r, ey0 = Y * r, er = 0.15 * r;
+      return (<g key={"ear" + sd} opacity={k}>
+        <ellipse cx={ex0} cy={ey0} rx={w * r} ry={er} fill={lit ? light.fill[0] : light.fill[1]} stroke={ink} strokeWidth={lw * 0.55} />
+        <path d={`M ${ex0 + sd * 0.25 * w * r} ${ey0 - er * 0.55} Q ${ex0 - sd * 0.45 * w * r} ${ey0} ${ex0 + sd * 0.2 * w * r} ${ey0 + er * 0.5}`} fill="none" stroke={ink} strokeWidth={lw * 0.35} strokeLinecap="round" opacity={0.6} />
+      </g>);
+    });
+  })();
+  // looking up: a soft jaw line + under-chin shade appear below the mouth (the chin rotates up, the throat side shows)
+  const upK = flat ? 0 : sstep(0.1, 0.45, -look);
+  const jawEl = upK > 0.01 ? (() => {
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 12; i++) { const x = -0.62 + (1.24 * i) / 12, y = 0.76 - 0.12 * Math.pow(Math.abs(x) / 0.62, 2); pts.push(ballPt(B, x, y)); }
+    const d = "M " + pts.map((q) => `${(q[0] * r).toFixed(2)} ${(q[1] * r).toFixed(2)}`).join(" L ");
+    return (<g>
+      <path d={`${d} L ${(pts[12][0] * r).toFixed(2)} ${1.1 * r} L ${(pts[0][0] * r).toFixed(2)} ${1.1 * r} Z`} fill="#A8938A" opacity={0.2 * upK} />
+      <path d={d} fill="none" stroke="#8E7A74" strokeWidth={lw * 0.5} strokeLinecap="round" opacity={0.5 * upK} />
+    </g>);
+  })() : null;
   return (
     <g transform={`translate(${cx} ${cy}) rotate(${tilt})`}>
       <defs>
@@ -186,6 +341,7 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
           <stop offset="0" stopColor={light.fill[0]} /><stop offset="1" stopColor={light.fill[1]} />
         </linearGradient>
         <clipPath id={`${id}c`}>{shape === "egg" ? <path d={eggD} /> : shape === "box" ? <path d={boxD} /> : <circle cx={0} cy={0} r={r - lw / 2} />}</clipPath>
+        {!flat && <clipPath id={`${id}k`}>{shape !== "round" ? <path d={outlineD} /> : <circle cx={0} cy={0} r={r - lw * 0.375} />}</clipPath>}
         <filter id={`${id}b`}><feGaussianBlur stdDeviation={0.012 * r} /></filter>
         <radialGradient id={`${id}s`} cx={0.5 + shade[0] * 0.16} cy={0.5 + shade[1] * 0.16 - 0.05} r={0.62}>
           <stop offset="0" stopColor="#FFFFFF" stopOpacity={0} /><stop offset="0.58" stopColor="#FFFFFF" stopOpacity={0} />
@@ -194,24 +350,30 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
         <linearGradient id={`${id}chin`} x1="0" y1="0" x2="0" y2="1"><stop offset="0.6" stopColor="#A8938A" stopOpacity={0} /><stop offset="1" stopColor="#A8938A" stopOpacity={0.38} /></linearGradient>
       </defs>
       {/* brush line: ink copy offset to the bottom-right makes the outline thick there, thin top-left */}
-      {(() => { const o = 0.045 * r; return shape !== "round" ? <path d={shape === "egg" ? eggD : boxD} transform={`translate(${o} ${o * 1.1})`} fill={ink} stroke={ink} strokeWidth={lw * 0.8} strokeLinejoin="round" /> : <circle cx={o} cy={o * 1.1} r={r + lw * 0.4} fill={ink} />; })()}
-      {shape !== "round" ? <path d={shape === "egg" ? eggD : boxD} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw * 0.75} strokeLinejoin="round" /> : <circle cx={0} cy={0} r={r} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw * 0.75} />}
-      {/* ball shading: white core, soft warm-grey falloff toward the rim away from the light, darker under the chin */}
+      {(() => { const o = 0.045 * r; return shape !== "round" ? <path d={outlineD} transform={`translate(${o} ${o * 1.1})`} fill={ink} stroke={ink} strokeWidth={lw * 0.8} strokeLinejoin="round" /> : <circle cx={o} cy={o * 1.1} r={r + lw * 0.4} fill={ink} />; })()}
+      {shape !== "round" ? <path d={outlineD} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw * 0.75} strokeLinejoin="round" /> : <circle cx={0} cy={0} r={r} fill={`url(#${id}f)`} stroke={ink} strokeWidth={lw * 0.75} />}
+      {/* ball shading: white core, soft warm-grey falloff toward the rim away from the light, darker under the chin.
+          It belongs to the light, not to the face, so it never moves when the head turns or nods. */}
       <g clipPath={`url(#${id}c)`}><rect x={-1.1 * r} y={-1.1 * r} width={2.2 * r} height={2.2 * r} fill={`url(#${id}s)`} /><rect x={-1.1 * r} y={-1.1 * r} width={2.2 * r} height={2.2 * r} fill={`url(#${id}chin)`} /></g>
       {light.streak && (
         <g clipPath={`url(#${id}c)`}>
           <rect x={light.streak.x * r - ((light.streak.width ?? 0.19) * r) / 2} y={-r} width={(light.streak.width ?? 0.19) * r} height={2 * r} fill={light.streak.color} opacity={light.streak.opacity ?? 0.85} filter={`url(#${id}b)`} />
         </g>
       )}
-      {under && <g clipPath={`url(#${id}c)`}><g transform={`scale(${r})`}>{warpNode(under, phi)}</g></g>}
-      {hair && <g transform={`scale(${r})`}>{warpNode(hair, phi)}</g>}
+      {(jawEl || earEl) && <g clipPath={`url(#${id}k)`}>{jawEl}{earEl}</g>}
+      {under && <g clipPath={`url(#${id}c)`}><g transform={`scale(${r})`}>{ballNode(under, B)}</g></g>}
+      {hair && <g transform={`scale(${r})`}>{ballNode(hair, B)}</g>}
       {curl && <path transform={`translate(${0.02 * r} ${-r}) scale(0.92) translate(0 ${r})`} d={`M 0 ${-r} C ${-0.09 * r} ${-1.07 * r} ${-0.13 * r} ${-1.14 * r} ${-0.08 * r} ${-1.22 * r} C ${-0.03 * r} ${-1.32 * r} ${0.16 * r} ${-1.3 * r} ${0.18 * r} ${-1.19 * r} C ${0.19 * r} ${-1.11 * r} ${0.06 * r} ${-1.08 * r} ${0.02 * r} ${-1.15 * r} C 0 ${-1.2 * r} ${0.07 * r} ${-1.24 * r} ${0.11 * r} ${-1.2 * r}`} fill="none" stroke={curl} strokeWidth={0.05 * r + 1.5} strokeLinecap="round" />}
-      {brows !== "none" && [-1, 1].map((sd) => <path key={"b" + sd} d={browWedge(browPath(sd as -1 | 1), bw)} fill={ink} />)}
-      {([-1, 1] as const).map((sd) => { const x = W(sd * ex), sc = Sx(sd * ex); return <g key={"e" + sd} transform={`translate(${x} 0) scale(${sc} 1) translate(${-(fx + sd * ex)} 0)`}>{eye(sd)}</g>; })}
-      {blush && [-1, 1].map((sd) => <ellipse key={"c" + sd} cx={W(sd * 0.5 * r)} cy={ey + 0.22 * r} rx={0.1 * r * Sx(sd * 0.5 * r)} ry={0.06 * r} fill="#F2A0B8" opacity={0.75} />)}
-      {under && mouth !== "none" && mouth !== "flat" && <ellipse cx={fx + 0.03 * r} cy={mouthY} rx={0.2 * r * Math.min(1.4, mouthScale)} ry={0.13 * r * Math.min(1.4, mouthScale)} fill={light.fill[0]} />}
-      <g transform={`translate(${fx} ${mouthY}) scale(${mouthScale * Sx(0.03 * r)} ${mouthScale}) translate(${-fx} ${-mouthY})`}>{mouthEl}</g>
-      {extra && <g transform={`translate(${fx} 0) scale(${r})`}>{extra}</g>}
+      <g clipPath={flat ? undefined : `url(#${id}k)`}>
+        {brows !== "none" && [-1, 1].map((sd) => { const m = FM(sd * 0.34, browY / r); return m && <path key={"b" + sd} transform={m.t} d={browWedge(browPath(sd as -1 | 1), bw)} fill={ink} />; })}
+        {([-1, 1] as const).map((sd) => { if (flat) return <g key={"e" + sd} transform={`translate(${sd * ex} 0) scale(1 1) translate(${-(sd * ex)} 0)`}>{eye(sd)}</g>; const m = FM(sd * 0.34, ey / r); return m && <g key={"e" + sd} transform={m.t}>{eye(sd)}</g>; })}
+        {blush && [-1, 1].map((sd) => { const m = FM(sd * 0.5, (ey + 0.22 * r) / r); return m && <ellipse key={"c" + sd} transform={m.t} cx={sd * 0.5 * r} cy={ey + 0.22 * r} rx={0.1 * r} ry={0.06 * r} fill="#F2A0B8" opacity={0.75} />; })}
+        {mouthM && <g transform={mouthM.t}>
+          {under && mouth !== "none" && mouth !== "flat" && <ellipse cx={0.03 * r} cy={mouthY} rx={0.2 * r * Math.min(1.4, mouthScale)} ry={0.13 * r * Math.min(1.4, mouthScale)} fill={light.fill[0]} />}
+          <g transform={`translate(0 ${mouthY}) scale(${mouthScale} ${mouthScale}) translate(0 ${-mouthY})`}>{mouthEl}</g>
+        </g>}
+      </g>
+      {extra && <g transform={`translate(${faceC[0] * r} ${faceC[1] * r}) scale(${r})`}>{extra}</g>}
     </g>
   );
 };
@@ -277,8 +439,9 @@ export const Sleeve: React.FC<{ pts: [number, number][]; w: number; fill: string
 
 /** Mom's hair (Miko): voluminous cap with strand lines + bun, hairline arch shows the face. Unit space (r = 1).
  *  turn slides the hairline/bun for a 3/4 view. Pass as <MikoHead hair={<MomHair .../>} />. */
-export const MomHair: React.FC<{ color: string; light?: string; turn?: number; ink?: string }> = ({ color, light = "#D9A07A", turn = 0, ink = I }) => {
-  const t = turn * 0.9;
+export const MomHair: React.FC<{ color: string; light?: string; turn?: number; ink?: string }> = ({ color, light = "#D9A07A", ink = I }) => {
+  // `turn` is kept for old call sites but ignored: MikoHead wraps the hair around the ball now (the 2D slide would double it)
+  const t = 0;
   return (
     <g>
       <circle cx={0.03 + t * 0.3} cy={-1.28} r={0.22} fill={color} stroke={ink} strokeWidth={0.05} />

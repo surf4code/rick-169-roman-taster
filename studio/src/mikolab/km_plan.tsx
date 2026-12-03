@@ -6,6 +6,7 @@ import { Baby, RomanHair, HairKind } from "./roman";
 import { TudorFigure } from "./tudorchars";
 import { bedScene } from "./km_act1";
 import { S, W, ins, tag, horseAt, BLACK, GARDEN, HARBOR, STUDY, PARK, HEVER, ROOM } from "./km_more";
+import { horseHead } from "./km_more2";
 import { MapInsert, DocInsert, LadderInsert, CandleInsert, TriangleInsert, Gulls, Deer } from "./km_fx";
 
 /**
@@ -39,7 +40,7 @@ Object.assign(CAST, {
   CATHERINE_CHILD: { h: 0.95, fig: { outfit: "gown", build: 0.85, color: ["#C8506A", "#A83E58"], accent: "#E8DCCC", under: "#F2D8C8", hair: "girl", hairColor: "#9A4E2A", head: { eyes: "open", brows: "sad", mouth: "flat", curl: false, shape: "egg", light: LADY } } },
   KID_A: { h: 0.92, fig: { outfit: "gown", build: 0.85, color: ["#9A6A3A", "#7E5630"], accent: "#E8DCCC", under: "#F2E6D0", hair: "girl", hairColor: "#6a3a1e", head: { eyes: "happy", brows: "raised", mouth: "grin", curl: false, shape: "egg", light: LADY } } },
   KID_B: { h: 0.86, fig: { outfit: "doublet", build: 0.85, color: ["#7A5232", "#62422A"], accent: "#B89060", legs: "#4A4A3A", hair: "short", hairColor: "#4A3020", head: { eyes: "happy", brows: "raised", mouth: "laugh", curl: false, shape: "round", light: SKIN } } },
-  MARY_PREG: { ...CAST.MARY_WIDOW, fig: { ...CAST.MARY_WIDOW.fig, build: 1.5 } },
+  MARY_PREG: { ...CAST.MARY_WIDOW, fig: { ...CAST.MARY_WIDOW.fig, build: 1.05, preg: 1 } },
 });
 
 // ================================================================================================ small drawing helpers
@@ -190,7 +191,7 @@ const MemorySplit: React.FC<{ t: number }> = ({ t }) => {
 };
 /** the family tree: Anne's branch stops; yours runs down to the royal family of today */
 const FamilyTree: React.FC<{ t: number; stage: 0 | 1 | 2; dur: number }> = ({ t, stage, dur }) => {
-  const pan = stage === 2 ? -560 * ss((t - 0.3) / Math.max(1, dur - 0.8)) : 0;
+  const pan = stage === 2 ? -480 * ss((t - 0.3) / Math.max(1, dur - 0.8)) : 0;
   const lit = (on: boolean) => (on ? "#E8C860" : "#8a7a6a");
   const anneOn = stage === 0, maryOn = stage > 0;
   const gens = ["CATHERINE CAREY", "THE KNOLLYS", "...", "THE BOWES-LYONS", "THE ROYAL FAMILY TODAY"];
@@ -205,8 +206,9 @@ const FamilyTree: React.FC<{ t: number; stage: 0 | 1 | 2; dur: number }> = ({ t,
           <path d="M 380 562 L 380 600" stroke={lit(anneOn)} strokeWidth={6} />
           <circle cx={380} cy={624} r={22 * backOut((t - 0.6) / 0.3) * (stage === 0 ? 1 : 1)} fill="#B21E2E" stroke={INK} strokeWidth={4} /></g>
         <g opacity={maryOn ? 1 : 0.45}><Head2 x={900} y={260} r={56} cast="MARY" /><Txt x={900} y={350} s="MARY" size={30} fill={lit(maryOn)} />
-          {gens.map((g, k) => { const y = 470 + k * 120, a = stage === 2 ? ss((t - 0.4 - k * (dur - 1) / gens.length) / 0.3) : k === 0 && stage === 1 ? ss((t - 0.4) / 0.3) : 0;
-            return <g key={g} opacity={a}><path d={`M 900 ${y - 110} L 900 ${y - 40}`} stroke={lit(true)} strokeWidth={6} />
+          {gens.map((g, k) => { const Y = [470, 660, 770, 880, 1010], y = Y[k], a = stage === 2 ? ss((t - 0.4 - k * (dur - 1) / gens.length) / 0.3) : k === 0 && stage === 1 ? ss((t - 0.4) / 0.3) : 0;
+            const y0 = k === 0 ? 362 : k === 1 ? 572 : Y[k - 1] + 24, y1 = k === 0 ? 418 : k === gens.length - 1 ? y - 42 : y - 30;
+            return <g key={g} opacity={a}><path d={`M 900 ${y0} L 900 ${y1}`} stroke={lit(true)} strokeWidth={6} />
               {k === 0 ? <Head2 x={900} y={y} r={46} cast="CATHERINE_CAREY" /> : k === gens.length - 1 ? <path d={`M 860 ${y + 20} L 860 ${y - 20} L 880 ${y} L 900 ${y - 34} L 920 ${y} L 940 ${y - 20} L 940 ${y + 20} Z`} fill="#D8AC3C" stroke={INK} strokeWidth={5} /> : null}
               <Txt x={900} y={y + (k === 0 ? 76 : k === gens.length - 1 ? 74 : 12)} s={g} size={k === gens.length - 1 ? 36 : 28} fill={k === gens.length - 1 ? "#E8C860" : "#FFFEFC"} /></g>; })}
         </g>
@@ -222,7 +224,7 @@ const twoBubbles: Ov = (t, cam, ctx) => bedScene(cam, t, [{ x: -2.75, hair: "#8A
   { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", bubble: "duke" }]);
 /** L41: 18 beside her, 52 beside him (outside the pair, never over a face) */
 const ageGap: Ov = (t, _c, ctx) => { const m = ctx.head("mt"), l = ctx.head("louis"); if (!m || !l) return null; const mR = m.x > l.x;
-  const put = (h: { x: number; y: number; r: number }, s: string, right: boolean, d: number) => <Txt x={Math.max(70, Math.min(1210, h.x + (right ? 1 : -1) * (h.r * 1.5 + 70)))} y={h.y + 30} s={s} size={92} a={ss((t - d) / 0.2)} />;
+  const put = (h: { x: number; y: number; r: number }, s: string, right: boolean, d: number) => { void right; return <Txt x={Math.max(70, Math.min(1210, h.x))} y={Math.max(118, h.y - h.r * 2.7)} s={s} size={84} a={ss((t - d) / 0.2)} />; };
   return <g>{put(m, "18", mR, 0.25)}{put(l, "52", !mR, 0.9)}</g>; };
 /** L62: four suitors, four no's - a counter top-right */
 const count4: Ov = (t) => <g>{[0, 1, 2, 3].map((k) => <Txt key={k} x={1000 + k * 64} y={124} s={String(k + 1)} size={58} a={ss((t - 0.4 - k * 0.48) / 0.12)} />)}</g>;
@@ -258,11 +260,7 @@ const robeTrain: Ov = (_t, _c, ctx) => { const a = ctx.foot("anne"), b = ctx.foo
   return <path d={`M ${a.x - w} ${a.y - a.ppu * 0.6} Q ${(a.x + b.x) / 2} ${Math.max(a.y, b.y) + 8} ${b.x - b.ppu * 0.25} ${b.y - b.ppu * 0.72} L ${b.x - b.ppu * 0.12} ${b.y - b.ppu * 0.58} Q ${(a.x + b.x) / 2} ${Math.max(a.y, b.y) + 22} ${a.x + w} ${a.y - a.ppu * 0.45} Z`} fill="#6A1A3A" stroke={INK} strokeWidth={4} strokeLinejoin="round" />; };
 /** a horse looking over the middle stall door (stable) */
 const oneHorse: Ov = (t, cam) => { const q = project(cam, [0, 1.6, 0.9]); if (q.z < 0.3) return null; const s = q.ppu * 0.0095;
-  return <g transform={`translate(${q.x} ${q.y}) scale(${s})`}><path d="M -40 40 C -36 -10 -10 -60 20 -70 L 60 -40 C 40 -20 30 10 30 40 Z" fill="#9a7a5a" stroke={INK} strokeWidth={7} strokeLinejoin="round" />
-    <g transform={`rotate(${Math.sin(t * 1.3) * 4} 20 -60)`}><path d="M 10 -78 C 30 -86 50 -76 62 -52 L 84 -16 C 90 -4 82 6 70 4 C 56 0 44 -14 34 -28 C 24 -40 14 -56 10 -78 Z" fill="#9a7a5a" stroke={INK} strokeWidth={7} strokeLinejoin="round" />
-      <circle cx={38} cy={-58} r={5} fill={INK} /><path d="M 14 -76 L 18 -104 L 30 -80 Z" fill="#9a7a5a" stroke={INK} strokeWidth={5} strokeLinejoin="round" /></g>
-    <path d="M -8 -62 C 10 -74 16 -76 22 -74 L -36 30 C -40 0 -30 -40 -8 -62 Z" fill="#2a1a12" stroke={INK} strokeWidth={4} />
-    <g transform="translate(-10 70)"><rect x={-70} y={-22} width={140} height={44} rx={4} fill="#F2E6C8" stroke={INK} strokeWidth={5} /><text x={0} y={10} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={26} fill="#3a2418">FOR HIRE</text></g></g>; };
+  return <g>{horseHead(q.x, q.y, s, t, "#9a7a5a")}<g transform={`translate(${q.x} ${q.y}) scale(${s}) translate(-10 70)`}><rect x={-70} y={-22} width={140} height={44} rx={4} fill="#F2E6C8" stroke={INK} strokeWidth={5} /><text x={0} y={10} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={26} fill="#3a2418">FOR HIRE</text></g></g>; };
 /** L189: the camera drops down the ladder */
 const ladderDrop = ins((t, d) => <g transform={`translate(0 ${-ss(t / d) * 420})`}><LadderInsert t={9} dur={8} /></g>);
 /** chickens scattering ahead of the children (Rochford) */
@@ -279,8 +277,9 @@ const emptyCradle = (cam: SetCam, x: number, z: number) => { const q = project(c
     <path d={`M ${-0.12 * s} ${-0.42 * s} L ${-0.12 * s} ${-0.26 * s} L ${0.18 * s} ${-0.26 * s} L ${0.18 * s} ${-0.42 * s} L ${0.11 * s} ${-0.34 * s} L ${0.03 * s} ${-0.46 * s} L ${-0.05 * s} ${-0.34 * s} Z`} fill="#D8AC3C" stroke={INK} strokeWidth={Math.max(2, s * 0.012)} />
     <path d={`M ${-0.4 * s} ${-0.56 * s} Q 0 ${-0.66 * s} ${0.4 * s} ${-0.56 * s}`} fill="#F2ECE2" stroke={INK} strokeWidth={Math.max(2, s * 0.012)} /></g>; };
 /** a little model of the Mary Boleyn on Thomas's desk; he flicks it over */
-const modelShip: Ov = (t, cam) => { const q = project(cam, [-0.35, 0.88, 1.8]); if (q.z < 0.3) return null; const s = q.ppu * 0.0016, tip = backOut((t - 0.9) / 0.35) * 78;
-  return <g transform={`translate(${q.x} ${q.y}) scale(${s}) rotate(${tip} 110 0)`}><path d="M -110 -30 L 110 -30 L 84 0 L -90 0 Z" fill="#7A4A2A" stroke={INK} strokeWidth={8} strokeLinejoin="round" /><path d="M -104 -18 L 100 -18" stroke="#D8AC3C" strokeWidth={6} />
+const modelShip: Ov = (t, cam) => { const q = project(cam, [0.5, 0.9, 1.75]); if (q.z < 0.3) return null; const s = q.ppu * 0.0024 * backOut(t / 0.35), tip = Math.sin(t * 2.2) * 3;
+  if (s <= 0) return null;
+  return <g transform={`translate(${q.x} ${q.y}) scale(${s}) rotate(${tip} 0 0)`}><ellipse cx={0} cy={4} rx={120} ry={10} fill="#1a0e0a" opacity={0.35} /><path d="M -110 -30 L 110 -30 L 84 0 L -90 0 Z" fill="#7A4A2A" stroke={INK} strokeWidth={8} strokeLinejoin="round" /><path d="M -104 -18 L 100 -18" stroke="#D8AC3C" strokeWidth={6} />
     {[-40, 40].map((mx, i) => <g key={mx}><path d={`M ${mx} -30 L ${mx} ${-170 + i * 20}`} stroke={INK} strokeWidth={7} /><path d={`M ${mx - 44} ${-150 + i * 20} Q ${mx} ${-128 + i * 20} ${mx + 44} ${-150 + i * 20} L ${mx + 40} -54 Q ${mx} -40 ${mx - 40} -54 Z`} fill="#F2ECE0" stroke={INK} strokeWidth={6} /></g>)}
     <path d="M 40 -150 l 40 8 l -40 8 Z" fill="#B21E2E" stroke={INK} strokeWidth={4} /></g>; };
 /** L135: a gold OFFICIAL seal stamped beside her */
@@ -541,7 +540,7 @@ const PLAN: Row[] = [
   [1, 0, "warship", "p_hookship", 0, { move: "push", word: W("THE MARY BOLEYN", undefined, 56, 0.2) }],
   [2, 1, 0.1159, "hook_sister", 0, { move: "pull", word: W("YOUR SISTER", undefined, 60, 0.25, 140), expr: { anne: "smug", henry: "love", mary: "shock" } }],   // "sister"
   [3, 1, 0.5638, "p_hookson", 0, { move: "panL", word: W("YOUR SON. YOUR PLACE IN HISTORY.", undefined, 40, 0.2), expr: { anne: "smug", boy: "neutral", mary: "sad" } }],   // "son,"
-  [4, 2, "And", "hook_wins", 0, { move: "push", word: W("YOU WIN", undefined, 70, 0.6, 140) }],
+  [4, 2, "And", "hook_wins", 0, { move: "push", word: { ...W("YOU WIN", undefined, 70, 0.6, 175), x: 290 } }],
   [5, 3, "This", "hook_title", 0, { move: "push" }],
   [6, 4, "You're", "drone", 0, { move: "push", label: "c. 1500", word: { ...W("NORFOLK, ENGLAND", undefined, 64, 0.5, 250), until: 2.6 } }],
   [7, 4, 0.6591, "smoke", 0, { move: "panR" }],   // "The"
@@ -563,7 +562,7 @@ const PLAN: Row[] = [
   [23, 14, "Your", "parents", 0, { move: "pull", word: W("ELIZABETH HOWARD", undefined, 56, 0.2), expr: { mum: "smug" } }],
   [24, 14, "The", "howards", 0, { move: "push", word: W("THE HOWARDS", undefined, 56, 0.2, 140), expr: { duke: "flat" } }],
   [25, 15, -0.02, "wedding_parents", 0, { move: "arc", expr: { dad: "smug", mum: "happy" } }],
-  [26, 15, 0.3545, "p_shop", 0, { move: "panR", word: W("SHOPKEEPERS", undefined, 60, 0.2), expr: { gp: "happy" }, act: { gp: "present" } }],   // "The"
+  [26, 15, 0.3545, "p_shop", 0, { move: "panR", word: { ...W("SHOPKEEPERS", undefined, 60, 0.2, 150), x: 292 }, expr: { gp: "happy" }, act: { gp: "present" } }],   // "The"
   [27, 15, "Howards", "howards", 0, { frame: { kind: "close", a: "duke", side: 0.2 }, move: "push", word: W("LORDS", undefined, 64, 0.2), expr: { duke: "smug" }, act: { duke: "chin_up", l1: "bow", l2: "bow" } }],
   [28, 16, 0, "ladder", 0, { move: "push" }],
   [29, 16, "and", "ladder", 0, { move: "pull", overlay: ins((t, d) => <g transform="translate(640 420) scale(1.25) translate(-640 -420)"><LadderInsert t={t + 2.4} dur={d + 2.4} /></g>), word: W("RUNG", undefined, 64, 0.2, 110) }],
@@ -850,7 +849,7 @@ const PLAN: Row[] = [
   [310, 174, "writes", "p_handletter", 0, { move: "push" }],
   [311, 175, "I", "letter", 1, { frame: { kind: "close", a: "mary", side: 0.3 }, move: "pull", ov: false, act: { mary: "write" }, expr: { mary: "love" } }],
   [312, 175, 0.5957, "p_scale", 1, { move: "push" }],   // "greatest"
-  [313, 176, "You", "stable", 0, { mid: true, move: "panR", word: W("A RENTED HORSE", undefined, 56, 0.2), expr: { mary: "happy" } }],
+  [313, 176, "You", "stable", 0, { mid: true, move: "panR", word: W("A RENTED HORSE", undefined, 56, 0.2, 648), expr: { mary: "happy" } }],
   [314, 176, 0.5479, "stable", 0, { frame: { kind: "close", a: "mary" }, move: "push", ov: false, expr: { mary: "worried" }, act: { mary: "purse" } }],   // "because"
   [315, 177, "The", "stable", 1, { move: "pull", expr: { boy: "happy" } }],
   [316, 178, "A", "stable", 2, { move: "push", word: W("A HACKNEY", undefined, 60, 0.05, 140), frame: { kind: "cam", cam: { pos: [-0.4, 1.6, 6.2], look: [0.4, 1.3, 1.8], fov: 40 } }, overlay: oneHorse, act: { boy: "present" } }],

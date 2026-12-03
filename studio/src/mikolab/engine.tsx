@@ -503,13 +503,14 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   // from the shot's opening camera, so nobody pops in or out (flickers) while the camera moves
   const culled = React.useMemo(() => {
     const bx0 = boxAt(cam0, t0), out = new Set<string>();
+    const moving = b.frame.kind === "cam" && !!b.frame.cam1 && Math.hypot(...sub(b.frame.cam1.look, b.frame.cam.look)) + Math.hypot(...sub(b.frame.cam1.pos, b.frame.cam.pos)) > 0.6;
     const mainBoxes = sc.actors.filter((a) => !a.hide && !bh.has(a.id)).map((a) => ({ a, b: bx0(a) }));
     for (const x of [...sc.actors, ...crowd]) {
       if (x.hide) continue;
       // someone walking during this shot (entering / leaving) is never dropped from it
       if (!x.id.startsWith("x") && (x.__walks ?? []).some((w) => w.s < t0 + dur && w.s + w.dur > t0)) continue;
       const bx = bx0(x);
-      if (x.id !== focusId && (bx.x - bx.r * 1.1 < 0 || bx.x + bx.r * 1.1 > 1280) && bx.z > 0.2) { out.add(x.id); continue; }
+      if (!moving && x.id !== focusId && (bx.x - bx.r * 1.1 < 0 || bx.x + bx.r * 1.1 > 1280) && bx.z > 0.2) { out.add(x.id); continue; }
       if (x.id.startsWith("x") && bx.r > 105) { out.add(x.id); continue; }          // an extra practically in the lens
       if (x.id !== focusId && bx.hy + bx.r * 0.55 > 675 && bx.z > 0.2) { out.add(x.id); continue; }   // a head cut off by the bottom of the frame
       if (bx.z <= 0.3) { out.add(x.id); continue; }

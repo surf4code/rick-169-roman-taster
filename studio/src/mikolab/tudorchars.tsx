@@ -35,6 +35,8 @@ export type TudorFigureProps = {
   lean?: number; pitch?: number; headTilt?: number; headDx?: number; headDy?: number;
   legL?: Pt[]; legR?: Pt[]; lowerSq?: number;
   handL?: HandKind; handR?: HandKind; propL?: PropKind; propR?: PropKind; propAngle?: number;
+  /** pregnancy: 0..1 size of the round belly under the bodice (pushed toward the side the figure faces) */
+  preg?: number;
 };
 export type HandKind = "mitten" | "point" | "fist" | "open" | "palmUp";
 export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread" | "purse" | "trunk" | "luteup" | "luteN";
@@ -136,7 +138,7 @@ const Arm: React.FC<{ pts: Pt[]; r: number; sleeve: string; sleeve2: string; cuf
   );
 };
 
-export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#C9A24A", under = "#E8DCCC", legs = "#3a3040", shoes = "#2a1e1a", skin = "#FFF0E6", head, hair = "none", hairColor, build = 1, armL, armR, holding, stride = 0, ink = I, royal, backHair, pendant, lean = 0, pitch = 0, headTilt = 0, headDx = 0, headDy = 0, legL, legR, lowerSq = 1, handL, handR, propL, propR, propAngle = 0 }) => {
+export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#C9A24A", under = "#E8DCCC", legs = "#3a3040", shoes = "#2a1e1a", skin = "#FFF0E6", head, hair = "none", hairColor, build = 1, armL, armR, holding, stride = 0, ink = I, royal, backHair, pendant, lean = 0, pitch = 0, headTilt = 0, headDx = 0, headDy = 0, legL, legR, lowerSq = 1, handL, handR, propL, propR, propAngle = 0, preg = 0 }) => {
   const k = build, lw = 0.075 * r, bx = cx + turn * r * 0.1;
   const sW = 0.78 * r * (0.86 + 0.14 * k);                 // half shoulder width
   const wW = 0.58 * r * k;                                  // half waist width
@@ -255,6 +257,11 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
       {/* side shading of the torso (Miko: darker flank) */}
       <path d={`M ${bx + sW - 0.12 * r} ${top + 0.35 * r} C ${bx + sW - 0.1 * r + belly * 0.1} ${top + 0.9 * r} ${bx + wW + belly * 0.8 - 0.1 * r} ${waist - 0.5 * r} ${bx + wW - 0.06 * r} ${waist - 0.05 * r}`} fill="none" stroke={fill1} strokeWidth={0.16 * r} strokeLinecap="round" opacity={0.8} />
       {torsoDetail}
+      {preg > 0 && (() => { const px = bx + turn * 0.55 * r, py = waist + 0.12 * r, rx = 0.72 * r * preg, ry = 0.66 * r * preg;
+        return <g><ellipse cx={px} cy={py} rx={rx} ry={ry} fill={fill0} stroke={ink} strokeWidth={lw} />
+          <path d={`M ${px - rx * 0.55} ${py - ry * 0.35} Q ${px - rx * 0.2} ${py - ry * 0.85} ${px + rx * 0.35} ${py - ry * 0.7}`} fill="none" stroke="#FFFFFF" strokeWidth={0.08 * r} strokeLinecap="round" opacity={0.35} />
+          <path d={`M ${px + rx * 0.62} ${py - ry * 0.3} Q ${px + rx * 0.82} ${py + ry * 0.2} ${px + rx * 0.45} ${py + ry * 0.7}`} fill="none" stroke={fill1} strokeWidth={0.14 * r} strokeLinecap="round" opacity={0.8} />
+          <path d={`M ${px - rx * 0.9} ${py - ry * 0.05} Q ${px} ${py + ry * 0.28} ${px + rx * 0.9} ${py - ry * 0.05}`} fill="none" stroke={accent} strokeWidth={0.07 * r} opacity={0.9} /></g>; })()}
       {royal && (() => {
         const gW = sW + 0.28 * r, gHem = cy + 4.25 * r, oW = wW + belly + 0.42 * r;
         return (<g>

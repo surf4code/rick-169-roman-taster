@@ -68,7 +68,11 @@ export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english";
           <B p={[0, 1.95, -0.4]} s={[1.1, 1.8, 0.14]} c="#7a4a2a" />
           <B p={[0, 1.6, -0.3]} s={[0.8, 1.0, 0.04]} c={hang} e={false} />
           {[-0.55, 0.55].map((x) => <mesh key={x} position={[x, 2.9, -0.4]}><sphereGeometry args={[0.1, 10, 8]} /><meshBasicMaterial color={gold} /></mesh>)}
-          <mesh position={[0, 3.4, -0.55]}><circleGeometry args={[0.4, fr ? 3 : 5]} /><meshBasicMaterial color={gold} /></mesh>
+          {fr ? <group position={[0, 3.4, -0.55]}><mesh><circleGeometry args={[0.42, 40]} /><meshBasicMaterial color="#24448A" /></mesh><mesh position={[0, 0, 0.005]}><ringGeometry args={[0.35, 0.42, 40]} /><meshBasicMaterial color={gold} /></mesh>
+              {[[0, 0.1], [-0.13, -0.1], [0.13, -0.1]].map(([x, y], k) => <mesh key={k} position={[x, y, 0.01]}><circleGeometry args={[0.07, 16]} /><meshBasicMaterial color={gold} /></mesh>)}</group>
+            : <group position={[0, 3.4, -0.55]}>{Array.from({ length: 5 }, (_, k) => { const a = Math.PI / 2 + (k / 5) * Math.PI * 2; return <mesh key={k} position={[Math.cos(a) * 0.24, Math.sin(a) * 0.24, 0]}><circleGeometry args={[0.2, 24]} /><meshBasicMaterial color="#B21E2E" /></mesh>; })}
+              <mesh position={[0, 0, 0.005]}><circleGeometry args={[0.3, 32]} /><meshBasicMaterial color="#B21E2E" /></mesh><mesh position={[0, 0, 0.01]}><circleGeometry args={[0.19, 32]} /><meshBasicMaterial color="#F2ECE2" /></mesh>
+              <mesh position={[0, 0, 0.015]}><circleGeometry args={[0.08, 20]} /><meshBasicMaterial color={gold} /></mesh></group>}
         </group>
       )}
       {/* banquet table with cloth, plates, goblets */}

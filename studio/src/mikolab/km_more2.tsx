@@ -27,12 +27,26 @@ const portraits = (t: number) => <g><rect x={-40} y={-40} width={1360} height={8
       <g transform="translate(0 -10)"><Portrait r={78} hair={hair} col={col} k={k} /></g>
       <text x={0} y={215} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={36} fill="#FFFEFC">{lab}</text></g>; })}</g>;
 /** a horse's head + neck looking over a stall half-door (stable) */
-const horseHead = (x: number, y: number, s: number, t: number, coat: string) => <g transform={`translate(${x} ${y}) scale(${s})`}>
-  <path d="M -40 40 C -36 -10 -10 -60 20 -70 L 60 -40 C 40 -20 30 10 30 40 Z" fill={coat} stroke="#1c100c" strokeWidth={7} strokeLinejoin="round" />
-  <g transform={`rotate(${Math.sin(t * 1.3) * 4} 20 -60)`}>
-    <path d="M 10 -78 C 30 -86 50 -76 62 -52 L 84 -16 C 90 -4 82 6 70 4 C 56 0 44 -14 34 -28 C 24 -40 14 -56 10 -78 Z" fill={coat} stroke="#1c100c" strokeWidth={7} strokeLinejoin="round" />
-    <circle cx={38} cy={-58} r={5} fill="#1c100c" /><path d="M 14 -76 L 18 -104 L 30 -80 Z" fill={coat} stroke="#1c100c" strokeWidth={5} strokeLinejoin="round" /></g>
-  <path d="M -8 -62 C 10 -74 16 -76 22 -74 L -36 30 C -40 0 -30 -40 -8 -62 Z" fill="#2a1a12" stroke="#1c100c" strokeWidth={4} /></g>;
+export const horseHead = (x: number, y: number, s: number, t: number, coat: string) => { const I = "#1c100c", dark = coat === "#2a1e1a" ? "#4a3a32" : "#2a1a12", muz = coat === "#2a1e1a" ? "#3a2e2a" : "#5a4a42";
+  return <g transform={`translate(${x} ${y}) scale(${s})`}>
+  {/* neck rising from behind the half door, mane along its crest */}
+  <path d="M -40 44 C -42 2 -28 -46 0 -74 L 44 -54 C 32 -28 26 4 28 44 Z" fill={coat} stroke={I} strokeWidth={7} strokeLinejoin="round" />
+  <path d="M -40 40 C -42 0 -30 -44 -4 -72 L 6 -64 C -16 -42 -26 -6 -26 40 Z" fill={dark} stroke={I} strokeWidth={4} strokeLinejoin="round" />
+  <g transform={`rotate(${Math.sin(t * 1.3) * 4} 14 -70)`}>
+    {/* head: poll to muzzle, angled down-forward */}
+    <path d="M 0 -84 C 20 -100 46 -92 60 -70 L 94 -26 C 104 -10 98 8 80 8 C 66 8 56 0 46 -12 L 26 -36 C 12 -52 0 -66 0 -84 Z" fill={coat} stroke={I} strokeWidth={7} strokeLinejoin="round" />
+    <path d="M 74 -30 C 88 -24 98 -12 94 0 C 88 8 74 8 64 0 C 60 -10 64 -24 74 -30 Z" fill={muz} opacity={0.55} />
+    <ellipse cx={90} cy={-10} rx={4} ry={6} transform="rotate(-35 90 -10)" fill={I} />
+    <path d="M 70 4 Q 80 8 90 5" fill="none" stroke={I} strokeWidth={3} strokeLinecap="round" />
+    <circle cx={36} cy={-66} r={6} fill={I} /><circle cx={38} cy={-68} r={2} fill="#FFFFFF" />
+    {/* ears + forelock */}
+    <path d="M 4 -86 L 6 -118 L 20 -92 Z" fill={coat} stroke={I} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M 16 -92 L 24 -122 L 32 -90 Z" fill={coat} stroke={I} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M 8 -90 C 22 -86 30 -76 26 -60 C 18 -68 8 -76 8 -90 Z" fill={dark} stroke={I} strokeWidth={3} strokeLinejoin="round" />
+    {/* halter */}
+    <path d="M 10 -84 L 30 -70 L 56 -50 L 76 -28" fill="none" stroke="#7A2A1A" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M 56 -50 L 46 -24" fill="none" stroke="#7A2A1A" strokeWidth={6} strokeLinecap="round" /><circle cx={56} cy={-50} r={4.5} fill="#D8AC3C" stroke={I} strokeWidth={2} />
+  </g></g>; };
 const flying = (t: number, n: number, x0: number) => <g>{Array.from({ length: n }, (_, k) => { const u = ((t * 1.1 + k * 0.2) % 1), sd = k % 2 ? 1 : -1, x = x0 + 120 + sd * (220 + u * 360), y = 480 - u * 240 + u * u * 140; return <rect key={k} x={x - 30} y={y - 40} width={60} height={80} fill="#F2E8D4" stroke="#1c100c" strokeWidth={3} transform={`rotate(${u * 240 * sd} ${x} ${y})`} opacity={1 - u} />; })}</g>;
 
 export const MORE2: Scene[] = [
@@ -145,9 +159,10 @@ export const MORE2: Scene[] = [
     [{ line: 151, frame: { kind: "wide" }, act: { pope: [{ do: "read", prop: "letter" }, { do: "stomp", at: 1.6 }], c1: { do: "cheeks", at: 1.7 }, c2: { do: "cheeks", at: 1.8 } }, move: "push", label: "1533" }]),
   S("maprome", "black", BLACK, [], [{ line: 151, atWord: "Rome", frame: { kind: "wide" }, overlay: ins((t, d) => <MapInsert t={t} dur={d} view="europe" route={["LONDON", "ROME"]} icon="letter" title="ENGLAND BREAKS WITH ROME" t0={0.1} />) }]),
   // L153 "The people of London don't cheer"
-  S("procession", "street", STREET, [{ id: "anne", cast: "ANNE_QUEEN", at: [-0.2, 0, 4.4], turn: 0.1, expr: "smug" }, { id: "mary", cast: "MARY_WIDOW", at: [-0.3, 0, 5.4], turn: 0.1, expr: "flat" }],
-    [{ line: 153, atWord: "people", frame: { kind: "cam", cam: { pos: [0.4, 1.8, 9.5], look: [0, 1.5, 2], fov: 44 }, cam1: { pos: [0.2, 1.9, 8.6], look: [0, 1.6, 0], fov: 44 } },
-      act: { anne: { do: "walk", to: [-0.2, 0, 1.6], walk: 3.4 }, mary: { do: "walk", to: [-0.3, 0, 2.6], walk: 3.4 } }, word: W("SILENCE", "LONDON DOESN'T CHEER", 56, 0.4) }],
+  S("procession", "street", STREET, [{ id: "anne", cast: "ANNE_QUEEN", at: [-0.1, 0, 1.4], turn: 0, expr: "smug" }, { id: "mary", cast: "MARY_WIDOW", at: [-1.0, 0, 0.5], turn: 0.15, expr: "flat" }],
+    // the queen walks down the street towards us; you follow a step behind and to the side (never hiding her)
+    [{ line: 153, atWord: "people", frame: { kind: "cam", cam: { pos: [0.4, 1.8, 9.5], look: [0, 1.5, 2], fov: 44 }, cam1: { pos: [0.3, 1.85, 9.9], look: [0, 1.55, 2.4], fov: 44 } },
+      act: { anne: { do: "walk", to: [-0.1, 0, 4.9], walk: 3.4 }, mary: { do: "walk", to: [-0.95, 0, 4.0], walk: 3.4 } }, word: W("SILENCE", "LONDON DOESN'T CHEER", 56, 0.4) }],
     { setProps: { banners: true }, extras: [{ n: 8, area: [-3.2, -1.6, -2, 4], kind: "town", face: [0, 3], seed: 911, expr: ["flat", "angry"] }, { n: 8, area: [1.6, 3.2, -2, 4], kind: "town", face: [0, 3], seed: 912, expr: ["flat", "angry"] }] }),
   // L155 "He CANCELS the celebration jousts"
   S("nojoust", "tiltyard", TILT, [{ id: "w", cast: "TOWNSMAN", at: [-1.2, 0, 3.6], turn: 0.3, expr: "flat" }],
@@ -182,7 +197,7 @@ export const MORE2: Scene[] = [
   // L176-178 the hired horse, the stable boy, "A HACKNEY"
   S("stable", "stable", STABLE, [{ id: "boy", cast: "STABLEBOY", at: [0.9, 0, 2.8], turn: -0.35, expr: "grin" }, { id: "mary", cast: "MARY_WIDOW", at: [-0.5, 0, 3.0], turn: 0.35, expr: "flat" }, { id: "st", cast: "STAFFORD", at: [-1.5, 0, 3.4], turn: 0.3, expr: "happy" }],
     [{ line: 176, frame: { kind: "wide" }, act: { st: { do: "give", prop: "coin" }, boy: { do: "nod", at: 0.6 } }, move: "push", word: W("A HIRED HORSE", undefined, 52, 0.4),
-      overlay: (t, cam) => <g>{([[-4.2, 1.6, 0.9], [0, 1.6, 0.9], [4.2, 1.6, 0.9]] as [number, number, number][]).map((P, k) => { const q = project(cam, P); return q.z > 0.3 ? <g key={k}>{horseHead(q.x, q.y, q.ppu * 0.0095, t + k, ["#6a4a32", "#E8E0D0", "#2a1e1a"][k])}</g> : null; })}</g> },
+      overlay: (t, cam) => <g>{([[-4.2, 1.6, 0.9], [0, 1.6, 0.9], [4.2, 1.6, 0.9]] as [number, number, number][]).map((P, k) => { const q = project(cam, P); return q.z > 0.3 ? <g key={k}>{horseHead(q.x, q.y, q.ppu * 0.0095, t + k, ["#6a4a32", "#A89A8C", "#2a1e1a"][k])}</g> : null; })}</g> },
      { line: 177, frame: { kind: "close", a: "boy", side: -0.25 }, act: { boy: "point" }, move: "push" },
      { line: 178, frame: { kind: "close", a: "boy", side: -0.2 }, act: { boy: "present" }, move: "static", word: W("A HACKNEY", undefined, 60, 0.05) },
      { line: 178, atWord: "French", frame: { kind: "close", a: "mary", side: 0.25 }, expr: { mary: "shock" }, move: "punch", word: W("HAQUENÉE", "IN FRENCH", 60, 0.3) },
