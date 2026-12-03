@@ -105,43 +105,47 @@ const OTHER: [P2, P2][] = [CLASP, HIPS, arms([0.21, 0.75], [0.09, 1.52])];
 
 export type Act = { s: number; do: string; dur?: number; prop?: PropKind };     // s = absolute seconds
 /** pose at absolute time T for an actor: rest/default + idle + (talk|narr bank) + scheduled acts */
-export const poseAt = (T: number, seed: number, acts: Act[], opts: { rest?: string; talking?: number; narr?: boolean; listening?: boolean; walking?: boolean; amp?: number }): Pose => {
+/** SMOOTHNESS: every layer has a 0..1 weight that fades (gesture bank, listening, walking) and scheduled actions CHAIN - a new action
+ *  blends out of whatever pose the previous one left, so nothing ever snaps between two frames; timing is unchanged. */
+export const poseAt = (T: number, seed: number, acts: Act[], opts: { rest?: string; talking?: number; narr?: boolean; listening?: boolean | number; walking?: boolean | number; amp?: number; gestW?: number }): Pose => {
   const t = T, f = T * 30, s = seed;
   let p: Pose = { ...REST };
   if (opts.rest && ACTIONS[opts.rest]) p = blend(p, { ...REST, ...ACTIONS[opts.rest].pose({ lf: f, t, seed: s }) } as Pose, 1);
   // speaker / narration gesture bank
-  if ((opts.talking ?? 0) > 0 || opts.narr) {
+  const gW = opts.gestW ?? ((opts.talking ?? 0) > 0 || opts.narr ? 1 : 0);
+  if (gW > 0.001) {
     const period = opts.narr ? 40 : 16, slot = Math.floor((f + s * 7) / period), lf = (f + s * 7) % period;
     const g0 = BANK[Math.floor(hash(slot * 3 + s) * BANK.length)], g1 = BANK[Math.floor(hash((slot - 1) * 3 + s) * BANK.length)];
     const k = backOut(lf / 7, 1.4), amp = (opts.narr ? 0.7 : 1) * (opts.amp ?? 1);
     const g: Pose = { ...p, aR: [L2(g1.aR[0], g0.aR[0], k), L2(g1.aR[1], g0.aR[1], k)], handR: k > 0.5 ? g0.handR : g1.handR, lean: g1.lean + (g0.lean - g1.lean) * k, headTilt: g1.tilt + (g0.tilt - g1.tilt) * k };
-    const o = OTHER[Math.floor(hash(Math.floor(f / 48) + s * 5) * OTHER.length)];
+    const oi = (n: number) => OTHER[Math.floor(hash(n + s * 5) * OTHER.length)], on = Math.floor(f / 48), ok = ss((f % 48) / 10);
+    const oA = oi(on - 1), oB = oi(on), o: [P2, P2] = [L2(oA[0], oB[0], ok), L2(oA[1], oB[1], ok)];   // the free arm eases to its next rest
     g.aL = [L2(p.aL[0], o[0], 0.8), L2(p.aL[1], o[1], 0.8)];
-    p = blend(p, g, amp);
+    p = blend(p, g, amp * gW);
   }
-  // scheduled actions: the latest started one rules (holds persist until the next)
-  const live = acts.filter((a) => a.s <= T).sort((a, b) => a.s - b.s);
-  if (live.length) {
-    const a = live[live.length - 1], d0 = ACTIONS[a.do], def = d0 ? { ...d0, inF: Math.round(d0.inF * 1.4), outF: Math.round(d0.outF * 1.4), ease: (d0.ease === "BO" ? "SS" : d0.ease) as "BO" | "SS" | "EI" } : d0;
-    if (def) {
-      const lf = (T - a.s) * 30, hold = a.dur !== undefined ? a.dur * 30 : def.holdF, total = def.inF + hold + def.outF;
-      if (lf < total) {
-        let w: number;
-        if (lf < (def.ant ?? 0)) w = -0.2 * ss(lf / (def.ant ?? 1));
-        else if (lf < (def.ant ?? 0) + def.inF) { const u = (lf - (def.ant ?? 0)) / def.inF; w = def.ease === "BO" ? backOut(u) : def.ease === "EI" ? u * u : ss(u); }
-        else if (lf < def.inF + hold) w = 1;
-        else w = 1 - ss((lf - def.inF - hold) / def.outF);
-        const target = { ...p, ...def.pose({ lf, t, seed: s }), ...(a.prop ? { propR: a.prop } : {}) } as Pose;
-        p = w >= 0 ? blend(p, target, Math.min(1.15, w)) : blend(p, { ...p, aR: [[p.aR[0][0] * 0.8, p.aR[0][1] + 0.1], [p.aR[1][0] * 0.8, p.aR[1][1] + 0.1]] }, -w * 5);
-      }
-    }
+  // scheduled actions, CHAINED: the last few started actions are applied in order, each blending out of the pose the one before it
+  // left (a held pose stays until the next action takes over from it - smoothly, never a jump back to rest first)
+  const live = acts.filter((a) => a.s <= T).sort((a, b) => a.s - b.s).slice(-3);
+  for (const a of live) {
+    const d0 = ACTIONS[a.do], def = d0 ? { ...d0, inF: Math.round(d0.inF * 1.4), outF: Math.round(d0.outF * 1.4), ease: (d0.ease === "BO" ? "SS" : d0.ease) as "BO" | "SS" | "EI" } : d0;
+    if (!def) continue;
+    const lf = (T - a.s) * 30, hold = a.dur !== undefined ? a.dur * 30 : def.holdF, total = def.inF + hold + def.outF;
+    if (lf >= total) continue;
+    let w: number;
+    if (lf < (def.ant ?? 0)) w = -0.2 * ss(lf / (def.ant ?? 1));
+    else if (lf < (def.ant ?? 0) + def.inF) { const u = (lf - (def.ant ?? 0)) / def.inF; w = def.ease === "BO" ? backOut(u) : def.ease === "EI" ? u * u : ss(u); }
+    else if (lf < def.inF + hold) w = 1;
+    else w = 1 - ss((lf - def.inF - hold) / def.outF);
+    const target = { ...p, ...def.pose({ lf, t, seed: s }), ...(a.prop ? { propR: a.prop } : {}) } as Pose;
+    p = w >= 0 ? blend(p, target, Math.min(1.15, w)) : blend(p, { ...p, aR: [[p.aR[0][0] * 0.8, p.aR[0][1] + 0.1], [p.aR[1][0] * 0.8, p.aR[1][1] + 0.1]] }, -w * 5);
   }
   // listener: small nods / looks every ~1.5 s
-  if (opts.listening) {
-    const slot = Math.floor((f + s * 13) / 45), lf = (f + s * 13) % 45, kind = hash(slot + s);
-    if (kind < 0.45 && lf < 16) p.headDy += 0.05 * Math.max(0, Math.sin((lf / 8) * Math.PI));
-    else if (kind < 0.7) p.turnAdd += 0.12 * ss(lf / 6) * (hash(slot * 2) < 0.5 ? -1 : 1);
-    else p.headTilt += 5 * ss(lf / 8);
+  const lW = typeof opts.listening === "number" ? opts.listening : opts.listening ? 1 : 0;
+  if (lW > 0.001) {
+    const slot = Math.floor((f + s * 13) / 45), lf = (f + s * 13) % 45, kind = hash(slot + s), env = ss(lf / 6) * ss((45 - lf) / 7);   // in AND out
+    if (kind < 0.45 && lf < 16) p.headDy += lW * 0.05 * Math.max(0, Math.sin((lf / 8) * Math.PI));
+    else if (kind < 0.7) p.turnAdd += lW * 0.12 * env * (hash(slot * 2) < 0.5 ? -1 : 1);
+    else p.headTilt += lW * 5 * env;
   }
   // idle base layer (always on): breathing, weight shift, head sway
   p.lean += 1.5 * Math.sin((2 * Math.PI * t) / 6.4 + s);
@@ -149,12 +153,13 @@ export const poseAt = (T: number, seed: number, acts: Act[], opts: { rest?: stri
   p.sq *= 1 + 0.012 * Math.sin((2 * Math.PI * t) / 3.3 + s);
   p.aL = [p.aL[0], [p.aL[1][0], p.aL[1][1] + 0.02 * Math.sin((2 * Math.PI * (t - 0.17)) / 3.3 + s)]];
   p.aR = [p.aR[0], [p.aR[1][0], p.aR[1][1] + 0.02 * Math.sin((2 * Math.PI * (t - 0.17)) / 3.3 + s)]];
-  if (opts.walking) {
-    const ph = 9 * t + 2 * s, sw = Math.sin(ph - 0.3);
+  const wW = typeof opts.walking === "number" ? opts.walking : opts.walking ? 1 : 0;
+  if (wW > 0.001) {
+    const ph = 9 * t + 2 * s, sw = Math.sin(ph - 0.3) * wW;     // the swing grows in over the first steps and dies out on the last
     // an arm carrying something heavy (trunk, lute) keeps its pose; free arms swing
-    if (p.propL !== "trunk" && p.propL !== "luteN" && p.propR !== "luteup") p.aL = [[0.21 + 0.25 * sw, 0.75], [0.09 + 0.55 * sw, 1.48]];
-    if (p.propL !== "luteN" && p.propR !== "purse") p.aR = [[0.21 - 0.25 * sw, 0.75], [0.09 - 0.55 * sw, 1.48]];
-    p.lean += 3; p.dy += -0.07 * Math.abs(Math.sin(ph)); p.sq *= 1 + 0.018 * Math.cos(2 * ph + 0.4);
+    if (p.propL !== "trunk" && p.propL !== "luteN" && p.propR !== "luteup") p.aL = [L2(p.aL[0], [0.21 + 0.25 * sw, 0.75], wW), L2(p.aL[1], [0.09 + 0.55 * sw, 1.48], wW)];
+    if (p.propL !== "luteN" && p.propR !== "purse") p.aR = [L2(p.aR[0], [0.21 - 0.25 * sw, 0.75], wW), L2(p.aR[1], [0.09 - 0.55 * sw, 1.48], wW)];
+    p.lean += 3 * wW; p.dy += -0.07 * wW * Math.abs(Math.sin(ph)); p.sq *= 1 + 0.018 * wW * Math.cos(2 * ph + 0.4);
   }
   return p;
 };

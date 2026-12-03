@@ -29,6 +29,42 @@ jobs:
           for s in r.get("strips", []): frames += [str(f) for f in s]
           subprocess.run(["node", "scripts/stills.mjs", r["composition"], "../out_stills", str(r.get("scale", 0.5)), *frames], check=True, env={**os.environ, "DBG": ",".join(r.get("dbg", [""]))})
           EOF
+      # contact sheets made HERE (the laptop only downloads a few small JPGs): one row per strip, frames in 3x2 grids
+      - name: Contact sheets
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 - << 'EOF'
+          import json, os
+          from PIL import Image, ImageDraw
+          r = json.load(open("stills-request.json")); src = "out_stills"; out = "out_sheets"; os.makedirs(out, exist_ok=True)
+          def load(f):
+              p = os.path.join(src, f"f{int(f):04d}.png")
+              return Image.open(p).convert("RGB") if os.path.exists(p) else None
+          W = 320
+          strips = r.get("strips", [])
+          for g in range(0, len(strips), 6):
+              rows = strips[g:g + 6]; sh = Image.new("RGB", (W * 6, len(rows) * (W * 9 // 16 + 18)), "white"); d = ImageDraw.Draw(sh)
+              for i, st in enumerate(rows):
+                  y = i * (W * 9 // 16 + 18); d.text((4, y + 2), f"strip {g + i}: " + " ".join(map(str, st)), fill="black")
+                  for j, f in enumerate(st[:6]):
+                      im = load(f)
+                      if im: sh.paste(im.resize((W - 4, (W - 4) * 9 // 16)), (j * W, y + 16))
+              sh.save(f"{out}/strips_{g // 6:02d}.jpg", quality=85)
+          fr = r.get("frames", [])
+          for g in range(0, len(fr), 6):
+              sh = Image.new("RGB", (1920, 2 * 560), "white"); d = ImageDraw.Draw(sh)
+              for j, f in enumerate(fr[g:g + 6]):
+                  im = load(f); x, y = (j % 3) * 640, (j // 3) * 560
+                  d.text((x + 4, y + 2), f"f{f}", fill="black")
+                  if im: sh.paste(im.resize((636, 358)), (x, y + 16))
+              sh.save(f"{out}/frames_{g // 6:02d}.jpg", quality=85)
+          EOF
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sheets
+          path: out_sheets/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

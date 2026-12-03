@@ -200,6 +200,9 @@ const actorPos = (a: Actor, T: number): V3 => {
 };
 const ssw = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k < 0.12 ? (k * k) / 0.24 : k > 0.88 ? 1 - ((1 - k) * (1 - k)) / 0.24 : (k - 0.06) / 0.88; };
 const walkingAt = (a: Actor, T: number) => !!a.patrol || (a.__walks ?? []).some((w) => T > w.s && T < w.s + w.dur) || (!!a.walk && T > a.walk[2] && T < a.walk[3]);
+/** 0..1: how much this actor is walking right now (ramps in / out over 0.22 s at each walk's start / end) */
+const walkW = (a: Actor, T: number) => { if (a.patrol) return 1; let w = 0; for (const x of a.__walks ?? []) w = Math.max(w, ss((T - x.s) / 0.22) * ss((x.s + x.dur - T) / 0.22));
+  if (a.walk) w = Math.max(w, ss((T - a.walk[2]) / 0.22) * ss((a.walk[3] - T) / 0.22)); return w; };
 const walkDir = (a: Actor, T: number) => { const p0 = actorPos(a, T - 0.05), p1 = actorPos(a, T + 0.05); return p1[0] - p0[0]; };
 const frameCam = (sc: Scene, f: Frame, T: number): SetCam => {
   const A = (id: string) => sc.actors.find((x) => x.id === id)!;
@@ -309,7 +312,7 @@ const INK_ = "#1c1424";
 const DEFAULT_LIGHT: Partial<Record<SetId, V3>> = { room: [2.6, 1.0, 0.6], hall_fr: [-6, 4.4, 0.2], hall_en: [-6, 4.4, 0.2], chapel: [0, 4, 0.1], abbey: [0, 7, 0.1], hever: [-30, 40, -60], calais: [-30, 40, -60], tower: [-30, 40, -60], rochford: [-30, 40, -60], manor: [18, 6, -110] };
 const DEFAULT_REST: Record<string, string> = { HENRY: "hips", MARY: "clasp", MARY_TEEN: "clasp", MARY_WIDOW: "clasp", ANNE: "hand_hip", ANNE_TEEN: "hand_hip", ANNE_QUEEN: "hand_hip",
   THOMAS: "hand_hip", CATHERINE: "pray", ELIZABETH: "clasp", FRANCIS: "hand_hip", CAREY: "clasp", STAFFORD: "hips", MIDWIFE: "clasp", ELIZABETH_I: "clasp", CROMWELL: "clasp", JANE: "clasp", LOUIS: "clasp", MARY_TUDOR: "clasp", BRANDON: "hips" };
-const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; turnFace?: number; gazeAuto?: [number, number]; obs?: Obstacle[]; clearShot?: boolean; isExtra?: boolean; light?: V3; rig?: Rig | null }> = ({ a, cam, t, T, expr, talking, focusZ, seed, narr, listening, turnAuto, turnFace, gazeAuto, isExtra, light, obs, clearShot, rig = null }) => {
+const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; turnFace?: number; lineW?: number; gazeAuto?: [number, number]; obs?: Obstacle[]; clearShot?: boolean; isExtra?: boolean; light?: V3; rig?: Rig | null }> = ({ a, cam, t, T, expr, talking, focusZ, seed, narr, listening, turnAuto, turnFace, lineW = 1, gazeAuto, isExtra, light, obs, clearShot, rig = null }) => {
   const c = CAST[a.cast]; if (!c || a.hide) return null;
   const P = actorPos(a, T), pr = project(cam, P);
   if (pr.z < 0.3) return null;
@@ -331,7 +334,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
     if (a.loop === "talk") loopTalk = 0.5;
     else acts = [{ s: s0, do: a.loop === "fan" ? "hold" : a.loop === "look" ? "nod" : a.loop }];
   }
-  const pose: Pose = poseAt(T, seed, acts, { rest: a.rest ?? (isExtra ? undefined : DEFAULT_REST[a.cast]), talking: talking > 0 ? 1 : loopTalk, narr, listening, walking, amp: isExtra ? 0.6 : 1 });
+  const pose: Pose = poseAt(T, seed, acts, { rest: a.rest ?? (isExtra ? undefined : DEFAULT_REST[a.cast]), talking: talking > 0 ? 1 : loopTalk, narr, listening: listening ? lineW : 0, walking: walkW(a, T), gestW: talking > 0 || narr ? lineW : loopTalk > 0 ? 1 : 0, amp: isExtra ? 0.6 : 1 });
   const e = { ...(EXPR[expr] ?? {}), ...(pose.expr ? EXPR[pose.expr] ?? {} : {}) };
   const baseMouth = (e.mouth ?? c.fig.head.mouth) as HeadProps["mouth"];
   const mouth: HeadProps["mouth"] = talking > 0.06 ? "talk" : baseMouth;
@@ -339,8 +342,10 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
   const L0 = c.fig.head.light, coolFill = L0 === SKIN ? COOL.SKIN : L0 === LADY ? COOL.LADY : null;
   const relit = rig ? { light: { ...L0, ...(coolFill ? { fill: coolFill } : {}), angle: (Math.atan2(-lightDir[1], -lightDir[0]) * 180) / Math.PI } } : {};
   const head = { ...c.fig.head, ...e, ...relit, shade: lightDir, mouth, mouthScale: 1, mouthOpen: Math.min(1, talking * 1.6), lid: e.eyes === "closed" || e.eyes === "squeeze" ? 0 : lidAt(t, seed), gaze: a.gaze ?? (gazeAuto ? (() => { const g = gazeAt(t, seed); return [gazeAuto[0] + g[0] * 0.25, gazeAuto[1] + g[1] * 0.25] as [number, number]; })() : gazeAt(t, seed)) } as Omit<HeadProps, "cx" | "cy" | "r">;
-  const dir = walking ? walkDir(a, T) : 0;
-  const turn = Math.max(-0.65, Math.min(0.65, (walking && Math.abs(dir) > 0.002 ? Math.sign(dir) * 0.55 : turnFace ?? a.turn ?? turnAuto ?? 0) + pose.turnAdd));
+  // the body turn eases between its reasons (facing the speaker fades with the line, turning to walk ramps with the walk)
+  const ww = walkW(a, T), dir = ww > 0.001 ? (() => { const q0 = actorPos(a, T - 0.15), q1 = actorPos(a, T + 0.15); return q1[0] - q0[0]; })() : 0;
+  const rest0 = a.turn ?? turnAuto ?? 0, faceT = turnFace !== undefined ? lerp(rest0, turnFace, lineW) : rest0;
+  const turn = Math.max(-0.65, Math.min(0.65, (Math.abs(dir) > 0.004 ? lerp(faceT, Math.sign(dir) * 0.55, ww) : faceT) + pose.turnAdd));
   const build = c.fig.build ?? 1;
   const arm = (sd: -1 | 1, j: [[number, number], [number, number]]): [number, number][] => {
     const S = tudorArm(sd, 640, 340, 42, build, turn)[0], Sy = S[1] + pose.shoulderDy * 42;
@@ -438,7 +443,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
       <g>
         {c.baby ? <g><Baby x={640} y={492} r={40} eyes={expr === "cry" ? "closed" : "open"} lid={lidAt(t, seed)} cry={expr === "cry" ? 1 : 0} t={t} />
 </g>
-          : <TudorFigure cx={640} cy={340} r={42} turn={turn} {...c.fig} head={head} stride={walking ? Math.sin(9 * t + 2 * seed) : 0}
+          : <TudorFigure cx={640} cy={340} r={42} turn={turn} {...c.fig} head={head} stride={Math.sin(9 * t + 2 * seed) * walkW(a, T)}
               holding={hold ? <Baby x={640} y={452} r={20} eyes="closed" cry={a.hold === "babycry" ? 1 : 0} t={t} /> : undefined}
               armL={hold ? [[606, 397], [597, 432], [622, 452]] : arm(-1, pose.aL)} armR={hold ? [[674, 397], [683, 432], [658, 452]] : arm(1, pose.aR)}
               lean={pose.lean} pitch={pose.pitch} headTilt={pose.headTilt} headDx={pose.headDx} headDy={pose.headDy} legL={pose.legL} legR={pose.legR} lowerSq={pose.lowerSq}
@@ -616,7 +621,8 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
             if (tgt) { const p0 = project(cam, headPos(a, T)), p1 = project(cam, headPos(tgt, T)), dx = p1.x - p0.x, dy = p1.y - p0.y, Ld = Math.hypot(dx, dy) || 1; gazeAuto = [0.1 * dx / Ld, Math.max(-0.05, Math.min(0.06, 0.06 * dy / Ld))];
               if (L && L.speaker !== "NARRATOR" && (speaking || tgt === spk)) turnFace = Math.sign(dx) * 0.42; }
           }
-          return <ActorView key={a.id} clearShot={!isExtra && (((b.frame.kind === "close" || b.frame.kind === "ots") && b.frame.a === a.id) || (b.frame.kind === "two" && (b.frame.a === a.id || b.frame.b === a.id)))} obs={sceneObs} gazeAuto={gazeAuto} turnFace={turnFace} light={faceLight} rig={rig} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
+          const lineW = L ? ss((T - L.s) / 0.25) * ss((L.e - T) / 0.25) : 0;
+          return <ActorView key={a.id} lineW={lineW} clearShot={!isExtra && (((b.frame.kind === "close" || b.frame.kind === "ots") && b.frame.a === a.id) || (b.frame.kind === "two" && (b.frame.a === a.id || b.frame.b === a.id)))} obs={sceneObs} gazeAuto={gazeAuto} turnFace={turnFace} light={faceLight} rig={rig} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
         })}
         {b.overlay && (rig ? <g filter="url(#eTintO)">{b.overlay(t + tOff, cam, { ...ctx, dur: full ?? dur + tOff })}</g> : b.overlay(t + tOff, cam, { ...ctx, dur: full ?? dur + tOff }))}
         {/* with a rig the stage gradient + (stronger) vignette sit UNDER the words and labels, so text keeps full brightness */}
