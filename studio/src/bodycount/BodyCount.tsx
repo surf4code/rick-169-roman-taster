@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig, staticFile, delayRender, continueRender } from "remotion";
 import { MikoHead, HoodieBody, CardiganBody, MomHair, Mitten, Sleeve, Eyes, Brows, Mouth } from "../mikolab/chars";
 import { MK, Grain, RimDefs } from "../mikolab/kit";
+import { Passenger, PassengerSpec, BusInterior, Dashboard, OdoDrum, NightStreetCar, KettleMirror } from "./bus";
 
 /**
  * STUDY (private, never uploaded): shot-for-shot recreation of Miko "What If You Could See Everyone's Body Count"
@@ -275,6 +276,81 @@ const SHOTS: Shot[] = [
           <Num x={300} y={180} n="1" size={56} t={t} />
         </g>);
     } },
+  // ---- 18-30 (38.8-70.4): the bus, "only you", the tease, the title over the kettle, the odometer
+  // 18: bus interior wide down the aisle, passengers with numbers (38.8-41.4)
+  { n: 18, s: 38.8, e: 41.4, blur: 0.8, cam: [C(640, 380, 1.0), C(640, 360, 1.06)], bg: (t) => <BusInterior t={t} sun={t > 1.6} />,
+    fg: (t) => <g>
+      {([[470, 300, 22, { hair: "cap", coat: "#C83A44", beard: "#B8A8A0" }], [560, 300, 22, { hair: "curly", coat: "#8A8AA0" }], [760, 300, 22, { hair: "none", coat: "#3A7A5A" }], [700, 270, 16, { hair: "long", coat: "#C85A3A" }]] as [number, number, number, PassengerSpec][]).map(([x, y, r, p], i) => <Passenger key={i} cx={x} cy={y} r={r} p={p} />)}
+      <Passenger cx={300} cy={470} r={44} p={{ hair: "none", coat: "#3E5AA0", glasses: true, brows: "angry" }} />
+      <Passenger cx={420} cy={460} r={44} p={{ hair: "long", hairColor: "#7A3A2A", coat: "#D8503A", eyes: "open" }} />
+      <Passenger cx={700} cy={470} r={46} p={{ hair: "curly", hairColor: "#8A8A9A", beard: "#9A9AA8", coat: "#5A8A4A" }} />
+      <g filter="url(#bcFar)"><Passenger cx={960} cy={500} r={70} p={{ hair: "beanie", coat: "#C87A2A" }} /></g>
+    </g> },
+  // 19: the cap guy brags to his curly friend; the kid in the blurred foreground right (41.4-44.3)
+  { n: 19, s: 41.4, e: 44.3, blur: 3, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => <BusInterior t={t} />,
+    fg: (t) => <g>
+      <Passenger cx={470} cy={300} r={88} p={{ hair: "cap", coat: "#C83A44", beard: "#B8A8A0", eyes: "half", brows: "raised", mouth: at(t, [[0, "talk" as Mouth], [1.6, "smirk" as Mouth]]), turn: 0.25 }}>
+        {t > 0.8 && <><Sleeve pts={[[380, 470], [340, 420], [400, 330]]} w={34} fill="#C83A44" /><Mitten x={402} y={322} r={20} fill="#EAE8F2" arc={270} /></>}
+      </Passenger>
+      <Passenger cx={700} cy={300} r={82} p={{ hair: "curly", coat: "#8A8AA0", eyes: at(t, [[0, "half" as Eyes], [1.8, "squeeze" as Eyes]]), mouth: at(t, [[0, "smile" as Mouth], [1.8, "laugh" as Mouth]]), turn: -0.3 }} />
+      <g filter="url(#bcFar)"><Kid cx={1000} cy={300} r={110} f={{ eyes: "half", brows: "flat" }} t={t} /></g>
+    </g> },
+  // 20: he points up, the friend laughs; his real number 4 lands above him (44.3-46.1)
+  { n: 20, s: 44.3, e: 46.1, blur: 3, cam: [C(640, 380, 1.0), C(660, 360, 1.12)], bg: (t) => <BusInterior t={t} sun />,
+    fg: (t) => <g>
+      <Passenger cx={200} cy={330} r={70} p={{ hair: "curly", hairColor: "#7A4A2A", beard: "#7A4A2A", glasses: true, coat: "#8A8A9A" }} />
+      <Passenger cx={560} cy={340} r={96} p={{ hair: "cap", coat: "#C83A44", beard: "#B8A8A0", eyes: "half", brows: "raised", mouth: "smirk", turn: 0.15 }}>
+        <Sleeve pts={[[470, 520], [430, 450], [440, 300]]} w={36} fill="#C83A44" /><Mitten x={440} y={288} r={22} fill="#EAE8F2" arc={270} /><path d="M 440 268 L 440 236" stroke={I} strokeWidth={10} strokeLinecap="round" />
+      </Passenger>
+      <Passenger cx={940} cy={400} r={130} p={{ hair: "curly", coat: "#8A8AA0", eyes: "squeeze", mouth: "laugh", turn: -0.2 }} />
+      <Num x={600} y={130} n="4" size={70} t={t} at={0.6} />
+    </g> },
+  // 21: the kid, deadpan, watching it happen (46.1-49.6)
+  { n: 21, s: 46.1, e: 49.6, blur: 3, cam: [C(640, 380, 1.0), C(640, 370, 1.04)], bg: (t) => <BusInterior t={t} />,
+    fg: (t) => <g>
+      <g filter="url(#bcFar)"><Passenger cx={280} cy={260} r={80} p={{ hair: "curly", coat: "#8A8AA0", eyes: "squeeze", mouth: "smile" }} /></g>
+      <Kid cx={640} cy={300} r={96} f={{ eyes: "half", brows: at(t, [[0, "flat" as Brows], [1.8, "raised" as Brows]]), mouth: at(t, [[0, "flat" as Mouth], [2.2, "smirk" as Mouth]]), turn: at(t, [[0, -0.15], [1.2, 0.1]]) }} t={t} />
+    </g> },
+  // 22: from the back of the bus: rows of heads, nobody looks up (49.6-51.2)
+  { n: 22, s: 49.6, e: 51.2, blur: 1, cam: [C(640, 360, 1.0), C(640, 360, 1.05)], bg: (t) => <BusInterior t={t} sun />,
+    fg: () => <g>
+      {[[420, 330, 30, "#5A3A2A"], [560, 320, 26, "#3E5AA0"], [700, 330, 28, "#7A6A5A"], [820, 330, 30, "#2A1E1A"]].map(([x, y, r, c], i) => <g key={i}><circle cx={x as number} cy={y as number} r={r as number} fill={c as string} stroke={I} strokeWidth={4} /></g>)}
+      <g filter="url(#bcFar)"><circle cx={180} cy={560} r={150} fill="#8A7A6A" /><circle cx={1100} cy={560} r={160} fill="#3A2A2A" /></g>
+    </g> },
+  // 23: the bearded man with glasses, eyes half shut (51.2-52.9)
+  { n: 23, s: 51.2, e: 52.9, blur: 4, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => <BusInterior t={t} />,
+    fg: (t) => <Passenger cx={640} cy={400} r={90} p={{ hair: "curly", hairColor: "#8A4A22", beard: "#8A4A22", glasses: true, coat: "#5A5A72", eyes: blink(t, 4, "half") }} /> },
+  // 24: the kid again, eyes open: only you (52.9-54.0)
+  { n: 24, s: 52.9, e: 54.0, blur: 3, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => <BusInterior t={t} />,
+    fg: (t) => <g>
+      <g filter="url(#bcFar)"><Passenger cx={330} cy={250} r={60} p={{ hair: "cap", coat: "#C83A44", beard: "#B8A8A0" }} /></g>
+      <Kid cx={700} cy={300} r={84} f={{ eyes: at(t, [[0, "half" as Eyes], [0.4, "open" as Eyes]]), brows: "flat" }} t={t} />
+      <g filter="url(#bcFar)"><Passenger cx={330} cy={640} r={120} p={{ hair: "curly", hairColor: "#8A8A9A", beard: "#9A9AA8", coat: "#5A8A4A" }} /></g>
+    </g> },
+  // 25: the father's 47 again, wide, slow push (54.0-57.6)
+  { n: 25, s: 54.0, e: 57.6, blur: 1, cam: [C(640, 360, 1.0), C(560, 340, 1.25)], bg: (t) => <Living t={t} />,
+    fg: (t) => <g><DadLying hx={250} hy={330} r={62} snore={0.5 + 0.5 * Math.sin(t * 2.4)} /><Num x={300} y={190} n="47" size={64} t={t} /></g> },
+  // 26: the kid at the table, worried (57.6-59.6)
+  { n: 26, s: 57.6, e: 59.6, blur: 4, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => <Kitchen t={t} door={false} />,
+    fg: (t) => <Kid cx={640} cy={330} r={110} f={{ eyes: "open", brows: "sad", mouth: "flat", look: at(t, [[0, 0], [1.2, -0.06]]) }} t={t} /> },
+  // 27: extreme close-up, worried (59.6-60.2)
+  { n: 27, s: 59.6, e: 60.2, blur: 5, cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => <Kitchen t={t} door={false} />,
+    fg: (t) => <Kid cx={640} cy={360} r={190} f={{ eyes: "open", brows: "sad", mouth: "flat" }} t={t} /> },
+  // 28: the title: the kid's reflection in the chrome kettle, mom (1) and the doorway dad (47) behind (60.2-63.7)
+  { n: 28, s: 60.2, e: 63.7, blur: 3, cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => (
+      <g><Kitchen t={t} />
+        <Mom cx={200} cy={420} r={50} f={{ mouth: at(t, [[0, "flat" as Mouth], [2.2, "smile" as Mouth]]) }} t={t} /><Num x={200} y={320} n="1" size={44} t={t} />
+        <g transform="translate(1080 520) scale(0.34)"><DadLying hx={0} hy={0} r={62} snore={0.5} /></g><Num x={1120} y={440} n="47" size={40} t={t} /></g>),
+    fg: (t) => <g>
+      <rect x={-100} y={560} width={1480} height={200} fill="#C0583A" />
+      <KettleMirror cx={640} cy={430} s={1.05}><rect x={-200} y={-100} width={400} height={300} fill="#9A7AA0" opacity={0.4} /><Kid cx={0} cy={90} r={30} f={{ eyes: "open", brows: "sad" }} t={t} /><Num x={0} y={30} n="0" size={30} t={t} /></KettleMirror>
+      <g opacity={ss((t - 0.8) / 0.3)}><text x={1080} y={110} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={24} fill="#FFFFFF" letterSpacing={2}>WHAT IF YOU COULD SEE</text></g>
+      <g opacity={ss((t - 1.6) / 0.3)}><text x={1080} y={150} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={34} fill="#FFFFFF" letterSpacing={2}>EVERYONE'S <tspan fill="#F2B531">BODY COUNT?</tspan></text></g>
+    </g> },
+  // 29: night drive: the dashboard, the odometer lights up, then the drum close-up (63.7-68.8)
+  { n: 29, s: 63.7, e: 68.8, blur: 0, cam: [C(640, 360, 1.0), C(640, 420, 1.3)], bg: (t) => t < 3.2 ? <Dashboard t={t} glow={ss((t - 1.2) / 0.4)} odo="028316" /> : <OdoDrum t={t} digits="028316" />, fg: () => null },
+  // 30: the little car on the night street under a lamp (68.8-70.4)
+  { n: 30, s: 68.8, e: 70.4, blur: 0, cam: [C(640, 360, 1.0), C(640, 360, 1.0)], bg: (t) => <NightStreetCar t={t} x={lerp(300, 420, t / 1.6)} />, fg: () => null },
 ];
 const Pan: React.FC<{ x: number; y: number; t: number; big?: boolean }> = ({ x, y, big }) => {
   const k = big ? 2 : 1;
