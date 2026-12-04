@@ -20,6 +20,9 @@ export type Sleeper2 = { x: number; hair: string; eyes?: "open" | "half" | "sly"
   gaze?: [number, number]; roll?: number; brows?: "flat" | "sad" | "raised" | "angry"; len?: number; bubble?: "duke" | "husbands" | "laugh";
   /** a man in bed: short hair + a man's nightcap (no lady's coif), optional beard colour and a crown (a king stays recognisable) */
   man?: { beard?: string; crown?: boolean } };
+/** lighten (k>0) / darken (k<0) a hex colour - the body mound under the quilt is shaded from the quilt's own colour */
+const shade = (hex: string, k: number) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k)));
+  return "#" + c.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, "0")).join(""); };
 const QUILT_RED = "#9E2C36", QUILT_RED2 = "#B23A44", SHEET = "#F4EFE6", LINEN = "#F7F2EA", INKB = "#1c1424";
 export const bedScene = (cam: SetCam, t: number, who: Sleeper2[], quilt: [string, string] = [QUILT_RED, QUILT_RED2]) => {
   const QUILT = quilt[0], QUILT2 = quilt[1];
@@ -78,12 +81,12 @@ export const bedScene = (cam: SetCam, t: number, who: Sleeper2[], quilt: [string
         <path d={`M ${it.sh.x - it.r * 0.35} ${it.sh.y - it.r * 0.5} Q ${it.sh.x} ${it.sh.y - it.r * 0.18} ${it.sh.x + it.r * 0.35} ${it.sh.y - it.r * 0.5}`} fill="none" stroke="#C8BEB0" strokeWidth={lw} /></g>)}
       {/* quilt: top + front drape, one mound per sleeper */}
       <path d={`M ${pt(A)} L ${pt(Bq)} L ${pt(C)} L ${pt(E)} L ${pt(F)} L ${pt(Dq)} Z`} fill={QUILT} stroke={INKB} strokeWidth={lw} strokeLinejoin="round" />
-      <path d={`M ${pt(Dq)} L ${pt(C)}`} stroke="#7A1E28" strokeWidth={lw * 1.4} />
+      <path d={`M ${pt(Dq)} L ${pt(C)}`} stroke={shade(QUILT, -0.25)} strokeWidth={lw * 1.4} />
       {items.map((it) => <g key={"m" + it.k}>
-        <path d={it.mound} fill="#7E1E28" opacity={0.55} transform={`translate(${lw * 1.6} ${lw * 1.2})`} />{/* soft shadow beside the body */}
-        <path d={it.leftHalf} fill="#9A2A34" />
-        <path d={it.rightHalf} fill="#C04650" />
-        <path d={it.ridge} fill="none" stroke="#D8646C" strokeWidth={lw * 1.4} strokeLinecap="round" opacity={0.8} />
+        <path d={it.mound} fill={shade(QUILT, -0.22)} opacity={0.55} transform={`translate(${lw * 1.6} ${lw * 1.2})`} />{/* soft shadow beside the body */}
+        <path d={it.leftHalf} fill={shade(QUILT, -0.03)} />
+        <path d={it.rightHalf} fill={shade(QUILT2, 0.08)} />
+        <path d={it.ridge} fill="none" stroke={shade(QUILT2, 0.28)} strokeWidth={lw * 1.4} strokeLinecap="round" opacity={0.8} />
         <path d={it.mound} fill="none" stroke={INKB} strokeWidth={lw * 0.8} strokeLinejoin="round" opacity={0.85} /></g>)}
       {/* turned-down sheet across the shoulders */}
       {(() => { const s0 = P(X0, Y + 0.05, Ztop + 0.02), s1 = P(X1, Y + 0.05, Ztop + 0.02), s2 = P(X1, Y + 0.045, Ztop + 0.1), s3 = P(X0, Y + 0.045, Ztop + 0.1);

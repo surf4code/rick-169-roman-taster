@@ -164,8 +164,13 @@ const HeirInsert: React.FC<{ t: number }> = ({ t }) => {
         <Txt x={360} y={665} s="BIG BROTHER: THE CASTLE" size={28} /></g>
       <g opacity={b}>
         {fig("STAFFORD", 900, 360, 46, { eyes: "happy", mouth: "smile" }, 0.1)}
-        <g transform={`translate(905 ${246 - pat}) rotate(180)`}><Mitten x={0} y={0} r={50} /></g>
-        <path d={`M 905 ${200 - pat} L 905 40`} stroke={INK} strokeWidth={22} strokeLinecap="round" /><path d={`M 905 ${200 - pat} L 905 40`} stroke="#F2E6D6" strokeWidth={14} strokeLinecap="round" />
+        {/* a big brother's arm reaching in from above: sleeve with a cuff, an open palm patting the top of William's cap */}
+        <g transform={`translate(0 ${-pat})`}>
+          <path d="M 930 40 L 922 196" stroke={INK} strokeWidth={46} strokeLinecap="round" /><path d="M 930 40 L 922 196" stroke="#6A4A72" strokeWidth={36} strokeLinecap="round" />
+          <rect x={898} y={188} width={50} height={18} rx={6} fill="#F2ECE2" stroke={INK} strokeWidth={4} />
+          <path d="M 892 206 Q 888 236 900 246 L 952 246 Q 962 236 956 206 Z" fill="#FFF0E6" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+          {[0, 1, 2].map((k) => <path key={k} d={`M ${906 + k * 14} 244 L ${906 + k * 14} 252`} stroke={INK} strokeWidth={3} strokeLinecap="round" />)}
+        </g>
         <Txt x={900} y={665} s="WILLIAM: A PAT ON THE HEAD" size={28} /></g>
     </g>
   );
