@@ -9,14 +9,24 @@ fit each clip into its slot (trim silence, atempo <= 1.25, else re-translate sho
 place on a silent track at the English start times -> vo_<lang>.wav (same length as the English VO).
 Also writes subs_<lang>.srt, meta_<lang>.json (title, description, thumbnail text) and cta_<lang>.wav.
 """
-import base64, json, os, re, subprocess, sys, time, concurrent.futures as cf
+import base64, json, os, re, subprocess, sys, threading, time, concurrent.futures as cf
 import urllib.request, urllib.error
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 LANG, OUT = sys.argv[1], os.path.abspath(sys.argv[2]); os.makedirs(OUT, exist_ok=True)
 REQ = json.load(open(os.path.join(ROOT, "dub-request.json"), encoding="utf8"))
-KEY = os.environ["GEMINI_API_KEY"]
+KEYS = [k.strip() for k in (os.environ.get("GEMINI_API_KEYS") or os.environ["GEMINI_API_KEY"]).split(",") if k.strip()]
+_KEY_LOCK = threading.Lock()
+_KEY_IDX = (sum(ord(c) for c in LANG) * 3) % len(KEYS)
+
+
+def next_key():
+    global _KEY_IDX
+    with _KEY_LOCK:
+        k = KEYS[_KEY_IDX % len(KEYS)]
+        _KEY_IDX += 1
+        return k
 TEXT_MODELS = REQ.get("text_models", ["gemini-2.5-pro", "gemini-2.5-flash"])
 TTS_MODELS = REQ.get("tts_models", ["gemini-2.5-pro-preview-tts", "gemini-2.5-flash-preview-tts"])
 NAMES = {"es": "Spanish (Latin American, neutral)", "pt-BR": "Brazilian Portuguese", "hi": "Hindi (natural spoken Hindi, Devanagari script, keep common English loanwords where Hindi speakers use them)",
@@ -36,23 +46,24 @@ CTA_LEN = REQ.get("cta_len", 6.8)
 PKG = open(os.path.join(ROOT, "projects/kings_mistress/upload_meta.md"), encoding="utf8").read()
 
 
-def post(model, body, tries=8):
+def post(model, body, tries=None):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     data = json.dumps(body).encode()
+    tries = tries or max(12, len(KEYS))
     for k in range(tries):
-        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
+        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "x-goog-api-key": next_key()})
         try:
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with urllib.request.urlopen(req, timeout=180) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             msg = e.read().decode()[:300]
             if e.code in (404, 400) and ("not found" in msg.lower() or "no longer available" in msg.lower()):
                 raise LookupError(msg)
             if e.code in (429, 500, 502, 503, 504):
-                time.sleep(min(90, 5 * 2 ** k)); continue
+                time.sleep(min(15, 1.5 * (k + 1))); continue
             raise RuntimeError(f"{e.code} {msg}")
         except (urllib.error.URLError, TimeoutError):
-            time.sleep(5 * (k + 1))
+            time.sleep(min(10, 2 * (k + 1)))
     raise RuntimeError("gave up after retries")
 
 
@@ -92,8 +103,7 @@ def translate_all():
               "max_chars": int(len(l["text"]) * min(1.0, slot(k) / max(0.5, l["e"] - l["s"])) * CHAR_RATE + 4)}
              for k, l in enumerate(L)]
     full = "\n".join(f'{l["i"]} {l["speaker"]}: {l["text"]}' for l in L)
-    out = {}
-    for b in range(0, len(items), 40):
+    def do_batch(b):
         batch = items[b:b + 40]
         p = (RULES + "\n\nWhole script for context:\n" + full + "\n\nTranslate these lines. Output a JSON array of objects {\"i\": int, \"t\": string}, one per input line, same order:\n"
              + json.dumps(batch, ensure_ascii=False))
@@ -101,12 +111,17 @@ def translate_all():
             try:
                 res = gen_json(p); got = {int(x["i"]): x["t"].strip() for x in res}
                 if all(x["i"] in got for x in batch):
-                    out.update(got); break
+                    return b, got
             except Exception as e:
                 print("translate retry:", e, flush=True)
-        else:
-            raise RuntimeError(f"translation failed for batch {b}")
-        print(f"translated {min(b + 40, len(items))}/{len(items)}", flush=True)
+        raise RuntimeError(f"translation failed for batch {b}")
+
+    out = {}
+    batches = list(range(0, len(items), 40))
+    with cf.ThreadPoolExecutor(min(len(batches), REQ.get("threads", 8))) as ex:
+        for b, got in ex.map(do_batch, batches):
+            out.update(got)
+            print(f"translated {min(b + 40, len(items))}/{len(items)}", flush=True)
     return out, {x["i"]: x for x in items}
 
 

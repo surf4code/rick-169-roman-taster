@@ -46,6 +46,7 @@ jobs:
       - name: Translate + speak
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
         run: python3 tools/km_dub.py "${{ matrix.lang }}" out_dub
       - name: Install studio
         working-directory: studio
