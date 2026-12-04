@@ -178,33 +178,33 @@ const Steam: React.FC<{ t: number; y: number }> = ({ t, y }) => (
 );
 const Kitchen: React.FC<{ t: number; door?: boolean }> = ({ t, door = true }) => (
   <g>
-    <rect x={-400} y={-200} width={2080} height={1120} fill="#D2AE9E" />
-    <rect x={-400} y={560} width={2080} height={400} fill="#9A6E5E" />
+    <rect x={-400} y={-200} width={2080} height={1120} fill="#715651" />
+    <rect x={-400} y={560} width={2080} height={400} fill="#4E3436" />
     {/* window on the left with sun */}
-    <rect x={20} y={110} width={150} height={260} fill="#F6E6D6" stroke="#B89A8A" strokeWidth={10} />
+    <rect x={20} y={110} width={150} height={260} fill="#B8A0A0" stroke="#5E4444" strokeWidth={10} />
     {/* wall cabinets */}
-    <rect x={190} y={70} width={110} height={150} rx={6} fill="#E8A848" stroke="#B07A2E" strokeWidth={4} />
-    <rect x={310} y={70} width={120} height={150} rx={6} fill="#A04A3A" stroke="#7A3428" strokeWidth={4} />
+    <rect x={190} y={70} width={110} height={150} rx={6} fill="#B07A38" stroke="#7A5226" strokeWidth={4} />
+    <rect x={310} y={70} width={120} height={150} rx={6} fill="#6E2E2E" stroke="#4A1E22" strokeWidth={4} />
     {/* clock */}
-    <circle cx={640} cy={160} r={46} fill="#E6D4C8" stroke="#6A4A44" strokeWidth={6} />
+    <circle cx={640} cy={160} r={46} fill="#8C7070" stroke="#4A3034" strokeWidth={6} />
     <path d="M 640 160 L 640 128 M 640 160 L 662 172" stroke="#3A2A2A" strokeWidth={4} strokeLinecap="round" />
     {/* hanging lamp */}
     <path d="M 900 -10 L 900 90" stroke="#5A3A3A" strokeWidth={3} />
     <path d="M 860 140 L 940 140 L 920 90 L 880 90 Z" fill="#9A3A3A" />
     {/* stove left */}
-    <rect x={20} y={400} width={200} height={200} fill="#E6E2EA" stroke="#9A96A6" strokeWidth={4} />
+    <rect x={20} y={400} width={200} height={200} fill="#A8A2B0" stroke="#5A5664" strokeWidth={4} />
     <rect x={20} y={392} width={200} height={14} fill="#8A8696" />
     {/* table + chairs */}
-    <rect x={430} y={430} width={420} height={22} fill="#A65A32" />
-    <rect x={450} y={452} width={14} height={140} fill="#8A4626" /><rect x={816} y={452} width={14} height={140} fill="#8A4626" />
-    {[380, 560, 760].map((x, i) => <g key={i}><rect x={x} y={360} width={70} height={14} rx={4} fill="#B4683A" /><rect x={x} y={360} width={10} height={230} fill="#9A5430" /><rect x={x + 60} y={360} width={10} height={230} fill="#9A5430" /><rect x={x - 6} y={470} width={82} height={12} fill="#B4683A" /></g>)}
+    <rect x={430} y={430} width={420} height={22} fill="#8A4A2E" />
+    <rect x={450} y={452} width={14} height={140} fill="#6A3420" /><rect x={816} y={452} width={14} height={140} fill="#6A3420" />
+    {[380, 560, 760].map((x, i) => <g key={i}><rect x={x} y={360} width={70} height={14} rx={4} fill="#8A4E32" /><rect x={x} y={360} width={10} height={230} fill="#6E3C26" /><rect x={x + 60} y={360} width={10} height={230} fill="#6E3C26" /><rect x={x - 6} y={470} width={82} height={12} fill="#8A4E32" /></g>)}
     {/* kettle */}
-    <g transform="translate(720 380)"><path d="M -30 46 C -36 10 -20 -6 0 -6 C 20 -6 36 10 30 46 Z" fill="#C8C6D4" stroke="#6A6878" strokeWidth={4} /><path d="M -16 -6 C -14 -26 14 -26 16 -6" stroke="#4A4858" strokeWidth={5} fill="none" /></g>
+    <g transform="translate(720 380)"><path d="M -30 46 C -36 10 -20 -6 0 -6 C 20 -6 36 10 30 46 Z" fill="#A8A2B2" stroke="#3A3646" strokeWidth={4} /><path d="M -16 -6 C -14 -26 14 -26 16 -6" stroke="#4A4858" strokeWidth={5} fill="none" /></g>
     {/* doorway to the dark living room on the right */}
     {door && <><rect x={1030} y={140} width={180} height={440} fill="#2A2848" stroke="#8A6A5A" strokeWidth={10} /><rect x={1040} y={150} width={160} height={430} fill="#343460" /></>}
     {/* sun shafts from the window */}
     <g style={{ mixBlendMode: "screen" }} filter="url(#bcShaft)">
-      <path d="M 60 110 L 170 110 L 700 640 L 420 640 Z" fill="#FFE8C8" opacity={0.28} />
+      <path d="M 60 110 L 170 110 L 700 640 L 420 640 Z" fill="#F2C4B0" opacity={0.22} />
       <path d="M 120 200 L 170 230 L 900 560 L 760 600 Z" fill="#FFE8C8" opacity={0.16} />
     </g>
     {Array.from({ length: 12 }, (_, i) => <circle key={i} cx={160 + ((i * 97 + t * 14) % 600)} cy={180 + ((i * 53) % 360) + Math.sin(t + i) * 6} r={1.8} fill="#FFF4E0" opacity={0.7} />)}
@@ -212,11 +212,11 @@ const Kitchen: React.FC<{ t: number; door?: boolean }> = ({ t, door = true }) =>
 );
 const Living: React.FC<{ t: number }> = () => (
   <g>
-    <rect x={-400} y={-200} width={2080} height={1120} fill="#4C4A7E" />
-    <rect x={-400} y={560} width={2080} height={400} fill="#3A3866" />
+    <rect x={-400} y={-200} width={2080} height={1120} fill="#3B345C" />
+    <rect x={-400} y={560} width={2080} height={400} fill="#2B244A" />
     {/* sofa back + seat */}
-    <rect x={120} y={250} width={1060} height={170} rx={40} fill="#2E3058" stroke="#1E2040" strokeWidth={6} />
-    <rect x={90} y={400} width={1120} height={120} rx={30} fill="#262850" stroke="#1E2040" strokeWidth={6} />
+    <rect x={120} y={250} width={1060} height={170} rx={40} fill="#262250" stroke="#15122E" strokeWidth={6} />
+    <rect x={90} y={400} width={1120} height={120} rx={30} fill="#1D193D" stroke="#15122E" strokeWidth={6} />
     <rect x={60} y={300} width={110} height={230} rx={40} fill="#2A2C54" stroke="#1E2040" strokeWidth={6} />
     <rect x={1130} y={300} width={110} height={230} rx={40} fill="#2A2C54" stroke="#1E2040" strokeWidth={6} />
     {/* coffee table + mug */}
@@ -283,11 +283,11 @@ const SHOTS: Shot[] = [
         <Kid cx={lerp(1023, 983, ss(t / 1.2))} cy={312} r={120} f={{ eyes: "half", brows: "raised", mouth: (t > 2.06 ? "smirk" : talkMouth(t, 0.34, 2.06)) as Mouth, turn: -0.8 }} t={t} bodyTurn={-0.7} />
       </g>) },
   // 7: kitchen, tilt down from the ceiling to mom at the stove making eggs (16.6-19.2)
-  { n: 7, s: 16.6, e: 19.2, blur: 0.8, cam: [C(640, 200, 1.25), C(560, 380, 1.12)], bg: (t) => <Kitchen t={t} door={false} />,
-    fg: (t) => <g><Mom cx={420} cy={330} r={48} f={{ mouth: "smile" }} t={t}><Pan x={360} y={420} t={t} /></Mom></g> },
+  { n: 7, s: 16.6, e: 19.2, blur: 0.8, cam: [C(640, 100, 1.0), C(640, 360, 1.0)], bg: (t) => <g transform="translate(97 -143) scale(1.45)"><Kitchen t={t} door={false} /></g>,
+    fg: (t) => <g><Mom cx={400} cy={300} r={100} f={{ mouth: "smile", turn: 0.6 }} t={t}><Pan x={290} y={420} t={t} big /></Mom></g> },
   // 8: mom close side (19.2-21.3), then the father on the couch, wide (21.3-24.3)
   { n: 8, s: 19.2, e: 24.3, blur: 1, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => t < 2.1 ? <Kitchen t={t} door={false} /> : <Living t={t} />,
-    fg: (t) => t < 2.1 ? <Mom cx={640} cy={330} r={110} f={{ mouth: "smile", turn: -0.35 }} t={t}><Pan x={520} y={520} t={t} big /></Mom>
+    fg: (t) => t < 2.1 ? <Mom cx={565} cy={440} r={132} f={{ mouth: "smile", turn: 0.6 }} t={t}><Pan x={450} y={600} t={t} big /></Mom>
       : <DadLying hx={250} hy={330} r={62} snore={0.5 + 0.5 * Math.sin(t * 2.2)} /> },
   // 9: the vest (head + shoulder close-up) (24.3-25.2)
   { n: 9, s: 24.3, e: 25.2, blur: 3, cam: [C(420, 330, 2.1), C(470, 330, 2.1)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0} /> },
@@ -297,12 +297,12 @@ const SHOTS: Shot[] = [
   { n: 11, s: 25.9, e: 28.1, blur: 5, cam: [C(300, 300, 2.3), C(300, 300, 2.4)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0.5 + 0.5 * Math.sin(t * 3.2)} /> },
   // 12: kitchen wide: mom (1) cooking left, the father seen through the doorway (47) (28.1-29.4)
   { n: 12, s: 28.1, e: 29.4, blur: 0.6, cam: [C(640, 360, 1.0), C(640, 360, 1.02)], bg: (t) => <Kitchen t={t} />,
-    fg: (t) => <g><Mom cx={170} cy={430} r={36} f={{ eyes: "half", mouth: "flat" }} t={t}><Pan x={120} y={500} t={t} /></Mom><Num x={170} y={350} n="1" size={46} t={t} />
-      <g transform="translate(1062 480) scale(0.32)"><DadLying hx={0} hy={0} r={62} snore={0.5} /></g><Num x={1110} y={400} n="47" size={42} t={t} /></g> },
+    fg: (t) => <g><Mom cx={210} cy={346} r={78} f={{ eyes: "half", mouth: "flat", turn: 0.5 }} t={t}><Pan x={150} y={470} t={t} /></Mom><Num x={210} y={176} n="1" size={90} t={t} />
+      <g transform="translate(1062 480) scale(0.32)"><DadLying hx={0} hy={0} r={62} snore={0.5} /></g><Num x={1010} y={322} n="47" size={52} t={t} /></g> },
   // 13: kid at the table, foreground; mom blurred behind with her 1 (29.4-31.4)
   { n: 13, s: 29.4, e: 31.4, blur: 2.5, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => (
       <g><Kitchen t={t} door={false} /><g filter="url(#bcFar)"><Mom cx={300} cy={260} r={44} f={{ mouth: "flat" }} t={t} /></g><Num x={300} y={160} n="1" size={40} t={t} /></g>),
-    fg: (t) => <g><Kid cx={720} cy={300} r={76} f={{ eyes: "open", brows: at(t, [[0, "flat" as Brows], [1.0, "sad" as Brows]]), mouth: at(t, [[0, "flat" as Mouth], [1.0, "smile" as Mouth]]), turn: 0.35 }} t={t} />
+    fg: (t) => <g><Kid cx={789} cy={329} r={108} f={{ eyes: "open", brows: at(t, [[0, "flat" as Brows], [1.0, "sad" as Brows]]), mouth: at(t, [[0, "flat" as Mouth], [1.0, "smile" as Mouth]]), turn: 0.6 }} t={t} />
       <rect x={560} y={560} width={720} height={60} fill="#A65A32" /><g transform="translate(1040 520) scale(1.4)"><path d="M -30 46 C -36 10 -20 -6 0 -6 C 20 -6 36 10 30 46 Z" fill="#C8C6D4" stroke="#6A6878" strokeWidth={4} /></g></g> },
   // 14: mom MCU with the 1, push in (31.4-34.8)
   { n: 14, s: 31.4, e: 34.8, blur: 3, cam: [C(640, 380, 1.0), C(640, 320, 1.35)], bg: (t) => <Kitchen t={t} door={false} />,
@@ -312,7 +312,7 @@ const SHOTS: Shot[] = [
     fg: (t) => <g><DadLying hx={250} hy={330} r={62} snore={0.4} /><Num x={300} y={180} n="47" size={70} t={t} /></g> },
   // 16: mom says "Don't wake your father", holding the plate (35.8-37.5)
   { n: 16, s: 35.8, e: 37.5, blur: 4, cam: [C(640, 380, 1.0), C(640, 370, 1.04)], bg: (t) => <Kitchen t={t} door={false} />,
-    fg: (t) => <g><Mom cx={560} cy={380} r={88} f={{ eyes: at(t, [[0, "half" as Eyes], [1.1, "closed" as Eyes]]), brows: "raised", mouth: at(t, [[0, "talk" as Mouth], [1.1, "smile" as Mouth]]), turn: 0.3 }} t={t}>
+    fg: (t) => <g><Mom cx={502} cy={393} r={108} f={{ eyes: at(t, [[0, "half" as Eyes], [1.1, "closed" as Eyes]]), brows: "raised", mouth: (t < 1.1 ? talkMouth(t, 0.0, 1.1) : "smile") as Mouth, turn: 0.7 }} t={t}>
       <Plate x={680} y={600} /></Mom><Num x={560} y={250} n="1" size={58} t={t} /></g> },
   // 17: over mom's shoulder, she hands the plate to the kid at the table (37.5-38.8)
   { n: 17, s: 37.5, e: 38.8, blur: 2, cam: [C(640, 360, 1.0), C(640, 360, 1.02)], bg: (t) => <Kitchen t={t} door={false} />,
@@ -320,7 +320,7 @@ const SHOTS: Shot[] = [
       const k = ss(t / 0.8);
       return (
         <g>
-          <Kid cx={780} cy={330} r={64} f={{ eyes: at(t, [[0, "open" as Eyes], [0.6, "half" as Eyes]]), brows: "sad", mouth: "flat" }} t={t} />
+          <Kid cx={766} cy={303} r={95} f={{ eyes: at(t, [[0, "open" as Eyes], [0.6, "half" as Eyes]]), brows: "sad", mouth: "flat" }} t={t} />
           <rect x={0} y={520} width={1280} height={60} fill="#A65A32" />
           <Plate x={lerp(500, 640, k)} y={514} />
           <g transform="translate(280 380) scale(1.25)"><CardiganBody cx={0} cy={0} r={70} color={PINK} bottom={300} /><circle cx={0} cy={0} r={70} fill="#B5784A" stroke={I} strokeWidth={4.5} /><circle cx={6} cy={-86} r={17} fill="#B5784A" stroke={I} strokeWidth={4} /><path d="M 52 -10 C 70 6 66 34 50 46" fill="#F6F2F8" stroke={I} strokeWidth={4} /></g>
