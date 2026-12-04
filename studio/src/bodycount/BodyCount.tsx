@@ -148,13 +148,13 @@ const BathroomReverse: React.FC<{ t: number }> = ({ t }) => (
   <g>
     <rect x={-400} y={-200} width={2080} height={1120} fill="#5E5462" />
     <rect x={-400} y={-200} width={640} height={660} fill="#3E2C3E" />
-    <rect x={-400} y={444} width={1060} height={80} fill="#4C6A68" />
+    <rect x={-400} y={444} width={1060} height={80} fill="#4A5E5C" />
     <rect x={-400} y={524} width={1060} height={400} fill="#4A4250" />
     <rect x={240} y={-200} width={90} height={1120} fill="#6E6270" />
-    <path d="M 392 120 L 498 120 L 504 580 C 470 560 420 590 386 572 Z" fill="#A6A6B0" />
+    <path d="M 392 120 L 498 120 L 504 580 C 470 560 420 590 386 572 Z" fill="#82828C" />
     <path d="M 430 130 L 432 560 M 466 130 L 470 560" stroke="#8A8A96" strokeWidth={6} />
-    <rect x={650} y={-200} width={700} height={1120} fill="#8E8C96" />
-    <g opacity={0.35}>{[0, 1, 2, 3].map((k) => <path key={k} d={`M ${760 + k * 140} -100 L ${830 + k * 140} -100 L ${640 + k * 140} 800 L ${600 + k * 140} 800 Z`} fill="#D8D6E0" />)}</g>
+    <rect x={650} y={-200} width={700} height={1120} fill="#6C6874" />
+    <g opacity={0.14}>{[0, 1, 2, 3].map((k) => <path key={k} d={`M ${760 + k * 140} -100 L ${830 + k * 140} -100 L ${640 + k * 140} 800 L ${600 + k * 140} 800 Z`} fill="#D8D6E0" />)}</g>
     <rect x={1136} y={-200} width={16} height={1120} fill="#C6C6D0" />
     {Array.from({ length: 12 }, (_, i) => <circle key={i} cx={700 + ((i * 97) % 560)} cy={80 + ((i * 131) % 520) + Math.sin(t + i) * 4} r={2.2} fill="#F0F0F6" opacity={0.6} />)}
   </g>
