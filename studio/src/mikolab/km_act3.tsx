@@ -180,15 +180,15 @@ export const ACT3: Scene[] = [
   // Anne walks in and her shoulders drop; she asks, clasping her hands; Mary looks away; Anne's hand on her heart, then the vow
   // with a fist; she leans on her big sister, who pats her; then she fixes her sleeves and is the Queen-to-be again.
   S("sisters", "room", { pos: [-0.5, 1.62, 6.4], look: [-1.0, 1.2, 2.5], fov: 40 }, [
-     { id: "mary", cast: "MARY_WIDOW", at: [-2.05, 0, 2.95], turn: 0.4, expr: "sad" },
-     { id: "anne", cast: "ANNE", at: [1.9, 0, 2.3], turn: -0.4, expr: "flat" }],
-    [{ line: 145, frame: { kind: "wide" }, label: "THAT NIGHT", act: { anne: { do: "walk", to: [-0.75, 0, 2.75], walk: 2.3 }, mary: { do: "look_down", at: 0.4 } } },
+     { id: "mary", cast: "MARY_WIDOW", at: [-2.0, 0, 3.45], turn: 0.4, expr: "sad" },   // clear of the bed (its footprint ends at z 2.75)
+     { id: "anne", cast: "ANNE", at: [1.9, 0, 3.3], turn: -0.4, expr: "flat" }],
+    [{ line: 145, frame: { kind: "wide" }, label: "THAT NIGHT", act: { anne: { do: "walk", to: [-0.7, 0, 3.4], walk: 2.3 }, mary: { do: "look_down", at: 0.4 } } },
      { line: 145, atWord: "For", frame: { kind: "two", a: "anne", b: "mary" }, act: { anne: "slump" }, expr: { anne: "sad" } },
      { line: 146, frame: { kind: "ots", a: "anne", over: "mary" }, act: { anne: { do: "clasp", dur: 1.8 } }, expr: { anne: "worried" } },
      { line: 147, frame: close("mary", -0.3), act: { mary: [{ do: "arms_crossed", dur: 2.6 }, { do: "look_down", at: 0.25 }] }, expr: { mary: "flat" } },
      { line: 148, frame: close("anne", 0.3), act: { anne: "heart" }, expr: { anne: "sad", mary: "sad" } },
      { line: 148, atWord: "swore", frame: close("anne", -0.25), act: { anne: [{ do: "fist_chest" }, { do: "chin_up", at: 1.2 }] }, expr: { anne: "angry" } },
-     { line: 149, frame: { kind: "two", a: "anne", b: "mary" }, act: { anne: [{ do: "walk", to: [-1.3, 0, 2.95], walk: 0.9 }, { do: "lean_over", at: 1.0 }], mary: { do: "pat", at: 1.35 } }, expr: { anne: "sad", mary: "worried" } },
+     { line: 149, frame: { kind: "two", a: "anne", b: "mary" }, act: { anne: [{ do: "walk", to: [-1.32, 0, 3.45], walk: 0.9 }, { do: "lean_over", at: 1.0 }], mary: { do: "pat", at: 1.35 } }, expr: { anne: "sad", mary: "worried" } },
      { line: 150, frame: { kind: "two", a: "anne", b: "mary" }, act: { anne: [{ do: "sleeves" }, { do: "chin_up", at: 1.9 }], mary: { do: "look_down", at: 0.8 } }, expr: { anne: "smug", mary: "sad" } }],
     { setProps: { window: "#2a3260", theme: "widow", fire: 0.7 } }),
   // --------------------------------------------------------------- Queen Anne (147-151)
