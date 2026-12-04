@@ -114,8 +114,10 @@ export const CourtHallSet: React.FC<{ cam: SetCam; theme?: "french" | "english";
   );
 };
 
-export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean }> = ({ cam, abbey = false, dark = false }) => {
-  const stone = abbey ? "#cfc4b2" : "#b8ab98", stone2 = abbey ? "#b4a894" : "#9e927e";
+export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean; french?: boolean }> = ({ cam, abbey = false, dark = false, french = false }) => {
+  // French royal chapel (the France years): pale limestone, a round rose window, a gilded altarpiece, blue fleur-de-lis hangings.
+  // English chapel: warmer grey stone, two pointed lancets.
+  const stone = french ? "#E2D8C4" : abbey ? "#cfc4b2" : "#b8ab98", stone2 = french ? "#CFC4AE" : abbey ? "#b4a894" : "#9e927e";
   const H = abbey ? 12 : 7;
   const dk = decalK(useRig());
   return (
@@ -136,15 +138,32 @@ export const ChapelSet: React.FC<{ cam: SetCam; abbey?: boolean; dark?: boolean 
       <B p={[0, H / 2, 12.5]} s={[abbey ? 13.4 : 11, H, 0.1]} c={stone} e={false} />{/* west wall behind the pews: no void when the camera looks back */}
       {dark && [-1, 1].map((sd) => <LightDecal key={"cg" + sd} p={[sd * 1.0, 1.7, 0.1]} size={[2.6, 2.6]} color={[255, 190, 110]} strength={0.55 * dk} kind="cone" />)}
       {dark && <LightDecal p={[0, 0.065, 2.6]} size={[4, 3]} color={[255, 180, 100]} strength={0.35 * dk} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
+      {french && !abbey && <group>
+        {/* rose window: rings of coloured glass around a gold centre */}
+        <group position={[0, H * 0.66, 0.07]}>
+          <mesh><circleGeometry args={[1.25, 40]} /><meshBasicMaterial color="#1c100c" /></mesh>
+          {Array.from({ length: 12 }, (_, k) => { const a = (k / 12) * Math.PI * 2; return <mesh key={"ro" + k} position={[Math.cos(a) * 0.82, Math.sin(a) * 0.82, 0.01]}><circleGeometry args={[0.26, 20]} /><meshBasicMaterial color={dark ? ["#1c2250", "#3a1c3a"][k % 2] : ["#3A5AC8", "#C83A4A", "#E8B040"][k % 3]} toneMapped={false} /></mesh>; })}
+          {Array.from({ length: 6 }, (_, k) => { const a = (k / 6) * Math.PI * 2 + 0.26; return <mesh key={"ri" + k} position={[Math.cos(a) * 0.42, Math.sin(a) * 0.42, 0.01]}><circleGeometry args={[0.17, 16]} /><meshBasicMaterial color={dark ? "#22283e" : ["#5AA0D8", "#7A3AA8"][k % 2]} toneMapped={false} /></mesh>; })}
+          <mesh position={[0, 0, 0.02]}><circleGeometry args={[0.2, 20]} /><meshBasicMaterial color="#E8C860" toneMapped={false} /></mesh>
+        </group>
+        {/* gilded altarpiece (three panels) behind the altar */}
+        <group position={[0, 2.35, 0.1]}>
+          {[-1, 0, 1].map((k) => <group key={"tp" + k}><B p={[k * 0.75, k ? 0 : 0.15, 0]} s={[0.68, k ? 1.1 : 1.4, 0.06]} c="#D8AC3C" /><B p={[k * 0.75, k ? 0 : 0.15, 0.04]} s={[0.52, k ? 0.9 : 1.2, 0.02]} c="#2A4A92" e={false} />
+            <mesh position={[k * 0.75, (k ? 0 : 0.15) + 0.1, 0.06]}><circleGeometry args={[0.14, 18]} /><meshBasicMaterial color="#F2D878" /></mesh></group>)}
+        </group>
+        {/* blue fleur-de-lis hangings on the side walls */}
+        {[-1, 1].map((sd) => <group key={"fh" + sd} position={[sd * 3.6, 3.6, 0.08]}><B p={[0, 0, 0]} s={[1.2, 2.6, 0.03]} c="#24448A" e={false} />
+          {[[0, 0.7], [-0.3, 0.1], [0.3, 0.1], [0, -0.5]].map(([x, y], k) => <mesh key={k} position={[x, y, 0.02]}><circleGeometry args={[0.1, 14]} /><meshBasicMaterial color="#E8C860" /></mesh>)}</group>)}
+      </group>}
       {/* stained-glass east window (pointed) */}
-      <group position={[0, H * 0.55, 0.06]}>
+      {!(french && !abbey) && <group position={[0, H * 0.55, 0.06]}>
         <mesh><planeGeometry args={[abbey ? 4 : 2.6, abbey ? 6 : 3.6]} /><meshBasicMaterial color="#1c100c" /></mesh>
         {/* leaded glass: two lancets of small diamond panes in muted jewel tones, a saint's halo in each */}
         {[-1, 1].map((sd) => Array.from({ length: 30 }, (_, k) => { const s = abbey ? 0.38 : 0.25, cx = sd * s * 2.6 + ((k % 3) - 1) * s * 1.02, cy = (Math.floor(k / 3) - 4.5) * s * 1.02; const pal = dark ? ["#1c2250", "#2a1c3a", "#22283e", "#1a2c2a"] : ["#3a5a9a", "#8a2a36", "#c8a048", "#3a7a5a", "#6a4a8a", "#2a4a7a"];
           return <mesh key={`g${sd}${k}`} position={[cx, cy, 0.01]} rotation={[0, 0, Math.PI / 4]}><planeGeometry args={[s * 0.68, s * 0.68]} /><meshBasicMaterial color={pal[(k * 7 + (sd > 0 ? 3 : 0)) % pal.length]} toneMapped={false} /></mesh>; }))}
         {[-1, 1].map((sd) => <mesh key={"halo" + sd} position={[sd * (abbey ? 1.0 : 0.65), (abbey ? 1.2 : 0.8), 0.015]}><circleGeometry args={[abbey ? 0.32 : 0.22, 20]} /><meshBasicMaterial color={dark ? "#4a4030" : "#e8c060"} toneMapped={false} /></mesh>)}
         <mesh position={[0, (abbey ? 3 : 1.8) + 0.02, 0.02]}><circleGeometry args={[abbey ? 2 : 1.3, 32, 0, Math.PI]} /><meshBasicMaterial color="#e8b040" toneMapped={false} /></mesh>
-      </group>
+      </group>}
       {!dark && <LightDecal p={[0, 0.06, 4]} size={[5, 7]} color={[210, 180, 255]} strength={0.35} kind="patch" rot={[-Math.PI / 2, 0, 0]} />}
       {/* columns + arches down both sides */}
       {[-1, 1].map((sd) => Array.from({ length: 4 }, (_, k) => (

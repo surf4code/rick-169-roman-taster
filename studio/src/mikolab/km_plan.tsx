@@ -4,7 +4,7 @@ import { SetCam } from "./sets";
 import { MikoHead, Beard, Mitten } from "./chars";
 import { Baby, RomanHair, HairKind } from "./roman";
 import { TudorFigure } from "./tudorchars";
-import { bedScene } from "./km_act1";
+import { bedScene, QUILTS } from "./km_act1";
 import { S, W, ins, tag, horseAt, BLACK, GARDEN, HARBOR, STUDY, PARK, HEVER, ROOM } from "./km_more";
 import { horseHead } from "./km_more2";
 import { Hen } from "./hens";
@@ -146,20 +146,31 @@ const PurseTrunk: React.FC<{ t: number }> = ({ t }) => {
 };
 /** "a younger son": big brother gets the castle, William gets a pat on the head */
 const HeirInsert: React.FC<{ t: number }> = ({ t }) => {
-  const a = ss((t - 0.15) / 0.3), b = ss((t - 0.9) / 0.3), pat = Math.max(0, Math.sin((t - 1.2) * 9)) * 10 * b;
+  const a = ss((t - 0.15) / 0.3), b = ss((t - 0.9) / 0.3), pat = Math.max(0, Math.sin((t - 1.2) * 9)) * 14 * b;
+  const fig = (cast: string, x: number, y: number, r: number, head: Record<string, unknown>, turn: number) => { const C = CAST[cast]; return <TudorFigure cx={x} cy={y} r={r} turn={turn} {...C.fig} head={{ ...C.fig.head, ...head } as typeof C.fig.head} />; };
   return (
     <g>
       <Bg a="#5a6a7a" b="#141a20" id="heirBg" />
-      <Txt x={640} y={120} s="YOUNGER SON" size={58} a={ss(t / 0.25)} />
-      <g opacity={a}><Head2 x={380} y={330} r={80} cast="SUITOR_B" expr={{ eyes: "happy", mouth: "grin" }} />
-        <g transform="translate(380 520)"><path d="M -90 60 L -90 -20 L 90 -20 L 90 60 Z" fill="#b8ac94" stroke={INK} strokeWidth={5} />{[-90, -30, 30].map((x) => <rect key={x} x={x} y={-40} width={36} height={22} fill="#b8ac94" stroke={INK} strokeWidth={4} />)}<path d="M -20 60 L -20 20 Q 0 4 20 20 L 20 60 Z" fill="#3a2a20" /></g>
-        <Txt x={380} y={630} s="BIG BROTHER: THE CASTLE" size={28} /></g>
-      <g opacity={b}><Head2 x={900} y={360} r={80} cast="STAFFORD" expr={{ eyes: "happy", mouth: "smile" }} />
-        <g transform={`translate(910 ${230 - pat})`}><Mitten x={0} y={0} r={46} /></g>
-        <Txt x={900} y={630} s="WILLIAM: A PAT ON THE HEAD" size={28} /></g>
+      <ellipse cx={640} cy={640} rx={640} ry={60} fill="#2a3440" opacity={0.6} />
+      <Txt x={640} y={110} s="YOUNGER SON" size={58} a={ss(t / 0.25)} />
+      <g opacity={a}>
+        {/* the castle the eldest inherits: towers, battlements, gate, banner */}
+        <g transform="translate(250 560)"><path d="M -110 60 L -110 -70 L 110 -70 L 110 60 Z" fill="#c8bca4" stroke={INK} strokeWidth={5} />
+          {[-110, 70].map((x) => <g key={x}><rect x={x} y={-150} width={40} height={210} fill="#b8ac94" stroke={INK} strokeWidth={5} /><path d={`M ${x - 4} -150 L ${x + 20} -186 L ${x + 44} -150 Z`} fill="#7a3a2e" stroke={INK} strokeWidth={4} /></g>)}
+          {[-70, -30, 10, 50].map((x) => <rect key={x} x={x} y={-88} width={24} height={18} fill="#c8bca4" stroke={INK} strokeWidth={4} />)}
+          <path d="M -26 60 L -26 0 Q 0 -26 26 0 L 26 60 Z" fill="#4a3020" stroke={INK} strokeWidth={4} />
+          <path d="M 90 -186 L 90 -230 L 124 -220 L 90 -210" fill="#B21E2E" stroke={INK} strokeWidth={3} /></g>
+        {fig("SUITOR_B", 420, 330, 46, { eyes: "happy", mouth: "grin" }, -0.2)}
+        <Txt x={360} y={665} s="BIG BROTHER: THE CASTLE" size={28} /></g>
+      <g opacity={b}>
+        {fig("STAFFORD", 900, 360, 46, { eyes: "happy", mouth: "smile" }, 0.1)}
+        <g transform={`translate(905 ${246 - pat}) rotate(180)`}><Mitten x={0} y={0} r={50} /></g>
+        <path d={`M 905 ${200 - pat} L 905 40`} stroke={INK} strokeWidth={22} strokeLinecap="round" /><path d={`M 905 ${200 - pat} L 905 40`} stroke="#F2E6D6" strokeWidth={14} strokeLinecap="round" />
+        <Txt x={900} y={665} s="WILLIAM: A PAT ON THE HEAD" size={28} /></g>
     </g>
   );
 };
+
 /** Mary's own letter, written on as she thinks it */
 const HandLetter: React.FC<{ t: number }> = ({ t }) => {
   const lines = ["Master Cromwell,", "love overcame reason;", "I saw so much honesty in him", "that I loved him as he did me."];
@@ -254,8 +265,8 @@ const deerBack: Ov = (t, cam) => { const tb = 3.52, out = t > tb; const x = out 
 type Sleeper2 = Parameters<typeof bedScene>[2][number];
 const BEDCAM: Frame = { kind: "cam", cam: { pos: [-1.6, 2.45, 4.0], look: [-2.3, 1.0, 1.25], fov: 40 }, cam1: { pos: [-1.75, 2.35, 3.75], look: [-2.3, 1.0, 1.2], fov: 39 } };
 const BEDCAM2: Frame = { kind: "cam", cam: { pos: [-1.3, 2.4, 4.0], look: [-2.3, 1.0, 1.2], fov: 42 }, cam1: { pos: [-1.5, 2.3, 3.8], look: [-2.3, 1.0, 1.15], fov: 41 } };
-const bedOne = (w: Sleeper2, sweat = false): Ov => (t, cam) => { const H = project(cam, [w.x, 1.2, 0.56]), r = H.ppu * 0.2;
-  return <g>{bedScene(cam, t, [w])}{sweat && [0, 1].map((k) => { const u = (t * 0.8 + k * 0.5) % 1; return <path key={k} d={`M ${H.x + r * 1.15} ${H.y - r * 0.5 + u * r * 0.6} q ${r * 0.12} ${r * 0.2} 0 ${r * 0.3} q ${-r * 0.12} ${-r * 0.1} 0 ${-r * 0.3} Z`} fill="#BFE6FF" stroke={INK} strokeWidth={2} opacity={1 - u} />; })}</g>; };
+const bedOne = (w: Sleeper2, sweat = false, quilt?: [string, string]): Ov => (t, cam) => { const H = project(cam, [w.x, 1.2, 0.56]), r = H.ppu * 0.2;
+  return <g>{bedScene(cam, t, [w], quilt)}{sweat && [0, 1].map((k) => { const u = (t * 0.8 + k * 0.5) % 1; return <path key={k} d={`M ${H.x + r * 1.15} ${H.y - r * 0.5 + u * r * 0.6} q ${r * 0.12} ${r * 0.2} 0 ${r * 0.3} q ${-r * 0.12} ${-r * 0.1} 0 ${-r * 0.3} Z`} fill="#BFE6FF" stroke={INK} strokeWidth={2} opacity={1 - u} />; })}</g>; };
 const bedTwo = (e1: Sleeper2["eyes"], e2: Sleeper2["eyes"]): Ov => (t, cam) => bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: e1, mouth: "flat" }, { x: -1.85, hair: "#1A1218", eyes: e2, mouth: "flat" }]);
 /** L153: you carry her robe behind her (the train callback) */
 const robeTrain: Ov = (_t, _c, ctx) => { const a = ctx.foot("anne"), b = ctx.foot("mary"); if (!a || !b) return null; const w = a.ppu * 0.3;
@@ -295,9 +306,13 @@ const prinzBanner: Ov = (t, cam) => { const q = wallRect(cam, -0.8, 1.6, 2.45, 2
     {/* the CANCELLED stamp lands ON the banner (and falls with it) - never over the King's face */}
     {st > 0 && <g transform={`translate(${cx} ${cy}) rotate(-8) scale(${st})`}><rect x={-w * 0.4} y={-h * 0.52} width={w * 0.8} height={h * 1.04} rx={8} fill="none" stroke="#E0303A" strokeWidth={7} /><text y={h * 0.26} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={h * 0.72} textLength={w * 0.7} lengthAdjust="spacingAndGlyphs" fill="#E0303A" opacity={0.92}>CANCELLED</text></g>}</g></g>; };
 /** L34: years pass at Hever - blossom, snow, blossom */
+const hsh = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const seasons: Ov = (t, _c, ctx) => { const u = t / Math.max(1, ctx.dur), winter = ss((u - 0.3) / 0.08) * (1 - ss((u - 0.66) / 0.08));
   return <g><rect x={-40} y={-40} width={1360} height={800} fill="#E8F0FF" opacity={0.28 * winter} />
-    {Array.from({ length: 34 }, (_, k) => { const x = ((k * 173) % 1300) + Math.sin(t * 1.5 + k) * 30, y = ((k * 97 + t * (winter > 0.5 ? 90 : 60)) % 760) - 20;
+    {Array.from({ length: 46 }, (_, k) => {
+      // scattered, not lined up: each petal / flake has its own hashed column, start height, fall speed, size and sway
+      const h1 = hsh(k * 3 + 1), h2 = hsh(k * 7 + 2), h3 = hsh(k * 11 + 5), sp = (winter > 0.5 ? 70 : 45) * (0.7 + 0.6 * h3);
+      const x = -20 + h1 * 1320 + Math.sin(t * (0.9 + h2) + k) * (24 + 20 * h3), y = ((h2 * 800 + t * sp) % 800) - 40;
       return winter > 0.5 ? <circle key={k} cx={x} cy={y} r={4 + (k % 3)} fill="#FFFFFF" opacity={0.9} /> : <ellipse key={k} cx={x} cy={y} rx={7} ry={4} transform={`rotate(${t * 90 + k * 40} ${x} ${y})`} fill="#F6B8CC" stroke="#c87890" strokeWidth={1.5} opacity={0.9} />; })}</g>; };
 /** L160: 1... 2... 3... 4 beside the door (top right, never over his head) */
 const doorCount: Ov = (t) => <g>{["1...", "2...", "3...", "4!"].map((s, k) => <Txt key={k} x={900 + k * 100} y={122} s={s} size={50} a={ss((t - 0.2 - k * 0.42) / 0.12)} />)}</g>;
@@ -487,7 +502,10 @@ const FIX: Record<string, (s: Scene) => Scene> = {
   drone: (s) => beat0(s, { frame: { kind: "cam", cam: { pos: [0, 3.4, 30], look: [0, 4.2, -30], fov: 55 }, cam1: { pos: [0, 4.6, -17], look: [0, 4.6, -30], fov: 44 } } }),   // stop at the gatehouse
   scaffold: (s) => moveA(s, { george: { hide: false } }),                                       // 17 May shows George (each beat hides the other)
   elizabethborn: (s) => ({ ...s, actors: [{ id: "anne", cast: "ANNE_QUEEN", at: [-0.45, 0, 2.9], turn: 0.3, hold: "baby", expr: "happy" }, { id: "henry", cast: "HENRY", at: [0.75, 0, 2.85], turn: -0.35, expr: "angry" }] }),
-  louisdead: (s) => ({ ...s, sleepers: undefined }), sweat: (s) => ({ ...s, sleepers: undefined }), death: (s) => ({ ...s, sleepers: undefined }),
+  // every bedroom is its own room: Louis's French chamber, the Careys' house, Mary's last room at Rochford
+  louisdead: (s) => ({ ...s, sleepers: undefined, setProps: { ...(s.setProps ?? {}), window: "#2a3260", theme: "french" } }),
+  sweat: (s) => ({ ...s, sleepers: undefined, setProps: { ...(s.setProps ?? {}), theme: "widow" } }),
+  death: (s) => ({ ...s, sleepers: undefined, setProps: { ...(s.setProps ?? {}), theme: "royal", window: "#E8B070" } }),
   wake5: (s) => ({ ...s, sleepers: undefined }), early: (s) => ({ ...s, sleepers: undefined }), blanket: (s) => ({ ...s, sleepers: undefined }),
   count: (s) => ({ ...moveA(s, { carey: { at: [0.2, 0, 2.6] } }), set: "room", setProps: {} }),     // the plan keeps the babies' room
   walkin: (s) => addA(s, { id: "anne", cast: "ANNE_CHILD", at: [-2.6, 0, 2.4], turn: 0.4, expr: "smug" }),
@@ -618,7 +636,7 @@ const PLAN: Row[] = [
   [78, 44, "in", "frcourt", 6, { move: "push", expr: { mary: "happy" }, act: { mary: [{ do: "giggle" }, { do: "yawn", at: 1.5 }] } }],
   [79, 45, -0.0216, "wedding", 0, { move: "push", label: "OCT 1514" }],
   [80, 45, 0.4736, "wedding", 1, { move: "panR", act: { helper: "present", louis: "sweat" } }],   // "The"
-  [81, 46, 0, "louisdead", 0, { move: "push", label: "3 MONTHS LATER", frame: BEDCAM, overlay: bedOne({ x: -2.3, hair: "#D8D8D8", eyes: "closed", mouth: "flat", brows: "flat" }) }],
+  [81, 46, 0, "louisdead", 0, { move: "push", label: "3 MONTHS LATER", frame: BEDCAM, overlay: bedOne({ x: -2.3, hair: "#D8D8D8", eyes: "closed", mouth: "flat", brows: "flat", man: { beard: "#E8E4DC", crown: true } }, false, QUILTS.french) }],
   [82, 47, 0, "whispers", 0, { move: "push", word: W("WORE HIM OUT", undefined, 54, 0.6, 140), expr: { c1: "smug", c2: "shock" } }],
   [83, 47, "out", "whispers", 0, { mid: true, move: "panL", act: { mt: { do: "walk", to: [-3.2, 0, 2.4], walk: 2.2 }, c1: { do: "curtsy", at: 0.8 }, c2: { do: "curtsy", at: 0.9 } }, expr: { c1: "happy", c2: "happy" } }],
   [84, 48, 0, "whispers", 1, { move: "push", expr: { mary: "worried" } }],
@@ -715,7 +733,7 @@ const PLAN: Row[] = [
   [175, 99, "Here's", "p_alone2", 0, { move: "push", expr: { mary: "worried" } }],
   [176, 99, "no", "contract", 0, { move: "pull" }],
   [177, 100, "Every", "rewards", 4, { mid: true, move: "push", ov: false, expr: { king: "grin", mary: "flat" }, act: { king: "give" } }],
-  [178, 100, 0.5221, "men", 2, { move: "panR", frame: { kind: "cam", cam: { pos: [-1.7, 1.75, 6.3], look: [-1.4, 1.45, 2.5], fov: 36 }, cam1: { pos: [1.6, 1.75, 6.3], look: [1.4, 1.45, 2.5], fov: 36 } }, overlay: menWords, act: { carey: [{ do: "purse" }, { do: "cheer", at: 2.1 }], dad: { do: "hold", prop: "coin", at: 0.9 }, george: { do: "toast", prop: "goblet", at: 1.9 } } }],   // "Her"
+  [178, 100, 0.5221, "men", 2, { move: "push", frame: { kind: "cam", cam: { pos: [0, 1.75, 7.6], look: [0, 1.4, 2.5], fov: 40 }, cam1: { pos: [0, 1.72, 7.1], look: [0, 1.42, 2.5], fov: 40 } }, overlay: menWords, act: { carey: [{ do: "purse" }, { do: "cheer", at: 2.1 }], dad: { do: "hold", prop: "coin", at: 0.9 }, george: { do: "toast", prop: "goblet", at: 1.9 } } }],   // "Her"
   [179, 101, "She", "p_warm1", 0, { move: "push", expr: { henry: "love", mary: "love" } }],
   [180, 101, "like", "candle", 0, { move: "push", overlay: ins((t) => <CandleInsert t={t} out={2.78} warm />) }],
   [181, 102, "Still", "p_fireside", 0, { move: "pull", expr: { henry: "laugh", mary: "laugh" }, act: { henry: "laugh", mary: "laugh" } }],
@@ -777,7 +795,7 @@ const PLAN: Row[] = [
   [237, 136, "Then", "plague", 0, { move: "push", word: W("LONDON", undefined, 60, 0.4, 140), label: "SUMMER 1528" }],
   [238, 136, "fever", "plague", 1, { move: "panL", word: W("THE SWEATING SICKNESS", undefined, 50, 0.2), frame: { kind: "cam", cam: { pos: [-1.9, 1.6, 7.6], look: [-0.6, 1.2, 3.2], fov: 40 } }, act: { a: [{ do: "sweat" }, { do: "slump", at: 1.2 }] } }],
   [239, 137, "You", "merry", 0, { move: "push", word: W("HAPPY AT LUNCH... DEAD BY DINNER", undefined, 40, 0.2), expr: { g3: "laugh" } }],
-  [240, 138, -0.0605, "sweat", 1, { move: "pull", label: "MONDAY", frame: BEDCAM, overlay: bedOne({ x: -2.3, hair: "#3A2A20", eyes: "half", mouth: "o", brows: "sad" }, true) }],
+  [240, 138, -0.0605, "sweat", 1, { move: "pull", label: "MONDAY", frame: BEDCAM, overlay: bedOne({ x: -2.3, hair: "#3A2A20", eyes: "half", mouth: "o", brows: "sad", man: {} }, true, QUILTS.teal) }],
   [241, 138, 0.5384, "widow", 0, { move: "push", label: "TUESDAY", expr: { mary: "cry" } }],   // "By"
   [242, 139, 0.0146, "debts", 0, { move: "pull", ov: false, frame: { kind: "cam", cam: { pos: [-0.5, 1.45, 6.6], look: [-0.45, 1.0, 2.8], fov: 40 } }, act: { kc: "hug", kh: "hug", mary: "slump" } }],
   [243, 139, 0.5933, "debtsdoc", 0, { move: "push" }],   // "debts,"
@@ -840,7 +858,7 @@ const PLAN: Row[] = [
   [300, 169, 0.8207, "p_belly", 0, { frame: { kind: "close", a: "mary" }, move: "push", word: W("PREGNANT", undefined, 64, 0.2), act: { mary: { do: "cheeks", at: 0.3 } }, expr: { mary: "shock" } }],   // "You're"
   [301, 170, 0.2105, "scandal2", 0, { mid: true, move: "panR", word: W("SCANDAL!", undefined, 66, 0.05, 140), expr: { a: "shock", b: "shock" } }],   // "scandal."
   [302, 170, "nobody", "scandal", 0, { frame: { kind: "two", a: "anne", b: "king" }, move: "push", expr: { anne: "angry", king: "angry" } }],
-  [303, 171, "Get", "scandal", 1, { move: "pull", expr: { anne: "angry" } }],
+  [303, 171, "Get", "scandal", 1, { move: "pull", expr: { anne: "angry" }, hide: ["king"] }],   // she speaks: show HER
   [304, 171, 0.6889, "scandal", 1, { mid: true, move: "push", act: { mary: { do: "walk", to: [-5.2, 0, 4.8], walk: 1.8 }, c1: "arms_crossed", c2: "arms_crossed" } }],   // "Out"
   [305, 172, 0.1709, "cutoff", 0, { move: "pull", word: W("CUT OFF", undefined, 60, 0.15, 140), expr: { dad: "flat", mum: "flat" }, frame: { kind: "cam", cam: { pos: [0.9, 1.6, 5.0], look: [0.75, 1.3, 1.3], fov: 40 } }, act: { mum: "arms_crossed" } }],   // "cuts"
   [306, 172, 0.72, "georgelaughs", 0, { move: "push", expr: { george: "laugh" } }],   // "Your"
@@ -892,7 +910,7 @@ const PLAN: Row[] = [
   [352, 198, "called", "rochford", 0, { move: "push", word: W("ROCHFORD HALL", undefined, 56, 0.4, 150) }],
   [353, 199, 0.1348, "rochford", 1, { mid: true, move: "panR", act: { k1: { do: "walk", to: [-1.4, 0, 8.9], walk: 1.8 }, k2: { do: "walk", to: [-0.6, 0, 9.2], walk: 1.8, at: 0.2 }, mary: "laugh", staff: "laugh" }, overlay: chickens }],   // "chickens."
   [354, 199, 0.6276, "emptyroad", 0, { move: "pull", word: W("NO VISITORS", undefined, 56, 0.3, 140) }],   // "Nobody"
-  [355, 200, -0.0038, "death", 0, { move: "push", label: "JULY 1543", frame: BEDCAM, overlay: bedOne({ x: -2.3, hair: "#9A4E2A", eyes: "closed", mouth: "smile", brows: "flat" }) }],
+  [355, 200, -0.0038, "death", 0, { move: "push", label: "JULY 1543", frame: BEDCAM, overlay: bedOne({ x: -2.3, hair: "#9A4E2A", eyes: "closed", mouth: "smile", brows: "flat" }, false, QUILTS.olive) }],
   [356, 200, 0.4644, "p_candle2", 0, { move: "pull", label: "c. 43" }],   // "you"
   [357, 201, -0.0084, "portraits", 0, { move: "push" }],
   [358, 201, 0.5092, "p_burial", 0, { move: "pull", word: W("BURIED: ???", undefined, 50, 0.4, 96) }],   // "Nobody"

@@ -37,6 +37,12 @@ const lerp3 = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], 
 const SETTLE_T = (() => { const n = 200, v = Array.from({ length: n }, (_, i) => { const u = (i + 0.5) / n; return u < 0.78 ? (u + 0.22) * Math.pow(0.78 - u, 1.5) : 0; });
   const c = [0]; for (const x of v) c.push(c[c.length - 1] + x); return c.map((x) => x / c[n]); })();
 export const SETTLE = (u: number) => { const x = Math.min(1, Math.max(0, u)) * 200, i = Math.floor(x); return i >= 200 ? 1 : SETTLE_T[i] + (SETTLE_T[i + 1] - SETTLE_T[i]) * (x - i); };
+const INTERIOR = new Set(["room", "hall_fr", "hall_en", "chapel", "abbey", "study", "papal", "stable", "calais_corridor"]);
+/** inside walls of each interior set: [xMin, xMax, yMax, zMin, zMax] for the camera */
+const ROOM_BOX: Partial<Record<SetId, [number, number, number, number, number]>> = {
+  room: [-7.1, 7.5, 4.8, 0.4, 8.7], chapel: [-5.0, 5.0, 6.6, 0.4, 12.1], abbey: [-6.2, 6.2, 11.5, 0.4, 12.1],
+  hall_fr: [-10.5, 10.5, 7.7, 0.4, 11.5], hall_en: [-10.5, 10.5, 7.7, 0.4, 11.5], stable: [-7.6, 7.6, 5.0, 0.4, 8.2], study: [-7, 7, 4.8, 0.4, 8.6],
+};
 const rotY = (v: V3, a: number): V3 => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], -v[0] * Math.sin(a) + v[2] * Math.cos(a)];
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -282,7 +288,7 @@ const SetView: React.FC<{ sc: Scene; cam: SetCam; t: number; T: number }> = ({ s
     case "room": return <TudorRoomSet cam={cam} fire={fire} door={sc.door ? sc.door(T) : 0} sleepers={sc.sleepers} {...p} />;
     case "hall_fr": return <CourtHallSet cam={cam} theme="french" {...p} />;
     case "hall_en": return <CourtHallSet cam={cam} theme="english" {...p} />;
-    case "chapel": return <ChapelSet cam={cam} {...p} />;
+    case "chapel": return <ChapelSet cam={cam} french={sc.beats.length > 0 && sc.beats[0].line >= 41 && sc.beats[0].line <= 75} {...p} />;
     case "abbey": return <ChapelSet cam={cam} abbey />;
     case "hever": case "calais": case "tower": case "rochford": return <CastleExtSet cam={cam} kind={sc.set} t={T} {...(sc.door ? { bridge: sc.door(T) } : {})} {...p} />;
     // gardens in the France years (script lines 41-75) are the French chateau garden; setProps.french overrides
@@ -520,7 +526,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
       const k = 1 - e;                                                                       // drops in from above and behind
       cam = { ...cam0, pos: add(cam0.pos, [-dir[0] * dist * 0.16 * k, dist * 0.32 * k, -dir[2] * dist * 0.16 * k]), look: add(cam0.look, [0, dist * 0.1 * k, 0]) };
     } else if (move === "arrive") {
-      const k = 1 - SETTLE(Math.min(1, u * 1.5));                                            // fast push in that lands early
+      const k = (1 - SETTLE(Math.min(1, u * 1.5))) * (INTERIOR.has(sc.set) ? 0.5 : 1);        // fast push in that lands early (shorter indoors)
       cam = { ...cam0, pos: add(cam0.pos, [-dir[0] * dist * 0.3 * k + side[0] * sgn * dist * 0.06 * k, -dir[1] * dist * 0.3 * k, -dir[2] * dist * 0.3 * k + side[2] * sgn * dist * 0.06 * k]) };
     } else if (move === "track" && cut.trackId) {
       const ta = sc.actors.find((x) => x.id === cut.trackId);
@@ -541,6 +547,10 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   }
   // whip-pan between locations (Miko: ~0.25 s): the outgoing shot whips away, the incoming one lands out of the same whip
   const WH = 0.13, wOut = cut.whipOut ? ss((t - (dur - WH)) / WH) : 0, wIn = cut.whipIn ? 1 - ss(t / WH) : 0, whip = Math.max(wOut, wIn), wDir = cut.whipOut ?? cut.whipIn ?? 1;
+  // an interior camera never leaves the room (an arrival / orbit that backed through the far wall showed an empty grey void)
+  const rbox = ROOM_BOX[sc.set];
+  if (rbox && b.frame.kind !== "cam") { const q: V3 = [Math.max(rbox[0], Math.min(rbox[1], cam.pos[0])), Math.max(0.4, Math.min(rbox[2], cam.pos[1])), Math.max(rbox[3], Math.min(rbox[4], cam.pos[2]))];
+    if (q[0] !== cam.pos[0] || q[1] !== cam.pos[1] || q[2] !== cam.pos[2]) cam = { ...cam, pos: q }; }
   if (whip > 0.001) { const a = wDir * (wOut > 0 ? wOut : -wIn) * 0.42; cam = { ...cam, look: add(cam.pos, rotY(sub(cam.look, cam.pos), -a)) }; }
   const punch = 1;
   const L = lineAt(tl, T);

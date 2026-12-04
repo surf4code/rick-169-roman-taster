@@ -157,7 +157,7 @@ const A2: Scene[] = [
   S("annearrives", "harbor", HARBOR, [{ id: "anne", cast: "ANNE_TEEN", at: [2.0, 0, 0.9], turn: -0.2, expr: "smug" }],
     [{ line: 60, frame: { kind: "wide" }, act: { anne: [{ do: "drag", prop: "trunk" }, { do: "walk", to: [0, 0, 3.0], walk: 2.2 }] }, move: "push", word: W("ANNE ARRIVES", undefined, 56, 0.2) }], { setProps: { kind: "calais" } }),
   // L61 "Queen Claude is pious, kind, and almost permanently PREGNANT. Her ladies ... VIRTUOUS."
-  S("claude", "chapel", { pos: [0, 2.6, 7.4], look: [0, 1.2, 1.9], fov: 38 }, [{ id: "cl", cast: "CLAUDE", at: [0, 0, 1.9], expr: "happy" }, { id: "l1", cast: "ANNE_TEEN", at: [-1.0, 0, 2.1], turn: 0.3 }, { id: "l2", cast: "COURTIER_C", at: [1.0, 0, 2.1], turn: -0.3 }],
+  S("claude", "chapel", { pos: [0, 2.6, 7.4], look: [0, 1.2, 1.9], fov: 38 }, [{ id: "cl", cast: "CLAUDE", at: [0, 0, 1.3], expr: "happy" }, { id: "l1", cast: "ANNE_TEEN", at: [-0.82, 0, 1.55], turn: 0.3 }, { id: "l2", cast: "COURTIER_C", at: [0.82, 0, 1.55], turn: -0.3 }],   // in front of the altar, clear of the pews
     [{ line: 61, frame: { kind: "wide" }, act: { cl: "pray", l1: "pray", l2: "pray" }, move: "push", word: W("QUEEN CLAUDE", undefined, 56, 0.2) },
      { line: 61, atWord: "pregnant", frame: { kind: "close", a: "cl" }, act: { cl: "clasp" }, move: "punch", word: W("PREGNANT. AGAIN.", undefined, 52) },
      { line: 61, atWord: "ladies", frame: { kind: "two", a: "l1", b: "cl" }, act: { l1: "pray" }, expr: { l1: "flat" }, move: "panR", word: W("VIRTUOUS", undefined, 56) }]),

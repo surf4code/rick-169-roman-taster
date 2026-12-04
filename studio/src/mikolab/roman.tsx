@@ -86,7 +86,9 @@ export const RomanHair: React.FC<{ kind: HairKind; color?: string; turn?: number
     case "crown":
       return (
         <g>
-          <path d="M -1.0 -0.1 C -1.04 -0.7 -0.6 -0.98 0 -0.98 C 0.6 -0.98 1.04 -0.7 1.0 -0.1 C 0.85 -0.4 0.45 -0.55 0 -0.55 C -0.45 -0.55 -0.85 -0.4 -1.0 -0.1 Z" fill={color} stroke={I} strokeWidth={0.05} />
+          {/* real hair under the crown, not a wig: a centre parting, two soft swoops over the temples, a few strand lines */}
+          <path d="M -1.0 -0.1 C -1.04 -0.7 -0.6 -0.98 0 -0.98 C 0.6 -0.98 1.04 -0.7 1.0 -0.1 C 0.9 -0.32 0.62 -0.48 0.16 -0.5 Q 0.05 -0.54 0 -0.64 Q -0.05 -0.54 -0.16 -0.5 C -0.62 -0.48 -0.9 -0.32 -1.0 -0.1 Z" fill={color} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+          <path d="M 0.02 -0.62 C 0.3 -0.6 0.66 -0.5 0.86 -0.22 M -0.02 -0.62 C -0.3 -0.6 -0.66 -0.5 -0.86 -0.22 M 0.5 -0.56 Q 0.8 -0.42 0.93 -0.12 M -0.5 -0.56 Q -0.8 -0.42 -0.93 -0.12" fill="none" stroke={I} strokeWidth={0.022} opacity={0.35} strokeLinecap="round" />
           {/* the crown sits on a gold cap that covers the whole top of the head (no bare skull under the crown) */}
           <path d="M -1.06 -0.42 C -1.13 -1.0 -0.62 -1.16 0 -1.16 C 0.62 -1.16 1.13 -1.0 1.06 -0.42 Q 0.55 -0.62 0 -0.64 Q -0.55 -0.62 -1.06 -0.42 Z" fill="#E2B848" stroke={I} strokeWidth={0.045} strokeLinejoin="round" />
           <path d="M -0.98 -0.5 Q 0 -0.74 0.98 -0.5" fill="none" stroke="#B8902E" strokeWidth={0.07} />

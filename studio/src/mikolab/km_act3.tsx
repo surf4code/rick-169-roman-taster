@@ -228,7 +228,7 @@ export const ACT5: Scene[] = [
     [{ line: 168, act: { staff: "give", mary: "giggle" },  frame: { kind: "wide" }, word: { text: "MARRIED. IN SECRET.", y: 150, size: 54, at: 0.4 } },
      { line: 169, frame: close("mary"), expr: { mary: "shock" }, move: "punch", word: { text: "PREGNANT", y: 160, size: 70, at: 0.6 } }]),
   S("scandal", "hall_en", HALL,
-    [{ id: "anne", cast: "ANNE_QUEEN", at: [0, 0.4, 1.2], expr: "angry" }, { id: "mary", cast: "MARY_WIDOW", at: [0.2, 0, 4.2], expr: "worried" },
+    [{ id: "anne", cast: "ANNE_QUEEN", at: [-1.3, 0.4, 1.2], turn: 0.25, expr: "angry" }, { id: "mary", cast: "MARY_WIDOW", at: [0.2, 0, 4.2], expr: "worried" },
      { id: "c1", cast: "COURTIER_B", at: [-2.4, 0, 3.2], turn: 0.4, expr: "shock" }, { id: "c2", cast: "COURTIER_A", at: [2.4, 0, 3.2], turn: -0.4, expr: "smug" },
      { id: "dad", cast: "THOMAS", at: [-1.4, 0, 2.6], turn: 0.3, expr: "angry" }, { id: "mum", cast: "ELIZABETH", at: [-2.2, 0, 2.2], turn: 0.4, expr: "flat" }, { id: "george", cast: "GEORGE", at: [1.6, 0, 2.6], turn: -0.3, expr: "laugh" }],
     [{ line: 170, frame: { kind: "wide" }, word: { text: "SCANDAL", y: 150, size: 70, at: 0.3 } },

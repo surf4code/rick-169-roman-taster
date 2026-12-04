@@ -15,10 +15,14 @@ const LADY: [string, string] = ["#FFF4EE", "#EEDCE0"];
 /** people lying in the four-poster, drawn Miko-style (like Miko's sofa shots) and anchored to the 3D bed through the camera:
  *  puffy pillows, shoulders in a white nightshift wider than the head, head sunk in the pillow with a linen coif tied under the chin
  *  (hair colour at the temples), a quilt with a body mound per sleeper and a turned-down sheet, one arm resting on top. */
-type Sleeper2 = { x: number; hair: string; eyes?: "open" | "half" | "sly" | "closed"; mouth?: "flat" | "smirk" | "smile" | "o" | "frown"; talk?: number; whisper?: boolean;
-  gaze?: [number, number]; roll?: number; brows?: "flat" | "sad" | "raised" | "angry"; len?: number; bubble?: "duke" | "husbands" | "laugh" };
-const QUILT = "#9E2C36", QUILT2 = "#B23A44", SHEET = "#F4EFE6", LINEN = "#F7F2EA", INKB = "#1c1424";
-export const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
+export const QUILTS: Record<string, [string, string]> = { red: ["#9E2C36", "#B23A44"], french: ["#24448A", "#3A5AA8"], teal: ["#2E6262", "#3E7676"], olive: ["#5E6A30", "#727E3E"] };
+export type Sleeper2 = { x: number; hair: string; eyes?: "open" | "half" | "sly" | "closed"; mouth?: "flat" | "smirk" | "smile" | "o" | "frown"; talk?: number; whisper?: boolean;
+  gaze?: [number, number]; roll?: number; brows?: "flat" | "sad" | "raised" | "angry"; len?: number; bubble?: "duke" | "husbands" | "laugh";
+  /** a man in bed: short hair + a man's nightcap (no lady's coif), optional beard colour and a crown (a king stays recognisable) */
+  man?: { beard?: string; crown?: boolean } };
+const QUILT_RED = "#9E2C36", QUILT_RED2 = "#B23A44", SHEET = "#F4EFE6", LINEN = "#F7F2EA", INKB = "#1c1424";
+export const bedScene = (cam: SetCam, t: number, who: Sleeper2[], quilt: [string, string] = [QUILT_RED, QUILT_RED2]) => {
+  const QUILT = quilt[0], QUILT2 = quilt[1];
   const P = (x: number, y: number, z: number) => project(cam, [x, y, z]);
   const pt = (q: { x: number; y: number }) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
   const X0 = -3.46, X1 = -1.14, Ztop = 0.8, Zfoot = 2.72, Y = 1.02;
@@ -88,10 +92,16 @@ export const bedScene = (cam: SetCam, t: number, who: Sleeper2[]) => {
       {/* heads sunk into the pillows: coif tied under the chin, hair at the temples */}
       {items.map((it) => (
         <g key={"hd" + it.k} transform={`translate(${it.H.x} ${it.H.y}) rotate(${it.roll})`}>
-          <path d={`M ${-it.r * 1.0} ${-it.r * 0.3} C ${-it.r * 1.5} ${it.r * 0.3} ${-it.r * 1.35} ${it.r * 0.95} ${-it.r * 0.85} ${it.r * 1.0} L ${it.r * 0.85} ${it.r * 1.0} C ${it.r * 1.35} ${it.r * 0.95} ${it.r * 1.5} ${it.r * 0.3} ${it.r * 1.0} ${-it.r * 0.3} Z`} fill={it.w.hair} stroke={INKB} strokeWidth={lw * 0.9} strokeLinejoin="round" />
+          {!it.w.man && <path d={`M ${-it.r * 1.0} ${-it.r * 0.3} C ${-it.r * 1.5} ${it.r * 0.3} ${-it.r * 1.35} ${it.r * 0.95} ${-it.r * 0.85} ${it.r * 1.0} L ${it.r * 0.85} ${it.r * 1.0} C ${it.r * 1.35} ${it.r * 0.95} ${it.r * 1.5} ${it.r * 0.3} ${it.r * 1.0} ${-it.r * 0.3} Z`} fill={it.w.hair} stroke={INKB} strokeWidth={lw * 0.9} strokeLinejoin="round" />}
           <MikoHead cx={0} cy={0} r={it.r} gaze={it.w.gaze ?? [who.length > 1 ? (it.k ? -0.09 : 0.09) : 0, 0.01]} eyes={it.w.eyes ?? "open"} mouth={it.w.talk && it.w.talk > 0.15 ? "o" : it.w.mouth ?? "flat"} curl={false} shape="egg"
             light={{ fill: LADY }} brows={it.w.brows ?? "flat"} lid={(t + it.k * 1.7) % 3.3 > 3.18 ? 1 : 0}
-            hair={<g>{/* open linen nightcap on the crown only: hair shows at the forehead and temples, face fully clear */}
+            under={it.w.man?.beard ? <Beard color={it.w.man.beard} seed={11} /> : undefined}
+            hair={it.w.man ? <g>{/* a man in bed: short hair at the temples, a pointed linen nightcap or his crown */}
+              <path d="M -0.95 -0.25 Q -1.0 0.2 -0.88 0.38 L -0.74 0.05 Q -0.76 -0.25 -0.55 -0.45 Z M 0.95 -0.25 Q 1.0 0.2 0.88 0.38 L 0.74 0.05 Q 0.76 -0.25 0.55 -0.45 Z" fill={it.w.hair} stroke={INKB} strokeWidth={0.04} strokeLinejoin="round" />
+              {it.w.man.crown
+                ? <g><path d="M -0.78 -0.55 L -0.78 -1.02 L -0.48 -0.8 L -0.24 -1.12 L 0 -0.84 L 0.24 -1.12 L 0.48 -0.8 L 0.78 -1.02 L 0.78 -0.55 Q 0 -0.72 -0.78 -0.55 Z" fill="#D8AC3C" stroke={INKB} strokeWidth={0.05} strokeLinejoin="round" />{[-0.4, 0, 0.4].map((x) => <circle key={x} cx={x} cy={-0.72} r={0.07} fill="#B21E2E" />)}</g>
+                : <path d="M -0.95 -0.42 Q -0.6 -0.7 0 -0.72 Q 0.6 -0.7 0.95 -0.42 C 0.9 -1.0 0.5 -1.25 0.1 -1.55 Q 0.4 -1.7 0.55 -1.5 C 0.2 -1.3 -0.6 -1.15 -0.95 -0.42 Z" fill={LINEN} stroke={INKB} strokeWidth={0.05} strokeLinejoin="round" />}
+            </g> : <g>{/* open linen nightcap on the crown only: hair shows at the forehead and temples, face fully clear */}
               <path d="M -0.96 -0.18 Q -1.0 0.35 -0.8 0.62 L -0.66 0.2 Q -0.7 -0.25 -0.5 -0.5 Z M 0.96 -0.18 Q 1.0 0.35 0.8 0.62 L 0.66 0.2 Q 0.7 -0.25 0.5 -0.5 Z" fill={it.w.hair} stroke={INKB} strokeWidth={0.04} strokeLinejoin="round" />
               <path d="M -0.9 -0.42 Q -0.55 -0.62 -0.15 -0.56 Q 0.05 -0.72 0.35 -0.6 Q 0.7 -0.62 0.9 -0.42 Q 0.8 -0.85 0 -0.92 Q -0.8 -0.85 -0.9 -0.42 Z" fill={it.w.hair} stroke={INKB} strokeWidth={0.04} strokeLinejoin="round" />
               <path d="M -0.98 -0.5 C -1.05 -1.05 -0.5 -1.3 0 -1.3 C 0.5 -1.3 1.05 -1.05 0.98 -0.5 Q 0.5 -0.78 0 -0.8 Q -0.5 -0.78 -0.98 -0.5 Z" fill={LINEN} stroke={INKB} strokeWidth={0.05} strokeLinejoin="round" />
