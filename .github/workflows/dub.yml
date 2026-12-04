@@ -1,0 +1,77 @@
+name: Dub on push (dub-request.json)
+# One runner per language: Gemini translate + Gemini TTS (tools/km_dub.py) -> same music/SFX mix as English
+# (km_cues.py ducks under the new voice) -> + translated CTA -> audio_<lang>.m4a exactly as long as the final video.
+on:
+  push:
+    paths:
+      - "dub-request.json"
+  workflow_dispatch:
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      langs: ${{ steps.p.outputs.langs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "langs=$(python3 -c "import json;print(json.dumps(json.load(open('dub-request.json'))['langs']))")" >> "$GITHUB_OUTPUT"
+      - name: Key present and TTS models
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          test -n "$GEMINI_API_KEY" || { echo "::error::secret GEMINI_API_KEY is missing"; exit 1; }
+          curl -s -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" | python3 -c "import json,sys;d=json.load(sys.stdin);print('\n'.join(m['name'] for m in d.get('models',[]) if 'tts' in m['name'] or 'pro' in m['name']) or d)"
+  dub:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: ${{ fromJson(needs.plan.outputs.langs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Tools
+        run: |
+          pip install numpy
+          curl -sL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ff.tar.xz
+          mkdir -p /tmp/ff && tar -xf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1
+          echo "/tmp/ff" >> "$GITHUB_PATH"
+      - name: Translate + speak
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 tools/km_dub.py "${{ matrix.lang }}" out_dub
+      - name: Install studio
+        working-directory: studio
+        run: npm ci || npm install
+      - name: Shot list + beat actions
+        working-directory: studio
+        run: |
+          mkdir -p ../out_audio
+          npx esbuild scripts/shotlist.tsx --bundle --platform=node --outfile=/tmp/shotlist.cjs --log-level=error --loader:.png=empty --loader:.ttf=empty
+          npx esbuild scripts/beatacts.tsx --bundle --platform=node --outfile=/tmp/beatacts.cjs --log-level=error --loader:.png=empty --loader:.ttf=empty
+          node /tmp/shotlist.cjs 2>/dev/null > ../out_audio/shots.txt
+          node /tmp/beatacts.cjs 2>/dev/null > ../out_audio/beatacts.json
+      - name: Mix with the dubbed voice
+        run: |
+          cp out_dub/vo_${{ matrix.lang }}.wav projects/kings_mistress/audio/eleven4/vo_full.wav
+          python3 tools/km_cues.py studio/public/km/timeline.json out_audio/cues.json out_audio/shots.txt out_audio/beatacts.json > out_audio/cues_report.txt
+          python3 tools/sfx_mix.py out_audio/cues.json out_audio/mix | tail -5
+      - name: Append CTA, final track
+        run: |
+          ML=$(python3 -c "import json;print(json.load(open('dub-request.json'))['main_len'])")
+          ffmpeg -v error -y -i out_audio/mix/mix.wav -i out_dub/cta_${{ matrix.lang }}.wav -filter_complex \
+            "[0:a]atrim=duration=$ML,aformat=sample_rates=48000:channel_layouts=stereo[a];[1:a]loudnorm=I=-14:TP=-1.5,aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo[b];[a][b]concat=n=2:v=0:a=1[o]" \
+            -map "[o]" -c:a aac -b:a 256k out_dub/audio_${{ matrix.lang }}.m4a
+          ffprobe -v error -show_entries format=duration -of csv=p=0 out_dub/audio_${{ matrix.lang }}.m4a
+          rm -f out_dub/*.wav
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dub-${{ matrix.lang }}
+          path: out_dub/
