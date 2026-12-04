@@ -61,6 +61,8 @@ def post(model, body, tries=None):
                 raise LookupError(msg)
             if e.code in (429, 500, 502, 503, 504):
                 time.sleep(min(15, 1.5 * (k + 1))); continue
+            if e.code in (401, 403):
+                continue
             raise RuntimeError(f"{e.code} {msg}")
         except (urllib.error.URLError, TimeoutError):
             time.sleep(min(10, 2 * (k + 1)))
