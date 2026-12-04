@@ -193,13 +193,15 @@ for f in sorted({f for d in lay for f in d}):
 def mus(f, a, b, rel=-21, ss=None):
     if b - a > 0.5: _bed(music, os.path.join(MUS, f), a, b, rel, fade=1.5, tag="music")
 # score follows the mood line by line (high retention: the music changes with every turn of the story, all 10 cues used)
-M = [(0, "m_sly", -20), (4, "m_playful", -21), (16, "m_settlement", -22), (20, "m_playful", -21), (28, "m_funny", -21), (31, "m_playful", -22),
-     (35, "m_confession", -23), (41, "m_quartet", -21), (46, "m_funny", -21), (48, "m_renaissance", -21), (54, "m_sly", -21), (64, "m_lancelot", -22),
-     (70, "m_funny", -21), (73, "m_sorrow", -23), (76, "m_quartet", -21), (89, "m_renaissance", -21), (99, "m_sly", -21), (101, "m_lancelot", -22),
-     (109, "m_confession", -23), (116, "m_playful", -21), (119, "m_sly", -21), (127, "m_knight", -23), (136, "m_sorrow", -23), (140, "m_confession", -23),
-     (148, "m_sorrow", -24), (151, "m_quartet", -21), (157, "m_renaissance", -21), (163, "m_lancelot", -22), (168, "m_playful", -21), (170, "m_knight", -23),
-     (173, "m_confession", -23), (176, "m_funny", -21), (180, "m_renaissance", -21), (182, "m_knight", -23), (191, "m_sorrow", -24), (195, "m_confession", -24),
-     (202, "m_settlement", -22), (207, "m_renaissance", -21)]
+# emotional arc (user): the audience should feel sorry for Mary almost all the way - melancholy score; only when she is with
+# Henry in England and believes she is CHOSEN (L99-108), and with Stafford near the end, does the music turn warm.
+M = [(0, "m_sly", -22), (4, "m_confession", -24), (16, "m_settlement", -24), (20, "m_confession", -24), (35, "m_sorrow", -25),
+     (41, "m_settlement", -24), (48, "m_confession", -24), (54, "m_sly", -24), (64, "m_sorrow", -25), (76, "m_confession", -24),
+     (82, "m_settlement", -24), (89, "m_confession", -24), (99, "m_renaissance", -23), (101, "m_lancelot", -23), (109, "m_confession", -24),
+     (116, "m_sorrow", -25), (127, "m_knight", -25), (136, "m_sorrow", -25), (140, "m_confession", -25), (148, "m_sorrow", -26),
+     (151, "m_confession", -25), (157, "m_renaissance", -23), (163, "m_lancelot", -23), (170, "m_knight", -25), (173, "m_sorrow", -25),
+     (176, "m_renaissance", -23), (182, "m_knight", -25), (191, "m_sorrow", -26), (195, "m_confession", -26), (202, "m_settlement", -24),
+     (207, "m_renaissance", -23)]
 for k, (ln, f, g) in enumerate(M):
     end = E(M[k + 1][0]) - 0.4 if k + 1 < len(M) else D        # a short breath of silence before the next cue
     mus(f + ".mp3", E(ln) if ln else 0.0, end, g)
