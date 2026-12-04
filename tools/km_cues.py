@@ -192,21 +192,17 @@ for f in sorted({f for d in lay for f in d}):
 # ================================================================== MUSIC: gentle score that follows the story (lines are fixed)
 def mus(f, a, b, rel=-21, ss=None):
     if b - a > 0.5: _bed(music, os.path.join(MUS, f), a, b, rel, fade=1.5, tag="music")
-mus("m_sly.mp3", 0.0, E(4), -20)                     # cold open: intrigue
-mus("m_playful.mp3", E(4), E(41))                    # childhood
-mus("m_sly.mp3", E(41), E(70))                       # France: court intrigue
-mus("m_funny.mp3", E(70), E(76))                     # ma haquenee
-mus("m_quartet.mp3", E(76), E(103))                  # English court, the wedding, Chateau Vert
-mus("m_renaissance.mp3", E(103), E(121))             # Henry, warm
-mus("m_sly.mp3", E(121), E(136))                     # Anne + the Great Matter
-mus("m_knight.mp3", E(136), E(149), -23)             # the sweat, widowhood
-mus("m_quartet.mp3", E(149), E(156))                 # Queen Anne
-mus("m_renaissance.mp3", E(156), E(176))             # William Stafford: love
-mus("m_funny.mp3", E(176), E(182))                   # the hackney
-mus("m_knight.mp3", E(182), S(193), -23)             # the fall
-mus("m_sorrow.mp3", E(195), E(202), -24)             # quiet end
-mus("m_renaissance.mp3", E(202), D, -21)             # epilogue
-
+# score follows the mood line by line (high retention: the music changes with every turn of the story, all 10 cues used)
+M = [(0, "m_sly", -20), (4, "m_playful", -21), (16, "m_settlement", -22), (20, "m_playful", -21), (28, "m_funny", -21), (31, "m_playful", -22),
+     (35, "m_confession", -23), (41, "m_quartet", -21), (46, "m_funny", -21), (48, "m_renaissance", -21), (54, "m_sly", -21), (64, "m_lancelot", -22),
+     (70, "m_funny", -21), (73, "m_sorrow", -23), (76, "m_quartet", -21), (89, "m_renaissance", -21), (99, "m_sly", -21), (101, "m_lancelot", -22),
+     (109, "m_confession", -23), (116, "m_playful", -21), (119, "m_sly", -21), (127, "m_knight", -23), (136, "m_sorrow", -23), (140, "m_confession", -23),
+     (148, "m_sorrow", -24), (151, "m_quartet", -21), (157, "m_renaissance", -21), (163, "m_lancelot", -22), (168, "m_playful", -21), (170, "m_knight", -23),
+     (173, "m_confession", -23), (176, "m_funny", -21), (180, "m_renaissance", -21), (182, "m_knight", -23), (191, "m_sorrow", -24), (195, "m_confession", -24),
+     (202, "m_settlement", -22), (207, "m_renaissance", -21)]
+for k, (ln, f, g) in enumerate(M):
+    end = E(M[k + 1][0]) - 0.4 if k + 1 < len(M) else D        # a short breath of silence before the next cue
+    mus(f + ".mp3", E(ln) if ln else 0.0, end, g)
 # ================================================================== ONE-SHOTS: only what we SEE, on the shot / word that shows it
 PG, PEN, POP, STEPS, COINS, COINH, BAG = P("mx_page_turn.mp3"), P("mx_pen_writing.mp3"), P("mx_pop.mp3"), P("mx_steps_stone.mp3"), P("mx_coins_clink.mp3"), P("mx_coins_handling.mp3"), P("mx_coin_bag.mp3")
 HOOF, NEIGH, WLAUGH, MLAUGH, CLAUGH, STAMP, SNUFF = P("mx_horse_walk.mp3"), P("mx_horse_neigh.mp3"), P("mx_woman_laugh.mp3"), P("mx_men_laugh.mp3"), P("mx_crowd_laugh.mp3"), P("mx_door_shut.mp3"), P("mx_whoosh_air.mp3")
@@ -330,6 +326,9 @@ at("scaffold", 0.5, P("mx_raven.mp3"), -12, line=194, tag="ravens")
 at("janewed", 0.15, BELL, -16, tag="the King marries Jane")
 at("p_dadend", 0.3, PEN, -16, ln=1.8, tag="ledger closes")
 at("rochford", 0.1, P("mx_chickens.mp3"), -10, line=199, tag="chickens scatter")
+for ln, f, g in [(46, "px_sting_dramatic", -16), (68, "px_sting_suspense", -18), (127, "px_sting_suspense", -18), (131, "px_sting_dramatic", -17),
+                 (185, "px_sting_dramatic", -15), (191, "px_sting_dramatic", -16), (200, "px_sting_suspense", -19)]:
+    fx(P(f + ".mp3"), S(ln) - 0.05, g, None, tag="sting L%d" % ln)
 at("p_candle2", 2.1, SNUFF, -18, ln=0.9, af="lowpass=f=1500", tag="the candle goes out")
 # epilogue
 at("bess", 0.15, BELL, -14, tag="Queen Elizabeth I")
