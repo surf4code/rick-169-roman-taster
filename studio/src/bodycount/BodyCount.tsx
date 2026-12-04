@@ -61,27 +61,31 @@ const Mom: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; tur
   </g>
 );
 
-/** dad asleep on his back on the couch, head at (hx, hy) on screen-left, body to the right. snore 0..1 opens the mouth. */
-const DadLying: React.FC<{ hx: number; hy: number; r: number; snore: number }> = ({ hx, hy, r, snore }) => (
-  <g>
-    {/* vest torso: white capsule */}
-    <path d={`M ${hx + 0.6 * r} ${hy - 0.55 * r} C ${hx + 1.6 * r} ${hy - 0.95 * r} ${hx + 2.6 * r} ${hy - 0.85 * r} ${hx + 3.3 * r} ${hy - 0.55 * r} L ${hx + 3.5 * r} ${hy + 0.75 * r} L ${hx + 0.7 * r} ${hy + 0.8 * r} Z`}
-      fill="#EEF0FC" stroke={I} strokeWidth={0.06 * r} strokeLinejoin="round" />
-    {/* arm folded over the chest, hand on the belly */}
-    <Sleeve pts={[[hx + 1.1 * r, hy + 0.55 * r], [hx + 1.9 * r, hy - 0.2 * r], [hx + 2.5 * r, hy - 0.62 * r]]} w={0.32 * r} fill="#E6E8F8" />
-    <Mitten x={hx + 2.55 * r} y={hy - 0.7 * r} r={0.22 * r} fill="#E6E8F8" arc={250} />
-    {/* blanket over the belly and legs */}
-    <path d={`M ${hx + 3.0 * r} ${hy + 0.8 * r} C ${hx + 3.0 * r} ${hy - 0.9 * r} ${hx + 3.6 * r} ${hy - 1.05 * r} ${hx + 5.0 * r} ${hy - 0.95 * r} C ${hx + 6.5 * r} ${hy - 0.85 * r} ${hx + 7.4 * r} ${hy - 0.6 * r} ${hx + 7.6 * r} ${hy + 0.8 * r} Z`}
-      fill="#8C4E86" stroke={I} strokeWidth={0.06 * r} strokeLinejoin="round" />
-    {[4.1, 5.2, 6.3].map((k) => <path key={k} d={`M ${hx + k * r} ${hy - 0.95 * r} C ${hx + (k + 0.05) * r} ${hy - 0.2 * r} ${hx + (k + 0.05) * r} ${hy + 0.3 * r} ${hx + k * r} ${hy + 0.75 * r}`} stroke={I} strokeWidth={0.03 * r} fill="none" opacity={0.5} />)}
-    <path d={`M ${hx + 3.05 * r} ${hy + 0.62 * r} L ${hx + 7.55 * r} ${hy + 0.62 * r}`} stroke="#E8D6EA" strokeWidth={0.07 * r} />
-    {/* head lying back: rotated ball with side hair */}
-    <g transform={`rotate(-30 ${hx} ${hy})`}>
-      <MikoHead cx={hx} cy={hy} r={r} light={DAD_LIGHT} curl={false} eyes="closed" brows="flat" mouth={snore > 0.5 ? "o" : "flat"} mouthScale={0.7 + 0.5 * snore}
-        hair={<path d="M -1.02 -0.1 C -1.06 -0.7 -0.7 -1.08 -0.3 -1.12 C -0.5 -0.9 -0.78 -0.6 -0.86 -0.12 Z" fill="#5A5470" stroke={I} strokeWidth={0.04} />} />
+/** dad asleep on the couch (traced from Miko 35.3 s, head r = 136 there; every number below is in head radii):
+ *  head upright, face turned to screen-right (features in the right half), dark grey hair on the back-left of the head;
+ *  vest torso +0.88r..+3.8r wide, top -0.6r, bottom +0.73r; arm folded: shoulder (+1.0, +0.1) -> elbow (+1.76, +0.44) -> fist (+2.79, -0.22) r 0.37;
+ *  blanket from +3.5r, top 0, bottom +0.75r, running off to the right. snore 0..1 opens the mouth to a small dark dot. */
+const DadLying: React.FC<{ hx: number; hy: number; r: number; snore: number }> = ({ hx, hy, r, snore }) => {
+  const X = (k: number) => hx + k * r, Y = (k: number) => hy + k * r, lw = 0.06 * r;
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      {/* blanket */}
+      <path d={`M ${X(3.45)} ${Y(0.78)} C ${X(3.4)} ${Y(0.2)} ${X(3.6)} ${Y(-0.02)} ${X(4.2)} ${Y(-0.04)} L ${X(7.5)} ${Y(-0.1)} L ${X(7.6)} ${Y(0.78)} Z`} fill="#8C4E86" stroke={I} strokeWidth={lw} />
+      {[4.6, 5.6, 6.6].map((k) => <path key={k} d={`M ${X(k)} ${Y(-0.05)} C ${X(k + 0.05)} ${Y(0.25)} ${X(k + 0.05)} ${Y(0.5)} ${X(k)} ${Y(0.75)}`} stroke={I} strokeWidth={0.025 * r} fill="none" opacity={0.5} />)}
+      <path d={`M ${X(3.6)} ${Y(0.62)} L ${X(7.5)} ${Y(0.62)}`} stroke="#E8D6EA" strokeWidth={0.06 * r} />
+      {/* vest torso: a rounded lump */}
+      <path d={`M ${X(0.7)} ${Y(0.75)} C ${X(0.9)} ${Y(0.0)} ${X(1.3)} ${Y(-0.55)} ${X(2.2)} ${Y(-0.62)} C ${X(3.1)} ${Y(-0.68)} ${X(3.75)} ${Y(-0.3)} ${X(3.8)} ${Y(0.3)} L ${X(3.75)} ${Y(0.76)} Z`} fill="#ECEEFA" stroke={I} strokeWidth={lw} />
+      {/* folded arm: upper arm down to the elbow, forearm up to the fist on the chest */}
+      <path d={`M ${X(1.0)} ${Y(0.1)} L ${X(1.76)} ${Y(0.48)} L ${X(2.65)} ${Y(-0.12)}`} fill="none" stroke={I} strokeWidth={0.34 * r} />
+      <path d={`M ${X(1.0)} ${Y(0.1)} L ${X(1.76)} ${Y(0.48)} L ${X(2.65)} ${Y(-0.12)}`} fill="none" stroke="#E6E8F8" strokeWidth={0.22 * r} />
+      <circle cx={X(2.79)} cy={Y(-0.22)} r={0.3 * r} fill="#E6E8F8" stroke={I} strokeWidth={lw} />
+      <path d={`M ${X(2.62)} ${Y(-0.36)} C ${X(2.72)} ${Y(-0.46)} ${X(2.9)} ${Y(-0.44)} ${X(2.98)} ${Y(-0.32)}`} fill="none" stroke={I} strokeWidth={0.04 * r} />
+      {/* head */}
+      <MikoHead cx={hx} cy={hy} r={r} light={DAD_LIGHT} curl={false} turn={0.55} eyes="closed" brows="sad" mouth={snore > 0.5 ? "o" : "flat"} mouthScale={0.5 + 0.4 * snore}
+        hair={<path d="M -1.03 0.25 C -1.12 -0.55 -0.75 -1.0 -0.25 -1.08 C -0.55 -0.85 -0.8 -0.45 -0.78 0.05 C -0.8 0.3 -0.9 0.45 -1.03 0.25 Z" fill="#4A4A5A" stroke={I} strokeWidth={0.05} />} />
     </g>
-  </g>
-);
+  );
+};
 
 /** Miko's floating number: heavy round white glyph, soft glow, the little curl/tail toward the head, drifting sparkles */
 const Num: React.FC<{ x: number; y: number; n: string; size: number; t: number; at?: number }> = ({ x, y, n, size, t, at: a0 = -1 }) => {
@@ -213,11 +217,12 @@ const Kitchen: React.FC<{ t: number; door?: boolean }> = ({ t, door = true }) =>
 const Living: React.FC<{ t: number }> = () => (
   <g>
     <rect x={-400} y={-200} width={2080} height={1120} fill="#3B345C" />
+    {Array.from({ length: 14 }, (_, i) => <rect key={i} x={260 + i * 34} y={-200} width={16} height={460} fill="#4A3A5E" opacity={0.6} />)}
     <rect x={-400} y={560} width={2080} height={400} fill="#2B244A" />
     {/* sofa back + seat */}
     <rect x={120} y={250} width={1060} height={170} rx={40} fill="#262250" stroke="#15122E" strokeWidth={6} />
-    <rect x={90} y={400} width={1120} height={120} rx={30} fill="#1D193D" stroke="#15122E" strokeWidth={6} />
-    <rect x={60} y={300} width={110} height={230} rx={40} fill="#2A2C54" stroke="#1E2040" strokeWidth={6} />
+    <rect x={90} y={372} width={1120} height={140} rx={30} fill="#1D193D" stroke="#15122E" strokeWidth={6} />
+    <rect x={120} y={300} width={100} height={230} rx={40} fill="#24204A" stroke="#15122E" strokeWidth={6} />
     <rect x={1130} y={300} width={110} height={230} rx={40} fill="#2A2C54" stroke="#1E2040" strokeWidth={6} />
     {/* coffee table + mug */}
     <rect x={300} y={540} width={700} height={22} fill="#5A3E3A" /><rect x={330} y={562} width={14} height={110} fill="#4A302C" /><rect x={956} y={562} width={14} height={110} fill="#4A302C" />
@@ -290,7 +295,7 @@ const SHOTS: Shot[] = [
     fg: (t) => t < 2.1 ? <Mom cx={565} cy={440} r={132} f={{ mouth: "smile", turn: 0.6 }} t={t} arm="cook" />
       : <DadLying hx={250} hy={330} r={62} snore={0.5 + 0.5 * Math.sin(t * 2.2)} /> },
   // 9: the vest (head + shoulder close-up) (24.3-25.2)
-  { n: 9, s: 24.3, e: 25.2, blur: 3, cam: [C(381, 374, 3.2), C(392, 374, 3.2)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0} /> },
+  { n: 9, s: 24.3, e: 25.2, blur: 3, cam: [C(372, 362, 3.47), C(380, 362, 3.47)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0} /> },
   // 10: the belly (25.2-25.9)
   { n: 10, s: 25.2, e: 25.9, blur: 3, cam: [C(560, 340, 2.1), C(600, 340, 2.1)], bg: (t) => <Living t={t} />, fg: () => <DadLying hx={250} hy={330} r={62} snore={0} /> },
   // 11: the snoring head (25.9-28.1)
@@ -308,8 +313,8 @@ const SHOTS: Shot[] = [
   { n: 14, s: 31.4, e: 34.8, blur: 3, cam: [C(640, 380, 1.0), C(640, 320, 1.35)], bg: (t) => <Kitchen t={t} door={false} />,
     fg: (t) => <g><Mom cx={680} cy={420} r={70} f={{ eyes: "lash", mouth: "smile", turn: -0.3 }} t={t} /><rect x={300} y={560} width={420} height={20} fill="#A65A32" /><ellipse cx={420} cy={552} rx={50} ry={10} fill="#F2F0F6" stroke="#8A8898" strokeWidth={3} /><Num x={700} y={250} n="1" size={56} t={t} /></g> },
   // 15: back to the father's 47 (34.8-35.8)
-  { n: 15, s: 34.8, e: 35.8, blur: 2, cam: [C(420, 340, 1.7), C(460, 340, 1.6)], bg: (t) => <Living t={t} />,
-    fg: (t) => <g><DadLying hx={250} hy={330} r={62} snore={0.4} /><Num x={300} y={180} n="47" size={70} t={t} /></g> },
+  { n: 15, s: 34.8, e: 35.8, blur: 2, cam: [C(268, 284, 2.19), C(268, 284, 2.15)], bg: (t) => <Living t={t} />,
+    fg: (t) => <g><DadLying hx={250} hy={330} r={62} snore={0.4} /><Num x={250} y={220} n="47" size={80} t={t} /></g> },
   // 16: mom says "Don't wake your father", holding the plate (35.8-37.5)
   { n: 16, s: 35.8, e: 37.5, blur: 4, cam: [C(640, 380, 1.0), C(640, 370, 1.04)], bg: (t) => <Kitchen t={t} door={false} />,
     fg: (t) => <g><Mom cx={502} cy={393} r={108} f={{ eyes: at(t, [[0, "half" as Eyes], [1.1, "closed" as Eyes]]), brows: "raised", mouth: (t < 1.1 ? talkMouth(t, 0.0, 1.1) : "smile") as Mouth, turn: 0.7 }} t={t} arm={t < 1.2 ? "plate" : "reach"} reach={ss((t - 1.2) / 0.17)}>
