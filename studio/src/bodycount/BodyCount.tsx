@@ -344,8 +344,8 @@ const SHOTS: Shot[] = [
     fg: (t) => <g>
       <rect x={-100} y={560} width={1480} height={200} fill="#C0583A" />
       <KettleMirror cx={640} cy={430} s={1.05}><rect x={-200} y={-100} width={400} height={300} fill="#9A7AA0" opacity={0.4} /><Kid cx={0} cy={90} r={30} f={{ eyes: "open", brows: "sad" }} t={t} /><Num x={0} y={30} n="0" size={30} t={t} /></KettleMirror>
-      <g opacity={ss((t - 0.8) / 0.3)}><text x={1080} y={110} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={24} fill="#FFFFFF" letterSpacing={2}>WHAT IF YOU COULD SEE</text></g>
-      <g opacity={ss((t - 1.6) / 0.3)}><text x={1080} y={150} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={34} fill="#FFFFFF" letterSpacing={2}>EVERYONE'S <tspan fill="#F2B531">BODY COUNT?</tspan></text></g>
+      <g opacity={ss((t - 0.8) / 0.3)}><text x={960} y={110} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={22} fill="#FFFFFF" letterSpacing={2}>WHAT IF YOU COULD SEE</text></g>
+      <g opacity={ss((t - 1.6) / 0.3)}><text x={960} y={148} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={32} fill="#FFFFFF" letterSpacing={2}>EVERYONE'S <tspan fill="#F2B531">BODY COUNT?</tspan></text></g>
     </g> },
   // 29: night drive: the dashboard, the odometer lights up, then the drum close-up (63.7-68.8)
   { n: 29, s: 63.7, e: 68.8, blur: 0, cam: [C(640, 360, 1.0), C(640, 420, 1.3)], bg: (t) => t < 3.2 ? <Dashboard t={t} glow={ss((t - 1.2) / 0.4)} odo="028316" /> : <OdoDrum t={t} digits="028316" />, fg: () => null },
