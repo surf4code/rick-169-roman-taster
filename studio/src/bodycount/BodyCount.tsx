@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig, staticFile, delayRender, continueRender } from "remotion";
 import { MikoHead, HoodieBody, CardiganBody, MomHair, Mitten, Sleeve, Eyes, Brows, Mouth } from "../mikolab/chars";
 import { MK, Grain, RimDefs } from "../mikolab/kit";
-import { MikoHoodie, talkMouth, blinkLid } from "./hoodie";
+import { MikoHoodie, MomBody, talkMouth, blinkLid } from "./hoodie";
 import { Passenger, PassengerSpec, BusInterior, Dashboard, OdoDrum, NightStreetCar, KettleMirror } from "./bus";
 
 /**
@@ -52,9 +52,9 @@ const Kid: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; bru
 };
 
 /** mom: pink cardigan, brown bun. */
-const Mom: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; turn?: number; children?: React.ReactNode }> = ({ cx, cy, r, f, t, turn = 0, children }) => (
+const Mom: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; turn?: number; arm?: "cook" | "plate" | "reach" | "down"; reach?: number; children?: React.ReactNode }> = ({ cx, cy, r, f, t, turn = 0, arm, reach, children }) => (
   <g>
-    <CardiganBody cx={cx} cy={cy} r={r} turn={turn} color={PINK} bottom={cy + 4.2 * r} />
+    <MomBody cx={cx} cy={cy} r={r} arm={arm} reach={reach} />
     {children}
     <MikoHead cx={cx} cy={cy} r={r} shape="egg" light={MOM_LIGHT} curl={false} hair={<MomHair color="#B5784A" light="#E0A878" />} turn={f.turn ?? turn}
       eyes={blink(t, 2, f.eyes ?? "lash")} brows={f.brows ?? "flat"} mouth={f.mouth ?? "smile"} look={f.look ?? 0} mouthOpen={f.mouthOpen ?? 0} />
@@ -76,7 +76,7 @@ const DadLying: React.FC<{ hx: number; hy: number; r: number; snore: number }> =
     {[4.1, 5.2, 6.3].map((k) => <path key={k} d={`M ${hx + k * r} ${hy - 0.95 * r} C ${hx + (k + 0.05) * r} ${hy - 0.2 * r} ${hx + (k + 0.05) * r} ${hy + 0.3 * r} ${hx + k * r} ${hy + 0.75 * r}`} stroke={I} strokeWidth={0.03 * r} fill="none" opacity={0.5} />)}
     <path d={`M ${hx + 3.05 * r} ${hy + 0.62 * r} L ${hx + 7.55 * r} ${hy + 0.62 * r}`} stroke="#E8D6EA" strokeWidth={0.07 * r} />
     {/* head lying back: rotated ball with side hair */}
-    <g transform={`rotate(-18 ${hx} ${hy})`}>
+    <g transform={`rotate(-30 ${hx} ${hy})`}>
       <MikoHead cx={hx} cy={hy} r={r} light={DAD_LIGHT} curl={false} eyes="closed" brows="flat" mouth={snore > 0.5 ? "o" : "flat"} mouthScale={0.7 + 0.5 * snore}
         hair={<path d="M -1.02 -0.1 C -1.06 -0.7 -0.7 -1.08 -0.3 -1.12 C -0.5 -0.9 -0.78 -0.6 -0.86 -0.12 Z" fill="#5A5470" stroke={I} strokeWidth={0.04} />} />
     </g>
@@ -284,17 +284,17 @@ const SHOTS: Shot[] = [
       </g>) },
   // 7: kitchen, tilt down from the ceiling to mom at the stove making eggs (16.6-19.2)
   { n: 7, s: 16.6, e: 19.2, blur: 0.8, cam: [C(640, 100, 1.0), C(640, 360, 1.0)], bg: (t) => <g transform="translate(97 -143) scale(1.45)"><Kitchen t={t} door={false} /></g>,
-    fg: (t) => <g><Mom cx={400} cy={300} r={100} f={{ mouth: "smile", turn: 0.6 }} t={t}><Pan x={290} y={420} t={t} big /></Mom></g> },
+    fg: (t) => <g><Mom cx={410} cy={300} r={95} f={{ mouth: "smile", turn: 0.6 }} t={t} arm="cook"><Pan x={250} y={470} t={t} big /></Mom></g> },
   // 8: mom close side (19.2-21.3), then the father on the couch, wide (21.3-24.3)
   { n: 8, s: 19.2, e: 24.3, blur: 1, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => t < 2.1 ? <Kitchen t={t} door={false} /> : <Living t={t} />,
-    fg: (t) => t < 2.1 ? <Mom cx={565} cy={440} r={132} f={{ mouth: "smile", turn: 0.6 }} t={t}><Pan x={450} y={600} t={t} big /></Mom>
+    fg: (t) => t < 2.1 ? <Mom cx={565} cy={440} r={132} f={{ mouth: "smile", turn: 0.6 }} t={t} arm="cook" />
       : <DadLying hx={250} hy={330} r={62} snore={0.5 + 0.5 * Math.sin(t * 2.2)} /> },
   // 9: the vest (head + shoulder close-up) (24.3-25.2)
-  { n: 9, s: 24.3, e: 25.2, blur: 3, cam: [C(420, 330, 2.1), C(470, 330, 2.1)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0} /> },
+  { n: 9, s: 24.3, e: 25.2, blur: 3, cam: [C(381, 374, 3.2), C(392, 374, 3.2)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0} /> },
   // 10: the belly (25.2-25.9)
   { n: 10, s: 25.2, e: 25.9, blur: 3, cam: [C(560, 340, 2.1), C(600, 340, 2.1)], bg: (t) => <Living t={t} />, fg: () => <DadLying hx={250} hy={330} r={62} snore={0} /> },
   // 11: the snoring head (25.9-28.1)
-  { n: 11, s: 25.9, e: 28.1, blur: 5, cam: [C(300, 300, 2.3), C(300, 300, 2.4)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0.5 + 0.5 * Math.sin(t * 3.2)} /> },
+  { n: 11, s: 25.9, e: 28.1, blur: 5, cam: [C(260, 356, 3.9), C(258, 356, 4.0)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0.5 + 0.5 * Math.sin(t * 3.2)} /> },
   // 12: kitchen wide: mom (1) cooking left, the father seen through the doorway (47) (28.1-29.4)
   { n: 12, s: 28.1, e: 29.4, blur: 0.6, cam: [C(640, 360, 1.0), C(640, 360, 1.02)], bg: (t) => <Kitchen t={t} />,
     fg: (t) => <g><Mom cx={210} cy={346} r={78} f={{ eyes: "half", mouth: "flat", turn: 0.5 }} t={t}><Pan x={150} y={470} t={t} /></Mom><Num x={210} y={176} n="1" size={90} t={t} />
@@ -312,8 +312,8 @@ const SHOTS: Shot[] = [
     fg: (t) => <g><DadLying hx={250} hy={330} r={62} snore={0.4} /><Num x={300} y={180} n="47" size={70} t={t} /></g> },
   // 16: mom says "Don't wake your father", holding the plate (35.8-37.5)
   { n: 16, s: 35.8, e: 37.5, blur: 4, cam: [C(640, 380, 1.0), C(640, 370, 1.04)], bg: (t) => <Kitchen t={t} door={false} />,
-    fg: (t) => <g><Mom cx={502} cy={393} r={108} f={{ eyes: at(t, [[0, "half" as Eyes], [1.1, "closed" as Eyes]]), brows: "raised", mouth: (t < 1.1 ? talkMouth(t, 0.0, 1.1) : "smile") as Mouth, turn: 0.7 }} t={t}>
-      <Plate x={680} y={600} /></Mom><Num x={560} y={250} n="1" size={58} t={t} /></g> },
+    fg: (t) => <g><Mom cx={502} cy={393} r={108} f={{ eyes: at(t, [[0, "half" as Eyes], [1.1, "closed" as Eyes]]), brows: "raised", mouth: (t < 1.1 ? talkMouth(t, 0.0, 1.1) : "smile") as Mouth, turn: 0.7 }} t={t} arm={t < 1.2 ? "plate" : "reach"} reach={ss((t - 1.2) / 0.17)}>
+      </Mom><Num x={496} y={152} n="1" size={100} t={t} /></g> },
   // 17: over mom's shoulder, she hands the plate to the kid at the table (37.5-38.8)
   { n: 17, s: 37.5, e: 38.8, blur: 2, cam: [C(640, 360, 1.0), C(640, 360, 1.02)], bg: (t) => <Kitchen t={t} door={false} />,
     fg: (t) => {

@@ -76,3 +76,26 @@ export const blinkLid = (t: number, at: number): number => {
   if (d < 0 || d > 0.167) return 0;
   return d < 0.033 ? 0.5 : d < 0.133 ? 1 : 0.5;
 };
+
+/** Mom's body (traced from Miko 18.6 s / 36.6 s): SLIM. Shoulders ±0.75r, cardigan to +2.7r, then jeans; white V shirt,
+ *  button line, a light sheen down the sleeve. arm: "cook" (spatula raised to the left), "plate" (plate held at the chest), "reach" (plate held out) */
+export const MomBody: React.FC<{ cx: number; cy: number; r: number; arm?: "cook" | "plate" | "reach" | "down"; reach?: number }> = ({ cx, cy, r, arm = "down", reach = 0 }) => {
+  const R = (x: number) => cx + x * r, Y = (y: number) => cy + y * r, lw = 0.06 * r, P = "#E07A92", PD = "#C25E78";
+  const hand: [number, number] = arm === "cook" ? [R(-0.95), Y(1.35)] : arm === "plate" ? [R(0.55), Y(2.05)] : arm === "reach" ? [R(0.6 + 1.5 * reach), Y(2.0 - 0.1 * reach)] : [R(0.7), Y(2.7)];
+  const elbow: [number, number] = arm === "cook" ? [R(-0.1), Y(2.1)] : arm === "reach" ? [R(0.35 + 0.9 * reach), Y(2.15)] : [R(0.1), Y(2.3)];
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <path d={`M ${R(-0.28)} ${Y(4.6)} L ${R(-0.3)} ${Y(2.6)} L ${R(0.32)} ${Y(2.6)} L ${R(0.3)} ${Y(4.6)} Z`} fill="#4A5A9A" stroke={I} strokeWidth={lw} />
+      <path d={`M ${R(-0.62)} ${Y(2.75)} C ${R(-0.7)} ${Y(2.0)} ${R(-0.7)} ${Y(1.4)} ${R(-0.45)} ${Y(1.2)} C ${R(-0.25)} ${Y(1.08)} ${R(0.25)} ${Y(1.08)} ${R(0.45)} ${Y(1.2)} C ${R(0.7)} ${Y(1.4)} ${R(0.7)} ${Y(2.0)} ${R(0.62)} ${Y(2.75)} Z`} fill={P} stroke={I} strokeWidth={lw} />
+      <path d={`M ${R(-0.16)} ${Y(1.12)} L ${R(0.02)} ${Y(1.55)} L ${R(0.18)} ${Y(1.12)} Z`} fill="#FFF8EC" stroke={I} strokeWidth={lw * 0.7} />
+      {[1.75, 2.05, 2.35].map((k) => <circle key={k} cx={R(0.06)} cy={Y(k)} r={0.035 * r} fill="#FFFFFF" stroke={I} strokeWidth={0.015 * r} />)}
+      <path d={`M ${R(0.42)} ${Y(1.25)} Q ${elbow[0]} ${elbow[1]} ${hand[0]} ${hand[1]}`} fill="none" stroke={I} strokeWidth={0.36 * r} />
+      <path d={`M ${R(0.42)} ${Y(1.25)} Q ${elbow[0]} ${elbow[1]} ${hand[0]} ${hand[1]}`} fill="none" stroke={P} strokeWidth={0.25 * r} />
+      <path d={`M ${R(0.5)} ${Y(1.4)} Q ${elbow[0] + 0.06 * r} ${elbow[1] - 0.06 * r} ${hand[0]} ${hand[1] - 0.06 * r}`} fill="none" stroke="#F4A8B8" strokeWidth={0.05 * r} opacity={0.7} />
+      <circle cx={hand[0]} cy={hand[1]} r={0.13 * r} fill="#F4F0F4" stroke={I} strokeWidth={0.04 * r} />
+      {arm === "cook" && <g><path d={`M ${hand[0]} ${hand[1]} L ${R(-1.25)} ${Y(0.95)}`} stroke={I} strokeWidth={0.06 * r} /><rect x={R(-1.48)} y={Y(0.7)} width={0.3 * r} height={0.24 * r} fill="#D8D6E0" stroke={I} strokeWidth={0.04 * r} transform={`rotate(-30 ${R(-1.33)} ${Y(0.82)})`} /></g>}
+      {(arm === "plate" || arm === "reach") && <g transform={`translate(${hand[0] + 0.32 * r} ${hand[1] - 0.04 * r})`}><ellipse rx={0.5 * r} ry={0.13 * r} fill="#F6F4FA" stroke={I} strokeWidth={0.04 * r} /><circle cx={-0.15 * r} cy={-0.02 * r} r={0.1 * r} fill="#FFF" /><circle cx={-0.15 * r} cy={-0.02 * r} r={0.045 * r} fill="#F2B531" /><circle cx={0.15 * r} cy={-0.01 * r} r={0.1 * r} fill="#FFF" /><circle cx={0.15 * r} cy={-0.01 * r} r={0.045 * r} fill="#F2B531" /></g>}
+      <path d={`M ${R(-0.4)} ${Y(1.1)} L ${R(-0.06)} ${Y(1.1)}`} stroke={PD} strokeWidth={0.02 * r} opacity={0} />
+    </g>
+  );
+};
