@@ -1,0 +1,26 @@
+name: Splice (splice-request.json)
+# Appends an end clip (e.g. the CTA) to a finished render: {"main_run": id, "end_run": id, "rerun": n}
+on:
+  push:
+    paths: ["splice-request.json"]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  splice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: python3 -c "import json,os;r=json.load(open('splice-request.json'));open(os.environ['GITHUB_OUTPUT'],'a').write(f\"main={r['main_run']}\nend={r['end_run']}\n\")"
+      - uses: actions/download-artifact@v4
+        with: { name: final-video-and-qa, run-id: "${{ steps.r.outputs.main }}", github-token: "${{ github.token }}", path: main }
+      - uses: actions/download-artifact@v4
+        with: { name: final-video-and-qa, run-id: "${{ steps.r.outputs.end }}", github-token: "${{ github.token }}", path: endc }
+      - name: Concat (re-encode so both parts match exactly)
+        run: |
+          sudo apt-get update -y >/dev/null && sudo apt-get install -y ffmpeg >/dev/null
+          ffmpeg -v error -y -i main/final.mp4 -i endc/final.mp4 -filter_complex "[0:v]fps=60,scale=1920:1080,setsar=1[v0];[1:v]fps=60,scale=1920:1080,setsar=1[v1];[0:a]aresample=48000[a0];[1:a]aresample=48000,volume=1.6[a1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]" -map "[v]" -map "[a]" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 60 -c:a aac -b:a 256k -movflags +faststart out.mp4
+          ls -la out.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: final-with-cta, path: out.mp4 }
