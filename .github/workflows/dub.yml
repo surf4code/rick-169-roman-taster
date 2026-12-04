@@ -39,7 +39,7 @@ jobs:
           python-version: "3.11"
       - name: Tools
         run: |
-          pip install numpy
+          pip install numpy edge-tts
           curl -sL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ff.tar.xz
           mkdir -p /tmp/ff && tar -xf /tmp/ff.tar.xz -C /tmp/ff --strip-components=1
           echo "/tmp/ff" >> "$GITHUB_PATH"
