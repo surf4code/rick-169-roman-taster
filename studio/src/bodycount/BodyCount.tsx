@@ -142,6 +142,34 @@ const MirrorBg: React.FC<{ t: number; frameY: number; fogY: number; counterY?: n
     {counterY !== undefined && <rect x={-400} y={counterY} width={2080} height={400} fill="#241C2C" />}
   </g>
 );
+/** the bathroom seen FROM the mirror (Miko shot 5/6 background, measured from cmp4): dark mauve door on the left over a
+ *  teal-grey tile band, a hanging towel, a frosted shower screen on the right with diagonal light, a pale frame bar */
+const BathroomReverse: React.FC<{ t: number }> = ({ t }) => (
+  <g>
+    <rect x={-400} y={-200} width={2080} height={1120} fill="#5E5462" />
+    <rect x={-400} y={-200} width={640} height={660} fill="#3E2C3E" />
+    <rect x={-400} y={444} width={1060} height={80} fill="#4C6A68" />
+    <rect x={-400} y={524} width={1060} height={400} fill="#4A4250" />
+    <rect x={240} y={-200} width={90} height={1120} fill="#6E6270" />
+    <path d="M 392 120 L 498 120 L 504 580 C 470 560 420 590 386 572 Z" fill="#A6A6B0" />
+    <path d="M 430 130 L 432 560 M 466 130 L 470 560" stroke="#8A8A96" strokeWidth={6} />
+    <rect x={650} y={-200} width={700} height={1120} fill="#8E8C96" />
+    <g opacity={0.35}>{[0, 1, 2, 3].map((k) => <path key={k} d={`M ${760 + k * 140} -100 L ${830 + k * 140} -100 L ${640 + k * 140} 800 L ${600 + k * 140} 800 Z`} fill="#D8D6E0" />)}</g>
+    <rect x={1136} y={-200} width={16} height={1120} fill="#C6C6D0" />
+    {Array.from({ length: 12 }, (_, i) => <circle key={i} cx={700 + ((i * 97) % 560)} cy={80 + ((i * 131) % 520) + Math.sin(t + i) * 4} r={2.2} fill="#F0F0F6" opacity={0.6} />)}
+  </g>
+);
+/** shot 6 split: left = the bathroom (grey door frame, teal band), right = the dark mirror interior */
+const MirrorSplit: React.FC<{ t: number }> = () => (
+  <g>
+    <rect x={-400} y={-200} width={1100} height={1120} fill="#4A3E4C" />
+    <rect x={500} y={-200} width={110} height={1120} fill="#8C8A94" />
+    <rect x={-400} y={440} width={1100} height={84} fill="#4C6260" />
+    <rect x={-400} y={524} width={1100} height={400} fill="#3E3846" />
+    <rect x={700} y={-200} width={900} height={1120} fill="#352835" />
+    <rect x={700} y={460} width={900} height={460} fill="#3C3E44" />
+  </g>
+);
 /** the inside of the mirror: steam band along the bottom, specks */
 const Steam: React.FC<{ t: number; y: number }> = ({ t, y }) => (
   <g filter="url(#bcSteam)" opacity={0.9}>
@@ -243,13 +271,13 @@ const SHOTS: Shot[] = [
   { n: 4, s: 8.2, e: 10.6, blur: 3, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.0)], bg: (t) => <MirrorBg t={t} frameY={-60} fogY={560} />,
     fg: (t) => <g><Kid cx={628} cy={300} r={183} f={{ brows: at(t, [[0, "flat" as Brows], [1.3, "raised" as Brows]]), eyes: at(t, [[0, "open" as Eyes], [1.3, "half" as Eyes]]) }} t={t} brush={1} /><rect x={-100} y={640} width={1480} height={200} fill="#241C2C" /><rect x={-100} y={632} width={1480} height={10} fill="#5A5462" /></g> },
   // 5: the real kid at the sink, brushing then a little smile (10.6-14.2); measured head (643, 312) r 122 -> 127
-  { n: 5, s: 10.6, e: 14.2, blur: 7, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => <g transform="translate(640 360) scale(1.6) translate(-640 -300)"><Bathroom t={t} /></g>,
+  { n: 5, s: 10.6, e: 14.2, blur: 7, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => <BathroomReverse t={t} />,
     fg: (t) => t < 1.4 ? <Kid cx={643} cy={312} r={122} f={{}} t={t} brush={1} /> : <Kid cx={643} cy={312} r={122} f={{ eyes: "half", brows: "raised", mouth: "smirk" }} t={t} /> },
   // 6: two-shot split by the mirror edge: kid left r 90 at (375, 334) with the 0 at (393, 135); reflection right r 120 at (1000, 312)
-  { n: 6, s: 14.2, e: 16.6, blur: 4, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.0)], bg: (t) => <g transform="translate(640 360) scale(1.6) translate(-640 -300)"><Bathroom t={t} /></g>,
+  { n: 6, s: 14.2, e: 16.6, blur: 4, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.0)], bg: (t) => <MirrorSplit t={t} />,
     fg: (t) => (
       <g>
-        <rect x={690} y={0} width={26} height={720} fill="#C6C6D3" opacity={0.85} />
+        <rect x={672} y={0} width={18} height={720} fill="#D6D6E0" />
         <g filter="url(#bcFar)"><Kid cx={375} cy={334} r={90} f={{ eyes: "half", brows: "flat", mouth: at(t, [[0, "talk" as Mouth], [1.4, "smile" as Mouth]]) }} t={t} /></g>
         <Num x={393} y={135} n="0" size={130} t={t} />
         <Kid cx={lerp(1023, 983, ss(t / 1.2))} cy={312} r={120} f={{ eyes: "half", brows: "raised", mouth: (t > 2.06 ? "smirk" : talkMouth(t, 0.34, 2.06)) as Mouth, turn: -0.8 }} t={t} bodyTurn={-0.7} />
