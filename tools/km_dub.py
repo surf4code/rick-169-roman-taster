@@ -46,7 +46,7 @@ def post(model, body, tries=8):
                 return json.load(r)
         except urllib.error.HTTPError as e:
             msg = e.read().decode()[:300]
-            if e.code in (404, 400) and "not found" in msg.lower():
+            if e.code in (404, 400) and ("not found" in msg.lower() or "no longer available" in msg.lower()):
                 raise LookupError(msg)
             if e.code in (429, 500, 502, 503, 504):
                 time.sleep(min(90, 5 * 2 ** k)); continue
