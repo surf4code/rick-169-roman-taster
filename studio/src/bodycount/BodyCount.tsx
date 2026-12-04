@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig, staticFile, delayRender, continueRender } from "remotion";
 import { MikoHead, HoodieBody, CardiganBody, MomHair, Mitten, Sleeve, Eyes, Brows, Mouth } from "../mikolab/chars";
 import { MK, Grain, RimDefs } from "../mikolab/kit";
+import { MikoHoodie, talkMouth, blinkLid } from "./hoodie";
 import { Passenger, PassengerSpec, BusInterior, Dashboard, OdoDrum, NightStreetCar, KettleMirror } from "./bus";
 
 /**
@@ -34,8 +35,7 @@ const Kid: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; bru
   const hand: [number, number] = [cx + 0.55 * r + wob, cy + 0.62 * r];
   return (
     <g>
-      <HoodieBody cx={cx} cy={cy} r={r} turn={bodyTurn} color={YELLOW} collar="#E8A522" strings="#FFFFFF" bottom={cy + 3.4 * r} />
-      {Math.abs(bodyTurn) < 0.4 && <path d={`M ${cx - 0.55 * r} ${cy + 2.55 * r} L ${cx + 0.55 * r} ${cy + 2.55 * r} L ${cx + 0.7 * r} ${cy + 3.4 * r} L ${cx - 0.7 * r} ${cy + 3.4 * r} Z`} fill={YELLOW[1]} stroke={I} strokeWidth={0.05 * r} strokeLinejoin="round" />}
+      <MikoHoodie cx={cx} cy={cy} r={r} side={bodyTurn < -0.4} />
       <MikoHead cx={cx} cy={cy} r={r} light={KID_LIGHT} curl="#9A9CB8" eyes={blink(t, 1, f.eyes ?? "open")} brows={f.brows ?? "flat"} mouth={brush !== undefined ? "o" : f.mouth ?? "flat"}
         look={f.look ?? 0} turn={f.turn ?? 0} mouthScale={brush !== undefined ? 0.8 : 1} mouthOpen={f.mouthOpen ?? 0} />
       {brush !== undefined && (
@@ -237,8 +237,8 @@ const SHOTS: Shot[] = [
   { n: 2, s: 4.4, e: 5.8, blur: 2.5, rim: "cool", cam: [C(640, 360, 1.0), C(640, 154, 1.0)], bg: (t) => <MirrorBg t={t} frameY={-60} fogY={640} brushes />,
     fg: (t) => <g><Kid cx={637} cy={330} r={137} f={{ eyes: "open", brows: "flat" }} t={t} brush={1} /><Num x={637} y={66} n="0" size={175} t={t} /></g> },
   // 3: insert: the 0 fills the frame, the top of the head + curl at the bottom (5.8-8.2)
-  { n: 3, s: 5.8, e: 8.2, blur: 6, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => <MirrorBg t={t} frameY={60} fogY={520} />,
-    fg: (t) => <g><Kid cx={640} cy={880} r={190} f={{}} t={t} /><Steam t={t} y={330} /><Num x={640} y={300} n="0" size={400} t={t} /></g> },
+  { n: 3, s: 5.8, e: 8.2, blur: 6, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => <MirrorBg t={t} frameY={220} fogY={1200} />,
+    fg: (t) => <g><Kid cx={640} cy={790} r={190} f={{}} t={t} /><Num x={640} y={380} n="0" size={275} t={t} /></g> },
   // 4: mirror close-up, brushing, the brows settle into a smug look (8.2-10.6); measured head (628, 300) r 183
   { n: 4, s: 8.2, e: 10.6, blur: 3, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.0)], bg: (t) => <MirrorBg t={t} frameY={-60} fogY={560} />,
     fg: (t) => <g><Kid cx={628} cy={300} r={183} f={{ brows: at(t, [[0, "flat" as Brows], [1.3, "raised" as Brows]]), eyes: at(t, [[0, "open" as Eyes], [1.3, "half" as Eyes]]) }} t={t} brush={1} /><rect x={-100} y={640} width={1480} height={200} fill="#241C2C" /><rect x={-100} y={632} width={1480} height={10} fill="#5A5462" /></g> },
@@ -252,7 +252,7 @@ const SHOTS: Shot[] = [
         <rect x={690} y={0} width={26} height={720} fill="#C6C6D3" opacity={0.85} />
         <g filter="url(#bcFar)"><Kid cx={375} cy={334} r={90} f={{ eyes: "half", brows: "flat", mouth: at(t, [[0, "talk" as Mouth], [1.4, "smile" as Mouth]]) }} t={t} /></g>
         <Num x={393} y={135} n="0" size={130} t={t} />
-        <Kid cx={lerp(1023, 983, ss(t / 1.2))} cy={312} r={120} f={{ eyes: "half", brows: "raised", mouth: at(t, [[0, "o" as Mouth], [1.6, "smirk" as Mouth]]), turn: -0.45 }} t={t} bodyTurn={-0.7} />
+        <Kid cx={lerp(1023, 983, ss(t / 1.2))} cy={312} r={120} f={{ eyes: "half", brows: "raised", mouth: (t > 2.06 ? "smirk" : talkMouth(t, 0.34, 2.06)) as Mouth, turn: -0.8 }} t={t} bodyTurn={-0.7} />
       </g>) },
   // 7: kitchen, tilt down from the ceiling to mom at the stove making eggs (16.6-19.2)
   { n: 7, s: 16.6, e: 19.2, blur: 0.8, cam: [C(640, 200, 1.25), C(560, 380, 1.12)], bg: (t) => <Kitchen t={t} door={false} />,
