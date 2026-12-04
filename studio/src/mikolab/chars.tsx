@@ -277,7 +277,7 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
     return (
       <g key={side}>
         <ellipse cx={x + gx} cy={ey + gy + ery * (1 - k) * 0.55} rx={erx} ry={ery * k} fill={ink} />
-        {k > 0.55 && <circle cx={x + gx - 0.035 * r} cy={ey + gy - 0.06 * r * k} r={0.028 * r} fill="#E8E8F2" />}
+        {k > 0.55 && <circle cx={x + gx + 0.03 * r} cy={ey + gy - 0.055 * r * k} r={0.04 * r * eyeScale} fill="#FFFFFF" />}
         {eyes === "half" && <path d={`M ${x - 0.155 * r} ${ey - 0.13 * r + (1 - k) * 0.2 * r} L ${x + 0.155 * r} ${ey - 0.13 * r + (1 - k) * 0.2 * r}`} stroke={ink} strokeWidth={lw * 0.85} strokeLinecap="round" />}
         {eyes === "lash" && <path d={`M ${x - erx * 0.9} ${ey - ery * 0.6} l ${-0.05 * r} ${-0.05 * r} M ${x + erx * 0.2} ${ey - ery * 0.95} l ${0.01 * r} ${-0.07 * r} M ${x + erx * 0.9} ${ey - ery * 0.6} l ${0.05 * r} ${-0.05 * r}`} stroke={ink} strokeWidth={lw * 0.35} strokeLinecap="round" />}
       </g>
@@ -367,7 +367,7 @@ export const MikoHead: React.FC<HeadProps> = ({ cx, cy, r, turn = 0, look = 0, t
       <g clipPath={flat ? undefined : `url(#${id}k)`}>
         {brows !== "none" && [-1, 1].map((sd) => { const m = FM(sd * 0.34, browY / r); return m && <path key={"b" + sd} transform={m.t} d={browWedge(browPath(sd as -1 | 1), bw)} fill={ink} />; })}
         {([-1, 1] as const).map((sd) => { if (flat) return <g key={"e" + sd} transform={`translate(${sd * ex} 0) scale(1 1) translate(${-(sd * ex)} 0)`}>{eye(sd)}</g>; const m = FM(sd * 0.34, ey / r); return m && <g key={"e" + sd} transform={m.t}>{eye(sd)}</g>; })}
-        {blush && [-1, 1].map((sd) => { const m = FM(sd * 0.5, (ey + 0.22 * r) / r); return m && <ellipse key={"c" + sd} transform={m.t} cx={sd * 0.5 * r} cy={ey + 0.22 * r} rx={0.1 * r} ry={0.06 * r} fill="#F2A0B8" opacity={0.75} />; })}
+        {blush && [-1, 1].map((sd) => { const m = FM(sd * 0.36, (ey + 0.175 * r) / r); return m && <ellipse key={"c" + sd} transform={m.t} cx={sd * 0.36 * r} cy={ey + 0.175 * r} rx={0.11 * r} ry={0.045 * r} fill="#F4A0B4" opacity={0.7} />; })}
         {mouthM && <g transform={mouthM.t}>
           {under && mouth !== "none" && mouth !== "flat" && <ellipse cx={0.03 * r} cy={mouthY} rx={0.2 * r * Math.min(1.4, mouthScale)} ry={0.13 * r * Math.min(1.4, mouthScale)} fill={light.fill[0]} />}
           <g transform={`translate(0 ${mouthY}) scale(${mouthScale} ${mouthScale}) translate(0 ${-mouthY})`}>{mouthEl}</g>

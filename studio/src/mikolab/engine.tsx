@@ -70,9 +70,9 @@ export const CAST: Record<string, CastDef> = {
   MARY_CHILD: { h: 1.12, speaker: "MARY", fig: { outfit: "gown", build: 0.85, color: ["#6E8FB8", "#5C7AA6"], accent: "#E8DCCC", under: "#C8D6EA", hair: "girl", hairColor: "#8A4A2A", head: { eyes: "open", brows: "flat", mouth: "smile", curl: false, shape: "egg", light: LADY } } },
   ANNE_CHILD: { h: 1.05, speaker: "ANNE", fig: { outfit: "gown", build: 0.82, color: ["#7A3A4A", "#6A2E3E"], accent: "#E8DCCC", under: "#E8C8D0", hair: "girl", hairColor: "#1A1218", head: { eyes: "sly", brows: "raised", mouth: "flat", curl: false, shape: "egg", light: LADY } } },
   GEORGE_CHILD: { h: 0.95, speaker: "GEORGE", fig: { outfit: "doublet", build: 0.85, color: ["#8A2A2A", "#6E2020"], accent: "#D8AC3C", legs: "#E8DCCC", hair: "short", hairColor: "#3a2418", head: { eyes: "open", brows: "raised", mouth: "grin", curl: false, shape: "round", light: SKIN } } },
-  MARY_TEEN: { h: 1.52, speaker: "MARY", fig: { outfit: "gown", build: 0.88, color: ["#D87088", "#C05A74"], accent: "#E8C878", under: "#F6DCD4", hair: "parted", hairColor: "#9A4E2A", backHair: "#9A4E2A", head: { eyes: "lash", brows: "flat", mouth: "smile", blush: true, curl: false, shape: "egg", light: LADY } } },
+  MARY_TEEN: { h: 1.52, speaker: "MARY", fig: { outfit: "gown", build: 0.88, color: ["#D87088", "#C05A74"], accent: "#E8C878", under: "#F6DCD4", hair: "parted", hairColor: "#9A4E2A", backHair: "#9A4E2A", head: { eyes: "lash", brows: "flat", mouth: "smile", curl: false, shape: "egg", light: LADY } } },
   ANNE_TEEN: { h: 1.48, speaker: "ANNE", fig: { outfit: "gown", build: 0.84, color: ["#1E3A34", "#16302A"], accent: "#D8AC3C", under: "#E8DCCC", hair: "parted", hairColor: "#1A1218", backHair: "#1A1218", head: { eyes: "sly", brows: "raised", mouth: "smirk", curl: false, shape: "egg", light: LADY } } },
-  MARY: { h: 1.6, speaker: "MARY", fig: { outfit: "gown", build: 0.92, color: ["#C8506A", "#A83E58"], accent: "#E8C878", under: "#F2D8C8", hair: "frenchhood", hairColor: "#9A4E2A", backHair: "#9A4E2A", head: { eyes: "lash", brows: "flat", mouth: "smile", blush: true, curl: false, shape: "egg", light: LADY } } },
+  MARY: { h: 1.6, speaker: "MARY", fig: { outfit: "gown", build: 0.92, color: ["#C8506A", "#A83E58"], accent: "#E8C878", under: "#F2D8C8", hair: "frenchhood", hairColor: "#9A4E2A", backHair: "#9A4E2A", head: { eyes: "lash", brows: "flat", mouth: "smile", curl: false, shape: "egg", light: LADY } } },
   MARY_WIDOW: { h: 1.6, speaker: "MARY", fig: { outfit: "gown", build: 0.92, color: ["#5A4A62", "#4A3C52"], accent: "#C8B8A0", under: "#E8DCCC", hair: "frenchhood", hairColor: "#9A4E2A", backHair: "#9A4E2A", head: { eyes: "lash", brows: "flat", mouth: "flat", curl: false, shape: "egg", light: LADY } } },
   ANNE: { h: 1.58, speaker: "ANNE", fig: { outfit: "gown", build: 0.86, color: ["#1E3A34", "#16302A"], accent: "#D8AC3C", under: "#E8DCCC", hair: "frenchhood", hairColor: "#1A1218", backHair: "#1A1218", pendant: "B", head: { eyes: "sly", brows: "raised", mouth: "smirk", curl: false, shape: "egg", light: LADY } } },
   ANNE_QUEEN: { h: 1.58, speaker: "ANNE", fig: { outfit: "gown", build: 0.86, color: ["#6A1A3A", "#561430"], accent: "#D8AC3C", under: "#F2E6D0", hair: "crown", hairColor: "#1A1218", backHair: "#1A1218", pendant: "B", head: { eyes: "half", brows: "flat", mouth: "smirk", curl: false, shape: "egg", light: LADY } } },
@@ -81,7 +81,7 @@ export const CAST: Record<string, CastDef> = {
   GEORGE: { h: 1.72, speaker: "GEORGE", fig: { outfit: "doublet", build: 0.95, color: ["#8A2A2A", "#6E2020"], accent: "#D8AC3C", legs: "#E8DCCC", hair: "feathercap", hairColor: "#1A1218", head: { eyes: "sly", brows: "raised", mouth: "smirk", curl: false, shape: "box", light: SKIN } } },
   MIDWIFE: { h: 1.55, speaker: "MIDWIFE", fig: { outfit: "gown", build: 1.25, color: ["#8A6A54", "#7A5A46"], accent: "#E8DCCC", under: "#B89A7A", hair: "coif", head: { eyes: "half", brows: "raised", mouth: "smile", curl: false, shape: "egg", light: LADY } } },
   LOUIS: { h: 1.68, speaker: "LOUIS", fig: { outfit: "doublet", build: 1.1, color: ["#2A4A8A", "#1E3A72"], accent: "#E8C860", legs: "#E8DCCC", royal: { gown: "#1E2A5A", fur: "#E8E0D0" }, hair: "crown", hairColor: "#D8D8D8", head: { eyes: "half", brows: "sad", mouth: "o", curl: false, shape: "box", under: beard("#D8D4CC", 2), light: SKIN } } },
-  MARY_TUDOR: { h: 1.6, speaker: "MARY_TUDOR", fig: { outfit: "gown", build: 0.9, color: ["#E8D8B0", "#D0BE90"], accent: "#D8AC3C", under: "#FFF4E0", hair: "frenchhood", hairColor: "#E0B060", backHair: "#E0B060", head: { eyes: "lash", brows: "flat", mouth: "smile", blush: true, curl: false, shape: "egg", light: LADY } } },
+  MARY_TUDOR: { h: 1.6, speaker: "MARY_TUDOR", fig: { outfit: "gown", build: 0.9, color: ["#E8D8B0", "#D0BE90"], accent: "#D8AC3C", under: "#FFF4E0", hair: "frenchhood", hairColor: "#E0B060", backHair: "#E0B060", head: { eyes: "lash", brows: "flat", mouth: "smile", curl: false, shape: "egg", light: LADY } } },
   BRANDON: { h: 1.82, speaker: "BRANDON", fig: { outfit: "doublet", build: 1.15, color: ["#4A2A5A", "#3A2048"], accent: "#D8AC3C", legs: "#2a2a34", hair: "flatcap", hairColor: "#3a2418", head: { eyes: "happy", brows: "flat", mouth: "grin", curl: false, shape: "box", under: beard("#5a3a2a", 9), light: SKIN } } },
   FRANCIS: { h: 1.85, speaker: "FRANCIS", fig: { outfit: "doublet", build: 1.0, color: ["#2A4A8A", "#1E3A72"], accent: "#E8C860", legs: "#E8DCCC", hair: "crown", hairColor: "#1A1218", head: { eyes: "sly", brows: "raised", mouth: "smirk", curl: false, shape: "egg", under: beard("#2a1e1a", 11), light: SKIN } } },
   CATHERINE: { h: 1.55, speaker: "CATHERINE", fig: { outfit: "gown", build: 1.15, color: ["#6A1A2A", "#561420"], accent: "#D8AC3C", under: "#2A1A24", hair: "gable", hairColor: "#5A3A2A", pendant: "+", head: { eyes: "half", brows: "sad", mouth: "flat", curl: false, shape: "egg", light: LADY } } },
@@ -302,7 +302,7 @@ const FX: React.FC<{ kind?: string; t: number }> = ({ kind, t }) => {
   if (!kind) return null;
   const hx = 640, hy = 340, r = 42;
   switch (kind) {
-    case "blush": return <g opacity={0.8}>{[-1, 1].map((sd) => <ellipse key={sd} cx={hx + sd * 0.42 * r} cy={hy + 0.22 * r} rx={0.22 * r} ry={0.1 * r} fill="#FF8FA8" />)}</g>;
+    case "blush": return null;   // blush is drawn ON the head (MikoHead blush, under the eyes, follows the turn)
     case "tears": return <g>{[-1, 1].map((sd) => { const k = (t * 1.6 + (sd > 0 ? 0.5 : 0)) % 1; return <path key={sd} d={`M ${hx + sd * 0.34 * r} ${hy + 0.1 * r + k * 0.8 * r} q ${sd * 0.07 * r} ${0.12 * r} 0 ${0.2 * r} q ${-sd * 0.07 * r} ${-0.08 * r} 0 ${-0.2 * r} Z`} fill="#9FD4FF" stroke={INK_} strokeWidth={2} opacity={1 - k} />; })}</g>;
     // no stuck-on anger symbol (it read as a red flower on the crown): anger shows in the brows / mouth / stomp only
     case "anger": return null;
@@ -340,7 +340,9 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
     else acts = [{ s: s0, do: a.loop === "fan" ? "hold" : a.loop === "look" ? "nod" : a.loop }];
   }
   const pose: Pose = poseAt(T, seed, acts, { rest: a.rest ?? (isExtra ? undefined : DEFAULT_REST[a.cast]), talking: talking > 0 ? 1 : loopTalk, narr, listening: listening ? lineW : 0, walking: walkW(a, T), gestW: talking > 0 || narr ? lineW : loopTalk > 0 ? 1 : 0, amp: isExtra ? 0.6 : 1 });
-  const e = { ...(EXPR[expr] ?? {}), ...(pose.expr ? EXPR[pose.expr] ?? {} : {}) };
+  const e: Record<string, unknown> = { ...(EXPR[expr] ?? {}), ...(pose.expr ? EXPR[pose.expr] ?? {} : {}) };
+  if (talking > 0.42 && (!e.brows || e.brows === "flat")) e.brows = "raised";        // brows pop on the stressed syllables
+  pose.headDy += 0.028 * Math.min(1, talking); pose.headTilt += 3 * Math.sin(T * 2.3 + seed) * Math.min(1, talking * 2);
   const baseMouth = (e.mouth ?? c.fig.head.mouth) as HeadProps["mouth"];
   const mouth: HeadProps["mouth"] = talking > 0.06 ? "talk" : baseMouth;
   // with a rig: cool skin albedo, and the head's fill gradient runs from the lit side (toward the light) to the shade side
@@ -456,7 +458,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
       <g>
         {c.baby ? <g><Baby x={640} y={492} r={40} eyes={expr === "cry" ? "closed" : "open"} lid={lidAt(t, seed)} cry={expr === "cry" ? 1 : 0} t={t} />
 </g>
-          : <TudorFigure cx={640} cy={340} r={42} turn={turn} {...c.fig} head={head} stride={Math.sin(9 * t + 2 * seed) * walkW(a, T)}
+          : <TudorFigure cx={640} cy={340} r={42} turn={turn} {...c.fig} head={head} bodySq={sq} stride={Math.sin(9 * t + 2 * seed) * walkW(a, T)}
               holding={hold ? <Baby x={640} y={452} r={20} eyes="closed" cry={a.hold === "babycry" ? 1 : 0} t={t} /> : undefined}
               armL={hold ? [[606, 397], [597, 432], [622, 452]] : arm(-1, pose.aL)} armR={hold ? [[674, 397], [683, 432], [658, 452]] : arm(1, pose.aR)}
               lean={pose.lean} pitch={pose.pitch} headTilt={pose.headTilt} headDx={pose.headDx} headDy={pose.headDy} legL={pose.legL} legR={pose.legR} lowerSq={pose.lowerSq}
@@ -677,7 +679,9 @@ const VERBS: [RegExp, string][] = [
 ];
 const deriveScene = (sc: Scene, tl: Timeline, startOf: (b: Beat) => number): Scene => {
   const acts: Record<string, Act[]> = {}, walks: Record<string, { s: number; dur: number; to: V3 }[]> = {};
+  const mood: Record<string, string> = {}; sc.actors.forEach((a) => (mood[a.id] = a.expr ?? "neutral"));   // each actor's current expression
   sc.beats.forEach((b) => {
+    Object.assign(mood, b.expr ?? {});
     const s0 = Math.max(0, startOf(b) + 0.12);
     const explicit = b.act ?? {};
     for (const [id, spec] of Object.entries(explicit)) {
@@ -700,7 +704,9 @@ const deriveScene = (sc: Scene, tl: Timeline, startOf: (b: Beat) => number): Sce
       const gown = (id: string) => CAST[sc.actors.find((x) => x.id === id)?.cast ?? ""]?.fig?.outfit === "gown";
       const react = (d: string, id: string): string | null => {
         switch (d) {
-          case "laugh": case "giggle": case "sparkle": case "heart": return "giggle";
+          // laughing along only when that person is in a light mood (never while being hurt / scolded)
+          case "laugh": case "giggle": case "sparkle": return ["happy", "love", "laugh", "grin", "smug", "neutral"].includes(mood[id] ?? "neutral") ? "giggle" : null;
+          case "heart": return null;
           case "stomp": case "shake": return gown(id) ? "cheeks" : "sweat";
           case "cry": case "slump": return "clasp";
           case "cheeks": case "whisper": return "cheeks";

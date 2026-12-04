@@ -37,6 +37,8 @@ export type TudorFigureProps = {
   handL?: HandKind; handR?: HandKind; propL?: PropKind; propR?: PropKind; propAngle?: number;
   /** pregnancy: 0..1 size of the round belly under the bodice (pushed toward the side the figure faces) */
   preg?: number;
+  /** the engine's whole-figure squash (y) - the head is counter-scaled so it keeps its shape (Miko: heads never squash) */
+  bodySq?: number;
 };
 export type HandKind = "mitten" | "point" | "fist" | "open" | "palmUp";
 export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread" | "purse" | "trunk" | "luteup" | "luteN";
@@ -138,7 +140,7 @@ const Arm: React.FC<{ pts: Pt[]; r: number; sleeve: string; sleeve2: string; cuf
   );
 };
 
-export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#C9A24A", under = "#E8DCCC", legs = "#3a3040", shoes = "#2a1e1a", skin = "#FFF0E6", head, hair = "none", hairColor, build = 1, armL, armR, holding, stride = 0, ink = I, royal, backHair, pendant, lean = 0, pitch = 0, headTilt = 0, headDx = 0, headDy = 0, legL, legR, lowerSq = 1, handL, handR, propL, propR, propAngle = 0, preg = 0 }) => {
+export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#C9A24A", under = "#E8DCCC", legs = "#3a3040", shoes = "#2a1e1a", skin = "#FFF0E6", head, hair = "none", hairColor, build = 1, armL, armR, holding, stride = 0, ink = I, royal, backHair, pendant, lean = 0, pitch = 0, headTilt = 0, headDx = 0, headDy = 0, legL, legR, lowerSq = 1, handL, handR, propL, propR, propAngle = 0, preg = 0, bodySq = 1 }) => {
   const k = build, lw = 0.075 * r, bx = cx + turn * r * 0.1;
   const sW = 0.78 * r * (0.86 + 0.14 * k);                 // half shoulder width
   const wW = 0.58 * r * k;                                  // half waist width
@@ -251,7 +253,7 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
     <g>
       <g transform={lowerSq !== 1 ? `translate(0 ${waist * (1 - lowerSq)}) scale(1 ${lowerSq})` : undefined}>{lower}</g>
       <g transform={upperT}>
-      <g transform={`translate(${headDx * r} ${(headDy + pitch * 0.55) * r})`}>{hairBack}</g>
+      <g transform={`translate(${headDx * r} ${(headDy + pitch * 0.55) * r})`}><g transform={`translate(${cx} ${cy}) scale(1 ${1 / (1 - 0.22 * pitch)}) translate(${-cx} ${-cy})`}>{hairBack}</g></g>
       {far !== 0 && armEl(far as -1 | 1)}
       <path d={torso} fill={fill0} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
       {/* side shading of the torso (Miko: darker flank) */}
@@ -291,7 +293,9 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
           <circle cx={bx} cy={top + 0.68 * r} r={0.1 * r} fill={accent} stroke={ink} strokeWidth={lw * 0.5} />
       </g>); })()}
       {holding}
-      <MikoHead cx={cx + headDx * r} cy={cy + (headDy + pitch * 0.55) * r} r={r} turn={turn} ink={ink} {...head} tilt={(head.tilt ?? 0) + headTilt + 15 * pitch * (turn >= 0 ? 1 : -1)} hair={hair !== "none" ? <RomanHair kind={hair} color={hairColor} /> : head.hair} />
+      {(() => { const hx = cx + headDx * r, hc = cy + (headDy + pitch * 0.55) * r, ys = (1 - 0.22 * pitch) * bodySq;
+        return <g transform={`translate(${hx} ${hc}) scale(${Math.sqrt(bodySq)} ${1 / ys}) translate(${-hx} ${-hc})`}>
+          <MikoHead cx={hx} cy={hc} r={r} turn={turn} ink={ink} {...head} tilt={(head.tilt ?? 0) + headTilt + 15 * pitch * (turn >= 0 ? 1 : -1)} hair={hair !== "none" ? <RomanHair kind={hair} color={hairColor} /> : head.hair} /></g>; })()}
       {far !== -1 && atFace(-1) && armEl(-1)}
       {far !== 1 && atFace(1) && armEl(1)}
       </g>

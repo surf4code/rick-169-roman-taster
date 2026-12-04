@@ -34,6 +34,14 @@ const arms = (E: P2, H: P2): [P2, P2] => [E, H];
 const CLASP = arms([0.11, 0.77], [-0.62, 1.05]), HIPS = arms([0.44, 0.64], [0.02, 1.3]);
 const INF = 1e9;
 export const ACTIONS: Record<string, ActionDef> = {
+  // fixing her sleeves: one hand tugs the other cuff, then they swap (composure regained)
+  sleeves: { inF: 8, holdF: 50, outF: 10, ease: "SS", pose: ({ lf }) => { const sw = Math.floor(lf / 22) % 2; const tug = 0.06 * Math.sin(lf * 0.6);
+    return sw ? { aL: arms([0.25, 0.72], [-0.15, 1.05 + tug]), aR: arms([0.15, 0.78], [-0.85, 1.12]), handL: "fist", handR: "open", headTilt: -6, lean: -1, expr: "flat" }
+              : { aL: arms([0.15, 0.78], [-0.85, 1.12]), aR: arms([0.25, 0.72], [-0.15, 1.05 + tug]), handL: "open", handR: "fist", headTilt: 6, lean: 1, expr: "flat" }; } },
+  // a fist pressed to the chest, chin up: a vow
+  fist_chest: { inF: 7, holdF: 40, outF: 10, ease: "BO", ant: 3, pose: () => ({ aR: arms([0.35, 0.62], [-0.42, 0.72]), handR: "fist", lean: -3, headTilt: -5, headDy: -0.03 }) },
+  // eyes drop, head turns a little away, shoulders sink (hurt, holding it in)
+  look_down: { inF: 9, holdF: 45, outF: 10, ease: "SS", pose: () => ({ headDy: 0.06, headTilt: 7, turnAdd: -0.18, shoulderDy: 0.03, lean: -1 }) },
   clasp: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: () => ({ aL: CLASP, aR: CLASP, headTilt: 3 }) },
   hips: { inF: 8, holdF: INF, outF: 8, ease: "BO", pose: () => ({ aL: HIPS, aR: HIPS, handL: "fist", handR: "fist", headTilt: -4, sq: 1.02 }) },
   hand_hip: { inF: 8, holdF: INF, outF: 8, ease: "BO", pose: () => ({ aR: HIPS, handR: "fist", lean: 4, headTilt: 5 }) },
@@ -47,7 +55,7 @@ export const ACTIONS: Record<string, ActionDef> = {
   shrug: { inF: 6, holdF: 12, outF: 8, ease: "BO", pose: () => ({ aL: arms([0.23, 0.74], [1.0, 0.6]), aR: arms([0.23, 0.74], [1.0, 0.6]), handL: "palmUp", handR: "palmUp", shoulderDy: -0.12, headDy: 0.06, headTilt: 10 }) },
   facepalm: { inF: 5, holdF: 24, outF: 10, ease: "EI", pose: () => ({ aR: arms([-0.53, -0.58], [-0.62, -1.35]), handR: "open", pitch: 0.2, headTilt: -12, headDy: 0.08, expr: "flat" }) },
   cheeks: { inF: 4, holdF: 20, outF: 8, ease: "EI", pose: ({ lf }) => ({ aL: arms([0.5, -0.6], [-0.1, -1.1]), aR: arms([0.5, -0.6], [-0.1, -1.1]), handL: "open", handR: "open", dy: lf < 6 ? -0.15 * Math.sin((lf / 6) * Math.PI) : 0, expr: "shock" }) },
-  giggle: { inF: 6, holdF: 36, outF: 8, ease: "BO", pose: ({ lf }) => ({ aR: arms([-0.77, -0.1], [-0.55, -0.85]), handR: "open", shoulderDy: -0.03 * Math.abs(Math.sin(lf * 0.52)), headTilt: 10, lean: 2, expr: "happy", fx: "blush" }) },
+  giggle: { inF: 6, holdF: 36, outF: 8, ease: "BO", pose: ({ lf }) => ({ aR: arms([-0.77, -0.1], [-0.55, -0.85]), handR: "open", shoulderDy: -0.03 * Math.abs(Math.sin(lf * 0.52)), headTilt: 10, lean: 2, expr: "happy" }) },
   clap: { inF: 6, holdF: 40, outF: 8, ease: "SS", pose: ({ lf }) => { const k = (Math.sin((lf / 8) * Math.PI * 2) + 1) / 2; return { aL: [L2([0.48, 0.62], [0.15, 0.77], k), L2([-0.3, 0.7], [-0.62, 0.65], k)], aR: [L2([0.48, 0.62], [0.15, 0.77], k), L2([-0.3, 0.7], [-0.62, 0.65], k)], handL: "open", handR: "open", expr: "happy" }; } },
   cheer: { inF: 3, holdF: 20, outF: 12, ease: "BO", pose: ({ lf }) => ({ aL: arms([0.53, -0.57], [0.45, -1.35]), aR: arms([0.53, -0.57], [0.45, -1.35]), handL: "fist", handR: "fist", sq: lf < 3 ? 0.92 : 1, dy: lf >= 3 && lf < 11 ? -0.25 * Math.sin(((lf - 3) / 8) * Math.PI) : 0, headTilt: Math.sin(lf * 0.4) * 6, expr: "grin" }) },
   bow: { inF: 10, holdF: 15, outF: 12, ease: "SS", pose: () => ({ aR: arms([0.04, 0.78], [0.7, 1.2]), aL: arms([0.37, 0.69], [-0.4, 0.55]), pitch: 0.7, headTilt: -15 }) },

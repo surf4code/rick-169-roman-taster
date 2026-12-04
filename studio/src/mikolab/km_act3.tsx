@@ -176,14 +176,21 @@ export const ACT3: Scene[] = [
      { line: 143, frame: close("anne", 0.3), word: { text: "WARD", y: 160, size: 80, at: 0.5 } },
      { line: 144, frame: close("mary"), expr: { mary: "sad" }, move: "static" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 175 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 176 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 177 }] }),
 
-  S("sisters", "room", { pos: [-0.8, 1.6, 6.0], look: [-1.6, 1.2, 1.4], fov: 40 }, [
-     { id: "anne", cast: "ANNE", at: [-1.0, 0, 2.6], turn: 0.3, expr: "flat" }, { id: "mary", cast: "MARY_WIDOW", at: [-2.2, 0, 2.6], turn: -0.3, expr: "flat" }],
-    [{ line: 145, frame: { kind: "two", a: "anne", b: "mary" }, label: "THAT NIGHT" },
-     { line: 146, act: { anne: "clasp" },  frame: { kind: "ots", a: "anne", over: "mary" }, expr: { anne: "worried" } }, { line: 147, frame: close("mary", -0.3), move: "static" },
-     { line: 148, act: { anne: "heart" },  frame: close("anne", 0.3), expr: { anne: "sad" } },
-     { line: 149, act: { anne: "hug", mary: "hug" },  frame: { kind: "two", a: "anne", b: "mary" }, expr: { mary: "sad", anne: "sad" } },
-     { line: 150, frame: close("anne"), expr: { anne: "smug" }, move: "pull" }],
-    { setProps: { window: "#2a3260" } }),
+  // L145-150 that night, Anne comes to Mary's room (Mary's own plain widow room, night window, low fire). Choreographed beat by beat:
+  // Anne walks in and her shoulders drop; she asks, clasping her hands; Mary looks away; Anne's hand on her heart, then the vow
+  // with a fist; she leans on her big sister, who pats her; then she fixes her sleeves and is the Queen-to-be again.
+  S("sisters", "room", { pos: [-0.5, 1.62, 6.4], look: [-1.0, 1.2, 2.5], fov: 40 }, [
+     { id: "mary", cast: "MARY_WIDOW", at: [-2.05, 0, 2.95], turn: 0.4, expr: "sad" },
+     { id: "anne", cast: "ANNE", at: [1.9, 0, 2.3], turn: -0.4, expr: "flat" }],
+    [{ line: 145, frame: { kind: "wide" }, label: "THAT NIGHT", act: { anne: { do: "walk", to: [-0.75, 0, 2.75], walk: 2.3 }, mary: { do: "look_down", at: 0.4 } } },
+     { line: 145, atWord: "For", frame: { kind: "two", a: "anne", b: "mary" }, act: { anne: "slump" }, expr: { anne: "sad" } },
+     { line: 146, frame: { kind: "ots", a: "anne", over: "mary" }, act: { anne: "clasp" }, expr: { anne: "worried" } },
+     { line: 147, frame: close("mary", -0.3), act: { mary: [{ do: "arms_crossed" }, { do: "look_down", at: 0.25 }] }, expr: { mary: "flat" } },
+     { line: 148, frame: close("anne", 0.3), act: { anne: "heart" }, expr: { anne: "sad", mary: "sad" } },
+     { line: 148, atWord: "swore", frame: close("anne", -0.25), act: { anne: [{ do: "fist_chest" }, { do: "chin_up", at: 1.2 }] }, expr: { anne: "angry" } },
+     { line: 149, frame: { kind: "two", a: "anne", b: "mary" }, act: { anne: { do: "lean_over", at: 0.15 }, mary: { do: "pat", at: 0.6 } }, expr: { anne: "sad", mary: "worried" } },
+     { line: 150, frame: { kind: "two", a: "anne", b: "mary" }, act: { anne: [{ do: "sleeves" }, { do: "chin_up", at: 1.9 }], mary: { do: "look_down", at: 0.8 } }, expr: { anne: "smug", mary: "sad" } }],
+    { setProps: { window: "#2a3260", theme: "widow", fire: 0.7 } }),
   // --------------------------------------------------------------- Queen Anne (147-151)
   S("rome", "hall_en", HALL, [{ id: "king", cast: "HENRY", at: [0, 0.4, 1.2], expr: "angry" }],
     [{ line: 151, frame: close("king"), label: "1533", word: { text: "BREAK WITH ROME", y: 160, size: 60, at: 0.6 }, move: "punch" }], { extras: [{ n: 9, area: [-6.5, 6.5, 1.4, 2.4], kind: "court", face: [0, 4], seed: 160 }, { n: 4, area: [-6.8, -4.2, 3.6, 6.2], kind: "court", face: [0, 4], seed: 161 }, { n: 4, area: [4.2, 6.8, 3.6, 6.2], kind: "court", face: [0, 4], seed: 162 }] }),

@@ -121,7 +121,8 @@ jobs:
           READY=$(python3 -c "import json;print(1 if json.load(open('render-request.json')).get('audio_ready') else 0)")
           if [ -f "$VOICE" ] && [ "$READY" = "1" ]; then
             # the mix is already mastered (audio.yml: two-pass loudnorm -14 LUFS, TP -1.5): no second (dynamic) loudnorm
-            ffmpeg -y -i out/silent.mp4 -i "$VOICE" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -shortest out/final.mp4
+            OFF=$(python3 -c "import json;print(json.load(open('render-request.json')).get('audio_offset',0))")
+            ffmpeg -y -i out/silent.mp4 -ss "$OFF" -i "$VOICE" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -shortest out/final.mp4
           elif [ -f "$VOICE" ]; then
             ffmpeg -y -i out/silent.mp4 -i "$VOICE"               -map 0:v:0 -map 1:a:0 -c:v copy               -af "loudnorm=I=-14:TP=-1.5:LRA=11" -c:a aac -b:a 192k               -shortest out/final.mp4
           else

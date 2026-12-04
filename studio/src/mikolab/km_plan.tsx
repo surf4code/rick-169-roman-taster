@@ -791,16 +791,16 @@ const PLAN: Row[] = [
   [251, 143, 0.6481, "ward", 0, { frame: { kind: "close", a: "anne" }, move: "push", act: { anne: "present" } }],   // "To"
   [252, 144, "You", "ward", 0, { frame: { kind: "close", a: "mary" }, move: "pull", expr: { mary: "sad" } }],
   [253, 144, "belongs", "p_ward2", 0, { move: "push", expr: { mary: "cry" }, act: { mary: "cry" } }],
-  [254, 145, "That", "sisters", 0, { frame: WIDE, move: "pull", expr: { mary: "sad" } }],
-  [255, 145, "For", "sisters", 0, { move: "push", expr: { anne: "sad" } }],
-  [256, 146, -0.0556, "sisters", 1, { frame: { kind: "close", a: "anne" }, move: "pull", expr: { anne: "worried" } }],
-  [257, 147, 0.1071, "sisters", 2, { move: "push", expr: { mary: "flat" } }],
-  [258, 148, "him", "sisters", 3, { frame: { kind: "ots", a: "anne", over: "mary" }, move: "pull", expr: { anne: "sad" } }],
+  [254, 145, "That", "sisters", 0, { move: "pull" }],
+  [255, 145, "For", "sisters", 1, { move: "push" }],
+  [256, 146, -0.0556, "sisters", 2, { move: "pull" }],
+  [257, 147, 0.1071, "sisters", 3, { move: "push" }],
+  [258, 148, "him", "sisters", 4, { move: "pull" }],
   [259, 148, 0.3857, "p_memory", 0, { move: "push" }],   // "France"
-  [260, 148, 0.6694, "sisters", 6, { move: "pull", expr: { anne: "angry" } }],   // "swore"
-  [261, 149, "For", "sisters", 4, { move: "push", expr: { anne: "sad", mary: "sad" } }],
+  [260, 148, 0.6694, "sisters", 5, { move: "push" }],   // "swore"
+  [261, 149, "For", "sisters", 6, { move: "push" }],
   [262, 149, 0.5959, "blanket", 0, { move: "pull", word: W("THE BLANKET THIEF", undefined, 52, 0.1, 140), frame: BEDCAM2, overlay: (t, cam) => <g>{bedScene(cam, t, [{ x: -2.75, hair: "#8A4A2A", eyes: t > 0.6 ? "open" : "closed", mouth: "frown", brows: "sad", len: 0.9 }, { x: -1.85, hair: "#1A1218", eyes: "sly", mouth: "smirk", len: 1.45, roll: 6 }])}<rect x={-40} y={-40} width={1360} height={800} fill="#a87a3a" opacity={0.24} /></g> }],   // "The"
-  [263, 150, 0.0202, "sisters", 5, { move: "push", expr: { anne: "flat" } }],
+  [263, 150, 0.0202, "sisters", 7, { move: "pull" }],
   [264, 150, "and", "powerful", 0, { mid: true, move: "panR", word: W("THE MOST POWERFUL WOMAN", undefined, 46, 0.2), expr: { anne: "smug" } }],
   [265, 151, "Years", "rome", 0, { frame: WIDE, move: "push", label: "1533", expr: { king: "angry" } }],
   [266, 151, 0.4, "rome", 0, { move: "pull", expr: { king: "angry" } }],   // "breaks"

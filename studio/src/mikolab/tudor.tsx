@@ -281,38 +281,47 @@ const BedSleepers: React.FC<{ who: Sleeper[]; color?: string }> = ({ who, color 
 };
 
 const DBG = String((getInputProps() as Record<string, unknown>).dbg ?? "");
-export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number; sleepers?: Sleeper[]; dark?: boolean; breakfast?: boolean }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0, sleepers, dark = false, breakfast = false }) => {
-  const dk = decalK(useRig());   // the fire is a real point light under a LightRig: its painted glow is turned down
+export type RoomTheme = "hever" | "widow" | "royal" | "french";
+/** bedroom looks (same layout, so staging stays valid): Hever girls' room, Mary's plain widow room, a royal (Tudor) bedchamber,
+ *  a French bedchamber (King Louis) - walls, panelling, floor, bed, canopy, curtains and tapestry all change */
+const ROOM_THEMES: Record<RoomTheme, { plaster: string; panel: string; fold: [string, string]; side: string; tap: [string, string]; floor: string; mat: string; frame: string; post: string; quilt: string; quiltBand?: string; canopy?: string; curtain: string; trim?: string; emblem?: boolean; dots?: string }> = {
+  hever: { plaster: "#b49a80", panel: "#6a4630", fold: ["#7a5238", "#704a34"], side: "#a48a72", tap: ["#7a2a2e", "#3a5a4a"], floor: "#5e3c2a", mat: "#a8945e", frame: "#5a3420", post: "#4a2a1a", quilt: "#8a2a30", canopy: "#7a2228", curtain: "#8a2a30" },
+  widow: { plaster: "#d2c4ac", panel: "#7a6248", fold: ["#86705a", "#7e6852"], side: "#c4b49a", tap: ["#5a6a50", "#8a7a5a"], floor: "#6e5440", mat: "#9aa07a", frame: "#6a4a30", post: "#5a3e28", quilt: "#3E6A6A", quiltBand: "#E8DCC4", curtain: "#4E7070" },
+  royal: { plaster: "#c8b494", panel: "#4a2e40", fold: ["#5a3850", "#52344a"], side: "#b8a484", tap: ["#5A2A6A", "#2A3A6A"], floor: "#4a2e24", mat: "#7a3a4a", frame: "#3a2418", post: "#2a1a14", quilt: "#5A2A6A", quiltBand: "#D8AC3C", canopy: "#4A1E5A", curtain: "#5A2A6A", trim: "#D8AC3C", emblem: true },
+  french: { plaster: "#E6DCC8", panel: "#5a6a8a", fold: ["#6a7a9a", "#627294"], side: "#D8CCB6", tap: ["#2A4A92", "#B8A070"], floor: "#7a6450", mat: "#3a5a9a", frame: "#5a4a38", post: "#4a3a2a", quilt: "#2A4A92", quiltBand: "#E8C860", canopy: "#24448A", curtain: "#2A4A92", trim: "#E8C860", dots: "#E8C860" },
+};
+export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: string; door?: number; sleepers?: Sleeper[]; dark?: boolean; breakfast?: boolean; theme?: RoomTheme }> = ({ cam, fire = 1, window = "#8fa4d8", door = 0, sleepers, dark = false, breakfast = false, theme = "hever" }) => {
+  const dk = decalK(useRig()), P = ROOM_THEMES[theme] ?? ROOM_THEMES.hever;   // the fire is a real point light under a LightRig: its painted glow is turned down
   return (
   <>
     <Rig cam={cam} />
     <SetLights><ambientLight intensity={Math.PI * (dark ? 0.5 : 0.95)} color={dark ? "#a8b4f0" : "#fff0e4"} /></SetLights>
     <color attach="background" args={["#6a4c38"]} />
     {/* back wall: oak linenfold panelling below, plaster + timber above */}
-    <B p={[0, 2.6, -0.05]} s={[16, 5.2, 0.1]} c="#b49a80" e={false} />
-    <B p={[0, 1.15, 0.02]} s={[16, 2.3, 0.06]} c="#6a4630" e={false} />
-    {Array.from({ length: 26 }, (_, k) => <B key={"lf" + k} p={[-7.5 + k * 0.6, 1.1, 0.07]} s={[0.46, 1.8, 0.03]} c={k % 2 ? "#7a5238" : "#704a34"} e={false} />)}
+    <B p={[0, 2.6, -0.05]} s={[16, 5.2, 0.1]} c={P.plaster} e={false} />
+    <B p={[0, 1.15, 0.02]} s={[16, 2.3, 0.06]} c={P.panel} e={false} />
+    {Array.from({ length: 26 }, (_, k) => <B key={"lf" + k} p={[-7.5 + k * 0.6, 1.1, 0.07]} s={[0.46, 1.8, 0.03]} c={k % 2 ? P.fold[0] : P.fold[1]} e={false} />)}
     {Array.from({ length: 26 }, (_, k) => <mesh key={"lfl" + k} position={[-7.5 + k * 0.6, 1.1, 0.09]}><planeGeometry args={[0.03, 1.6, 1, 2]} /><meshBasicMaterial color="#4a2e20" /></mesh>)}
     <B p={[0, 2.35, 0.08]} s={[16, 0.12, 0.12]} c="#4e3020" e={false} />
     {[-6, -3, 0, 3, 6].map((x) => <B key={"tb" + x} p={[x, 3.7, 0.05]} s={[0.22, 2.6, 0.1]} c="#4e3020" e={false} />)}
     <B p={[0, 4.95, 1.5]} s={[16, 0.25, 3]} c="#3e2618" e={false} />
     {[-5, -1.5, 2, 5.5].map((x) => <B key={"cb" + x} p={[x, 4.75, 2]} s={[0.3, 0.3, 6]} c="#4e3020" />)}
     {/* side wall left */}
-    <B p={[-7.5, 2.6, 4]} s={[0.1, 5.2, 9]} c="#a48a72" e={false} />
-    <B p={[-7.44, 1.15, 4]} s={[0.04, 2.3, 9]} c="#6a4630" e={false} />
+    <B p={[-7.5, 2.6, 4]} s={[0.1, 5.2, 9]} c={P.side} e={false} />
+    <B p={[-7.44, 1.15, 4]} s={[0.04, 2.3, 9]} c={P.panel} e={false} />
     {/* side wall right (no black void when the camera turns): panelling + a hanging tapestry */}
-    <B p={[7.9, 2.6, 4]} s={[0.1, 5.2, 9]} c="#a48a72" e={false} />
-    <B p={[7.84, 1.15, 4]} s={[0.04, 2.3, 9]} c="#6a4630" e={false} />
+    <B p={[7.9, 2.6, 4]} s={[0.1, 5.2, 9]} c={P.side} e={false} />
+    <B p={[7.84, 1.15, 4]} s={[0.04, 2.3, 9]} c={P.panel} e={false} />
     <B p={[7.82, 2.35, 4]} s={[0.08, 0.12, 9]} c="#4e3020" e={false} />
-    <B p={[7.8, 3.55, 3.2]} s={[0.04, 1.9, 2.6]} c="#7a2a2e" e={false} />
-    <B p={[7.77, 3.55, 3.2]} s={[0.03, 1.5, 2.2]} c="#3a5a4a" e={false} />
+    <B p={[7.8, 3.55, 3.2]} s={[0.04, 1.9, 2.6]} c={P.tap[0]} e={false} />
+    <B p={[7.77, 3.55, 3.2]} s={[0.03, 1.5, 2.2]} c={P.tap[1]} e={false} />
     {[2.5, 3.2, 3.9].map((z) => <B key={"tp" + z} p={[7.75, 3.55, z]} s={[0.02, 1.2, 0.18]} c="#c8a048" e={false} />)}
     {/* ceiling so wide or low shots never see the void */}
     <B p={[0, 5.15, 4]} s={[16, 0.1, 9]} c="#4e3020" e={false} />
 {!DBG.includes("floor") && <>    {/* floor boards + rush mat */}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 4]}><planeGeometry args={[18, 10, 30, 17]} /><meshLambertMaterial color="#5e3c2a" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 4]}><planeGeometry args={[18, 10, 30, 17]} /><meshLambertMaterial color={P.floor} /></mesh>
     {Array.from({ length: 30 }, (_, k) => <B key={"fb" + k} p={[-8 + k * 0.55, 0.012, 3.4]} s={[0.02, 0.02, 8]} c="#3e2618" e={false} />)}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.05, 2.6]}><planeGeometry args={[4.2, 2.6, 6, 4]} /><meshLambertMaterial color="#a8945e" /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.05, 2.6]}><planeGeometry args={[4.2, 2.6, 6, 4]} /><meshLambertMaterial color={P.mat} /></mesh>
 </>}
     {!DBG.includes("window") && <>    {/* diamond-pane window (dawn) + its light on the floor */}
     <Leaded p={[-4.2, 2.9, 0.05]} w={1.5} h={1.9} glow={window} />
@@ -320,21 +329,32 @@ export const TudorRoomSet: React.FC<{ cam: SetCam; fire?: number; window?: strin
     <LightDecal p={[-3.6, 0.06, 2.4]} size={[2.4, 2.8]} color={[150, 170, 240]} strength={0.3} kind="patch" rot={[-Math.PI / 2, 0, 0.35]} />
 </>}
         {/* tapestry */}
-    <B p={[-0.6, 3.25, 0.1]} s={[2.4, 1.6, 0.03]} c="#7a3438" />
-    <B p={[-0.6, 3.25, 0.12]} s={[2.0, 1.25, 0.02]} c="#4a5a6a" e={false} />
+    <B p={[-0.6, 3.25, 0.1]} s={[2.4, 1.6, 0.03]} c={P.tap[0]} />
+    <B p={[-0.6, 3.25, 0.12]} s={[2.0, 1.25, 0.02]} c={P.tap[1]} e={false} />
     <mesh position={[-0.6, 3.2, 0.14]}><circleGeometry args={[0.35, 24]} /><meshBasicMaterial color="#c8a04a" /></mesh>
 {!DBG.includes("bed") && <>    {/* four-poster bed with red curtains (left) */}
     <group position={[-2.3, 0, 1.4]}>
-      <B p={[0, 0.45, 0]} s={[2.4, 0.5, 2.6]} c="#5a3420" />
+      <B p={[0, 0.45, 0]} s={[2.4, 0.5, 2.6]} c={P.frame} />
       <B p={[0, 0.78, -0.02]} s={[2.26, 0.2, 2.44]} c="#e8dccc" />
-      {!sleepers?.length && <B p={[0, 0.92, 0.35]} s={[2.32, 0.14, 1.8]} c="#8a2a30" />}
+      {!sleepers?.length && <B p={[0, 0.92, 0.35]} s={[2.32, 0.14, 1.8]} c={P.quilt} />}
+      {!sleepers?.length && P.quiltBand && <B p={[0, 1.0, 1.0]} s={[2.34, 0.02, 0.22]} c={P.quiltBand} e={false} />}
       {!!sleepers?.length && <BedSleepers who={sleepers} />}
       {[-0.48, 0.48].map((x) => <Puff key={"pl" + x} p={[x, 1.0, -0.92]} s={[0.46, 0.13, 0.24]} c="#F6F1E8" />)}
-      {[[-1.15, -1.25], [1.15, -1.25], [-1.15, 1.25], [1.15, 1.25]].map(([x, z], k) => <C key={k} p={[x, 1.6, z]} r={0.08} h={3.2} c="#4a2a1a" />)}
-      <B p={[0, 3.25, 0]} s={[2.6, 0.3, 2.8]} c="#7a2228" />
-      <B p={[-1.22, 2.0, 0.6]} s={[0.08, 2.4, 1.0]} c="#8a2a30" />
-      <B p={[1.22, 2.0, -0.6]} s={[0.08, 2.4, 1.0]} c="#8a2a30" />
-      <B p={[0, 2.0, -1.32]} s={[2.4, 2.4, 0.06]} c="#7a2228" />
+      {P.canopy ? <>
+        {[[-1.15, -1.25], [1.15, -1.25], [-1.15, 1.25], [1.15, 1.25]].map(([x, z], k) => <C key={k} p={[x, 1.6, z]} r={0.08} h={3.2} c={P.post} />)}
+        <B p={[0, 3.25, 0]} s={[2.6, 0.3, 2.8]} c={P.canopy} />
+        {P.trim && <B p={[0, 3.1, 1.41]} s={[2.62, 0.08, 0.02]} c={P.trim} e={false} />}
+        {P.trim && P.emblem && <mesh position={[0, 3.25, 1.42]}><circleGeometry args={[0.16, 20]} /><meshBasicMaterial color={P.trim} /></mesh>}
+        <B p={[-1.22, 2.0, 0.6]} s={[0.08, 2.4, 1.0]} c={P.curtain} />
+        <B p={[1.22, 2.0, -0.6]} s={[0.08, 2.4, 1.0]} c={P.curtain} />
+        <B p={[0, 2.0, -1.32]} s={[2.4, 2.4, 0.06]} c={P.canopy} />
+        {P.dots && Array.from({ length: 12 }, (_, k) => <mesh key={"fd" + k} position={[-0.95 + (k % 4) * 0.63, 1.4 + Math.floor(k / 4) * 0.7, -1.28]}><circleGeometry args={[0.07, 12]} /><meshBasicMaterial color={P.dots} /></mesh>)}
+      </> : <>
+        {/* a plain low bed: short posts, a carved headboard, no canopy */}
+        {[[-1.15, -1.25], [1.15, -1.25], [-1.15, 1.25], [1.15, 1.25]].map(([x, z], k) => <C key={k} p={[x, 0.6, z]} r={0.07} h={1.2} c={P.post} />)}
+        <B p={[0, 1.15, -1.28]} s={[2.4, 0.9, 0.1]} c={P.post} />
+        <B p={[0, 1.3, -1.22]} s={[1.6, 0.45, 0.02]} c={P.frame} e={false} />
+      </>}
     </group>
 </>}
     {!DBG.includes("fire") && <>    {/* stone fireplace (right) with fire; its glow painted on the wall + floor */}
