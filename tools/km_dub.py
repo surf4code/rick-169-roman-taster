@@ -49,12 +49,12 @@ PKG = open(os.path.join(ROOT, "projects/kings_mistress/upload_meta.md"), encodin
 def post(model, body, tries=None):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     data = json.dumps(body).encode()
-    tries = tries or 3
+    tries = tries or len(KEYS)
     last_err = "unknown"
     for k in range(tries):
         req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "x-goog-api-key": next_key()})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=120) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             msg = e.read().decode()[:300]
@@ -62,13 +62,13 @@ def post(model, body, tries=None):
             if e.code in (404, 400) and ("not found" in msg.lower() or "no longer available" in msg.lower()):
                 raise LookupError(msg)
             if e.code in (429, 500, 502, 503, 504):
-                time.sleep(1.0 * (k + 1)); continue
+                time.sleep(min(12, 1.5 * (k + 1))); continue
             if e.code in (401, 403):
                 continue
             raise RuntimeError(f"{e.code} {msg}")
         except (urllib.error.URLError, TimeoutError) as e:
             last_err = str(e)
-            time.sleep(1.0 * (k + 1))
+            time.sleep(min(10, 1.5 * (k + 1)))
     raise LookupError(f"gave up after retries ({model}): {last_err}")
 
 
@@ -137,37 +137,6 @@ def shorten(i, text, sec, ratio):
     return gen_json(p)["t"].strip()
 
 
-FEMALE_SPEAKERS = {"MARY", "ANNE", "CATHERINE", "ELIZABETH"}
-EDGE_VOICES = {
-    "es": ("es-MX-JorgeNeural", "es-MX-DaliaNeural"),
-    "pt-BR": ("pt-BR-AntonioNeural", "pt-BR-FranciscaNeural"),
-    "hi": ("hi-IN-MadhurNeural", "hi-IN-SwaraNeural"),
-    "de": ("de-DE-ConradNeural", "de-DE-KatjaNeural"),
-    "fr": ("fr-FR-HenriNeural", "fr-FR-DeniseNeural"),
-    "id": ("id-ID-ArdiNeural", "id-ID-GadisNeural"),
-}
-
-
-def edge_tts_audio(text, speaker):
-    import asyncio, edge_tts
-    m_v, f_v = EDGE_VOICES.get(LANG, ("en-US-GuyNeural", "en-US-JennyNeural"))
-    ev = f_v if speaker in FEMALE_SPEAKERS else m_v
-
-    async def _run():
-        buf = bytearray()
-        async for ch in edge_tts.Communicate(text, ev).stream():
-            if ch["type"] == "audio":
-                buf.extend(ch["data"])
-        return bytes(buf)
-
-    mp3 = asyncio.run(_run())
-    raw = subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", "pipe:0", "-f", "f32le", "-ar", str(SR), "-ac", "1", "pipe:1"],
-        input=mp3, capture_output=True, check=True,
-    ).stdout
-    return trim(np.frombuffer(raw, dtype=np.float32))
-
-
 def tts(text, speaker, tag):
     mood = (tag or "").strip("[]")
     voice = VOICES.get(speaker, "Puck" if speaker == "NARRATOR" else "Kore")
@@ -176,17 +145,13 @@ def tts(text, speaker, tag):
     body = {"contents": [{"parts": [{"text": f"{style}\n{text}"}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
                                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
-    try:
-        r = call(TTS_MODELS, body)
-        part = r["candidates"][0]["content"]["parts"][0]["inlineData"]
-        rate = int(re.search(r"rate=(\d+)", part.get("mimeType", "")).group(1)) if "rate=" in part.get("mimeType", "") else SR
-        a = np.frombuffer(base64.b64decode(part["data"]), dtype="<i2").astype(np.float32) / 32768
-        if rate != SR:
-            a = np.interp(np.arange(0, len(a), rate / SR), np.arange(len(a)), a).astype(np.float32)
-        return trim(a)
-    except Exception as e:
-        print(f"gemini tts fallback to edge-tts ({speaker}): {e}", flush=True)
-        return edge_tts_audio(text, speaker)
+    r = call(TTS_MODELS, body)
+    part = r["candidates"][0]["content"]["parts"][0]["inlineData"]
+    rate = int(re.search(r"rate=(\d+)", part.get("mimeType", "")).group(1)) if "rate=" in part.get("mimeType", "") else SR
+    a = np.frombuffer(base64.b64decode(part["data"]), dtype="<i2").astype(np.float32) / 32768
+    if rate != SR:
+        a = np.interp(np.arange(0, len(a), rate / SR), np.arange(len(a)), a).astype(np.float32)
+    return trim(a)
 
 
 def trim(a, thr=0.012):
@@ -208,7 +173,7 @@ def make_line(k, text):
         a = tts(text, l["speaker"], tag); d = len(a) / SR; ratio = d / sec
         if ratio <= 1.0:
             return a, text, 1.0
-        if ratio <= 1.25:
+        if ratio <= 1.35:
             return atempo(a, ratio)[: int(sec * SR)], text, ratio
         text = shorten(k, text, sec, ratio)
     return atempo(a, min(ratio, 1.35))[: int(sec * SR)], text, ratio
