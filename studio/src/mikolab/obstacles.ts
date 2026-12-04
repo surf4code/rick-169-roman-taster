@@ -23,6 +23,8 @@ export const obstaclesFor = (set: string, props: Record<string, unknown> = {}): 
       if (props.breakfast) o.push(box("table", 0.3, 1.45, 2.65, 1.0, 0.86));
       return o;
     }
+    // the scaffold on Tower Green (world centre 0,-16): solid, so no extra ever spawns or stands on it
+    case "tower": return [box("scaffold", 0, -16, 4.6, 4.6, 1.25)];
     case "chapel": case "abbey": {
       const abbey = set === "abbey", o: Obstacle[] = [box("altar", 0, 0.8, 2.7, 1.0, 1.15)];
       for (const sd of [-1, 1]) for (let k = 0; k < 4; k++) o.push(box(`col${sd}${k}`, sd * (abbey ? 4.5 : 3.6), 1 + k * 2.4, 0.9, 0.9, 6));

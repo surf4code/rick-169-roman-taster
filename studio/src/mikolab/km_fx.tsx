@@ -206,8 +206,9 @@ export const Cow: React.FC<{ x: number; y: number; s: number; t: number; tag?: s
     </g>
   );
 };
-export const Gulls: React.FC<{ t: number; n?: number; y?: number }> = ({ t, n = 4, y = 120 }) => (
-  <g>{Array.from({ length: n }, (_, k) => { const x = ((t * (40 + k * 9) + k * 330) % 1500) - 110, yy = y + k * 38 + Math.sin(t * 1.2 + k) * 12, fl = Math.sin(t * 9 + k * 2) * 7;
+export const Gulls: React.FC<{ t: number; n?: number; y?: number }> = ({ t, n = 4, y = 46 }) => (
+  // gulls stay in the sky band at the very top of the frame (never across a face)
+  <g>{Array.from({ length: n }, (_, k) => { const x = ((t * (40 + k * 9) + k * 330) % 1500) - 110, yy = y + (k % 3) * 18 + Math.sin(t * 1.2 + k) * 6, fl = Math.sin(t * 9 + k * 2) * 7;
     return <path key={k} d={`M ${x - 18} ${yy - fl} Q ${x - 8} ${yy - 8} ${x} ${yy} Q ${x + 8} ${yy - 8} ${x + 18} ${yy - fl}`} fill="none" stroke="#2a2a34" strokeWidth={3.5} strokeLinecap="round" />; })}</g>
 );
 

@@ -177,7 +177,7 @@ export const MORE2: Scene[] = [
     { setProps: { kind: "calais" }, extras: [{ n: 8, area: [-6, 6, 4.6, 6.4], kind: "court", face: [0, 2.8], seed: 921 }] }),
   // L167 "He's kind to you. He listens..."
   S("kind", "harbor", { pos: [0.3, 1.8, 8.6], look: [0, 1.6, 1.0], fov: 40 }, [{ id: "mary", cast: "MARY_WIDOW", at: [-0.5, 0, 2.6], turn: 0.4, expr: "happy" }, { id: "st", cast: "STAFFORD", at: [0.6, 0, 2.6], turn: -0.4, expr: "happy" }],
-    [{ line: 167, frame: { kind: "two", a: "mary", b: "st" }, act: { mary: "giggle", st: { do: "nod", at: 0.6 } }, move: "arc", overlay: ins((t) => <Gulls t={t} n={2} y={90} />) }], { setProps: { kind: "calais", time: "dusk", ship: false } }),
+    [{ line: 167, frame: { kind: "two", a: "mary", b: "st" }, act: { mary: "giggle", st: { do: "nod", at: 0.6 } }, move: "arc", overlay: ins((t) => <Gulls t={t} n={2} />) }], { setProps: { kind: "calais", time: "dusk", ship: false } }),
   // L170 "it's a SCANDAL"
   S("scandal2", "garden", GARDEN, [{ id: "a", cast: "COURTIER_B", at: [-0.9, 0, 2.6], turn: 0.4, expr: "shock" }, { id: "b", cast: "COURTIER_C", at: [0, 0, 2.4], expr: "smug" }, { id: "c", cast: "SUITOR_A", at: [0.9, 0, 2.6], turn: -0.4, expr: "laugh" }],
     [{ line: 170, atWord: "scandal", frame: { kind: "wide" }, act: { a: "cheeks", b: "giggle", c: "laugh" }, move: "punch", word: W("SCANDAL!", undefined, 66, 0.05) }]),

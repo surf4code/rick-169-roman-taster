@@ -418,7 +418,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
       if (o.plat && P[1] >= 0.25) return false;
       if (P[0] > o.x0 && P[0] < o.x1 && P[2] > o.z0 && P[2] < o.z1) return false;      // standing on / inside it
       if (o.h <= P[1] + 0.05) return false;
-      return !!blocking([cx, cz], [P[0], P[2]], [o], 0);
+      return !!blocking([cx, cz], [P[0], P[2]], [o], 0.3);   // body half-width: pews / desks that cover the side of a figure mask it too
     });
     if (front.length) {
       const hull = (pts: { x: number; y: number }[]) => { const q = [...pts].sort((u, v) => u.x - v.x || u.y - v.y); const cr = (o: { x: number; y: number }, u: { x: number; y: number }, v: { x: number; y: number }) => (u.x - o.x) * (v.y - o.y) - (u.y - o.y) * (v.x - o.x);
