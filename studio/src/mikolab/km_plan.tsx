@@ -960,5 +960,12 @@ export const buildPlan = (base: Scene[]): Scene[] => {
     if (!beats.has(id)) { beats.set(id, []); order.push(id); }
     beats.get(id)!.push(b);
   }
-  return order.map((id) => ({ ...pool.get(id)!, beats: beats.get(id)! }));
+  // the scene monitor's INSIDE_PROP list: people who were standing inside a bed / desk / cradle / table get a clear spot
+  // (the engine used to shove them out, so they jumped or their walks detoured around things and other people)
+  const CLEAR: Record<string, Record<string, V3>> = {
+    birthroom: { dad: [5.35, 0, 0.78] }, lessons: { tutor: [-2.4, 0, 3.25] }, nobody: { mary: [-1.2, 0, 3.2] }, parents: { dad: [0.3, 0, 3.05] },
+    runs: { s1: [-1.3, 0, 3.25], s2: [2.6, 0, 3.35] }, haquenee: { mary: [-1.2, 0, 5.3], anne: [-3.0, 0, 5.2] },
+  };
+  return order.map((id) => { const sc = { ...pool.get(id)!, beats: beats.get(id)! }; const c = CLEAR[id];
+    return c ? { ...sc, actors: sc.actors.map((a) => (c[a.id] ? { ...a, at: c[a.id] } : a)) } : sc; });
 };

@@ -3,7 +3,7 @@
 //   build: npx esbuild scripts/monitor.tsx --bundle --platform=node --outfile=<x>.cjs ... ; node <x>.cjs [--json]
 import { KM_SCENES } from "../src/mikolab/KingsMistress";
 import { wordTime, CAST } from "../src/mikolab/engine";
-import { obstaclesFor } from "../src/mikolab/obstacles";
+import { obstaclesFor, blocking } from "../src/mikolab/obstacles";
 import fs from "fs";
 const tl = JSON.parse(fs.readFileSync("public/km/timeline.json", "utf8"));
 const startOf = (b: any) => { const L = tl.lines[Math.min(b.line, tl.lines.length - 1)]; const wt = b.atWord ? wordTime(tl, b.line, b.atWord) : null; return wt !== null ? wt - 0.1 : L.s + (b.at ?? 0) * (L.e - L.s) - 0.12; };
@@ -54,6 +54,13 @@ shots.forEach((o, k) => {
   const obs = obstaclesFor(sc.set, sc.setProps ?? {});
   for (const a of acts.filter((x) => x.do === "write")) { const A = sc.actors.find((x: any) => x.id === a.id); const P = A?.at ?? [0, 0, 0];
     const desk = obs.find((q: any) => P[0] > q.x0 - 0.1 && P[0] < q.x1 + 0.1 && q.z0 > P[2] - 0.2 && q.z0 < P[2] + 1.4 && q.h > 0.55 && q.h < 1.25); if (!desk) add("HIGH", "WRITE_NO_DESK", k, `${a.id} writes with no desk in front`); }
+  // 8. people placed inside furniture (the engine pushes them out -> they jump / walks detour around things and people)
+  if (o.bi === 0) for (const A of sc.actors) { if (A.hide || (A.at?.[1] ?? 0) > 0.2) continue; const [x, , z] = A.at;
+    const hit = obs.find((q: any) => !q.plat && x > q.x0 + 0.05 && x < q.x1 - 0.05 && z > q.z0 + 0.05 && z < q.z1 - 0.05);   // truly inside (standing behind a desk / altar is fine)
+    if (hit) add("HIGH", "INSIDE_PROP", k, `${A.id} at ${A.at.map((v: number) => v.toFixed(2)).join(",")} is inside the ${hit.name} [${[hit.x0, hit.x1, hit.z0, hit.z1].map((v: number) => v.toFixed(2)).join(",")}]`); }
+  // 9. a walk whose straight line crosses furniture (the engine will detour - check it reads as intended)
+  for (const a of actsOf(b).filter((x) => x.do === "walk")) { const A = sc.actors.find((x: any) => x.id === a.id); const spec = ([] as any[]).concat(b.act[a.id]).find((q: any) => q && q.do === "walk");
+    if (A && spec?.to && blocking([A.at[0], A.at[2]], [spec.to[0], spec.to[2]], obs, 0)) add("warn", "WALK_DETOUR", k, `${a.id}'s walk to ${spec.to.map((v: number) => v.toFixed(1)).join(",")} crosses furniture (detour)`); }
   // 7. same framing twice in a row
   const p = shots[k - 1]; if (p && p.sc === sc && JSON.stringify(p.b.frame) === JSON.stringify(b.frame) && p.b.move === b.move) add("warn", "SAME_FRAMING", k, `same framing as the previous shot (${b.frame.kind})`);
 });
