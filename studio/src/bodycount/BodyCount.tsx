@@ -33,7 +33,8 @@ const Kid: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; bru
   const hand: [number, number] = [cx + 0.55 * r + wob, cy + 0.62 * r];
   return (
     <g>
-      <HoodieBody cx={cx} cy={cy} r={r} color={YELLOW} collar="#E8A522" strings="#FFFFFF" bottom={cy + 6 * r} />
+      <HoodieBody cx={cx} cy={cy} r={r} color={YELLOW} collar="#E8A522" strings="#FFFFFF" bottom={cy + 3.4 * r} />
+      <path d={`M ${cx - 0.55 * r} ${cy + 2.55 * r} L ${cx + 0.55 * r} ${cy + 2.55 * r} L ${cx + 0.7 * r} ${cy + 3.4 * r} L ${cx - 0.7 * r} ${cy + 3.4 * r} Z`} fill={YELLOW[1]} stroke={I} strokeWidth={0.05 * r} strokeLinejoin="round" />
       <MikoHead cx={cx} cy={cy} r={r} light={KID_LIGHT} curl="#9A9CB8" eyes={blink(t, 1, f.eyes ?? "open")} brows={f.brows ?? "flat"} mouth={brush !== undefined ? "o" : f.mouth ?? "flat"}
         look={f.look ?? 0} turn={f.turn ?? 0} mouthScale={brush !== undefined ? 0.8 : 1} mouthOpen={f.mouthOpen ?? 0} />
       {brush !== undefined && (
@@ -52,7 +53,7 @@ const Kid: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; bru
 /** mom: pink cardigan, brown bun. */
 const Mom: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; turn?: number; children?: React.ReactNode }> = ({ cx, cy, r, f, t, turn = 0, children }) => (
   <g>
-    <CardiganBody cx={cx} cy={cy} r={r} turn={turn} color={PINK} bottom={cy + 6 * r} />
+    <CardiganBody cx={cx} cy={cy} r={r} turn={turn} color={PINK} bottom={cy + 4.2 * r} />
     {children}
     <MikoHead cx={cx} cy={cy} r={r} shape="egg" light={MOM_LIGHT} curl={false} hair={<MomHair color="#B5784A" light="#E0A878" />} turn={f.turn ?? turn}
       eyes={blink(t, 2, f.eyes ?? "lash")} brows={f.brows ?? "flat"} mouth={f.mouth ?? "smile"} look={f.look ?? 0} mouthOpen={f.mouthOpen ?? 0} />
@@ -74,7 +75,7 @@ const DadLying: React.FC<{ hx: number; hy: number; r: number; snore: number }> =
     {[4.1, 5.2, 6.3].map((k) => <path key={k} d={`M ${hx + k * r} ${hy - 0.95 * r} C ${hx + (k + 0.05) * r} ${hy - 0.2 * r} ${hx + (k + 0.05) * r} ${hy + 0.3 * r} ${hx + k * r} ${hy + 0.75 * r}`} stroke={I} strokeWidth={0.03 * r} fill="none" opacity={0.5} />)}
     <path d={`M ${hx + 3.05 * r} ${hy + 0.62 * r} L ${hx + 7.55 * r} ${hy + 0.62 * r}`} stroke="#E8D6EA" strokeWidth={0.07 * r} />
     {/* head lying back: rotated ball with side hair */}
-    <g transform={`rotate(-62 ${hx} ${hy})`}>
+    <g transform={`rotate(-18 ${hx} ${hy})`}>
       <MikoHead cx={hx} cy={hy} r={r} light={DAD_LIGHT} curl={false} eyes="closed" brows="flat" mouth={snore > 0.5 ? "o" : "flat"} mouthScale={0.7 + 0.5 * snore}
         hair={<path d="M -1.02 -0.1 C -1.06 -0.7 -0.7 -1.08 -0.3 -1.12 C -0.5 -0.9 -0.78 -0.6 -0.86 -0.12 Z" fill="#5A5470" stroke={I} strokeWidth={0.04} />} />
     </g>
@@ -270,7 +271,7 @@ const SHOTS: Shot[] = [
           <Kid cx={780} cy={330} r={64} f={{ eyes: at(t, [[0, "open" as Eyes], [0.6, "half" as Eyes]]), brows: "sad", mouth: "flat" }} t={t} />
           <rect x={0} y={520} width={1280} height={60} fill="#A65A32" />
           <Plate x={lerp(500, 640, k)} y={514} />
-          <g transform="translate(280 380) scale(1.25)"><Mom cx={0} cy={0} r={70} f={{ turn: 0.9, eyes: "none", mouth: "none" }} t={t} /></g>
+          <g transform="translate(280 380) scale(1.25)"><CardiganBody cx={0} cy={0} r={70} color={PINK} bottom={300} /><circle cx={0} cy={0} r={70} fill="#B5784A" stroke={I} strokeWidth={4.5} /><circle cx={6} cy={-86} r={17} fill="#B5784A" stroke={I} strokeWidth={4} /><path d="M 52 -10 C 70 6 66 34 50 46" fill="#F6F2F8" stroke={I} strokeWidth={4} /></g>
           <Num x={300} y={180} n="1" size={56} t={t} />
         </g>);
     } },
