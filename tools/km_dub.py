@@ -49,7 +49,8 @@ PKG = open(os.path.join(ROOT, "projects/kings_mistress/upload_meta.md"), encodin
 def post(model, body, tries=None):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     data = json.dumps(body).encode()
-    tries = tries or max(12, len(KEYS))
+    tries = tries or max(10, len(KEYS))
+    last_err = "unknown"
     for k in range(tries):
         req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "x-goog-api-key": next_key()})
         try:
@@ -57,16 +58,18 @@ def post(model, body, tries=None):
                 return json.load(r)
         except urllib.error.HTTPError as e:
             msg = e.read().decode()[:300]
+            last_err = f"{e.code} {msg}"
             if e.code in (404, 400) and ("not found" in msg.lower() or "no longer available" in msg.lower()):
                 raise LookupError(msg)
             if e.code in (429, 500, 502, 503, 504):
-                time.sleep(min(15, 1.5 * (k + 1))); continue
+                time.sleep(min(8, 1.0 * (k + 1))); continue
             if e.code in (401, 403):
                 continue
             raise RuntimeError(f"{e.code} {msg}")
-        except (urllib.error.URLError, TimeoutError):
-            time.sleep(min(10, 2 * (k + 1)))
-    raise RuntimeError("gave up after retries")
+        except (urllib.error.URLError, TimeoutError) as e:
+            last_err = str(e)
+            time.sleep(min(8, 1.5 * (k + 1)))
+    raise LookupError(f"gave up after retries ({model}): {last_err}")
 
 
 def call(models, body):
