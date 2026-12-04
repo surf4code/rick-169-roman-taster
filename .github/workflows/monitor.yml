@@ -1,0 +1,28 @@
+name: Scene monitor (every push that touches the film)
+# Checks every shot against its narration line: speaker on screen, lead's mood vs the line, blush on sad lines, writing without
+# a desk, twin poses, static shots, named people. Fails the run on any HIGH issue; the full report is the job summary.
+on:
+  push:
+    paths:
+      - "studio/src/mikolab/**"
+      - "studio/public/km/timeline.json"
+      - "studio/scripts/monitor.tsx"
+  workflow_dispatch:
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        working-directory: studio
+        run: npm ci || npm install
+      - name: Run the monitor
+        working-directory: studio
+        run: |
+          npx esbuild scripts/monitor.tsx --bundle --platform=node --outfile=/tmp/monitor.cjs --log-level=error --loader:.png=empty --loader:.ttf=empty
+          node /tmp/monitor.cjs 2>/dev/null | tee /tmp/monitor.txt
+          { echo '```'; cat /tmp/monitor.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q "^HIGH" /tmp/monitor.txt; then echo "HIGH issues found"; exit 1; fi

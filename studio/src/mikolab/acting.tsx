@@ -101,13 +101,20 @@ export const ACTIONS: Record<string, ActionDef> = {
   sweat: { inF: 4, holdF: 30, outF: 6, ease: "SS", pose: () => ({ headTilt: -4, expr: "worried", fx: "sweat", shoulderDy: -0.04 }) },
 };
 // gesture banks (dominant arm re-picks every 14-18 frames for speakers; slower + softer for narration subjects)
-const BANK: { aR: [P2, P2]; handR: HandKind; lean: number; tilt: number }[] = [
+const BANK: { aR: [P2, P2]; handR: HandKind; lean: number; tilt: number; aL?: [P2, P2]; handL?: HandKind }[] = [
   { aR: arms([0.29, 0.72], [1.05, 0.55]), handR: "palmUp", lean: 3, tilt: 5 },
   { aR: arms([0.19, 0.76], [0.95, 0.95]), handR: "open", lean: 2, tilt: -3 },
   { aR: arms([0.39, 0.68], [-0.38, 0.55]), handR: "open", lean: -2, tilt: -5 },
   { aR: arms([0.23, 0.74], [1.0, 0.6]), handR: "palmUp", lean: 0, tilt: 8 },
   { aR: arms([0.55, 0.45], [1.2, 0.3]), handR: "point", lean: 4, tilt: -2 },
   { aR: arms([0.25, 0.72], [0.45, 0.85]), handR: "fist", lean: 1, tilt: 3 },
+  // Rick-Clips / Miko style two-handed and expressive gestures (speakers pick these too)
+  { aR: arms([0.32, 0.7], [1.05, 0.62]), handR: "palmUp", aL: arms([0.32, 0.7], [1.05, 0.62]), handL: "palmUp", lean: 2, tilt: -4 },     // both hands open: "you see?"
+  { aR: arms([0.39, 0.68], [-0.38, 0.55]), handR: "open", aL: arms([0.2, 0.76], [0.1, 1.45]), handL: "mitten", lean: -3, tilt: 6 },      // hand on own chest: "me"
+  { aR: arms([0.5, 0.5], [0.75, 0.05]), handR: "point", lean: 3, tilt: -3 },                                                              // finger up: "one thing..."
+  { aR: arms([0.3, 0.7], [0.9, 0.95]), handR: "open", aL: arms([0.3, 0.7], [0.9, 0.95]), handL: "open", lean: 0, tilt: 4 },              // palms down, calming
+  { aR: arms([0.28, 0.72], [0.62, 0.4]), handR: "fist", aL: arms([0.28, 0.72], [0.62, 0.4]), handL: "fist", lean: 4, tilt: -6 },         // two fists: insisting
+  { aR: arms([0.36, 0.66], [1.15, 0.3]), handR: "palmUp", lean: -2, tilt: 9 },                                                            // a light shrug of one hand
 ];
 const OTHER: [P2, P2][] = [CLASP, HIPS, arms([0.21, 0.75], [0.09, 1.52])];
 
@@ -128,7 +135,9 @@ export const poseAt = (T: number, seed: number, acts: Act[], opts: { rest?: stri
     const g: Pose = { ...p, aR: [L2(g1.aR[0], g0.aR[0], k), L2(g1.aR[1], g0.aR[1], k)], handR: k > 0.5 ? g0.handR : g1.handR, lean: g1.lean + (g0.lean - g1.lean) * k, headTilt: g1.tilt + (g0.tilt - g1.tilt) * k };
     const oi = (n: number) => OTHER[Math.floor(hash(n + s * 5) * OTHER.length)], on = Math.floor(f / 48), ok = ss((f % 48) / 10);
     const oA = oi(on - 1), oB = oi(on), o: [P2, P2] = [L2(oA[0], oB[0], ok), L2(oA[1], oB[1], ok)];   // the free arm eases to its next rest
-    g.aL = [L2(p.aL[0], o[0], 0.8), L2(p.aL[1], o[1], 0.8)];
+    const fL = (q: typeof g0): [P2, P2] => q.aL ? [L2(p.aL[0], q.aL[0], 0.9), L2(p.aL[1], q.aL[1], 0.9)] : [L2(p.aL[0], o[0], 0.8), L2(p.aL[1], o[1], 0.8)];
+    const l0 = fL(g0), l1 = fL(g1);                                                                   // two-handed gestures move both arms
+    g.aL = [L2(l1[0], l0[0], k), L2(l1[1], l0[1], k)]; if (g0.handL && k > 0.5) g.handL = g0.handL;
     p = blend(p, g, amp * gW);
   }
   // scheduled actions, CHAINED: the last few started actions are applied in order, each blending out of the pose the one before it
@@ -156,7 +165,8 @@ export const poseAt = (T: number, seed: number, acts: Act[], opts: { rest?: stri
     else p.headTilt += lW * 5 * env;
   }
   // idle base layer (always on): breathing, weight shift, head sway
-  p.lean += 1.5 * Math.sin((2 * Math.PI * t) / 6.4 + s);
+  const ws = Math.tanh(2.4 * Math.sin((2 * Math.PI * t) / 7.4 + s));          // weight on one leg ... shift ... the other leg
+  p.lean += 1.9 * ws + 0.5 * Math.sin((2 * Math.PI * t) / 3.1 + s * 2); p.headDx -= 0.018 * ws;
   p.headTilt += 2 * Math.sin((2 * Math.PI * t) / 4.7 + s * 1.7);
   p.sq *= 1 + 0.012 * Math.sin((2 * Math.PI * t) / 3.3 + s);
   p.aL = [p.aL[0], [p.aL[1][0], p.aL[1][1] + 0.02 * Math.sin((2 * Math.PI * (t - 0.17)) / 3.3 + s)]];

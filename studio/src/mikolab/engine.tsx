@@ -37,6 +37,11 @@ const lerp3 = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], 
 const SETTLE_T = (() => { const n = 200, v = Array.from({ length: n }, (_, i) => { const u = (i + 0.5) / n; return u < 0.78 ? (u + 0.22) * Math.pow(0.78 - u, 1.5) : 0; });
   const c = [0]; for (const x of v) c.push(c[c.length - 1] + x); return c.map((x) => x / c[n]); })();
 export const SETTLE = (u: number) => { const x = Math.min(1, Math.max(0, u)) * 200, i = Math.floor(x); return i >= 200 ? 1 : SETTLE_T[i] + (SETTLE_T[i + 1] - SETTLE_T[i]) * (x - i); };
+/** the line's mood (same words the scene monitor uses; a few happy lines whose words look sad are overridden) */
+const SAD_RE = /\b(died|dies|dead|death|execut\w*|cry|cries|crying|tears|alone|lonely|nobody|hurt|use you up|cut(s)? you off|cut off|buried|sick|sweat\w*|fever|lost|takes your son|belongs to|forgot\w*|debts|broke|hate|no one|out of my|ruin\w*|disgrace\w*|furious|angry|get out|scandal)\b/i;
+const MOOD_OK = new Set([49, 168, 199]);
+const LEAD_CAST = /^(MARY|MARY_TEEN|MARY_CHILD|MARY_WIDOW|MARY_PREG|TODDLER_MARY)$/;
+const HAPPY_ACTS = new Set(["laugh", "giggle", "cheer", "dance", "sparkle", "heart"]);
 const INTERIOR = new Set(["room", "hall_fr", "hall_en", "chapel", "abbey", "study", "papal", "stable", "calais_corridor"]);
 /** inside walls of each interior set: [xMin, xMax, yMax, zMin, zMax] for the camera */
 const ROOM_BOX: Partial<Record<SetId, [number, number, number, number, number]>> = {
@@ -323,8 +328,11 @@ const INK_ = "#1c1424";
 const DEFAULT_LIGHT: Partial<Record<SetId, V3>> = { room: [2.6, 1.0, 0.6], hall_fr: [-6, 4.4, 0.2], hall_en: [-6, 4.4, 0.2], chapel: [0, 4, 0.1], abbey: [0, 7, 0.1], hever: [-30, 40, -60], calais: [-30, 40, -60], tower: [-30, 40, -60], rochford: [-30, 40, -60], manor: [18, 6, -110] };
 const DEFAULT_REST: Record<string, string> = { HENRY: "hips", MARY: "clasp", MARY_TEEN: "clasp", MARY_WIDOW: "clasp", ANNE: "hand_hip", ANNE_TEEN: "hand_hip", ANNE_QUEEN: "hand_hip",
   THOMAS: "hand_hip", CATHERINE: "pray", ELIZABETH: "clasp", FRANCIS: "hand_hip", CAREY: "clasp", STAFFORD: "hips", MIDWIFE: "clasp", ELIZABETH_I: "clasp", CROMWELL: "clasp", JANE: "clasp", LOUIS: "clasp", MARY_TUDOR: "clasp", BRANDON: "hips" };
-const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; turnFace?: number; lineW?: number; gazeAuto?: [number, number]; obs?: Obstacle[]; clearShot?: boolean; isExtra?: boolean; light?: V3; rig?: Rig | null }> = ({ a, cam, t, T, expr, talking, focusZ, seed, narr, listening, turnAuto, turnFace, lineW = 1, gazeAuto, isExtra, light, obs, clearShot, rig = null }) => {
+const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; turnFace?: number; lineW?: number; sadLine?: boolean; lineAge?: number; gazeAuto?: [number, number]; obs?: Obstacle[]; clearShot?: boolean; isExtra?: boolean; light?: V3; rig?: Rig | null }> = ({ a, cam, t, T, expr: expr0, talking, focusZ, seed, narr, listening, turnAuto, turnFace, lineW = 1, sadLine = false, lineAge = 9, gazeAuto, isExtra, light, obs, clearShot, rig = null }) => {
   const c = CAST[a.cast]; if (!c || a.hide) return null;
+  // MOOD GUARD (the scene monitor, live): on a sad / angry line the lead is never smiling, laughing or blushing
+  const guard = sadLine && LEAD_CAST.test(a.cast);
+  const expr = guard && ["happy", "laugh", "grin", "love", "smug"].includes(expr0) ? "sad" : expr0;
   const P = actorPos(a, T), pr = project(cam, P);
   if (pr.z < 0.3) return null;
   const k = (c.h * pr.ppu) / 6.15 / 42;
@@ -338,6 +346,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
     back = light ? backlit(lp.z - hp.z) : kd ? backlit(dot(kd, norm(sub(cam.look, cam.pos))) * 3) : 0; }
   // extras' loops become scheduled acts on a seeded rhythm
   let acts = a.__acts ?? [];
+  if (guard) acts = acts.filter((q) => !HAPPY_ACTS.has(q.do));
   let loopTalk = 0;
   if (a.loop && a.loop !== "walk") {
     const per = a.loop === "drink" ? 6.5 : a.loop === "laugh" ? 7 : a.loop === "nod" ? 3.2 : a.loop === "look" ? 4 : 9;
@@ -354,7 +363,7 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
   // with a rig: cool skin albedo, and the head's fill gradient runs from the lit side (toward the light) to the shade side
   const L0 = c.fig.head.light, coolFill = L0 === SKIN ? COOL.SKIN : L0 === LADY ? COOL.LADY : null;
   const relit = rig ? { light: { ...L0, ...(coolFill ? { fill: coolFill } : {}), angle: (Math.atan2(-lightDir[1], -lightDir[0]) * 180) / Math.PI } } : {};
-  const head = { ...c.fig.head, ...e, ...relit, shade: lightDir, mouth, mouthScale: 1, mouthOpen: Math.min(1, talking * 1.6), lid: e.eyes === "closed" || e.eyes === "squeeze" ? 0 : lidAt(t, seed), gaze: a.gaze ?? (gazeAuto ? (() => { const g = gazeAt(t, seed); return [gazeAuto[0] + g[0] * 0.25, gazeAuto[1] + g[1] * 0.25] as [number, number]; })() : gazeAt(t, seed)) } as Omit<HeadProps, "cx" | "cy" | "r">;
+  const head = { ...c.fig.head, ...e, ...relit, shade: lightDir, mouth, mouthScale: 1, mouthOpen: Math.min(1, talking * 1.6), lid: e.eyes === "closed" || e.eyes === "squeeze" ? 0 : turnFace !== undefined && lineAge > 0.05 && lineAge < 0.2 ? 1 : lidAt(t, seed), gaze: a.gaze ?? (gazeAuto ? (() => { const g = gazeAt(t, seed); return [gazeAuto[0] + g[0] * 0.25, gazeAuto[1] + g[1] * 0.25] as [number, number]; })() : gazeAt(t, seed)) } as Omit<HeadProps, "cx" | "cy" | "r">;
   // the body turn eases between its reasons (facing the speaker fades with the line, turning to walk ramps with the walk)
   const ww = walkW(a, T), dir = ww > 0.001 ? (() => { const q0 = actorPos(a, T - 0.15), q1 = actorPos(a, T + 0.15); return q1[0] - q0[0]; })() : 0;
   const rest0 = a.turn ?? turnAuto ?? 0, faceT = turnFace !== undefined ? lerp(rest0, turnFace, lineW) : rest0;
@@ -648,7 +657,8 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
               if (L && L.speaker !== "NARRATOR" && (speaking || tgt === spk)) turnFace = Math.sign(dx) * 0.42; }
           }
           const lineW = L ? ss((T - L.s) / 0.25) * ss((L.e - T) / 0.25) : 0;
-          return <ActorView key={a.id} lineW={lineW} clearShot={!isExtra && (((b.frame.kind === "close" || b.frame.kind === "ots") && b.frame.a === a.id) || (b.frame.kind === "two" && (b.frame.a === a.id || b.frame.b === a.id)))} obs={sceneObs} gazeAuto={gazeAuto} turnFace={turnFace} light={faceLight} rig={rig} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
+          const sadLine = !!L && !MOOD_OK.has(b0.line) && SAD_RE.test(L.text) && !/\blaugh/i.test(L.text);
+          return <ActorView key={a.id} lineW={lineW} sadLine={sadLine} lineAge={L ? T - L.s : 9} clearShot={!isExtra && (((b.frame.kind === "close" || b.frame.kind === "ots") && b.frame.a === a.id) || (b.frame.kind === "two" && (b.frame.a === a.id || b.frame.b === a.id)))} obs={sceneObs} gazeAuto={gazeAuto} turnFace={turnFace} light={faceLight} rig={rig} a={a} cam={cam} t={t} T={T} expr={expr[a.id]} talking={talking} focusZ={close ? focusZ : null} seed={a.id.length * 3 + a.id.charCodeAt(0) + (a.id.charCodeAt(a.id.length - 1) % 7)} narr={narr} listening={listening} turnAuto={turnAuto} isExtra={isExtra} />;
         })}
         {b.overlay && (rig ? <g filter="url(#eTintO)">{b.overlay(t + tOff, cam, { ...ctx, dur: full ?? dur + tOff })}</g> : b.overlay(t + tOff, cam, { ...ctx, dur: full ?? dur + tOff }))}
         {/* with a rig the stage gradient + (stronger) vignette sit UNDER the words and labels, so text keeps full brightness */}
@@ -694,9 +704,14 @@ const deriveScene = (sc: Scene, tl: Timeline, startOf: (b: Beat) => number): Sce
     Object.assign(mood, b.expr ?? {});
     const s0 = Math.max(0, startOf(b) + 0.12);
     const explicit = b.act ?? {};
+    const twin: Record<string, number> = {};   // same action at the same moment by several people -> stagger + vary (no puppet sync)
     for (const [id, spec] of Object.entries(explicit)) {
       for (const one of Array.isArray(spec) ? spec : [spec]) {
-        const o = typeof one === "string" ? { do: one } : one;
+        let o = typeof one === "string" ? { do: one } : { ...one };
+        const key = o.do + "@" + (o.at ?? 0).toFixed(1);
+        if (o.do !== "walk") { const n = twin[key] ?? 0; twin[key] = n + 1;
+          if (n > 0) { o = { ...o, at: (o.at ?? 0) + 0.18 + 0.17 * n + 0.05 * (id.length % 3) };
+            if (o.do === "laugh" && n % 2) o.do = "giggle"; else if (o.do === "giggle" && n % 2) o.do = "laugh"; else if (o.do === "clasp" && n % 2) o.do = "pray"; else if (o.do === "think" && n % 2) o.do = "arms_crossed"; } }
         if (o.do === "walk" && o.to) (walks[id] ??= []).push({ s: s0 + (o.at ?? 0), dur: o.walk ?? 1.6, to: o.to });
         else (acts[id] ??= []).push({ s: s0 + (o.at ?? 0), do: o.do, dur: o.dur, prop: o.prop });
       }

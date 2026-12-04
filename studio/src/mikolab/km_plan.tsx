@@ -531,6 +531,7 @@ const FIX: Record<string, (s: Scene) => Scene> = {
   annesno: (s) => ({ ...moveA(s, { anne: { at: [-4.4, 0, 2.2] } }), extras: s.extras?.map((e, k) => ({ ...e, seed: (e.seed ?? 1) + 40 + k })) }),   // she sweeps in; re-seeded extras (no ghost pair)
   coronation: (s) => moveA(s, { anne: { at: [-0.4, 0, 4.4] }, mary: { at: [0.6, 0, 5.4], turn: -0.2 } }),   // you walk behind her with the robe
   debts: (s) => ({ ...s, actors: [{ id: "mary", cast: "MARY_WIDOW", at: [-0.4, 0, 2.8], expr: "sad" }, { id: "kc", cast: "CATHERINE_CHILD", at: [-1.05, 0, 3.05], turn: 0.4 }, { id: "kh", cast: "HENRY_CHILD", at: [0.3, 0, 3.1], turn: -0.4 }] }),
+  afraid: (s) => addA(s, { id: "henry", cast: "HENRY", at: [1.5, 0, 5.2], turn: -0.5, expr: "laugh" }),   // L104: the speaker is in the shot
   jury: (s) => ({ ...s, setProps: { throne: false, table: true, feast: false }, extras: s.extras?.slice(1) }),  // the judges' bench masks their bodies; nobody glued behind Thomas
   scandal: (s) => addA(s, { id: "king", cast: "HENRY", at: [1.3, 0.4, 1.2], turn: -0.3, expr: "angry" }),
   cutoff: (s) => addA(s, { id: "mum", cast: "ELIZABETH", at: [1.75, 0, 1.6], turn: -0.45, expr: "flat" }),
@@ -613,7 +614,7 @@ const PLAN: Row[] = [
   [50, 27, "quicker", "worth", 0, { mid: true, move: "panR", expr: { anne: "smug" } }],
   [51, 28, -0.015, "lessons", 5, { move: "push", expr: { anne: "smug" } }],
   [52, 29, "I", "lessons", 6, { move: "pull", expr: { mary: "happy" } }],
-  [53, 29, 0.8427, "lessons", 7, { frame: { kind: "two", a: "anne", b: "tutor" }, move: "push", expr: { anne: "angry" }, act: { tutor: "facepalm", anne: "facepalm" } }],   // "way."
+  [53, 29, 0.8427, "lessons", 7, { frame: WIDE, move: "push", expr: { anne: "angry", mary: "happy" }, act: { tutor: "facepalm", anne: { do: "facepalm", at: 0.3 } } }],   // "way."
   [54, 31, 0.0105, "night", 0, { move: "panR" }],
   [55, 31, "whispering", "night", 2, { move: "pull" }],
   [56, 32, 0, "night", 3, { move: "arc", frame: { kind: "cam", cam: { pos: [-1.35, 1.85, 3.45], look: [-2.4, 1.05, 0.95], fov: 40 }, cam1: { pos: [-1.15, 1.8, 3.3], look: [-2.3, 1.05, 0.95], fov: 39 } }, overlay: twoBubbles }],
@@ -703,7 +704,7 @@ const PLAN: Row[] = [
   [140, 78, "You", "catherine", 2, { move: "push", expr: { cat: "flat" } }],
   [141, 79, "Yes", "catherine", 3, { move: "pull", expr: { mary: "worried" }, act: { mary: "curtsy" } }],
   [142, 80, "you", "catherine", 4, { move: "push", expr: { cat: "flat" } }],
-  [143, 80, 0.7582, "early", 0, { move: "pull", label: "4 AM", frame: BEDCAM, overlay: (t, cam) => bedScene(cam, t, [{ x: -2.3, hair: "#9A4E2A", eyes: t > 0.8 ? "half" : "closed", mouth: t > 0.8 ? "o" : "flat", brows: "sad" }]) }],   // "very"
+  [143, 80, 0.7582, "early", 0, { move: "pull", label: "4 AM", frame: { kind: "cam", cam: { pos: [-2.0, 1.8, 4.9], look: [-1.7, 1.15, 1.2], fov: 46 } }, overlay: (t, cam) => bedScene(cam, t, [{ x: -2.3, hair: "#9A4E2A", eyes: t > 0.8 ? "half" : "closed", mouth: t > 0.8 ? "o" : "flat", brows: "sad" }]) }],   // "very"
   [144, 81, 0.1637, "nosale", 0, { mid: true, move: "panL", word: W("HARD TO MARRY OFF", undefined, 50, 0.2), expr: { s1: "shock", mary: "worried" } }],   // "French"
   [145, 81, 0.6906, "fastdad", 0, { move: "push", expr: { dad: "flat" } }],   // "So,"
   [146, 82, 0.0304, "careywed", 0, { move: "push", word: W("WILLIAM CAREY", undefined, 56, 0.2), label: "1520", expr: { mary: "flat", carey: "happy" } }],
@@ -746,7 +747,7 @@ const PLAN: Row[] = [
   [183, 103, 0.5541, "joust", 0, { move: "panR" }],   // "he"
   [184, 103, "whole", "hlaugh", 0, { move: "push", expr: { henry: "laugh" } }],
   [185, 104, "Mistress", "henry", 1, { move: "pull", expr: { king: "grin" } }],
-  [186, 104, "You're", "afraid", 0, { move: "panL", expr: { c1: "worried", c2: "worried" } }],
+  [186, 104, "You're", "afraid", 0, { move: "push", frame: { kind: "ots", a: "c2", over: "henry" }, expr: { c1: "worried", c2: "worried", henry: "laugh" } }],
   [187, 105, "I'm", "henry", 2, { move: "push", expr: { mary: "worried" }, act: { mary: "sweat" } }],
   [188, 106, "Then", "henry", 3, { move: "pull", expr: { king: "laugh" } }],
   [189, 107, "He", "ride", 0, { move: "panR", word: W("GREENWICH", undefined, 56, 0.4, 140) }],

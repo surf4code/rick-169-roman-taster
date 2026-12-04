@@ -58,7 +58,7 @@ export const MORE3: Scene[] = [
   S("nickname", "garden", GARDEN, [{ id: "mary", cast: "MARY", at: [1.4, 0, 2.2], turn: -0.4, expr: "worried" }, { id: "c1", cast: "COURTIER_A", at: [-0.9, 0, 3.2], turn: 0.5, expr: "smug" }, { id: "c2", cast: "COURTIER_B", at: [-1.8, 0, 3.4], turn: 0.5, expr: "laugh" }],
     [{ line: 74, atWord: "name", frame: { kind: "wide" }, act: { mary: { do: "walk", to: [3.2, 0, 1.8], walk: 2.6 }, c1: "point", c2: "giggle" }, move: "panR", word: W("A NEW NICKNAME", undefined, 52, 0.1) }], { setProps: { time: "dusk" } }),
   // L80 "Every morning. VERY early."
-  S("early", "room", { pos: [-2.3, 1.75, 4.6], look: [-2.3, 1.15, 1.0], fov: 42 }, [{ id: "maid", cast: "SERVANT", at: [-0.6, 0, 2.4], turn: -0.4, expr: "flat" }],
+  S("early", "room", { pos: [-2.3, 1.75, 4.6], look: [-2.3, 1.15, 1.0], fov: 42 }, [{ id: "maid", cast: "CATHERINE", at: [-0.55, 0, 2.3], turn: -0.45, expr: "smug" }],   // Queen Catherine wakes you herself
     [{ line: 80, atWord: "Very", frame: { kind: "wide" }, act: { maid: { do: "hold", prop: "candle" } }, move: "push", word: W("4 AM", "VERY EARLY", 64, 0.1),
       overlay: (t, cam) => { const q = project(cam, [-2.3, 1.16, 0.62]); return <g transform={`translate(${q.x} ${q.y})`}><MikoHead cx={0} cy={0} r={q.ppu * 0.2} eyes={t > 0.8 ? "half" : "closed"} brows="sad" mouth={t > 0.8 ? "o" : "flat"} curl={false} shape="egg" light={LADY} hair={<RomanHair kind="frenchhood" color="#9A4E2A" />} /></g>; } }],
     { setProps: { dark: true, window: "#141838" }, sleepers: [{ x: 0, len: 1.7, w: 1.0, gown: "#E8DCCC" }] }),
