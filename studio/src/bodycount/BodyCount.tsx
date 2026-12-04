@@ -29,13 +29,13 @@ const DAD_LIGHT = { fill: ["#E6E8F8", "#B8BCDA"] as [string, string], angle: 200
 const YELLOW: [string, string] = ["#E0AE45", "#BF8E35"], PINK: [string, string] = ["#F07C96", "#D9607C"];
 
 /** the kid: yellow hoodie, antenna curl. (cx, cy) = head centre, r = head radius. */
-const Kid: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; brush?: number; armUp?: boolean }> = ({ cx, cy, r, f, t, brush, armUp }) => {
+const Kid: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; brush?: number; armUp?: boolean; bodyTurn?: number }> = ({ cx, cy, r, f, t, brush, armUp, bodyTurn = 0 }) => {
   const wob = brush !== undefined ? Math.sin(t * 22) * 0.06 * r : 0;
   const hand: [number, number] = [cx + 0.55 * r + wob, cy + 0.62 * r];
   return (
     <g>
-      <HoodieBody cx={cx} cy={cy} r={r} color={YELLOW} collar="#E8A522" strings="#FFFFFF" bottom={cy + 3.4 * r} />
-      <path d={`M ${cx - 0.55 * r} ${cy + 2.55 * r} L ${cx + 0.55 * r} ${cy + 2.55 * r} L ${cx + 0.7 * r} ${cy + 3.4 * r} L ${cx - 0.7 * r} ${cy + 3.4 * r} Z`} fill={YELLOW[1]} stroke={I} strokeWidth={0.05 * r} strokeLinejoin="round" />
+      <HoodieBody cx={cx} cy={cy} r={r} turn={bodyTurn} color={YELLOW} collar="#E8A522" strings="#FFFFFF" bottom={cy + 3.4 * r} />
+      {Math.abs(bodyTurn) < 0.4 && <path d={`M ${cx - 0.55 * r} ${cy + 2.55 * r} L ${cx + 0.55 * r} ${cy + 2.55 * r} L ${cx + 0.7 * r} ${cy + 3.4 * r} L ${cx - 0.7 * r} ${cy + 3.4 * r} Z`} fill={YELLOW[1]} stroke={I} strokeWidth={0.05 * r} strokeLinejoin="round" />}
       <MikoHead cx={cx} cy={cy} r={r} light={KID_LIGHT} curl="#9A9CB8" eyes={blink(t, 1, f.eyes ?? "open")} brows={f.brows ?? "flat"} mouth={brush !== undefined ? "o" : f.mouth ?? "flat"}
         look={f.look ?? 0} turn={f.turn ?? 0} mouthScale={brush !== undefined ? 0.8 : 1} mouthOpen={f.mouthOpen ?? 0} />
       {brush !== undefined && (
@@ -89,7 +89,7 @@ const Num: React.FC<{ x: number; y: number; n: string; size: number; t: number; 
   if (a <= 0) return null;
   return (
     <g opacity={a} transform={`translate(${x} ${y}) scale(${1 + 0.12 * (1 - a)})`}>
-      <text x={0} y={0} textAnchor="middle" dominantBaseline="central" fontFamily="MikoNum, Poppins, 'Arial Black', sans-serif" fontWeight={700} fontSize={size} fill="#FFFFFF" filter="url(#bcGlow)">{n}</text>
+      <text x={0} y={0} textAnchor="middle" dominantBaseline="central" fontFamily="MikoNum, Poppins, 'Arial Black', sans-serif" fontWeight={700} fontSize={size} fill="#E4E2EE" filter="url(#bcGlowSoft)" transform="scale(0.92 1.12)">{n}</text>
       {Array.from({ length: 6 }, (_, i) => {
         const ang = i * 1.05 + t * 0.4, rr = size * (0.55 + 0.15 * Math.sin(t * 1.3 + i));
         return <circle key={i} cx={Math.cos(ang) * rr} cy={Math.sin(ang) * rr * 0.6} r={size * 0.018} fill="#FFFFFF" opacity={0.5 + 0.5 * Math.sin(t * 3 + i * 2)} />;
@@ -118,6 +118,28 @@ const Bathroom: React.FC<{ t: number }> = ({ t }) => (
     <rect x={460} y={520} width={360} height={26} rx={8} fill="#D8D6E0" />
     {/* towel on the right */}
     <path d="M 1040 300 L 1080 300 L 1086 520 L 1034 520 Z" fill="#8A8AA0" />
+  </g>
+);
+/** close shots inside the bathroom mirror (measured from Miko 4.4-10.6 s): warm light bar band at the top, the pale mirror
+ *  frame edge, a cool dark interior with the blurred door/wall shapes, a soft fog band, the dark counter edge in the foreground */
+const MirrorBg: React.FC<{ t: number; frameY: number; fogY: number; counterY?: number; brushes?: boolean }> = ({ t, frameY, fogY, counterY, brushes }) => (
+  <g>
+    <defs><linearGradient id="bcBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6A5560" /><stop offset="0.6" stopColor="#B49A8E" /><stop offset="1" stopColor="#8C7C84" /></linearGradient>
+      <linearGradient id="bcMir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5A5262" /><stop offset="1" stopColor="#3A3242" /></linearGradient></defs>
+    <rect x={-400} y={-400} width={2080} height={frameY + 400} fill="url(#bcBar)" />
+    <rect x={-400} y={frameY} width={2080} height={900} fill="url(#bcMir)" />
+    <rect x={-400} y={frameY} width={2080} height={16} fill="#C6C6D3" opacity={0.9} />
+    {/* blurred reflections: the door frame and a dark wall panel */}
+    <rect x={60} y={frameY + 60} width={420} height={500} fill="#2C2434" opacity={0.75} />
+    <rect x={860} y={frameY + 40} width={300} height={520} fill="#2E2636" opacity={0.7} />
+    <rect x={1080} y={frameY + 20} width={34} height={700} fill="#8A8896" opacity={0.6} />
+    {/* condensation haze in the upper left */}
+    <ellipse cx={200} cy={frameY + 120} rx={360} ry={170} fill="#C8C6D4" opacity={0.28} />
+    {Array.from({ length: 16 }, (_, i) => <circle key={i} cx={(i * 173) % 1280} cy={frameY + 30 + ((i * 89) % 380)} r={2 + (i % 3)} fill="#E6E4F0" opacity={0.5} />)}
+    {/* fog band */}
+    {Array.from({ length: 7 }, (_, i) => <ellipse key={"f" + i} cx={-80 + i * 230 + Math.sin(t * 0.5 + i) * 16} cy={fogY + (i % 2) * 26} rx={200} ry={56} fill="#D6D4E0" opacity={0.5} />)}
+    {brushes && <g><rect x={60} y={fogY - 40} width={70} height={140} rx={10} fill="#9EA0B0" opacity={0.7} /><path d="M 80 560 L 60 470 M 110 560 L 130 460" stroke="#B83A3A" strokeWidth={10} strokeLinecap="round" /></g>}
+    {counterY !== undefined && <rect x={-400} y={counterY} width={2080} height={400} fill="#241C2C" />}
   </g>
 );
 /** the inside of the mirror: steam band along the bottom, specks */
@@ -200,7 +222,7 @@ const Suburb: React.FC = () => (
 
 // ------------------------------------------------------------------ shots
 type Cam = { x: number; y: number; s: number };
-type Shot = { n: number; s: number; e: number; bg: (t: number) => React.ReactNode; blur: number; cam: [Cam, Cam]; fg: (t: number, u: number) => React.ReactNode; tint?: string };
+type Shot = { n: number; s: number; e: number; bg: (t: number) => React.ReactNode; blur: number; cam: [Cam, Cam]; fg: (t: number, u: number) => React.ReactNode; tint?: string; rim?: "warm" | "cool" };
 const C = (x: number, y: number, s: number): Cam => ({ x, y, s });
 const SHOTS: Shot[] = [
   // 1: drone shot - night street, rise to the suburb with the title, dissolve into the bathroom (0-4.4)
@@ -212,25 +234,25 @@ const SHOTS: Shot[] = [
     fg: (t) => <g opacity={ss((t - 1.6) / 0.4) * (1 - ss((t - 3.5) / 0.4))}><text x={640} y={150} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={74} fill="#F4F0F8" filter="url(#bcGlow)" letterSpacing={3}>BODY COUNT</text></g> },
   // 2: mirror, close: reflection brushing; camera tilts up from the face to the 0 above it (4.4-5.8)
   //    measured (compare cmp2): head r~137 at x 637; y 325 -> 531 across the shot; the 0 at (637, 249) by 5.5 s (glyph r~63)
-  { n: 2, s: 4.4, e: 5.8, blur: 2.5, cam: [C(640, 360, 1.0), C(640, 154, 1.0)], bg: (t) => <g transform="translate(640 360) scale(2.0) translate(-640 250)"><Bathroom t={t} /></g>,
-    fg: (t) => <g><Kid cx={637} cy={330} r={137} f={{ eyes: "open", brows: "flat" }} t={t} brush={1} /><Steam t={t} y={640} /><Num x={637} y={66} n="0" size={175} t={t} /></g> },
+  { n: 2, s: 4.4, e: 5.8, blur: 2.5, rim: "cool", cam: [C(640, 360, 1.0), C(640, 154, 1.0)], bg: (t) => <MirrorBg t={t} frameY={-60} fogY={640} brushes />,
+    fg: (t) => <g><Kid cx={637} cy={330} r={137} f={{ eyes: "open", brows: "flat" }} t={t} brush={1} /><Num x={637} y={66} n="0" size={175} t={t} /></g> },
   // 3: insert: the 0 fills the frame, the top of the head + curl at the bottom (5.8-8.2)
-  { n: 3, s: 5.8, e: 8.2, blur: 6, cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => <g transform="translate(640 360) scale(2.6) translate(-640 -200)"><Bathroom t={t} /></g>,
+  { n: 3, s: 5.8, e: 8.2, blur: 6, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => <MirrorBg t={t} frameY={60} fogY={520} />,
     fg: (t) => <g><Kid cx={640} cy={880} r={190} f={{}} t={t} /><Steam t={t} y={330} /><Num x={640} y={300} n="0" size={400} t={t} /></g> },
   // 4: mirror close-up, brushing, the brows settle into a smug look (8.2-10.6); measured head (628, 300) r 183
-  { n: 4, s: 8.2, e: 10.6, blur: 3, cam: [C(640, 360, 1.0), C(640, 360, 1.0)], bg: (t) => <g transform="translate(640 360) scale(2.4) translate(-640 -230)"><Bathroom t={t} /></g>,
-    fg: (t) => <g><Kid cx={628} cy={300} r={183} f={{ brows: at(t, [[0, "flat" as Brows], [1.3, "raised" as Brows]]), eyes: at(t, [[0, "open" as Eyes], [1.3, "half" as Eyes]]) }} t={t} brush={1} /><Steam t={t} y={640} /></g> },
+  { n: 4, s: 8.2, e: 10.6, blur: 3, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.0)], bg: (t) => <MirrorBg t={t} frameY={-60} fogY={560} />,
+    fg: (t) => <g><Kid cx={628} cy={300} r={183} f={{ brows: at(t, [[0, "flat" as Brows], [1.3, "raised" as Brows]]), eyes: at(t, [[0, "open" as Eyes], [1.3, "half" as Eyes]]) }} t={t} brush={1} /><rect x={-100} y={640} width={1480} height={200} fill="#241C2C" /><rect x={-100} y={632} width={1480} height={10} fill="#5A5462" /></g> },
   // 5: the real kid at the sink, brushing then a little smile (10.6-14.2); measured head (643, 312) r 122 -> 127
-  { n: 5, s: 10.6, e: 14.2, blur: 7, cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => <g transform="translate(640 360) scale(1.6) translate(-640 -300)"><Bathroom t={t} /></g>,
+  { n: 5, s: 10.6, e: 14.2, blur: 7, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => <g transform="translate(640 360) scale(1.6) translate(-640 -300)"><Bathroom t={t} /></g>,
     fg: (t) => t < 1.4 ? <Kid cx={643} cy={312} r={122} f={{}} t={t} brush={1} /> : <Kid cx={643} cy={312} r={122} f={{ eyes: "half", brows: "raised", mouth: "smirk" }} t={t} /> },
   // 6: two-shot split by the mirror edge: kid left r 90 at (375, 334) with the 0 at (393, 135); reflection right r 120 at (1000, 312)
-  { n: 6, s: 14.2, e: 16.6, blur: 4, cam: [C(640, 360, 1.0), C(640, 360, 1.0)], bg: (t) => <g transform="translate(640 360) scale(1.6) translate(-640 -300)"><Bathroom t={t} /></g>,
+  { n: 6, s: 14.2, e: 16.6, blur: 4, rim: "cool", cam: [C(640, 360, 1.0), C(640, 360, 1.0)], bg: (t) => <g transform="translate(640 360) scale(1.6) translate(-640 -300)"><Bathroom t={t} /></g>,
     fg: (t) => (
       <g>
         <rect x={690} y={0} width={26} height={720} fill="#C6C6D3" opacity={0.85} />
-        <Kid cx={375} cy={334} r={90} f={{ eyes: "open", brows: "flat", mouth: at(t, [[0, "flat" as Mouth], [1.4, "smile" as Mouth]]) }} t={t} />
+        <g filter="url(#bcFar)"><Kid cx={375} cy={334} r={90} f={{ eyes: "half", brows: "flat", mouth: at(t, [[0, "talk" as Mouth], [1.4, "smile" as Mouth]]) }} t={t} /></g>
         <Num x={393} y={135} n="0" size={130} t={t} />
-        <Kid cx={lerp(1023, 983, ss(t / 1.2))} cy={312} r={120} f={{ eyes: "half", brows: "raised", mouth: at(t, [[0, "talk" as Mouth], [0.9, "o" as Mouth], [1.6, "smirk" as Mouth]]), turn: -0.2 }} t={t} />
+        <Kid cx={lerp(1023, 983, ss(t / 1.2))} cy={312} r={120} f={{ eyes: "half", brows: "raised", mouth: at(t, [[0, "o" as Mouth], [1.6, "smirk" as Mouth]]), turn: -0.45 }} t={t} bodyTurn={-0.7} />
       </g>) },
   // 7: kitchen, tilt down from the ceiling to mom at the stove making eggs (16.6-19.2)
   { n: 7, s: 16.6, e: 19.2, blur: 0.8, cam: [C(640, 200, 1.25), C(560, 380, 1.12)], bg: (t) => <Kitchen t={t} door={false} />,
@@ -383,7 +405,9 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
       <svg width={W} height={H} viewBox="0 0 1280 720">
         <defs>
           <RimDefs id="bcRim" dx={-4} dy={-2} color="#FFF0D0" strength={0.9} halo={5} edge={2} />
+          <RimDefs id="bcRimCool" dx={-4} dy={-1} color="#C8D8FF" strength={0.85} halo={4} edge={1.8} />
           <filter id="bcGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <filter id="bcGlowSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           <filter id="bcPool" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30" /></filter>
           <filter id="bcShaft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16" /></filter>
           <filter id="bcSteam" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="18" /></filter>
@@ -393,7 +417,7 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
         </defs>
         <g transform={tf}>
           <g filter={shot.blur > 0 ? "url(#bcBg)" : undefined}>{shot.bg(t)}</g>
-          <g filter="url(#bcRim)">{shot.fg(t, u)}</g>
+          <g filter={shot.rim === "cool" ? "url(#bcRimCool)" : "url(#bcRim)"}>{shot.fg(t, u)}</g>
         </g>
         <rect x={0} y={0} width={1280} height={720} fill="url(#bcVig)" />
         <Grain seed={(frame % 6) + 1} amount={0.05} />
