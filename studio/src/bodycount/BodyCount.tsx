@@ -26,7 +26,7 @@ type Face = { eyes?: Eyes; brows?: Brows; mouth?: Mouth; look?: number; turn?: n
 const KID_LIGHT = { fill: ["#F6F4FC", "#D2D0E2"] as [string, string], angle: 20 };
 const MOM_LIGHT = { fill: ["#FFF6F2", "#E9DDE6"] as [string, string], angle: 20 };
 const DAD_LIGHT = { fill: ["#E6E8F8", "#B8BCDA"] as [string, string], angle: 200 };
-const YELLOW: [string, string] = ["#F2B531", "#D9961E"], PINK: [string, string] = ["#F07C96", "#D9607C"];
+const YELLOW: [string, string] = ["#E0AE45", "#BF8E35"], PINK: [string, string] = ["#F07C96", "#D9607C"];
 
 /** the kid: yellow hoodie, antenna curl. (cx, cy) = head centre, r = head radius. */
 const Kid: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; brush?: number; armUp?: boolean }> = ({ cx, cy, r, f, t, brush, armUp }) => {
@@ -101,14 +101,14 @@ const Num: React.FC<{ x: number; y: number; n: string; size: number; t: number; 
 // ------------------------------------------------------------------ painted sets (1280x720 canonical)
 const Bathroom: React.FC<{ t: number }> = ({ t }) => (
   <g>
-    <rect x={-400} y={-200} width={2080} height={1120} fill="#4A3444" />
-    <rect x={-400} y={560} width={2080} height={400} fill="#3E2C3A" />
+    <rect x={-400} y={-200} width={2080} height={1120} fill="#46404F" />
+    <rect x={-400} y={560} width={2080} height={400} fill="#2E2536" />
     {/* light bar over the mirror */}
     <rect x={420} y={70} width={440} height={12} rx={6} fill="#FFE8C0" />
     <ellipse cx={640} cy={90} rx={330} ry={60} fill="#FFD8A8" opacity={0.18} filter="url(#bcPool)" />
     {/* mirror */}
-    <rect x={370} y={110} width={540} height={300} rx={28} fill="#5A4A58" stroke="#8C8294" strokeWidth={14} />
-    <rect x={384} y={124} width={512} height={272} rx={18} fill="#3A2A36" />
+    <rect x={370} y={110} width={540} height={300} rx={28} fill="#4A4352" stroke="#686775" strokeWidth={14} />
+    <rect x={384} y={124} width={512} height={272} rx={18} fill="#312638" />
     {/* shelf + cup + brushes */}
     <rect x={480} y={440} width={240} height={10} rx={4} fill="#5E9A9A" />
     <rect x={498} y={392} width={44} height={48} rx={6} fill="#C8C8D0" opacity={0.85} />
@@ -210,26 +210,27 @@ const SHOTS: Shot[] = [
         <g opacity={ss((t - 1.4) / 0.5) * (1 - ss((t - 3.6) / 0.5))}><Suburb /></g>
       </g>),
     fg: (t) => <g opacity={ss((t - 1.6) / 0.4) * (1 - ss((t - 3.5) / 0.4))}><text x={640} y={150} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={74} fill="#F4F0F8" filter="url(#bcGlow)" letterSpacing={3}>BODY COUNT</text></g> },
-  // 2: mirror, medium: reflection brushing, 0 above the head, slow push (4.4-5.8)
-  { n: 2, s: 4.4, e: 5.8, blur: 1.5, cam: [C(640, 260, 1.6), C(640, 255, 1.75)], bg: (t) => <Bathroom t={t} />,
-    fg: (t) => <g><Kid cx={640} cy={262} r={44} f={{}} t={t} brush={1} /><Steam t={t} y={360} /><Num x={640} y={150} n="0" size={50} t={t} /></g> },
-  // 3: insert: the number fills the frame, only the curl of the head at the bottom (5.8-8.2)
-  { n: 3, s: 5.8, e: 8.2, blur: 6, cam: [C(640, 360, 1.0), C(640, 360, 1.06)], bg: (t) => <Bathroom t={t} />,
-    fg: (t) => <g><circle cx={640} cy={790} r={150} fill="#ECEAF4" stroke={I} strokeWidth={9} /><path d="M 640 640 C 622 620 650 600 664 616 C 674 630 652 642 640 630" stroke={I} strokeWidth={6} fill="none" /><Steam t={t} y={300} /><Num x={640} y={340} n="0" size={230} t={t} /></g> },
-  // 4: mirror close-up, brushing, the brows settle into a smug look (8.2-10.6)
-  { n: 4, s: 8.2, e: 10.6, blur: 2, cam: [C(640, 330, 1.0), C(640, 330, 1.05)], bg: (t) => <Bathroom t={t} />,
-    fg: (t) => <g><Kid cx={620} cy={330} r={112} f={{ brows: at(t, [[0, "flat" as Brows], [1.3, "raised" as Brows]]), eyes: at(t, [[0, "open" as Eyes], [1.3, "half" as Eyes]]) }} t={t} brush={1} /><Steam t={t} y={560} /></g> },
-  // 5: the real kid at the sink (not the reflection), brushing then a little smile (10.6-14.2)
-  { n: 5, s: 10.6, e: 14.2, blur: 7, cam: [C(640, 360, 1.0), C(640, 350, 1.04)], bg: (t) => <Bathroom t={t} />,
-    fg: (t) => t < 1.4 ? <Kid cx={600} cy={300} r={70} f={{}} t={t} brush={1} /> : <Kid cx={600} cy={300} r={70} f={{ eyes: "half", brows: "raised", mouth: "smirk" }} t={t} /> },
-  // 6: two-shot through the mirror edge: kid left (0 above), reflection right talks back (14.2-16.6)
-  { n: 6, s: 14.2, e: 16.6, blur: 3, cam: [C(640, 380, 1.0), C(640, 380, 1.03)], bg: (t) => <Bathroom t={t} />,
+  // 2: mirror, close: reflection brushing; camera tilts up from the face to the 0 above it (4.4-5.8)
+  //    measured (compare cmp2): head r~137 at x 637; y 325 -> 531 across the shot; the 0 at (637, 249) by 5.5 s (glyph r~63)
+  { n: 2, s: 4.4, e: 5.8, blur: 2.5, cam: [C(640, 360, 1.0), C(640, 154, 1.0)], bg: (t) => <g transform="translate(640 360) scale(2.0) translate(-640 250)"><Bathroom t={t} /></g>,
+    fg: (t) => <g><Kid cx={637} cy={330} r={137} f={{ eyes: "open", brows: "flat" }} t={t} brush={1} /><Steam t={t} y={640} /><Num x={637} y={66} n="0" size={175} t={t} /></g> },
+  // 3: insert: the 0 fills the frame, the top of the head + curl at the bottom (5.8-8.2)
+  { n: 3, s: 5.8, e: 8.2, blur: 6, cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => <g transform="translate(640 360) scale(2.6) translate(-640 -200)"><Bathroom t={t} /></g>,
+    fg: (t) => <g><Kid cx={640} cy={880} r={190} f={{}} t={t} /><Steam t={t} y={330} /><Num x={640} y={300} n="0" size={400} t={t} /></g> },
+  // 4: mirror close-up, brushing, the brows settle into a smug look (8.2-10.6); measured head (628, 300) r 183
+  { n: 4, s: 8.2, e: 10.6, blur: 3, cam: [C(640, 360, 1.0), C(640, 360, 1.0)], bg: (t) => <g transform="translate(640 360) scale(2.4) translate(-640 -230)"><Bathroom t={t} /></g>,
+    fg: (t) => <g><Kid cx={628} cy={300} r={183} f={{ brows: at(t, [[0, "flat" as Brows], [1.3, "raised" as Brows]]), eyes: at(t, [[0, "open" as Eyes], [1.3, "half" as Eyes]]) }} t={t} brush={1} /><Steam t={t} y={640} /></g> },
+  // 5: the real kid at the sink, brushing then a little smile (10.6-14.2); measured head (643, 312) r 122 -> 127
+  { n: 5, s: 10.6, e: 14.2, blur: 7, cam: [C(640, 360, 1.0), C(640, 360, 1.04)], bg: (t) => <g transform="translate(640 360) scale(1.6) translate(-640 -300)"><Bathroom t={t} /></g>,
+    fg: (t) => t < 1.4 ? <Kid cx={643} cy={312} r={122} f={{}} t={t} brush={1} /> : <Kid cx={643} cy={312} r={122} f={{ eyes: "half", brows: "raised", mouth: "smirk" }} t={t} /> },
+  // 6: two-shot split by the mirror edge: kid left r 90 at (375, 334) with the 0 at (393, 135); reflection right r 120 at (1000, 312)
+  { n: 6, s: 14.2, e: 16.6, blur: 4, cam: [C(640, 360, 1.0), C(640, 360, 1.0)], bg: (t) => <g transform="translate(640 360) scale(1.6) translate(-640 -300)"><Bathroom t={t} /></g>,
     fg: (t) => (
       <g>
-        <rect x={622} y={0} width={22} height={720} fill="#C8C2D0" />
-        <Kid cx={430} cy={420} r={70} f={{ eyes: "open", brows: "flat", mouth: at(t, [[0, "flat" as Mouth], [1.4, "smile" as Mouth]]) }} t={t} />
-        <Num x={430} y={300} n="0" size={58} t={t} />
-        <g opacity={0.92}><Kid cx={860} cy={400} r={74} f={{ eyes: "half", brows: "raised", mouth: at(t, [[0, "talk" as Mouth], [0.9, "o" as Mouth], [1.6, "smirk" as Mouth]]), turn: -0.2 }} t={t} /></g>
+        <rect x={690} y={0} width={26} height={720} fill="#C6C6D3" opacity={0.85} />
+        <Kid cx={375} cy={334} r={90} f={{ eyes: "open", brows: "flat", mouth: at(t, [[0, "flat" as Mouth], [1.4, "smile" as Mouth]]) }} t={t} />
+        <Num x={393} y={135} n="0" size={130} t={t} />
+        <Kid cx={lerp(1023, 983, ss(t / 1.2))} cy={312} r={120} f={{ eyes: "half", brows: "raised", mouth: at(t, [[0, "talk" as Mouth], [0.9, "o" as Mouth], [1.6, "smirk" as Mouth]]), turn: -0.2 }} t={t} />
       </g>) },
   // 7: kitchen, tilt down from the ceiling to mom at the stove making eggs (16.6-19.2)
   { n: 7, s: 16.6, e: 19.2, blur: 0.8, cam: [C(640, 200, 1.25), C(560, 380, 1.12)], bg: (t) => <Kitchen t={t} door={false} />,
