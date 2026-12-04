@@ -1,0 +1,338 @@
+import React from "react";
+import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig, staticFile, delayRender, continueRender } from "remotion";
+import { MikoHead, HoodieBody, CardiganBody, MomHair, Mitten, Sleeve, Eyes, Brows, Mouth } from "../mikolab/chars";
+import { MK, Grain, RimDefs } from "../mikolab/kit";
+
+/**
+ * STUDY (private, never uploaded): shot-for-shot recreation of Miko "What If You Could See Everyone's Body Count"
+ * 0:00-0:38.8 (shots 1-17 of cuts.json). Painted 2D sets + library characters, 2D camera per shot.
+ * Every number here is read off the reference sheets (akira_study_out/cuts/sheets). Learnings -> km_research/MIKO_PLAYBOOK.md
+ */
+const I = MK.ink;
+if (typeof document !== "undefined" && !(document as any).__mikoNum) {
+  (document as any).__mikoNum = true;
+  const h = delayRender("MikoNum font");
+  const ff = new FontFace("MikoNum", `url(${staticFile("fonts/Poppins-Bold.ttf")})`, { weight: "700" });
+  ff.load().then((f) => { (document as any).fonts.add(f); continueRender(h); }).catch(() => continueRender(h));
+}
+const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+const blink = (t: number, seed: number, base: Eyes): Eyes => ((t + seed * 1.37) % 3.3 > 3.18 ? "closed" : base);
+/** pick a value by time keys: [[t0, v0], [t1, v1], ...] -> last key with t >= key */
+function at<T>(t: number, keys: [number, T][]): T { let v = keys[0][1]; for (const [k, x] of keys) if (t >= k) v = x; return v; }
+
+type Face = { eyes?: Eyes; brows?: Brows; mouth?: Mouth; look?: number; turn?: number; mouthOpen?: number };
+const KID_LIGHT = { fill: ["#F6F4FC", "#D2D0E2"] as [string, string], angle: 20 };
+const MOM_LIGHT = { fill: ["#FFF6F2", "#E9DDE6"] as [string, string], angle: 20 };
+const DAD_LIGHT = { fill: ["#E6E8F8", "#B8BCDA"] as [string, string], angle: 200 };
+const YELLOW: [string, string] = ["#F2B531", "#D9961E"], PINK: [string, string] = ["#F07C96", "#D9607C"];
+
+/** the kid: yellow hoodie, antenna curl. (cx, cy) = head centre, r = head radius. */
+const Kid: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; brush?: number; armUp?: boolean }> = ({ cx, cy, r, f, t, brush, armUp }) => {
+  const wob = brush !== undefined ? Math.sin(t * 22) * 0.06 * r : 0;
+  const hand: [number, number] = [cx + 0.55 * r + wob, cy + 0.62 * r];
+  return (
+    <g>
+      <HoodieBody cx={cx} cy={cy} r={r} color={YELLOW} collar="#E8A522" strings="#FFFFFF" bottom={cy + 6 * r} />
+      <MikoHead cx={cx} cy={cy} r={r} light={KID_LIGHT} curl="#9A9CB8" eyes={blink(t, 1, f.eyes ?? "open")} brows={f.brows ?? "flat"} mouth={brush !== undefined ? "o" : f.mouth ?? "flat"}
+        look={f.look ?? 0} turn={f.turn ?? 0} mouthScale={brush !== undefined ? 0.8 : 1} mouthOpen={f.mouthOpen ?? 0} />
+      {brush !== undefined && (
+        <g>
+          <path d={`M ${cx + 0.05 * r} ${cy + 0.42 * r} L ${hand[0]} ${hand[1]}`} stroke={I} strokeWidth={0.2 * r} strokeLinecap="round" />
+          <path d={`M ${cx + 0.05 * r} ${cy + 0.42 * r} L ${hand[0]} ${hand[1]}`} stroke="#7FD6E6" strokeWidth={0.12 * r} strokeLinecap="round" />
+          <circle cx={cx - 0.02 * r} cy={cy + 0.42 * r} r={0.06 * r} fill="#FFFFFF" stroke={I} strokeWidth={0.02 * r} />
+          {armUp !== false && <Sleeve pts={[[cx + 1.0 * r, cy + 1.6 * r], [cx + 1.05 * r, cy + 1.0 * r], [hand[0] + 0.1 * r, hand[1] + 0.12 * r]]} w={0.42 * r} fill={YELLOW[0]} />}
+          <Mitten x={hand[0] + 0.05 * r} y={hand[1] + 0.05 * r} r={0.2 * r} fill="#E8E6F2" arc={200} />
+        </g>
+      )}
+    </g>
+  );
+};
+
+/** mom: pink cardigan, brown bun. */
+const Mom: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; turn?: number; children?: React.ReactNode }> = ({ cx, cy, r, f, t, turn = 0, children }) => (
+  <g>
+    <CardiganBody cx={cx} cy={cy} r={r} turn={turn} color={PINK} bottom={cy + 6 * r} />
+    {children}
+    <MikoHead cx={cx} cy={cy} r={r} shape="egg" light={MOM_LIGHT} curl={false} hair={<MomHair color="#B5784A" light="#E0A878" />} turn={f.turn ?? turn}
+      eyes={blink(t, 2, f.eyes ?? "lash")} brows={f.brows ?? "flat"} mouth={f.mouth ?? "smile"} look={f.look ?? 0} mouthOpen={f.mouthOpen ?? 0} />
+  </g>
+);
+
+/** dad asleep on his back on the couch, head at (hx, hy) on screen-left, body to the right. snore 0..1 opens the mouth. */
+const DadLying: React.FC<{ hx: number; hy: number; r: number; snore: number }> = ({ hx, hy, r, snore }) => (
+  <g>
+    {/* vest torso: white capsule */}
+    <path d={`M ${hx + 0.6 * r} ${hy - 0.55 * r} C ${hx + 1.6 * r} ${hy - 0.95 * r} ${hx + 2.6 * r} ${hy - 0.85 * r} ${hx + 3.3 * r} ${hy - 0.55 * r} L ${hx + 3.5 * r} ${hy + 0.75 * r} L ${hx + 0.7 * r} ${hy + 0.8 * r} Z`}
+      fill="#EEF0FC" stroke={I} strokeWidth={0.06 * r} strokeLinejoin="round" />
+    {/* arm folded over the chest, hand on the belly */}
+    <Sleeve pts={[[hx + 1.1 * r, hy + 0.55 * r], [hx + 1.9 * r, hy - 0.2 * r], [hx + 2.5 * r, hy - 0.62 * r]]} w={0.32 * r} fill="#E6E8F8" />
+    <Mitten x={hx + 2.55 * r} y={hy - 0.7 * r} r={0.22 * r} fill="#E6E8F8" arc={250} />
+    {/* blanket over the belly and legs */}
+    <path d={`M ${hx + 3.0 * r} ${hy + 0.8 * r} C ${hx + 3.0 * r} ${hy - 0.9 * r} ${hx + 3.6 * r} ${hy - 1.05 * r} ${hx + 5.0 * r} ${hy - 0.95 * r} C ${hx + 6.5 * r} ${hy - 0.85 * r} ${hx + 7.4 * r} ${hy - 0.6 * r} ${hx + 7.6 * r} ${hy + 0.8 * r} Z`}
+      fill="#8C4E86" stroke={I} strokeWidth={0.06 * r} strokeLinejoin="round" />
+    {[4.1, 5.2, 6.3].map((k) => <path key={k} d={`M ${hx + k * r} ${hy - 0.95 * r} C ${hx + (k + 0.05) * r} ${hy - 0.2 * r} ${hx + (k + 0.05) * r} ${hy + 0.3 * r} ${hx + k * r} ${hy + 0.75 * r}`} stroke={I} strokeWidth={0.03 * r} fill="none" opacity={0.5} />)}
+    <path d={`M ${hx + 3.05 * r} ${hy + 0.62 * r} L ${hx + 7.55 * r} ${hy + 0.62 * r}`} stroke="#E8D6EA" strokeWidth={0.07 * r} />
+    {/* head lying back: rotated ball with side hair */}
+    <g transform={`rotate(-62 ${hx} ${hy})`}>
+      <MikoHead cx={hx} cy={hy} r={r} light={DAD_LIGHT} curl={false} eyes="closed" brows="flat" mouth={snore > 0.5 ? "o" : "flat"} mouthScale={0.7 + 0.5 * snore}
+        hair={<path d="M -1.02 -0.1 C -1.06 -0.7 -0.7 -1.08 -0.3 -1.12 C -0.5 -0.9 -0.78 -0.6 -0.86 -0.12 Z" fill="#5A5470" stroke={I} strokeWidth={0.04} />} />
+    </g>
+  </g>
+);
+
+/** Miko's floating number: heavy round white glyph, soft glow, the little curl/tail toward the head, drifting sparkles */
+const Num: React.FC<{ x: number; y: number; n: string; size: number; t: number; at?: number }> = ({ x, y, n, size, t, at: a0 = -1 }) => {
+  const a = ss((t - a0) / 0.2);
+  if (a <= 0) return null;
+  return (
+    <g opacity={a} transform={`translate(${x} ${y}) scale(${1 + 0.12 * (1 - a)})`}>
+      <text x={0} y={0} textAnchor="middle" dominantBaseline="central" fontFamily="MikoNum, Poppins, 'Arial Black', sans-serif" fontWeight={700} fontSize={size} fill="#FFFFFF" filter="url(#bcGlow)">{n}</text>
+      {Array.from({ length: 6 }, (_, i) => {
+        const ang = i * 1.05 + t * 0.4, rr = size * (0.55 + 0.15 * Math.sin(t * 1.3 + i));
+        return <circle key={i} cx={Math.cos(ang) * rr} cy={Math.sin(ang) * rr * 0.6} r={size * 0.018} fill="#FFFFFF" opacity={0.5 + 0.5 * Math.sin(t * 3 + i * 2)} />;
+      })}
+    </g>
+  );
+};
+
+// ------------------------------------------------------------------ painted sets (1280x720 canonical)
+const Bathroom: React.FC<{ t: number }> = ({ t }) => (
+  <g>
+    <rect x={-400} y={-200} width={2080} height={1120} fill="#4A3444" />
+    <rect x={-400} y={560} width={2080} height={400} fill="#3E2C3A" />
+    {/* light bar over the mirror */}
+    <rect x={420} y={70} width={440} height={12} rx={6} fill="#FFE8C0" />
+    <ellipse cx={640} cy={90} rx={330} ry={60} fill="#FFD8A8" opacity={0.18} filter="url(#bcPool)" />
+    {/* mirror */}
+    <rect x={370} y={110} width={540} height={300} rx={28} fill="#5A4A58" stroke="#8C8294" strokeWidth={14} />
+    <rect x={384} y={124} width={512} height={272} rx={18} fill="#3A2A36" />
+    {/* shelf + cup + brushes */}
+    <rect x={480} y={440} width={240} height={10} rx={4} fill="#5E9A9A" />
+    <rect x={498} y={392} width={44} height={48} rx={6} fill="#C8C8D0" opacity={0.85} />
+    <path d="M 508 392 L 500 360 M 524 392 L 534 356" stroke="#3A3A4A" strokeWidth={5} strokeLinecap="round" />
+    {/* tap and basin edge */}
+    <path d="M 640 520 L 640 488 C 640 470 672 470 672 488" stroke="#9EA0AE" strokeWidth={10} fill="none" strokeLinecap="round" />
+    <rect x={460} y={520} width={360} height={26} rx={8} fill="#D8D6E0" />
+    {/* towel on the right */}
+    <path d="M 1040 300 L 1080 300 L 1086 520 L 1034 520 Z" fill="#8A8AA0" />
+  </g>
+);
+/** the inside of the mirror: steam band along the bottom, specks */
+const Steam: React.FC<{ t: number; y: number }> = ({ t, y }) => (
+  <g filter="url(#bcSteam)" opacity={0.9}>
+    {Array.from({ length: 8 }, (_, i) => <ellipse key={i} cx={-60 + i * 200 + Math.sin(t * 0.6 + i) * 20} cy={y + (i % 2) * 22} rx={150} ry={40} fill="#E8E2EE" opacity={0.55} />)}
+  </g>
+);
+const Kitchen: React.FC<{ t: number; door?: boolean }> = ({ t, door = true }) => (
+  <g>
+    <rect x={-400} y={-200} width={2080} height={1120} fill="#D2AE9E" />
+    <rect x={-400} y={560} width={2080} height={400} fill="#9A6E5E" />
+    {/* window on the left with sun */}
+    <rect x={20} y={110} width={150} height={260} fill="#F6E6D6" stroke="#B89A8A" strokeWidth={10} />
+    {/* wall cabinets */}
+    <rect x={190} y={70} width={110} height={150} rx={6} fill="#E8A848" stroke="#B07A2E" strokeWidth={4} />
+    <rect x={310} y={70} width={120} height={150} rx={6} fill="#A04A3A" stroke="#7A3428" strokeWidth={4} />
+    {/* clock */}
+    <circle cx={640} cy={160} r={46} fill="#E6D4C8" stroke="#6A4A44" strokeWidth={6} />
+    <path d="M 640 160 L 640 128 M 640 160 L 662 172" stroke="#3A2A2A" strokeWidth={4} strokeLinecap="round" />
+    {/* hanging lamp */}
+    <path d="M 900 -10 L 900 90" stroke="#5A3A3A" strokeWidth={3} />
+    <path d="M 860 140 L 940 140 L 920 90 L 880 90 Z" fill="#9A3A3A" />
+    {/* stove left */}
+    <rect x={20} y={400} width={200} height={200} fill="#E6E2EA" stroke="#9A96A6" strokeWidth={4} />
+    <rect x={20} y={392} width={200} height={14} fill="#8A8696" />
+    {/* table + chairs */}
+    <rect x={430} y={430} width={420} height={22} fill="#A65A32" />
+    <rect x={450} y={452} width={14} height={140} fill="#8A4626" /><rect x={816} y={452} width={14} height={140} fill="#8A4626" />
+    {[380, 560, 760].map((x, i) => <g key={i}><rect x={x} y={360} width={70} height={14} rx={4} fill="#B4683A" /><rect x={x} y={360} width={10} height={230} fill="#9A5430" /><rect x={x + 60} y={360} width={10} height={230} fill="#9A5430" /><rect x={x - 6} y={470} width={82} height={12} fill="#B4683A" /></g>)}
+    {/* kettle */}
+    <g transform="translate(720 380)"><path d="M -30 46 C -36 10 -20 -6 0 -6 C 20 -6 36 10 30 46 Z" fill="#C8C6D4" stroke="#6A6878" strokeWidth={4} /><path d="M -16 -6 C -14 -26 14 -26 16 -6" stroke="#4A4858" strokeWidth={5} fill="none" /></g>
+    {/* doorway to the dark living room on the right */}
+    {door && <><rect x={1030} y={140} width={180} height={440} fill="#2A2848" stroke="#8A6A5A" strokeWidth={10} /><rect x={1040} y={150} width={160} height={430} fill="#343460" /></>}
+    {/* sun shafts from the window */}
+    <g style={{ mixBlendMode: "screen" }} filter="url(#bcShaft)">
+      <path d="M 60 110 L 170 110 L 700 640 L 420 640 Z" fill="#FFE8C8" opacity={0.28} />
+      <path d="M 120 200 L 170 230 L 900 560 L 760 600 Z" fill="#FFE8C8" opacity={0.16} />
+    </g>
+    {Array.from({ length: 12 }, (_, i) => <circle key={i} cx={160 + ((i * 97 + t * 14) % 600)} cy={180 + ((i * 53) % 360) + Math.sin(t + i) * 6} r={1.8} fill="#FFF4E0" opacity={0.7} />)}
+  </g>
+);
+const Living: React.FC<{ t: number }> = () => (
+  <g>
+    <rect x={-400} y={-200} width={2080} height={1120} fill="#4C4A7E" />
+    <rect x={-400} y={560} width={2080} height={400} fill="#3A3866" />
+    {/* sofa back + seat */}
+    <rect x={120} y={250} width={1060} height={170} rx={40} fill="#2E3058" stroke="#1E2040" strokeWidth={6} />
+    <rect x={90} y={400} width={1120} height={120} rx={30} fill="#262850" stroke="#1E2040" strokeWidth={6} />
+    <rect x={60} y={300} width={110} height={230} rx={40} fill="#2A2C54" stroke="#1E2040" strokeWidth={6} />
+    <rect x={1130} y={300} width={110} height={230} rx={40} fill="#2A2C54" stroke="#1E2040" strokeWidth={6} />
+    {/* coffee table + mug */}
+    <rect x={300} y={540} width={700} height={22} fill="#5A3E3A" /><rect x={330} y={562} width={14} height={110} fill="#4A302C" /><rect x={956} y={562} width={14} height={110} fill="#4A302C" />
+    <rect x={330} y={505} width={36} height={36} rx={5} fill="#6A6274" /><path d="M 366 512 C 384 512 384 534 366 534" stroke="#6A6274" strokeWidth={5} fill="none" />
+  </g>
+);
+const Night: React.FC = () => (
+  <g>
+    <rect x={-400} y={-200} width={2080} height={1120} fill="#3C3470" />
+    {/* street: buildings both sides converging, lamps, bus on the right */}
+    <path d="M -100 0 L 520 260 L 520 520 L -100 760 Z" fill="#5A4E8A" />
+    <path d="M 1380 0 L 760 260 L 760 520 L 1380 760 Z" fill="#4E4480" />
+    {[[60, 140], [200, 240], [1100, 160], [1000, 250]].map(([x, y], i) => <rect key={i} x={x} y={y} width={70} height={90} fill="#E8B060" opacity={0.85} />)}
+    <path d="M 520 520 L 760 520 L 1380 760 L -100 760 Z" fill="#4A4470" />
+    {[0, 1, 2, 3, 4].map((k) => <rect key={k} x={540 + k * 44} y={590} width={28} height={10} fill="#E8E6F2" />)}
+    <rect x={860} y={300} width={360} height={260} rx={20} fill="#3E4CA0" stroke="#22285A" strokeWidth={6} />
+    {[0, 1, 2].map((k) => <rect key={k} x={890 + k * 108} y={330} width={90} height={90} fill="#F0C470" />)}
+    <circle cx={900} cy={520} r={16} fill="#FFF8E0" /><circle cx={1180} cy={520} r={16} fill="#FFF8E0" />
+    <path d="M 270 180 L 270 560" stroke="#2A2448" strokeWidth={8} /><circle cx={270} cy={176} r={16} fill="#FFE0A0" />
+  </g>
+);
+const Suburb: React.FC = () => (
+  <g>
+    <defs><linearGradient id="bcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7A5A9A" /><stop offset="0.5" stopColor="#C48AA0" /><stop offset="1" stopColor="#5A4A7E" /></linearGradient></defs>
+    <rect x={-400} y={-200} width={2080} height={1120} fill="url(#bcSky)" />
+    {Array.from({ length: 22 }, (_, i) => { const x = (i * 131) % 1400 - 60, y = 300 + ((i * 47) % 260); return <g key={i}><path d={`M ${x} ${y} L ${x + 50} ${y - 34} L ${x + 100} ${y} Z`} fill="#4A3A6A" /><rect x={x + 8} y={y} width={84} height={50} fill="#6A5A8A" /><rect x={x + 40} y={y + 14} width={16} height={16} fill="#F0C470" /></g>; })}
+    {Array.from({ length: 9 }, (_, i) => <circle key={i} cx={120 + i * 130} cy={470 + (i % 3) * 40} r={42} fill={i % 2 ? "#5A7A4A" : "#C07A3A"} />)}
+  </g>
+);
+
+// ------------------------------------------------------------------ shots
+type Cam = { x: number; y: number; s: number };
+type Shot = { n: number; s: number; e: number; bg: (t: number) => React.ReactNode; blur: number; cam: [Cam, Cam]; fg: (t: number, u: number) => React.ReactNode; tint?: string };
+const C = (x: number, y: number, s: number): Cam => ({ x, y, s });
+const SHOTS: Shot[] = [
+  // 1: drone shot - night street, rise to the suburb with the title, dissolve into the bathroom (0-4.4)
+  { n: 1, s: 0.0, e: 4.4, blur: 0, cam: [C(640, 400, 1.0), C(640, 360, 1.15)], bg: (t) => (
+      <g>
+        <g opacity={1 - ss((t - 1.4) / 0.5)}><Night /></g>
+        <g opacity={ss((t - 1.4) / 0.5) * (1 - ss((t - 3.6) / 0.5))}><Suburb /></g>
+      </g>),
+    fg: (t) => <g opacity={ss((t - 1.6) / 0.4) * (1 - ss((t - 3.5) / 0.4))}><text x={640} y={150} textAnchor="middle" fontFamily="MikoNum, Poppins, sans-serif" fontWeight={700} fontSize={74} fill="#F4F0F8" filter="url(#bcGlow)" letterSpacing={3}>BODY COUNT</text></g> },
+  // 2: mirror, medium: reflection brushing, 0 above the head, slow push (4.4-5.8)
+  { n: 2, s: 4.4, e: 5.8, blur: 1.5, cam: [C(640, 260, 1.6), C(640, 255, 1.75)], bg: (t) => <Bathroom t={t} />,
+    fg: (t) => <g><Kid cx={640} cy={262} r={44} f={{}} t={t} brush={1} /><Steam t={t} y={360} /><Num x={640} y={150} n="0" size={50} t={t} /></g> },
+  // 3: insert: the number fills the frame, only the curl of the head at the bottom (5.8-8.2)
+  { n: 3, s: 5.8, e: 8.2, blur: 6, cam: [C(640, 360, 1.0), C(640, 360, 1.06)], bg: (t) => <Bathroom t={t} />,
+    fg: (t) => <g><circle cx={640} cy={790} r={150} fill="#ECEAF4" stroke={I} strokeWidth={9} /><path d="M 640 640 C 622 620 650 600 664 616 C 674 630 652 642 640 630" stroke={I} strokeWidth={6} fill="none" /><Steam t={t} y={300} /><Num x={640} y={340} n="0" size={230} t={t} /></g> },
+  // 4: mirror close-up, brushing, the brows settle into a smug look (8.2-10.6)
+  { n: 4, s: 8.2, e: 10.6, blur: 2, cam: [C(640, 330, 1.0), C(640, 330, 1.05)], bg: (t) => <Bathroom t={t} />,
+    fg: (t) => <g><Kid cx={620} cy={330} r={112} f={{ brows: at(t, [[0, "flat" as Brows], [1.3, "raised" as Brows]]), eyes: at(t, [[0, "open" as Eyes], [1.3, "half" as Eyes]]) }} t={t} brush={1} /><Steam t={t} y={560} /></g> },
+  // 5: the real kid at the sink (not the reflection), brushing then a little smile (10.6-14.2)
+  { n: 5, s: 10.6, e: 14.2, blur: 7, cam: [C(640, 360, 1.0), C(640, 350, 1.04)], bg: (t) => <Bathroom t={t} />,
+    fg: (t) => t < 1.4 ? <Kid cx={600} cy={300} r={70} f={{}} t={t} brush={1} /> : <Kid cx={600} cy={300} r={70} f={{ eyes: "half", brows: "raised", mouth: "smirk" }} t={t} /> },
+  // 6: two-shot through the mirror edge: kid left (0 above), reflection right talks back (14.2-16.6)
+  { n: 6, s: 14.2, e: 16.6, blur: 3, cam: [C(640, 380, 1.0), C(640, 380, 1.03)], bg: (t) => <Bathroom t={t} />,
+    fg: (t) => (
+      <g>
+        <rect x={622} y={0} width={22} height={720} fill="#C8C2D0" />
+        <Kid cx={430} cy={420} r={70} f={{ eyes: "open", brows: "flat", mouth: at(t, [[0, "flat" as Mouth], [1.4, "smile" as Mouth]]) }} t={t} />
+        <Num x={430} y={300} n="0" size={58} t={t} />
+        <g opacity={0.92}><Kid cx={860} cy={400} r={74} f={{ eyes: "half", brows: "raised", mouth: at(t, [[0, "talk" as Mouth], [0.9, "o" as Mouth], [1.6, "smirk" as Mouth]]), turn: -0.2 }} t={t} /></g>
+      </g>) },
+  // 7: kitchen, tilt down from the ceiling to mom at the stove making eggs (16.6-19.2)
+  { n: 7, s: 16.6, e: 19.2, blur: 0.8, cam: [C(640, 200, 1.25), C(560, 380, 1.12)], bg: (t) => <Kitchen t={t} door={false} />,
+    fg: (t) => <g><Mom cx={420} cy={330} r={48} f={{ mouth: "smile" }} t={t}><Pan x={360} y={420} t={t} /></Mom></g> },
+  // 8: mom close side (19.2-21.3), then the father on the couch, wide (21.3-24.3)
+  { n: 8, s: 19.2, e: 24.3, blur: 1, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => t < 2.1 ? <Kitchen t={t} door={false} /> : <Living t={t} />,
+    fg: (t) => t < 2.1 ? <Mom cx={640} cy={330} r={110} f={{ mouth: "smile", turn: -0.35 }} t={t}><Pan x={520} y={520} t={t} big /></Mom>
+      : <DadLying hx={250} hy={330} r={62} snore={0.5 + 0.5 * Math.sin(t * 2.2)} /> },
+  // 9: the vest (head + shoulder close-up) (24.3-25.2)
+  { n: 9, s: 24.3, e: 25.2, blur: 3, cam: [C(420, 330, 2.1), C(470, 330, 2.1)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0} /> },
+  // 10: the belly (25.2-25.9)
+  { n: 10, s: 25.2, e: 25.9, blur: 3, cam: [C(560, 340, 2.1), C(600, 340, 2.1)], bg: (t) => <Living t={t} />, fg: () => <DadLying hx={250} hy={330} r={62} snore={0} /> },
+  // 11: the snoring head (25.9-28.1)
+  { n: 11, s: 25.9, e: 28.1, blur: 5, cam: [C(300, 300, 2.3), C(300, 300, 2.4)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0.5 + 0.5 * Math.sin(t * 3.2)} /> },
+  // 12: kitchen wide: mom (1) cooking left, the father seen through the doorway (47) (28.1-29.4)
+  { n: 12, s: 28.1, e: 29.4, blur: 0.6, cam: [C(640, 360, 1.0), C(640, 360, 1.02)], bg: (t) => <Kitchen t={t} />,
+    fg: (t) => <g><Mom cx={170} cy={430} r={36} f={{ eyes: "half", mouth: "flat" }} t={t}><Pan x={120} y={500} t={t} /></Mom><Num x={170} y={350} n="1" size={46} t={t} />
+      <g transform="translate(1062 480) scale(0.32)"><DadLying hx={0} hy={0} r={62} snore={0.5} /></g><Num x={1110} y={400} n="47" size={42} t={t} /></g> },
+  // 13: kid at the table, foreground; mom blurred behind with her 1 (29.4-31.4)
+  { n: 13, s: 29.4, e: 31.4, blur: 2.5, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => (
+      <g><Kitchen t={t} door={false} /><g filter="url(#bcFar)"><Mom cx={300} cy={260} r={44} f={{ mouth: "flat" }} t={t} /></g><Num x={300} y={160} n="1" size={40} t={t} /></g>),
+    fg: (t) => <g><Kid cx={720} cy={300} r={76} f={{ eyes: "open", brows: at(t, [[0, "flat" as Brows], [1.0, "sad" as Brows]]), mouth: at(t, [[0, "flat" as Mouth], [1.0, "smile" as Mouth]]), turn: 0.35 }} t={t} />
+      <rect x={560} y={560} width={720} height={60} fill="#A65A32" /><g transform="translate(1040 520) scale(1.4)"><path d="M -30 46 C -36 10 -20 -6 0 -6 C 20 -6 36 10 30 46 Z" fill="#C8C6D4" stroke="#6A6878" strokeWidth={4} /></g></g> },
+  // 14: mom MCU with the 1, push in (31.4-34.8)
+  { n: 14, s: 31.4, e: 34.8, blur: 3, cam: [C(640, 380, 1.0), C(640, 320, 1.35)], bg: (t) => <Kitchen t={t} door={false} />,
+    fg: (t) => <g><Mom cx={680} cy={420} r={70} f={{ eyes: "lash", mouth: "smile", turn: -0.3 }} t={t} /><rect x={300} y={560} width={420} height={20} fill="#A65A32" /><ellipse cx={420} cy={552} rx={50} ry={10} fill="#F2F0F6" stroke="#8A8898" strokeWidth={3} /><Num x={700} y={250} n="1" size={56} t={t} /></g> },
+  // 15: back to the father's 47 (34.8-35.8)
+  { n: 15, s: 34.8, e: 35.8, blur: 2, cam: [C(420, 340, 1.7), C(460, 340, 1.6)], bg: (t) => <Living t={t} />,
+    fg: (t) => <g><DadLying hx={250} hy={330} r={62} snore={0.4} /><Num x={300} y={180} n="47" size={70} t={t} /></g> },
+  // 16: mom says "Don't wake your father", holding the plate (35.8-37.5)
+  { n: 16, s: 35.8, e: 37.5, blur: 4, cam: [C(640, 380, 1.0), C(640, 370, 1.04)], bg: (t) => <Kitchen t={t} door={false} />,
+    fg: (t) => <g><Mom cx={560} cy={380} r={88} f={{ eyes: at(t, [[0, "half" as Eyes], [1.1, "closed" as Eyes]]), brows: "raised", mouth: at(t, [[0, "talk" as Mouth], [1.1, "smile" as Mouth]]), turn: 0.3 }} t={t}>
+      <Plate x={680} y={600} /></Mom><Num x={560} y={250} n="1" size={58} t={t} /></g> },
+  // 17: over mom's shoulder, she hands the plate to the kid at the table (37.5-38.8)
+  { n: 17, s: 37.5, e: 38.8, blur: 2, cam: [C(640, 360, 1.0), C(640, 360, 1.02)], bg: (t) => <Kitchen t={t} door={false} />,
+    fg: (t) => {
+      const k = ss(t / 0.8);
+      return (
+        <g>
+          <Kid cx={780} cy={330} r={64} f={{ eyes: at(t, [[0, "open" as Eyes], [0.6, "half" as Eyes]]), brows: "sad", mouth: "flat" }} t={t} />
+          <rect x={0} y={520} width={1280} height={60} fill="#A65A32" />
+          <Plate x={lerp(500, 640, k)} y={514} />
+          <g transform="translate(280 380) scale(1.25)"><Mom cx={0} cy={0} r={70} f={{ turn: 0.9, eyes: "none", mouth: "none" }} t={t} /></g>
+          <Num x={300} y={180} n="1" size={56} t={t} />
+        </g>);
+    } },
+];
+const Pan: React.FC<{ x: number; y: number; t: number; big?: boolean }> = ({ x, y, big }) => {
+  const k = big ? 2 : 1;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      <ellipse cx={0} cy={0} rx={40} ry={11} fill="#2A2A36" stroke={I} strokeWidth={3} />
+      <circle cx={-12} cy={-2} r={8} fill="#FFFFFF" /><circle cx={-12} cy={-2} r={3.5} fill="#F2B531" />
+      <circle cx={12} cy={-1} r={8} fill="#FFFFFF" /><circle cx={12} cy={-1} r={3.5} fill="#F2B531" />
+      <path d="M 38 0 L 70 -6" stroke={I} strokeWidth={6} strokeLinecap="round" />
+    </g>
+  );
+};
+const Plate: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <ellipse cx={0} cy={0} rx={48} ry={13} fill="#F6F4FA" stroke={I} strokeWidth={3.5} />
+    <circle cx={-14} cy={-2} r={9} fill="#FFFFFF" /><circle cx={-14} cy={-2} r={4} fill="#F2B531" />
+    <circle cx={14} cy={-1} r={9} fill="#FFFFFF" /><circle cx={14} cy={-1} r={4} fill="#F2B531" />
+  </g>
+);
+
+const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
+  const frame = useCurrentFrame();
+  const { fps, width: W, height: H } = useVideoConfig();
+  const t = frame / fps, dur = shot.e - shot.s, u = ss(Math.min(1, t / dur));
+  const c = { x: lerp(shot.cam[0].x, shot.cam[1].x, u), y: lerp(shot.cam[0].y, shot.cam[1].y, u), s: lerp(shot.cam[0].s, shot.cam[1].s, u) };
+  const tf = `translate(640 360) scale(${c.s}) translate(${-c.x} ${-c.y})`;
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <svg width={W} height={H} viewBox="0 0 1280 720">
+        <defs>
+          <RimDefs id="bcRim" dx={-4} dy={-2} color="#FFF0D0" strength={0.9} halo={5} edge={2} />
+          <filter id="bcGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          <filter id="bcPool" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30" /></filter>
+          <filter id="bcShaft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16" /></filter>
+          <filter id="bcSteam" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="18" /></filter>
+          <filter id="bcFar" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
+          <filter id="bcBg" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation={shot.blur * 2} /></filter>
+          <radialGradient id="bcVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#0A0612" stopOpacity="0.55" /></radialGradient>
+        </defs>
+        <g transform={tf}>
+          <g filter={shot.blur > 0 ? "url(#bcBg)" : undefined}>{shot.bg(t)}</g>
+          <g filter="url(#bcRim)">{shot.fg(t, u)}</g>
+        </g>
+        <rect x={0} y={0} width={1280} height={720} fill="url(#bcVig)" />
+        <Grain seed={(frame % 6) + 1} amount={0.05} />
+        <rect x={0} y={0} width={1280} height={MK.lbTop + 1} fill="#000" />
+        <rect x={0} y={MK.lbBot} width={1280} height={720 - MK.lbBot} fill="#000" />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+export const BC_END = SHOTS[SHOTS.length - 1].e;
+export const BodyCount: React.FC = () => {
+  const { fps } = useVideoConfig();
+  const f = (x: number) => Math.round(x * fps);
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      {SHOTS.map((s) => <Sequence key={s.n} from={f(s.s)} durationInFrames={f(s.e) - f(s.s)}><ShotView shot={s} /></Sequence>)}
+    </AbsoluteFill>
+  );
+};
