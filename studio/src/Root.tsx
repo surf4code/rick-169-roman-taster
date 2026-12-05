@@ -1,3 +1,4 @@
+import { Test20, TEST20_FRAMES } from "./original/test20";
 import { BC3D } from "./bodycount/living3d";
 import React from "react";
 import { Composition } from "remotion";
@@ -120,6 +121,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="KM-8min" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 0, toLine: 99 }} calculateMetadata={kmMetadata} />
     <Composition id="KM-Demo" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 145, toLine: 151 }} calculateMetadata={kmMetadata} />
     <Composition id="KM-Full" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 0, toLine: 211 }} calculateMetadata={kmMetadata} />
+    <Composition id="OG-Test20" component={Test20} durationInFrames={TEST20_FRAMES} fps={60} width={1920} height={1080} />
     <Composition id="BC-3D" component={BC3D} durationInFrames={4224} fps={60} width={1920} height={1080} />
     <Composition id="BC-Study" component={BodyCount} durationInFrames={4224} fps={60} width={1920} height={1080} />
     <Composition id="KM-CTA" component={CtaEnd} durationInFrames={432} fps={60} width={1920} height={1080} />
