@@ -140,7 +140,7 @@ const Hair: React.FC<{ s: Spec; R: number }> = ({ s, R }) => {
       </group>);
     case "dad": return (
       <group>
-        <O g={<sphereGeometry args={[R * 1.02, 48, 24, Math.PI * 0.35, Math.PI * 1.3, 0.9, 1.1]} />} c={s.hairC} r={[0, Math.PI, 0]} ink={0.02} />
+        <O g={<sphereGeometry args={[R * 1.03, 48, 24, Math.PI * 0.9, Math.PI * 1.2, 0.75, 1.25]} />} c={s.hairC} ink={0.02} />
         {[-0.12, 0, 0.12].map((x, i) => <mesh key={i} position={[x * R, R * 0.95, R * 0.25]} rotation={[-0.6, 0, 0.2]}><torusGeometry args={[R * 0.25, R * 0.012, 4, 12, 1.0]} /><meshBasicMaterial color={s.hairC} /></mesh>)}
       </group>);
   }

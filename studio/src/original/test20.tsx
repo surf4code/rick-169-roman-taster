@@ -22,7 +22,7 @@ export const TEST20: ShotDef[] = [
     near: ({ t }) => { const T = hold(t); return (<>
       <CharLights tone="cool" from={[-2, 3, 2]} />
       <Toon who="pyjama" t={T} p={[-1.05, 0.78, 1.62]} lying e={{ eyes: T < 0.3 ? "closed" : "open", lid: T < 0.36 ? 0.5 : 0, gaze: T > 0.75 ? [0, 0.35] : [0, 0], brow: T > 1.1 ? 0.6 : 0, mouth: "flat" }} />
-      {T > 0.45 && <Battery p={[-1.05, 1.05, 0.02]} v={T < 0.9 ? Math.min(100, (T - 0.45) / 0.45 * 100) : 100} w={0.36} pop={T > 0.9 ? pop(T, 0.9) : 1} />}
+      {T > 0.45 && <Battery p={[-1.05, 1.15, 0.22]} v={T < 0.9 ? Math.min(100, (T - 0.45) / 0.45 * 100) : 100} w={0.36} pop={T > 0.9 ? pop(T, 0.9) : 1} />}
     </>); } },
   { id: "s02", dur: 1.3, vo: "you could see how much energy", set: HallwayMorning, bgBlur: 5, rim: "none", vig: 0.45,
     cam: [HALLWAY_CAMS.s02, C(HALLWAY_CAMS.s02, [0, 0, -0.12])],
@@ -58,7 +58,7 @@ export const TEST20: ShotDef[] = [
     near: ({ t }) => { const T = hold(t); const pk = T > 0.8 && T < 1.6; const wob = T > 0.95 ? Math.sin((T - 0.95) * 30) * 0.1 * Math.exp(-(T - 0.95) * 6) : 0; return (<>
       <CharLights tone="cool" from={[-3, 3, 2]} />
       <Toon who="pyjama" t={T} p={[-1.05, 0.22, 0.75]} ry={0.39} sitting e={{ eyes: T > 1.6 ? "happy" : "open", gaze: T < 0.8 ? [0, 0.45] : [0, 0.2], mouth: talkAt(T, 1.6, 2.5) ?? (T > 1.6 ? "grin" : "o"), brow: T < 0.8 ? 0.5 : 0.2 }} armR={pk ? "poke" : T > 1.6 ? "up" : "down"} blink={blinkAt(T, [0.5])} />
-      <Battery p={[-1.05, 1.66, 0.75]} v={100} w={0.32} pop={T > 0.95 && T < 1.02 ? 0.88 : 1} wob={wob} />
+      <Battery p={[-1.05, 1.5, 0.75]} v={100} w={0.32} pop={T > 0.95 && T < 1.02 ? 0.88 : 1} wob={wob} />
     </>); } },
   { id: "s07", dur: 2.8, vo: "Your sister? Sixty-two... then juice happens.", set: KitchenMorning, bgBlur: 4, rim: "none", vig: 0.45,
     cam: [KITCHEN_CAMS.s07, C(KITCHEN_CAMS.s07, [0, 0, -0.12])],
@@ -79,15 +79,15 @@ export const TEST20: ShotDef[] = [
     cam: [LIVINGROOM_CAMS.s09, C(LIVINGROOM_CAMS.s09, [0, 0, -0.08])],
     near: ({ t }) => { const T = hold(t, 3); return (<>
       <CharLights tone="warm" from={[2, 3, 3]} />
-      <Toon who="sister" t={T} p={[-0.55, 0.6, -0.05]} prone e={{ eyes: "closed", mouth: "frown" }} bob={T > 0.9 && T < 1.3 ? 0.02 : 0} />
+      <Toon who="sister" t={T} p={[-0.55, 0.5, -0.05]} prone e={{ eyes: "closed", mouth: "frown" }} bob={T > 0.9 && T < 1.3 ? 0.02 : 0} />
       <Battery p={[-0.3, 1.2, 0.75]} v={9} w={0.26} wob={0.1} />
     </>); } },
   { id: "s10", dur: 2.2, vo: "The cat? A hundred percent. Always.", set: LivingRoomCatInsert, bgBlur: 6, rim: "none", vig: 0.5,
     cam: [LIVINGROOM_CAMS.s10, C(LIVINGROOM_CAMS.s10, [0.04, 0, -0.04])],
     near: ({ t }) => { const T = hold(t); return (<>
       <CharLights tone="warm" />
-      <Battery p={[2.75, 1.13, 1.78]} v={100} w={0.16} pop={pop(T, 0.1)} />
-      {[0, 1, 2, 3, 4, 5].map((i) => { const a = i * 1.05 + T * 3; return <Glow key={i} p={[2.95 + Math.cos(a) * 0.12 - 0.2, 1.13 + Math.sin(a) * 0.05, 1.78 + Math.sin(a) * 0.04]} s={0.04} c="#F2D45C" o={0.9} />; })}
+      <Battery p={[2.7, 1.03, 1.82]} v={100} w={0.16} pop={pop(T, 0.1)} />
+      {[0, 1, 2, 3, 4, 5].map((i) => { const a = i * 1.05 + T * 3; return <Glow key={i} p={[2.95 + Math.cos(a) * 0.12 - 0.2, 1.03 + Math.sin(a) * 0.05, 1.82 + Math.sin(a) * 0.04]} s={0.04} c="#F2D45C" o={0.9} />; })}
     </>); } },
   { id: "s11", dur: 2.0, vo: "And you? Full charge, every single day.", set: HallwayMorning, bgBlur: 4, rim: "none", vig: 0.45,
     cam: [HALLWAY_CAMS.s11, C(HALLWAY_CAMS.s11, [0, 0, -0.1])],
