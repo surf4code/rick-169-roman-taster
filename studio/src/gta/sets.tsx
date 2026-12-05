@@ -124,9 +124,9 @@ export const TaxiInside: React.FC<{ t: number; night?: boolean }> = ({ t, night 
   </>
 );
 export const TAXI_CAMS: Record<string, Cam> = {
-  back: { pos: [0.35, 1.45, 1.4], look: [-0.3, 1.25, -1], fov: 46 },
-  dash: { pos: [0.3, 1.35, -0.75], look: [-0.25, 1.3, 0.6], fov: 50 },
-  side: { pos: [0.85, 1.4, 0.2], look: [-1.5, 1.3, -0.4], fov: 46 },
+  back: { pos: [0.55, 1.55, 1.7], look: [-0.3, 1.25, -1], fov: 50 },
+  dash: { pos: [0.05, 1.5, -2.2], look: [0, 1.3, 0.4], fov: 46 },
+  side: { pos: [2.6, 1.5, 0.3], look: [-0.4, 1.25, 0.1], fov: 40 },
 };
 
 /* ---------- 4. QUIKMART (store interior) ---------- */
