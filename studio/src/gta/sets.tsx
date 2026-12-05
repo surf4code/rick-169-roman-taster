@@ -124,7 +124,7 @@ export const TaxiInside: React.FC<{ t: number; night?: boolean }> = ({ t, night 
   </>
 );
 export const TAXI_CAMS: Record<string, Cam> = {
-  back: { pos: [0.55, 1.55, 1.7], look: [-0.3, 1.25, -1], fov: 50 },
+  back: { pos: [-0.15, 1.75, 1.6], look: [-0.45, 1.2, -1], fov: 52 },
   dash: { pos: [0.05, 1.5, -2.2], look: [0, 1.3, 0.4], fov: 46 },
   side: { pos: [2.6, 1.5, 0.3], look: [-0.4, 1.25, 0.1], fov: 40 },
 };
