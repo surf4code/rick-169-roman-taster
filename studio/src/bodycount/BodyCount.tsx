@@ -66,12 +66,13 @@ const Mom: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; tur
  *  head upright, face turned to screen-right (features in the right half), dark grey hair on the back-left of the head;
  *  vest torso +0.88r..+3.8r wide, top -0.6r, bottom +0.73r; arm folded: shoulder (+1.0, +0.1) -> elbow (+1.76, +0.44) -> fist (+2.79, -0.22) r 0.37;
  *  blanket from +3.5r, top 0, bottom +0.75r, running off to the right. snore 0..1 opens the mouth to a small dark dot. */
-const DadLying: React.FC<{ hx: number; hy: number; r: number; snore: number }> = ({ hx, hy, r, snore }) => {
+const DadLying: React.FC<{ hx: number; hy: number; r: number; snore: number; drop?: number; mound?: boolean }> = ({ hx, hy, r, snore, drop = 0, mound = false }) => {
   const X = (k: number) => hx + k * r, Y = (k: number) => hy + k * r, lw = 0.06 * r;
   return (
-    <g strokeLinejoin="round" strokeLinecap="round">
-      {/* blanket */}
-      <path d={`M ${X(3.45)} ${Y(0.78)} C ${X(3.4)} ${Y(0.2)} ${X(3.6)} ${Y(-0.02)} ${X(4.2)} ${Y(-0.04)} L ${X(7.5)} ${Y(-0.1)} L ${X(7.6)} ${Y(0.78)} Z`} fill="#8C4E86" stroke={I} strokeWidth={lw} />
+    <g strokeLinejoin="round" strokeLinecap="round"><g transform={`translate(0 ${drop * r})`}>
+      {/* blanket (wide shot: a mound over the legs, Miko 22.5 s) */}
+      <path d={mound ? `M ${X(3.3)} ${Y(0.78)} C ${X(3.3)} ${Y(-0.2)} ${X(4.2)} ${Y(-0.5)} ${X(5.3)} ${Y(-0.42)} C ${X(6.4)} ${Y(-0.36)} ${X(7.3)} ${Y(-0.1)} ${X(7.4)} ${Y(0.78)} Z`
+        : `M ${X(3.45)} ${Y(0.78)} C ${X(3.4)} ${Y(0.2)} ${X(3.6)} ${Y(-0.02)} ${X(4.2)} ${Y(-0.04)} L ${X(7.5)} ${Y(-0.1)} L ${X(7.6)} ${Y(0.78)} Z`} fill="#8C4E86" stroke={I} strokeWidth={lw} />
       {[4.6, 5.6, 6.6].map((k) => <path key={k} d={`M ${X(k)} ${Y(-0.05)} C ${X(k + 0.05)} ${Y(0.25)} ${X(k + 0.05)} ${Y(0.5)} ${X(k)} ${Y(0.75)}`} stroke={I} strokeWidth={0.025 * r} fill="none" opacity={0.5} />)}
       <path d={`M ${X(3.6)} ${Y(0.62)} L ${X(7.5)} ${Y(0.62)}`} stroke="#E8D6EA" strokeWidth={0.06 * r} />
       {/* vest torso: a rounded lump */}
@@ -80,7 +81,7 @@ const DadLying: React.FC<{ hx: number; hy: number; r: number; snore: number }> =
       <path d={`M ${X(1.0)} ${Y(0.1)} L ${X(1.76)} ${Y(0.48)} L ${X(2.65)} ${Y(-0.12)}`} fill="none" stroke={I} strokeWidth={0.34 * r} />
       <path d={`M ${X(1.0)} ${Y(0.1)} L ${X(1.76)} ${Y(0.48)} L ${X(2.65)} ${Y(-0.12)}`} fill="none" stroke="#E6E8F8" strokeWidth={0.22 * r} />
       <circle cx={X(2.79)} cy={Y(-0.22)} r={0.3 * r} fill="#E6E8F8" stroke={I} strokeWidth={lw} />
-      <path d={`M ${X(2.62)} ${Y(-0.36)} C ${X(2.72)} ${Y(-0.46)} ${X(2.9)} ${Y(-0.44)} ${X(2.98)} ${Y(-0.32)}`} fill="none" stroke={I} strokeWidth={0.04 * r} />
+      <path d={`M ${X(2.62)} ${Y(-0.36)} C ${X(2.72)} ${Y(-0.46)} ${X(2.9)} ${Y(-0.44)} ${X(2.98)} ${Y(-0.32)}`} fill="none" stroke={I} strokeWidth={0.04 * r} /></g>
       {/* head */}
       <MikoHead cx={hx} cy={hy} r={r} light={DAD_LIGHT} curl={false} turn={0.55} eyes="closed" brows="sad" mouth={snore > 0.5 ? "o" : "flat"} mouthScale={0.5 + 0.4 * snore}
         hair={<path d="M -1.03 0.25 C -1.12 -0.55 -0.75 -1.0 -0.25 -1.08 C -0.55 -0.85 -0.8 -0.45 -0.78 0.05 C -0.8 0.3 -0.9 0.45 -1.03 0.25 Z" fill="#4A4A5A" stroke={I} strokeWidth={0.05} />} />
@@ -321,7 +322,7 @@ const SHOTS: Shot[] = [
   // 8: mom close side (19.2-21.3), then the father on the couch, wide (21.3-24.3)
   { n: 8, s: 19.2, e: 24.3, blur: 1, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => t < 2.1 ? <Kitchen t={t} door={false} /> : <LivingWide />,
     fg: (t) => t < 2.1 ? <Mom cx={565} cy={440} r={132} f={{ mouth: "smile", turn: 0.6 }} t={t} arm="cook" />
-      : <g><path d="M 990 210 C 985 170 1000 140 1015 150 C 1025 160 1012 200 1010 215 Z" fill="#E6E8F8" stroke={I} strokeWidth={6} /><DadLying hx={180} hy={156} r={118} snore={0.5 + 0.5 * Math.sin(t * 2.2)} /></g> },
+      : <g><path d="M 990 210 C 985 170 1000 140 1015 150 C 1025 160 1012 200 1010 215 Z" fill="#E6E8F8" stroke={I} strokeWidth={6} /><DadLying hx={180} hy={156} r={118} drop={0.42} mound snore={0.5 + 0.5 * Math.sin(t * 2.2)} /></g> },
   // 9: the vest (head + shoulder close-up) (24.3-25.2)
   { n: 9, s: 24.3, e: 25.2, blur: 3, cam: [C(372, 362, 3.47), C(380, 362, 3.47)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0} /> },
   // 10: the belly (25.2-25.9)
