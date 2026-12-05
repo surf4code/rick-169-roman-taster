@@ -81,7 +81,8 @@ export const Reel: React.FC<{ shots: ShotDef[] }> = ({ shots }) => {
   const { fps } = useVideoConfig(); let at = 0;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      {shots.map((s) => { const from = Math.round(at * fps), d = Math.round(s.dur * fps); at += s.dur; return <Sequence key={s.id} from={from} durationInFrames={d}><ShotView s={s} /></Sequence>; })}
+      {/* cumulative rounding (no 1-frame gaps) + premount so a new three.js canvas is warm before its first visible frame (no black flash at cuts) */}
+      {shots.map((s) => { const from = Math.round(at * fps); at += s.dur; const d = Math.max(1, Math.round(at * fps) - from); return <Sequence key={s.id} from={from} durationInFrames={d} premountFor={Math.round(fps * 0.5)}><ShotView s={s} /></Sequence>; })}
     </AbsoluteFill>
   );
 };
