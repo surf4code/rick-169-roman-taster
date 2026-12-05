@@ -186,13 +186,18 @@ def srt_time(t):
 def main():
     tr, info = translate_all()
     track = np.zeros(int((DUR + 0.5) * SR), np.float32); final = {}; fits = []
-    with cf.ThreadPoolExecutor(REQ.get("threads", 4)) as ex:
+    ex = cf.ThreadPoolExecutor(REQ.get("threads", 4))
+    try:
         futs = {ex.submit(make_line, k, tr[l["i"]]): k for k, l in enumerate(L)}
         for n, f in enumerate(cf.as_completed(futs)):
             k = futs[f]; a, txt, ratio = f.result(); s = int(L[k]["s"] * SR)
             track[s:s + len(a)] += a[: len(track) - s]; final[L[k]["i"]] = txt; fits.append((L[k]["i"], round(ratio, 2)))
             if n % 20 == 0:
                 print(f"tts {n + 1}/{len(L)}", flush=True)
+    except Exception:
+        ex.shutdown(wait=False, cancel_futures=True)
+        raise
+    ex.shutdown(wait=True)
     peak = np.max(np.abs(track)) or 1; track = track / peak * 0.9
     write_wav(os.path.join(OUT, f"vo_{LANG}.wav"), track)
     # CTA end card voice
