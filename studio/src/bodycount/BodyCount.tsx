@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig, staticFile, delayRender, continueRender } from "remotion";
 import { MikoHead, HoodieBody, CardiganBody, MomHair, Mitten, Sleeve, Eyes, Brows, Mouth } from "../mikolab/chars";
 import { MK, Grain, RimDefs } from "../mikolab/kit";
+import { RECIPE } from "./recipe";
 import { MikoHoodie, MomBody, talkMouth, blinkLid } from "./hoodie";
 import { Passenger, PassengerSpec, BusInterior, Dashboard, OdoDrum, NightStreetCar, KettleMirror } from "./bus";
 
@@ -433,6 +434,7 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
   const t = frame / fps, dur = shot.e - shot.s, u = ss(Math.min(1, t / dur));
   const c = { x: lerp(shot.cam[0].x, shot.cam[1].x, u), y: lerp(shot.cam[0].y, shot.cam[1].y, u), s: lerp(shot.cam[0].s, shot.cam[1].s, u) };
   const tf = `translate(640 360) scale(${c.s}) translate(${-c.x} ${-c.y})`;
+  const camS = c.s;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <svg width={W} height={H} viewBox="0 0 1280 720">
@@ -445,15 +447,15 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
           <filter id="bcShaft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16" /></filter>
           <filter id="bcSteam" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="18" /></filter>
           <filter id="bcFar" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
-          <filter id="bcBg" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation={shot.blur * 2} /></filter>
-          <radialGradient id="bcVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#0A0612" stopOpacity="0.55" /></radialGradient>
+          <filter id="bcBg" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation={(RECIPE[shot.n]?.bg ?? shot.blur * 2) / camS} /></filter>
+          <radialGradient id="bcVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#0A0612" stopOpacity={RECIPE[shot.n]?.vig ?? 0.55} /></radialGradient>
         </defs>
         <g transform={tf}>
-          <g filter={shot.blur > 0 ? "url(#bcBg)" : undefined}>{shot.bg(t)}</g>
+          <g filter={(RECIPE[shot.n]?.bg ?? shot.blur) > 0.8 ? "url(#bcBg)" : undefined}>{shot.bg(t)}</g>
           <g filter={shot.rim === "cool" ? "url(#bcRimCool)" : "url(#bcRim)"}>{shot.fg(t, u)}</g>
         </g>
         <rect x={0} y={0} width={1280} height={720} fill="url(#bcVig)" />
-        <Grain seed={(frame % 6) + 1} amount={0.05} />
+        <Grain seed={(frame % 6) + 1} amount={RECIPE[shot.n]?.grain ?? 0.05} />
         <rect x={0} y={0} width={1280} height={MK.lbTop + 1} fill="#000" />
         <rect x={0} y={MK.lbBot} width={1280} height={720 - MK.lbBot} fill="#000" />
       </svg>
