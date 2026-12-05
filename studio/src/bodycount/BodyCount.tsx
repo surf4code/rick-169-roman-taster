@@ -66,7 +66,7 @@ const Mom: React.FC<{ cx: number; cy: number; r: number; f: Face; t: number; tur
  *  head upright, face turned to screen-right (features in the right half), dark grey hair on the back-left of the head;
  *  vest torso +0.88r..+3.8r wide, top -0.6r, bottom +0.73r; arm folded: shoulder (+1.0, +0.1) -> elbow (+1.76, +0.44) -> fist (+2.79, -0.22) r 0.37;
  *  blanket from +3.5r, top 0, bottom +0.75r, running off to the right. snore 0..1 opens the mouth to a small dark dot. */
-const DadLying: React.FC<{ hx: number; hy: number; r: number; snore: number; drop?: number; mound?: boolean }> = ({ hx, hy, r, snore, drop = 0, mound = false }) => {
+export const DadLying: React.FC<{ hx: number; hy: number; r: number; snore: number; drop?: number; mound?: boolean }> = ({ hx, hy, r, snore, drop = 0, mound = false }) => {
   const X = (k: number) => hx + k * r, Y = (k: number) => hy + k * r, lw = 0.06 * r;
   return (
     <g strokeLinejoin="round" strokeLinecap="round"><g transform={`translate(0 ${drop * r})`}>
