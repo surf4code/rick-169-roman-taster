@@ -230,6 +230,33 @@ const Living: React.FC<{ t: number }> = () => (
     <rect x={330} y={505} width={36} height={36} rx={5} fill="#6A6274" /><path d="M 366 512 C 384 512 384 534 366 534" stroke="#6A6274" strokeWidth={5} fill="none" />
   </g>
 );
+/** Living room WIDE as Miko frames it (measured on frame 22.5 s, 1280x720): the sofa fills the frame, back cushions touch the
+ *  top letterbox, coffee table + mug across the front, the blanket hangs off the right end, lighter purple floor. */
+const LivingWide: React.FC = () => (
+  <g strokeLinejoin="round">
+    <rect x={-200} y={-100} width={1680} height={920} fill="#463E6C" />
+    <rect x={-200} y={455} width={1680} height={400} fill="#5C5282" />
+    <path d="M -40 300 L -40 90 C -40 50 0 44 60 44 L 400 44 C 440 44 450 60 455 80 C 460 56 480 44 520 44 L 790 44 C 830 44 840 60 845 80 C 850 56 870 44 910 44 L 1120 44 C 1160 44 1170 70 1170 110 L 1170 300 Z" fill="#3A3466" stroke="#1C1838" strokeWidth={6} />
+    <rect x={-60} y={180} width={160} height={290} rx={50} fill="#332E5E" stroke="#1C1838" strokeWidth={6} />
+    <rect x={1125} y={170} width={190} height={300} rx={55} fill="#332E5E" stroke="#1C1838" strokeWidth={6} />
+    <rect x={60} y={250} width={540} height={84} rx={22} fill="#2E2A56" stroke="#1C1838" strokeWidth={6} />
+    <rect x={590} y={250} width={545} height={84} rx={22} fill="#2E2A56" stroke="#1C1838" strokeWidth={6} />
+    <rect x={40} y={330} width={1110} height={130} rx={14} fill="#28244E" stroke="#1C1838" strokeWidth={6} />
+    {[70, 1100].map((x) => <rect key={x} x={x} y={458} width={26} height={22} fill="#1C1838" />)}
+    {/* coffee table */}
+    <rect x={270} y={398} width={30} height={200} fill="#4A3552" stroke="#221830" strokeWidth={5} />
+    <rect x={950} y={398} width={34} height={200} fill="#4A3552" stroke="#221830" strokeWidth={5} />
+    <rect x={285} y={448} width={690} height={20} fill="#4A3552" stroke="#221830" strokeWidth={5} />
+    <rect x={240} y={372} width={812} height={30} rx={6} fill="#5A4262" stroke="#221830" strokeWidth={5} />
+    {/* mug */}
+    <path d="M 370 322 L 372 372 L 424 372 L 426 322 Z" fill="#6C5E72" stroke="#221830" strokeWidth={5} />
+    <path d="M 426 332 C 450 332 450 360 425 362" fill="none" stroke="#221830" strokeWidth={6} />
+    {/* blanket hanging off the right end */}
+    <path d="M 1040 290 L 1150 290 L 1160 500 L 1060 505 Z" fill="#8A5A88" stroke="#221830" strokeWidth={5} />
+    <path d="M 1082 300 L 1088 495" stroke="#E8D6EA" strokeWidth={7} strokeLinecap="round" />
+    <ellipse cx={1240} cy={610} rx={34} ry={16} fill="#2A2040" />
+  </g>
+);
 const Night: React.FC = () => (
   <g>
     <rect x={-400} y={-200} width={2080} height={1120} fill="#3C3470" />
@@ -292,9 +319,9 @@ const SHOTS: Shot[] = [
   { n: 7, s: 16.6, e: 19.2, blur: 0.8, cam: [C(640, 100, 1.0), C(640, 360, 1.0)], bg: (t) => <g transform="translate(97 -143) scale(1.45)"><Kitchen t={t} door={false} /></g>,
     fg: (t) => <g><Mom cx={410} cy={300} r={95} f={{ mouth: "smile", turn: 0.6 }} t={t} arm="cook"><Pan x={250} y={470} t={t} big /></Mom></g> },
   // 8: mom close side (19.2-21.3), then the father on the couch, wide (21.3-24.3)
-  { n: 8, s: 19.2, e: 24.3, blur: 1, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => t < 2.1 ? <Kitchen t={t} door={false} /> : <Living t={t} />,
+  { n: 8, s: 19.2, e: 24.3, blur: 1, cam: [C(640, 360, 1.0), C(640, 360, 1.03)], bg: (t) => t < 2.1 ? <Kitchen t={t} door={false} /> : <LivingWide />,
     fg: (t) => t < 2.1 ? <Mom cx={565} cy={440} r={132} f={{ mouth: "smile", turn: 0.6 }} t={t} arm="cook" />
-      : <DadLying hx={250} hy={330} r={62} snore={0.5 + 0.5 * Math.sin(t * 2.2)} /> },
+      : <g><path d="M 990 210 C 985 170 1000 140 1015 150 C 1025 160 1012 200 1010 215 Z" fill="#E6E8F8" stroke={I} strokeWidth={6} /><DadLying hx={180} hy={156} r={118} snore={0.5 + 0.5 * Math.sin(t * 2.2)} /></g> },
   // 9: the vest (head + shoulder close-up) (24.3-25.2)
   { n: 9, s: 24.3, e: 25.2, blur: 3, cam: [C(372, 362, 3.47), C(380, 362, 3.47)], bg: (t) => <Living t={t} />, fg: (t) => <DadLying hx={250} hy={330} r={62} snore={0} /> },
   // 10: the belly (25.2-25.9)
