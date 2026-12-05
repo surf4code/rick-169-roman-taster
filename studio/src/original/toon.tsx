@@ -140,7 +140,7 @@ const Hair: React.FC<{ s: Spec; R: number }> = ({ s, R }) => {
       </group>);
     case "dad": return (
       <group>
-        <O g={<sphereGeometry args={[R * 1.02, 48, 24, 0, Math.PI * 2, 1.0, 1.0]} />} c={s.hairC} r={[0.35, 0, 0]} ink={0.02} />
+        <O g={<sphereGeometry args={[R * 1.02, 48, 24, Math.PI * 0.35, Math.PI * 1.3, 0.9, 1.1]} />} c={s.hairC} r={[0, Math.PI, 0]} ink={0.02} />
         {[-0.12, 0, 0.12].map((x, i) => <mesh key={i} position={[x * R, R * 0.95, R * 0.25]} rotation={[-0.6, 0, 0.2]}><torusGeometry args={[R * 0.25, R * 0.012, 4, 12, 1.0]} /><meshBasicMaterial color={s.hairC} /></mesh>)}
       </group>);
   }
@@ -199,7 +199,7 @@ export const Toon: React.FC<{
         <O g={<sphereGeometry args={[R, 64, 48]} />} c={s.skin} s={[1, 0.97, 0.96]} ink={0.028} />
         <Hair s={s} R={R} />
         <Face R={R * 0.97} e={e} blink={blink} ink={INK} skin={s.skin} freckles={s.freckles} />
-        {s.glasses && [-1, 1].map((sd) => <mesh key={"g" + sd} position={onHead(R, sd * 0.33 * R, s.hair === "dad" ? 0.55 * R : 0.02 * R, 0.02)} rotation={faceRot(R, sd * 0.33 * R, s.hair === "dad" ? 0.55 * R : 0.02 * R)}><torusGeometry args={[0.2 * R, 0.022 * R, 8, 28]} /><meshBasicMaterial color="#3A3040" /></mesh>)}
+        {s.glasses && [-1, 1].map((sd) => <mesh key={"g" + sd} position={onHead(R, sd * 0.33 * R, s.hair === "dad" ? 0.55 * R : 0.02 * R, 0.02)} rotation={faceRot(R, sd * 0.33 * R, s.hair === "dad" ? 0.55 * R : 0.02 * R)}><torusGeometry args={[0.15 * R, 0.02 * R, 8, 28]} /><meshBasicMaterial color="#3A3040" /></mesh>)}
       </group>
     </group>
   );
