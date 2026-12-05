@@ -43,8 +43,9 @@ export type Mouth = "flat" | "o" | "smile" | "grin" | "laugh" | "frown" | "grit"
 export type Expr = { eyes?: "open" | "closed" | "happy" | "squeeze"; lid?: number; brow?: number; mouth?: Mouth; gaze?: [number, number]; blush?: boolean };
 export type Arm = "down" | "up" | "wave" | "flex" | "poke" | "chin" | "hips" | "fists" | "hold";
 export type Spec = {
-  skin: string; hair: "fringe" | "beanie" | "bob" | "pigtails" | "dad"; hairC: string; hairC2?: string;
+  skin: string; hair: "fringe" | "beanie" | "bob" | "pigtails" | "dad" | "bun" | "slick" | "none"; hairC: string; hairC2?: string;
   top: string; top2: string; pants: string; shoes: string; size?: number; headK?: number; glasses?: boolean; freckles?: boolean;
+  hat?: "cap" | "police"; hatC?: string; moustache?: string; stubble?: boolean; shades?: boolean; chain?: boolean; apron?: string; tag?: boolean; dots?: string; lapel?: string; belly?: number;
 };
 export const SPECS: Record<string, Spec> = {
   you: { skin: "#ECEAF2", hair: "fringe", hairC: "#2B2A3A", hairC2: "#4A4A66", top: "#2F7F7A", top2: "#EFE3C8", pants: "#3A3F5E", shoes: "#E8E4F0" },
@@ -52,6 +53,14 @@ export const SPECS: Record<string, Spec> = {
   friend: { skin: "#ECEAF2", hair: "beanie", hairC: "#E07A3A", hairC2: "#C4652E", top: "#5B7A4C", top2: "#2E3A2A", pants: "#3A3A50", shoes: "#2B2A3A", freckles: true },
   teacher: { skin: "#E8E4EC", hair: "bob", hairC: "#B9B6C6", hairC2: "#9C88C8", top: "#7A4E6E", top2: "#EFE6D6", pants: "#3E3A52", shoes: "#3A2E3A", glasses: true, size: 1.2, headK: 0.92 },
   dad: { skin: "#E4E1EA", hair: "dad", hairC: "#4A3A30", top: "#8F8E9E", top2: "#6E6D7E", pants: "#3A4058", shoes: "#3A2E2A", glasses: true, size: 1.28, headK: 1.0 },
+  dex: { skin: "#E6E1EA", hair: "none", hairC: "#8A8A96", top: "#3FB8C8", top2: "#F4E6D0", pants: "#C8B89A", shoes: "#6A4A3A", size: 1.22, headK: 1.02, hat: "cap", hatC: "#E85A4A", stubble: true, dots: "#F2C84B", belly: 1.18 },
+  mia: { skin: "#ECE8F0", hair: "bun", hairC: "#3A2A3A", hairC2: "#5A4458", top: "#F4F0F6", top2: "#5FB88A", pants: "#3A3F5E", shoes: "#F4F0F6", size: 1.05, headK: 0.95, apron: "#4FA87A", tag: true },
+  ray: { skin: "#E4E1EA", hair: "none", hairC: "#4A3A30", top: "#3A4A7A", top2: "#2A3458", pants: "#2A3050", shoes: "#1C1838", size: 1.24, headK: 1.0, hat: "police", hatC: "#2A3458", moustache: "#4A3A30", belly: 1.08 },
+  tony: { skin: "#E8E2EA", hair: "slick", hairC: "#2A2030", top: "#F28AB8", top2: "#FFF0F6", pants: "#F28AB8", shoes: "#F4F0F6", size: 1.3, headK: 1.05, shades: true, chain: true, lapel: "#E06A9A", belly: 1.25 },
+  npc1: { skin: "#ECEAF2", hair: "fringe", hairC: "#7A4A2A", hairC2: "#9A6A4A", top: "#F2C84B", top2: "#E85A4A", pants: "#5FB8E8", shoes: "#F4F0F6" },
+  npc2: { skin: "#ECEAF2", hair: "bob", hairC: "#E8C87A", hairC2: "#F4DCA0", top: "#F28AC8", top2: "#FFFFFF", pants: "#5E7FA0", shoes: "#F4F0F6" },
+  npc3: { skin: "#E6E2EA", hair: "none", hairC: "#3A2A2A", top: "#7AD88A", top2: "#F4F0F6", pants: "#3A3F5E", shoes: "#2B2A3A", hat: "cap", hatC: "#5FB8E8" },
+  nurse: { skin: "#ECEAF2", hair: "bun", hairC: "#5A3A2A", hairC2: "#7A5440", top: "#7FC8D8", top2: "#F4F0F6", pants: "#7FC8D8", shoes: "#F4F0F6" },
   sister: { skin: "#EEEAF0", hair: "pigtails", hairC: "#5A3A2A", hairC2: "#F2C84B", top: "#B48FCB", top2: "#F4F0F4", pants: "#F4C6D0", shoes: "#F2A6C8", size: 0.8, headK: 0.95 },
 };
 
@@ -138,6 +147,18 @@ const Hair: React.FC<{ s: Spec; R: number }> = ({ s, R }) => {
         <O g={<sphereGeometry args={[R * 1.04, 48, 24, 0, Math.PI * 2, 0, 1.0]} />} c={s.hairC} r={[-0.3, 0, 0.1]} ink={0.02} />
         {[-1, 1].map((sd) => <group key={sd}><O g={<sphereGeometry args={[R * 0.36, 24, 16]} />} c={s.hairC} p={[sd * R * 0.95, R * 0.75, -R * 0.1]} ink={0.05} /><O g={<sphereGeometry args={[R * 0.12, 16, 12]} />} c={s.hairC2!} p={[sd * R * 0.72, R * 0.58, R * 0.1]} ink={0.08} /></group>)}
       </group>);
+    case "none": return null;
+    case "bun": return (
+      <group>
+        <O g={<sphereGeometry args={[R * 1.03, 48, 24, 0, Math.PI * 2, 0, 1.1]} />} c={s.hairC} r={[-0.25, 0, 0]} ink={0.02} />
+        <O g={<sphereGeometry args={[R * 0.34, 24, 16]} />} c={s.hairC} p={[0, R * 1.08, -R * 0.25]} ink={0.05} />
+        <mesh position={[R * 0.2, R * 0.75, R * 0.55]} rotation={[-0.7, 0, -0.3]}><torusGeometry args={[R * 0.32, R * 0.035, 6, 18, 1.2]} /><meshBasicMaterial color={s.hairC2} /></mesh>
+      </group>);
+    case "slick": return (
+      <group>
+        <O g={<sphereGeometry args={[R * 1.03, 48, 24, 0, Math.PI * 2, 0, 1.05]} />} c={s.hairC} r={[-0.15, 0, 0]} ink={0.02} />
+        {[-0.3, 0, 0.3].map((x, i) => <mesh key={i} position={[x * R, R * 0.98, R * 0.1]} rotation={[-0.2, 0, 0]}><torusGeometry args={[R * 0.5, R * 0.012, 4, 16, 1.4]} /><meshBasicMaterial color="#4A3A5A" /></mesh>)}
+      </group>);
     case "dad": return (
       <group>
         <O g={<sphereGeometry args={[R * 1.03, 48, 24, Math.PI * 0.9, Math.PI * 1.2, 0.75, 1.25]} />} c={s.hairC} ink={0.02} />
@@ -181,6 +202,13 @@ export const Toon: React.FC<{
       <O g={<capsuleGeometry args={[0.19, 0.24, 10, 28]} />} c={s.top} p={[0, 0.58, 0]} s={[1.05, 1, 0.72]} ink={0.035} />
       <mesh position={[0, 0.58, 0.14]} scale={[1, 1, 0.3]}><boxGeometry args={[0.012, 0.36, 0.02]} /><meshBasicMaterial color={INK} /></mesh>
       <O g={<torusGeometry args={[0.1, 0.035, 12, 28]} />} c={s.top2} p={[0, 0.86, 0]} r={[Math.PI / 2, 0, 0]} ink={0.05} />
+      {s.belly && <O g={<sphereGeometry args={[0.2, 24, 16]} />} c={s.top} p={[0, 0.5, 0.06]} s={[1.05 * s.belly, 1, 0.95 * s.belly]} ink={0.03} />}
+      {s.dots && Array.from({ length: 14 }, (_, i) => <mesh key={"d" + i} position={[Math.cos(i * 2.4) * 0.12, 0.42 + (i % 7) * 0.06, 0.16 + (s.belly ? 0.06 : 0)]}><circleGeometry args={[0.022, 10]} /><meshBasicMaterial color={s.dots} /></mesh>)}
+      {s.apron && <O g={<boxGeometry args={[0.3, 0.42, 0.02]} />} c={s.apron} p={[0, 0.55, 0.15]} ink={0.04} />}
+      {s.tag && <mesh position={[0.08, 0.7, 0.17]}><boxGeometry args={[0.09, 0.04, 0.01]} /><meshBasicMaterial color="#F4F0F6" /></mesh>}
+      {s.lapel && [-1, 1].map((sd) => <mesh key={"lp" + sd} position={[sd * 0.07, 0.72, 0.15]} rotation={[0, 0, sd * 0.4]}><boxGeometry args={[0.06, 0.26, 0.02]} /><meshLambertMaterial color={s.lapel} /></mesh>)}
+      {s.chain && <mesh position={[0, 0.74, 0.13]} rotation={[0.3, 0, 0]}><torusGeometry args={[0.1, 0.012, 6, 24, Math.PI]} /><meshBasicMaterial color="#F2C84B" /></mesh>}
+      {s.hat === "police" && <mesh position={[-0.1, 0.72, 0.15]}><circleGeometry args={[0.035, 6]} /><meshBasicMaterial color="#F2C84B" /></mesh>}
       {/* arms (sleeves + mitten hands), simple 2-bone towards the pose target */}
       {[{ sd: -1, a: armL }, { sd: 1, a: armR }].map(({ sd, a }) => {
         const S: V3 = [0.2 * sd, shoulderY + 0.12, 0], T = armTarget(a, sd, t), W: V3 = [S[0] + T[0], S[1] + T[1], S[2] + T[2]];
@@ -199,6 +227,11 @@ export const Toon: React.FC<{
         <O g={<sphereGeometry args={[R, 64, 48]} />} c={s.skin} s={[1, 0.97, 0.96]} ink={0.028} />
         <Hair s={s} R={R} />
         <Face R={R * 0.97} e={e} blink={blink} ink={INK} skin={s.skin} freckles={s.freckles} />
+        {s.hat === "cap" && <group rotation={[-0.15, 0, 0]}><O g={<sphereGeometry args={[R * 1.05, 48, 24, 0, Math.PI * 2, 0, 1.15]} />} c={s.hatC!} ink={0.02} /><O g={<cylinderGeometry args={[R * 0.75, R * 0.75, R * 0.06, 32, 1, false, -Math.PI / 2, Math.PI]} />} c={s.hatC!} p={[0, R * 0.42, R * 0.55]} r={[0.2, 0, 0]} ink={0.04} /></group>}
+        {s.hat === "police" && <group><O g={<cylinderGeometry args={[R * 1.0, R * 0.9, R * 0.45, 40]} />} c={s.hatC!} p={[0, R * 0.95, 0]} r={[-0.12, 0, 0]} ink={0.03} /><O g={<cylinderGeometry args={[R * 0.6, R * 0.6, R * 0.05, 32, 1, false, -Math.PI / 2, Math.PI]} />} c="#1C1838" p={[0, R * 0.72, R * 0.62]} r={[0.25, 0, 0]} ink={0.04} /><mesh position={[0, R * 1.0, R * 0.98]}><circleGeometry args={[R * 0.12, 6]} /><meshBasicMaterial color="#F2C84B" /></mesh></group>}
+        {s.moustache && <mesh position={onHead(R, 0, -0.24 * R, 0.01)} rotation={[faceRot(R, 0, -0.24 * R)[0], 0, 0]} scale={[R * 0.32, R * 0.09, R * 0.06]}><sphereGeometry args={[1, 20, 12]} /><meshLambertMaterial color={s.moustache} /></mesh>}
+        {s.stubble && Array.from({ length: 22 }, (_, i) => { const a = -2.4 + (i / 21) * 1.8, x = Math.cos(a) * 0.55 * R, y = Math.sin(a) * 0.62 * R - 0.05 * R; return <mesh key={"st" + i} position={onHead(R, x, y, 0.004)} scale={[R * 0.022, R * 0.022, 0.003]}><sphereGeometry args={[1, 8, 6]} /><meshBasicMaterial color="#A8A0A8" /></mesh>; })}
+        {s.shades && <group>{[-1, 1].map((sd) => <mesh key={"sh" + sd} position={onHead(R, sd * 0.33 * R, 0.02 * R, 0.02)} rotation={faceRot(R, sd * 0.33 * R, 0.02 * R)} scale={[R * 0.24, R * 0.16, 0.01]}><sphereGeometry args={[1, 20, 12]} /><meshBasicMaterial color="#1C1838" /></mesh>)}<mesh position={onHead(R, 0, 0.08 * R, 0.02)}><boxGeometry args={[R * 0.25, R * 0.04, 0.01]} /><meshBasicMaterial color="#1C1838" /></mesh></group>}
         {s.glasses && [-1, 1].map((sd) => <mesh key={"g" + sd} position={onHead(R, sd * 0.33 * R, s.hair === "dad" ? 0.55 * R : 0.02 * R, 0.02)} rotation={faceRot(R, sd * 0.33 * R, s.hair === "dad" ? 0.55 * R : 0.02 * R)}><torusGeometry args={[0.15 * R, 0.02 * R, 8, 28]} /><meshBasicMaterial color="#3A3040" /></mesh>)}
       </group>
     </group>
