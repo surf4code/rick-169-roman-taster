@@ -1,0 +1,18 @@
+name: Generate + trace original set art (set-request.json)
+on:
+  push:
+    paths: ["set-request.json"]
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GEMINI_API_KEYS: "${{ secrets.GEMINI_API_KEYS }}" }
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y potrace librsvg2-bin >/dev/null
+          pip -q install numpy opencv-python-headless
+          python3 tools/gen_set.py
+          python3 tools/trace_set.py sets/*.png
+          for f in sets/*.svg; do rsvg-convert -w 1280 -h 720 -o ${f%.svg}_back.png $f; done
+      - uses: actions/upload-artifact@v4
+        with: { name: sets, path: sets/ }
