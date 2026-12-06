@@ -40,6 +40,11 @@ const Blob: React.FC<{ p?: V3; s: V3; c: string; r?: V3; ink?: boolean; seg?: nu
     </group>
   );
 };
+/** flat rounded panel (apron, pocket) with a thin ink rim */
+const Panel: React.FC<{ p: V3; w: number; h: number; c: string }> = ({ p, w, h, c }) => {
+  const g = useMemo(() => { const s = new THREE.Shape(), r = Math.min(w, h) * 0.2; s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return new THREE.ShapeGeometry(s, 8); }, [w, h]);
+  return (<group position={p}><mesh geometry={g} position={[0, 0, 0.001]}><Mat c={c} /></mesh><mesh geometry={g} scale={[1 + 0.02 / w, 1 + 0.02 / h, 1]}><meshBasicMaterial color={INK} /></mesh></group>);
+};
 const Flat: React.FC<{ g: React.ReactNode; c: string; p?: V3; r?: V3; s?: V3; o?: number }> = ({ g, c, p, r, s, o = 1 }) => <mesh position={p} rotation={r} scale={s}>{g}<meshBasicMaterial color={c} transparent={o < 1} opacity={o} /></mesh>;
 
 /* ---------- prints ---------- */
@@ -143,10 +148,11 @@ const Hair: React.FC<{ id: Id2; R: number; look: Look; t: number }> = ({ id, R, 
       {/* side-swept bangs + face-framing strands */}
       <Blob p={[-R * 0.32, R * 0.6, R * 0.68]} s={[R * 0.5, R * 0.2, R * 0.22]} r={[0.3, 0, 0.55]} c={look.hair} />
       <Blob p={[R * 0.28, R * 0.7, R * 0.58]} s={[R * 0.42, R * 0.17, R * 0.2]} r={[0.25, 0, -0.4]} c={look.hair} />
-      {[-1, 1].map((sd) => <Blob key={sd} p={[sd * R * 0.9, -R * 0.1, R * 0.3]} s={[R * 0.12, R * 0.48, R * 0.14]} r={[0.1, 0, sd * -0.12]} c={look.hair} />)}
+      {[-1, 1].map((sd) => <Blob key={sd} p={[sd * R * 0.88, -R * 0.45, R * 0.12]} s={[R * 0.2, R * 0.85, R * 0.26]} r={[0.05, 0, sd * -0.1]} c={look.hair} />)}
+      <Blob p={[0, -R * 0.35, -R * 0.55]} s={[R * 0.9, R * 0.9, R * 0.4]} c={look.hair} />
       {/* high ponytail: scrunchie + 4 tapered lobes swinging */}
       <Blob p={[0, R * 0.95, -R * 0.55]} s={[R * 0.17, R * 0.12, R * 0.17]} c={look.top2} />
-      <group position={[0, R * 0.92, -R * 0.65]} rotation={[0.35 + sw * 0.5, 0, sw]}>
+      <group position={[R * 0.3, R * 0.85, -R * 0.62]} rotation={[0.25 + sw * 0.5, 0, -0.55 + sw]}>
         {[0, 1, 2, 3].map((k) => <Blob key={k} p={[0, -R * (0.25 + k * 0.33), -R * (0.15 + k * 0.08)]} s={[R * (0.3 - k * 0.05), R * 0.3, R * (0.26 - k * 0.04)]} c={k % 2 ? look.hair2 : look.hair} />)}
       </group>
       {[-1, 1].map((sd) => <Blob key={"ear" + sd} p={[sd * R * 1.0, -R * 0.32, R * 0.05]} s={[R * 0.06, R * 0.06, R * 0.06]} c="#E8C25A" ink={false} />)}
@@ -237,13 +243,14 @@ const Costume: React.FC<{ id: Id2; B: Body; L: Look; hipY: number; shY: number; 
   if (id === "you") return (<>
     <group position={[0, shY - 0.02, -0.05]} rotation={[1.25, 0, 0]}><mesh><torusGeometry args={[0.12, 0.045, 16, 36]} /><Mat c={L.top} /></mesh><mesh scale={1.12}><torusGeometry args={[0.12, 0.045, 16, 36]} /><InkM /></mesh></group>
     {[-0.04, 0.04].map((x) => <group key={x} position={[x, shY - 0.05, fz + 0.012]}><Limb len={0.13} r={0.006} c={L.top2} /><Blob p={[0, -0.135, 0]} s={[0.011, 0.016, 0.011]} c={L.top2} ink={false} /></group>)}
-    <Blob p={[0, hipY + 0.11, fz - 0.012]} s={[0.12, 0.055, 0.02]} c={shade(L.top, 0.88)} />
+    <Panel p={[0, hipY + 0.1, fz - 0.004]} w={0.2} h={0.09} c={shade(L.top, 0.9)} />
     <group position={[0, hipY + 0.015, 0]} scale={[1, 1, depth]}><mesh><cylinderGeometry args={[B.hip + 0.018, B.hip + 0.018, 0.05, 48, 1, true]} /><Mat c={L.top2} /></mesh></group>
     <Flat g={<boxGeometry args={[0.006, 0.12, 0.002]} />} c={shade(L.pants, 1.4)} p={[0.05, hipY - 0.04, fz - 0.01]} />
   </>);
   if (id === "mia") return (<>
-    <Blob p={[0, mid - 0.02, fz + 0.004]} s={[0.115, shY - hipY - 0.03, 0.015]} c={L.top2} />
-    <Blob p={[0, hipY + 0.07, fz + 0.02]} s={[0.09, 0.04, 0.01]} c={shade(L.top2, 0.85)} />
+    <Panel p={[0, hipY + 0.08, fz + 0.01]} w={0.2} h={0.26} c={L.top2} />
+    <Panel p={[0, shY - 0.13, fz + 0.018]} w={0.13} h={0.13} c={L.top2} />
+    <Panel p={[0, hipY + 0.05, fz + 0.022]} w={0.12} h={0.06} c={shade(L.top2, 0.82)} />
     <Flat g={<boxGeometry args={[0.075, 0.03, 0.004]} />} c="#FBF8FF" p={[0.055, shY - 0.11, fz + 0.022]} />
     <Flat g={<boxGeometry args={[0.04, 0.007, 0.002]} />} c={INK} p={[0.055, shY - 0.11, fz + 0.025]} />
     <group position={[0, hipY + 0.06, 0]} scale={[1, 1, depth]}><mesh><cylinderGeometry args={[B.waist + 0.012, B.waist + 0.012, 0.03, 40, 1, true]} /><Mat c={L.top2} /></mesh></group>
