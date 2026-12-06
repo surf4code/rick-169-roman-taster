@@ -16,16 +16,16 @@ export type Pose = {
 };
 
 export const P = {
-  stand: { lean: 0, armF: [8, 10], armB: [-6, 8], legF: [4, 0], legB: [-4, 0], tilt: 0 } as Pose,
-  wave: { lean: -2, armF: [150, 30], armB: [-6, 8], legF: [4, 0], legB: [-4, 0], tilt: -4 } as Pose,
-  waveB: { lean: -2, armF: [135, 55], armB: [-6, 8], legF: [4, 0], legB: [-4, 0], tilt: -2 } as Pose,
-  point: { lean: 2, armF: [85, 0], armB: [-6, 8], legF: [4, 0], legB: [-4, 0], tilt: 2 } as Pose,
+  stand: { lean: 0, armF: [18, 14], armB: [-16, 12], legF: [4, 0], legB: [-4, 0], tilt: 0 } as Pose,
+  wave: { lean: -2, armF: [105, 60], armB: [-16, 12], legF: [4, 0], legB: [-4, 0], tilt: -4 } as Pose,
+  waveB: { lean: -2, armF: [100, 30], armB: [-16, 12], legF: [4, 0], legB: [-4, 0], tilt: -2 } as Pose,
+  point: { lean: 2, armF: [85, 0], armB: [-16, 12], legF: [4, 0], legB: [-4, 0], tilt: 2 } as Pose,
   hipsHands: { lean: 0, armF: [40, -95], armB: [-40, 95], legF: [6, 0], legB: [-6, 0], tilt: -3 } as Pose,
   headHands: { lean: 4, armF: [150, 120], armB: [140, 115], legF: [4, 0], legB: [-4, 0], tilt: 6 } as Pose,
   shrug: { lean: 0, armF: [60, -70], armB: [-60, 70], legF: [5, 0], legB: [-5, 0], tilt: 5 } as Pose,
   holdOut: { lean: 3, armF: [70, 25], armB: [55, 30], legF: [4, 0], legB: [-4, 0], tilt: 3 } as Pose,
   sit: { lean: -4, armF: [35, 40], armB: [25, 45], legF: [85, -85], legB: [80, -80], tilt: 0, sit: 1 } as Pose,
-  sad: { lean: 6, armF: [2, 4], armB: [-2, 4], legF: [3, 0], legB: [-3, 0], tilt: 10 } as Pose,
+  sad: { lean: 6, armF: [10, 6], armB: [-10, 6], legF: [3, 0], legB: [-3, 0], tilt: 10 } as Pose,
 };
 
 /** Walk cycle (phase in cycles). */
@@ -35,7 +35,7 @@ export const walkPose = (ph: number, amt = 1): Pose => {
     lean: 3 * amt, tilt: 1.5 * s * amt,
     legF: [24 * s * amt, -Math.max(0, -c) * 30 * amt - 6 * amt],
     legB: [-24 * s * amt, -Math.max(0, c) * 30 * amt - 6 * amt],
-    armF: [-20 * s * amt, 18], armB: [20 * s * amt, 18],
+    armF: [14 - 26 * s * amt, 22], armB: [-14 + 26 * s * amt, 22],
     bob: Math.abs(c) * 6 * amt,
   };
 };
@@ -99,7 +99,7 @@ export const Stick: React.FC<{
   const px = x, py = y - L(stand, B * 0.32, sit) + (pose.bob ?? 0) * (B / 330) + breathe;
   const leanA = pose.lean + sway * 0.3;
   const [nx, ny] = [px + Math.sin(rad(leanA)) * spine * dir, py - Math.cos(rad(leanA)) * spine];
-  const sh = [L(px, nx, 0.86), L(py, ny, 0.86)] as const; // shoulders just below the neck
+  const sh = [L(px, nx, 0.8), L(py, ny, 0.8)] as const; // shoulders just below the neck
   const limb = (x0: number, y0: number, l: Limb, a: number, b: number, knee = false) => {
     const [ex, ey] = seg(x0, y0, l[0], a);
     const [hx, hy] = seg(ex, ey, l[0] + (knee ? l[1] : l[1]), b);
@@ -150,7 +150,7 @@ export const Bubble: React.FC<{ f: number; from: number; to: number; x: number; 
         <ellipse cx={x} cy={y} rx={w / 2} ry={h / 2} fill="#fff" stroke="#222" strokeWidth={2.5} />
         <path d={`M${x - w * 0.1},${y + h * 0.36} L${x + w * 0.0},${y + h * 0.36}`} stroke="#fff" strokeWidth={5} />
       </svg>
-      <div style={{ position: "absolute", left: x - w * 0.4, top: y - h * 0.38, width: w * 0.8, height: h * 0.76, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: "'Comic Sans MS', 'Comic Neue', cursive", fontSize: w * 0.085, lineHeight: 1.2, color: "#111" }}>
+      <div style={{ position: "absolute", left: x - w * 0.4, top: y - h * 0.38, width: w * 0.8, height: h * 0.76, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", fontFamily: "'Comic Neue', 'Comic Sans MS', cursive", fontWeight: 700, fontSize: w * 0.085, lineHeight: 1.2, color: "#111" }}>
         {text}
       </div>
     </div>
@@ -158,5 +158,5 @@ export const Bubble: React.FC<{ f: number; from: number; to: number; x: number; 
 };
 
 export const AgeLabel: React.FC<{ text: string }> = ({ text }) => (
-  <div style={{ position: "absolute", left: 40, top: 30, fontFamily: "'Comic Sans MS', cursive", fontSize: 44, color: "#fff", letterSpacing: 2, textShadow: "0 0 4px #000, 0 0 2px #000" }}>{text}</div>
+  <div style={{ position: "absolute", left: 40, top: 30, fontFamily: "'Comic Neue', 'Comic Sans MS', cursive", fontWeight: 700, fontSize: 44, color: "#fff", letterSpacing: 2, textShadow: "0 0 4px #000, 0 0 2px #000" }}>{text}</div>
 );

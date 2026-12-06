@@ -40,6 +40,8 @@ jobs:
       - name: Install
         working-directory: studio
         run: npm ci || npm install
+      - name: Comic font for Bernard bubbles
+        run: sudo apt-get install -y -qq fonts-comic-neue >/dev/null || true
       - name: Render stills
         working-directory: studio
         env:

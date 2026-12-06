@@ -46,6 +46,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Comic font for Bernard bubbles
+        run: sudo apt-get install -y -qq fonts-comic-neue >/dev/null || true
       - name: Install dependencies (npm ci with lockfile; fallback to npm install)
         run: |
           if [ -f package-lock.json ]; then
