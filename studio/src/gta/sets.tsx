@@ -105,9 +105,9 @@ export const DRIVE_CAMS: Record<string, Cam> = {
 /* ---------- 3. TAXI INTERIOR (coast scrolling past) ---------- */
 export const TaxiInside: React.FC<{ t: number; night?: boolean }> = ({ t, night }) => (
   <>
-    <Amb />{night ? <Sky top="#141238" mid="#3A2A6A" bot="#C05A8A" /> : <Sky top="#6A8AE0" mid="#F0A07A" bot="#FFD8A8" />}
+    <Amb />{night ? <Sky top="#141238" mid="#2A2A4A" bot="#4A4060" /> : <Sky top="#7E9FC2" mid="#AFC3D6" bot="#DCD8D0" />}
     {/* outside: palms + buildings scrolling */}
-    {Array.from({ length: 10 }, (_, i) => { const z = ((i * 9 + t * 14) % 90) - 60; return <group key={i}><Palm p={[-9, 0, -z]} h={6} seed={i} t={t} /><Deco p={[-18, 0, -z]} ry={Math.PI / 2} w={8} h={8 + (i % 3) * 3} c={["#F7B6C8", "#BFE6E0", "#F7E2A0"][i % 3]} band="#5FD6C8" night={night} seed={i} neon="#FF5FA8" /></group>; })}
+    {Array.from({ length: 10 }, (_, i) => { const z = ((i * 9 + t * 14) % 90) - 60; return <group key={i}><Palm p={[-9, 0, -z]} h={6} seed={i} t={t} /><Deco p={[-18, 0, -z]} ry={Math.PI / 2} w={8} h={8 + (i % 3) * 3} c={["#D9D0C3", "#8C5444", "#CDC6BB"][i % 3]} band="#8FAEA8" night={night} seed={i} /></group>; })}
     {night && <Ocean t={t} p={[30, -0.2, 0]} w={60} d={200} c1="#1E2A5A" c2="#4A3A8A" />}
     {/* cab interior */}
     <Bx p={[0, 0.25, 0]} s={[2, 0.2, 3]} c="#2B2838" e={false} />
