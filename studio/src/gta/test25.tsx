@@ -4,7 +4,8 @@ import { ShotDef, Reel, reelFrames } from "../original/frame";
 import { Char3, CAST3, npcDesign, Expr3 } from "./char3";
 import { ARM, walkPose, idlePose, Pose } from "./char";
 import { CarHD } from "./car";
-import { OceanDrive, TaxiInside } from "./sets";
+import { TaxiInside } from "./sets";
+import { DayStreet } from "./street";
 import TL from "./timeline.json";
 
 /** 25.6 s movement test (VO lines 11-15: the taxi meets you). Everything three.js. Motion rules from the skill zips:
@@ -19,7 +20,7 @@ const talk = (G: number, who: string) => { const L = LINES.find((l) => l.speaker
 const blink = (t: number, seed: number) => { const per = 1.6 + (seed % 3) * 0.35, f = Math.floor((((t + seed * 0.71) % per) + per) % per * 30); return f === 0 || f === 3 ? 0.5 : f === 1 || f === 2 ? 1 : 0; };
 const W_SPEED = 1.45, PHI_RATE = 7.5;   // m/s, rad/s  (one step = pi rad = 0.42 s; stride ~0.6 m -> planted feet)
 const Lights: React.FC = () => (<><ambientLight intensity={1.55} /><directionalLight intensity={1.15} position={[-4, 6, 5]} color="#FFE6CC" /><directionalLight intensity={0.4} position={[5, 2, -4]} color="#C8B8F0" /></>);
-const Street: React.FC<{ t: number }> = ({ t }) => <OceanDrive t={t} chase />;
+const Street: React.FC<{ t: number }> = ({ t }) => <DayStreet t={t} />;
 const walkers = (G: number, avoidRight = false) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
   const d = npcDesign(i + 3), side = avoidRight ? -1 : i % 2 ? 1 : -1, dir = i % 3 ? 1 : -1, z0 = -20 + i * 7;
   const z = z0 + dir * W_SPEED * 0.85 * G, x = side * (9.4 + (i % 2) * 0.9);
