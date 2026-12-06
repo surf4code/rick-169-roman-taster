@@ -30,7 +30,7 @@ const Limb: React.FC<{ len: number; r: number; r2?: number; c: string; map?: THR
 const Ink: React.FC<{ g: React.ReactNode; c: string; p?: V3; r?: V3; s?: V3; size: number; map?: THREE.Texture; noInk?: boolean }> = ({ g, c, p, r, s, size, map, noInk }) => (
   <group position={p} rotation={r} scale={s}>
     <mesh>{g}<Mat c={c} map={map} /></mesh>
-    {!noInk && <mesh scale={1 + (2 * INKW) / size}>{g}<InkM /></mesh>}
+    {!noInk && <mesh scale={1 + Math.min(size < 0.06 ? 0.08 : 0.16, (2 * INKW) / size)}>{g}<InkM /></mesh>}
   </group>
 );
 const Flat: React.FC<{ g: React.ReactNode; c: string; p?: V3; r?: V3; s?: V3 }> = ({ g, c, p, r, s }) => <mesh position={p} rotation={r} scale={s}>{g}<meshBasicMaterial color={c} /></mesh>;
@@ -199,16 +199,16 @@ const Costume: React.FC<{ id: CharId; S: Spec; hipY: number; shY: number }> = ({
   const mid = (hipY + shY) / 2, fz = S.chest * 0.72 + 0.005;
   switch (id) {
     case "you": return (<>
-      <Ink g={<torusGeometry args={[0.13, 0.05, 14, 32]} />} c={S.top} p={[0, shY - 0.02, -0.04]} r={[Math.PI / 2.4, 0, 0]} size={0.1} />{/* hood */}
+      <Ink g={<torusGeometry args={[0.13, 0.05, 14, 32]} />} c={S.top} p={[0, shY - 0.02, -0.04]} r={[Math.PI / 2.4, 0, 0]} size={0.5} />{/* hood */}
       {[-0.045, 0.045].map((x) => <group key={x} position={[x, shY - 0.04, fz + 0.01]}><Limb len={0.14} r={0.007} c={S.top2} /><Flat g={<sphereGeometry args={[0.012, 10, 8]} />} c={S.top2} p={[0, -0.145, 0]} /></group>)}
       <Ink g={<boxGeometry args={[0.24, 0.1, 0.02]} />} c="#D0643E" p={[0, hipY + 0.11, fz - 0.005]} size={0.1} />{/* pocket */}
-      <Ink g={<torusGeometry args={[S.hip + 0.035, 0.025, 10, 32]} />} c={S.top2} p={[0, hipY + 0.02, 0]} r={[Math.PI / 2, 0, 0]} s={[1, 0.72, 1]} size={0.05} />{/* hem band */}
+      <Ink g={<cylinderGeometry args={[S.hip + 0.045, S.hip + 0.045, 0.05, 40, 1, true]} />} c={S.top2} p={[0, hipY + 0.02, 0]} s={[1, 1, 0.74]} size={0.4} />{/* hem band */}
     </>);
     case "dex": return (<>
-      <Ink g={<boxGeometry args={[0.012, shY - hipY - 0.05, 0.01]} />} c="#F6E2C6" p={[0, mid, fz + S.belly * 0.6]} size={0.02} />
+      <Ink g={<boxGeometry args={[0.012, shY - hipY - 0.05, 0.01]} />} c="#F6E2C6" p={[0, mid, fz + S.belly * 0.6]} size={0.02} noInk />
       {[0.1, 0.2, 0.3, 0.4].map((k) => <Flat key={k} g={<circleGeometry args={[0.011, 10]} />} c="#F6E2C6" p={[0.018, hipY + (shY - hipY) * k, fz + S.belly * 0.75 + 0.01]} />)}
       {[-1, 1].map((sd) => <Ink key={sd} g={<boxGeometry args={[0.11, 0.07, 0.02]} />} c="#F6E2C6" p={[sd * 0.09, shY - 0.03, fz - 0.03]} r={[0.3, 0, sd * 0.5]} size={0.05} />)}{/* collar */}
-      <Ink g={<torusGeometry args={[S.hip + 0.045, 0.02, 10, 32]} />} c="#6A4A2E" p={[0, hipY - 0.01, 0]} r={[Math.PI / 2, 0, 0]} s={[1, 0.72, 1]} size={0.05} />
+      <Ink g={<cylinderGeometry args={[S.hip + 0.05, S.hip + 0.05, 0.045, 40, 1, true]} />} c="#6A4A2E" p={[0, hipY - 0.01, 0]} s={[1, 1, 0.74]} size={0.4} />
       <Flat g={<boxGeometry args={[0.05, 0.04, 0.01]} />} c="#E8C46A" p={[0, hipY - 0.01, fz + 0.02]} />
     </>);
     case "mia": return (<>
@@ -220,7 +220,7 @@ const Costume: React.FC<{ id: CharId; S: Spec; hipY: number; shY: number }> = ({
     case "ray": return (<>
       {[0.25, 0.45, 0.65, 0.85].map((k) => <Flat key={k} g={<circleGeometry args={[0.011, 10]} />} c="#F2C84B" p={[0, hipY + (shY - hipY) * k, fz + S.belly * 0.5 + 0.01]} />)}
       <Flat g={<circleGeometry args={[0.03, 6]} />} c="#F2C84B" p={[-0.1, shY - 0.1, fz + 0.012]} />{/* badge */}
-      <Ink g={<torusGeometry args={[S.hip + 0.05, 0.03, 10, 32]} />} c="#141018" p={[0, hipY - 0.02, 0]} r={[Math.PI / 2, 0, 0]} s={[1, 0.72, 1]} size={0.06} />
+      <Ink g={<cylinderGeometry args={[S.hip + 0.055, S.hip + 0.055, 0.06, 40, 1, true]} />} c="#2A2230" p={[0, hipY - 0.02, 0]} s={[1, 1, 0.74]} size={0.4} />
       <Ink g={<boxGeometry args={[0.06, 0.1, 0.05]} />} c="#2A2A34" p={[0.17, hipY - 0.04, 0.05]} size={0.06} />{/* radio */}
       <Ink g={<boxGeometry args={[0.08, 0.06, 0.05]} />} c="#2A2A34" p={[-0.17, hipY - 0.03, 0.04]} size={0.06} />
       {[-1, 1].map((sd) => <Ink key={sd} g={<boxGeometry args={[0.1, 0.012, 0.08]} />} c={S.top2} p={[sd * S.shoulder * 0.8, shY - 0.005, 0]} size={0.04} />)}
