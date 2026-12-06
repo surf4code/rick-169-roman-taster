@@ -63,6 +63,11 @@ jobs:
           mkdir -p out/chunks
           START_TS=$(python3 -c 'import time; print(time.time())')
           npx remotion render src/index.ts "${{ needs.plan.outputs.composition }}"             "out/chunks/part_${{ matrix.idx }}.mp4"             --frames="${{ matrix.start }}-${{ matrix.end }}"             --codec=h264 --crf=14 --pixel-format=yuv420p             --gl=swangle --concurrency=2 --timeout=120000 --muted
+          # compositions that carry their own <Audio> (Bernard pipeline): chunk 0 also renders the full mixed audio
+          CA=$(python3 -c "import json;print(1 if json.load(open('../render-request.json')).get('comp_audio') else 0)")
+          if [ "$CA" = "1" ] && [ "${{ matrix.start }}" = "0" ]; then
+            npx remotion render src/index.ts "${{ needs.plan.outputs.composition }}" out/chunks/audio_full.wav --codec=wav --timeout=120000
+          fi
           python3 - << EOF
           import json, time
           elapsed = time.time() - float("${START_TS}")
@@ -77,6 +82,7 @@ jobs:
           path: |
             studio/out/chunks/part_${{ matrix.idx }}.mp4
             studio/out/chunks/timing_${{ matrix.idx }}.json
+            studio/out/chunks/audio_full.wav
 
   stitch_and_qa:
     needs: [plan, render_chunk]
@@ -119,6 +125,7 @@ jobs:
           EOF
           ffmpeg -y -f concat -safe 0 -i list.txt -c copy out/silent.mp4
           VOICE=$(python3 -c "import json;print(json.load(open('render-request.json')).get('audio','studio/public/audio/voice.wav'))")
+          if [ -f chunks/audio_full.wav ]; then VOICE=chunks/audio_full.wav; fi
           echo "audio track: $VOICE"
           READY=$(python3 -c "import json;print(1 if json.load(open('render-request.json')).get('audio_ready') else 0)")
           if [ -f "$VOICE" ] && [ "$READY" = "1" ]; then
