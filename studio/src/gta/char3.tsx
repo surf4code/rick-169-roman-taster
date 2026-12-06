@@ -20,7 +20,7 @@ const Mat: React.FC<{ c: string; map?: THREE.Texture }> = ({ c, map }) => <meshL
 const InkM = () => <meshBasicMaterial color={INK} side={THREE.BackSide} />;
 const HaloM = () => <meshBasicMaterial color={HALO} side={THREE.BackSide} transparent opacity={0.28} depthWrite={false} />;
 
-const Limb: React.FC<{ len: number; r: number; r2?: number; c: string; map?: THREE.Texture; halo?: boolean }> = ({ len, r, r2 = r, c, map, halo = true }) => {
+const Limb: React.FC<{ len: number; r: number; r2?: number; c: string; map?: THREE.Texture; halo?: boolean }> = ({ len, r, r2 = r, c, map, halo = false }) => {
   const mk = (a: number, b: number) => { const g = new THREE.CylinderGeometry(a, b, len, 28); g.translate(0, -len / 2, 0); return g; };
   const g = useMemo(() => mk(r, r2), [len, r, r2]), gi = useMemo(() => mk(r + W, r2 + W), [len, r, r2]), gh = useMemo(() => mk(r + W + 0.018, r2 + W + 0.018), [len, r, r2]);
   return (<>
@@ -128,7 +128,7 @@ const HairHat: React.FC<{ d: Design; R: number; t: number }> = ({ d, R, t }) => 
       case "bun": return (<><Cap R={R} c={c} theta={1.3} tilt={-0.3} /><Strands R={R} c={c} /><Blob p={[0, R * 1.08, -R * 0.3]} s={[R * 0.32, R * 0.3, R * 0.32]} c={c} /></>);
       case "pony": return (<><Cap R={R} c={c} theta={1.35} tilt={-0.3} /><Strands R={R} c={c} />
         <Blob p={[0, R * 0.78, -R * 0.75]} s={[R * 0.13, R * 0.11, R * 0.13]} c={d.apron ?? "#E85A6A"} />
-        <group position={[0, R * 0.75, -R * 0.82]} rotation={[0.5 + sw, 0, sw * 0.6]}>{[0, 1, 2].map((k) => <Blob key={k} p={[0, -R * (0.22 + k * 0.3), -R * 0.06 * k]} s={[R * (0.22 - k * 0.04), R * 0.24, R * (0.2 - k * 0.04)]} c={c} />)}</group>
+        <group position={[R * 0.35, R * 0.75, -R * 0.75]} rotation={[0.4 + sw, 0.5, -0.65 + sw * 0.6]}>{[0, 1, 2].map((k) => <Blob key={k} p={[0, -R * (0.22 + k * 0.3), -R * 0.06 * k]} s={[R * (0.22 - k * 0.04), R * 0.24, R * (0.2 - k * 0.04)]} c={c} />)}</group>
         {[-1, 1].map((sd) => <Blob key={sd} p={[sd * R * 0.93, -R * 0.15, R * 0.15]} s={[R * 0.1, R * 0.32, R * 0.12]} c={c} />)}</>);
       case "bob": return (<><Cap R={R} c={c} theta={1.5} tilt={-0.25} k={1.03} /><Strands R={R} c={c} />{[-1, 1].map((sd) => <Blob key={sd} p={[sd * R * 0.86, -R * 0.22, 0]} s={[R * 0.24, R * 0.42, R * 0.7]} c={c} />)}</>);
       case "long": return (<><Cap R={R} c={c} theta={1.45} tilt={-0.3} /><Strands R={R} c={c} /><Blob p={[0, -R * 0.45, -R * 0.5]} s={[R * 0.95, R * 0.95, R * 0.42]} c={c} />{[-1, 1].map((sd) => <Blob key={sd} p={[sd * R * 0.9, -R * 0.5, R * 0.05]} s={[R * 0.2, R * 0.85, R * 0.3]} c={c} />)}</>);
@@ -197,7 +197,6 @@ export const Char3: React.FC<{ d: Design; pose: Pose; e?: Expr3; blink?: number;
         <group position={[0, hipY, 0]} scale={[1, 1, depth]}>
           <mesh geometry={torso}><Mat c={d.top.c} map={topMap} /></mesh>
           <mesh geometry={torso} scale={[1 + W / B.ch, 1 + W * 0.5, 1 + W / B.ch]}><InkM /></mesh>
-          <mesh geometry={torso} scale={[1 + (W + 0.02) / B.ch, 1 + (W + 0.02) * 0.5, 1 + (W + 0.02) / B.ch]}><HaloM /></mesh>
         </group>
         <Clothes d={d} B={B} hipY={hipY} shY={shY} fz={fz} mid={mid} sh={sh} wa={wa} />
         {/* arms with a sheen stripe on the sleeve */}
@@ -210,7 +209,7 @@ export const Char3: React.FC<{ d: Design; pose: Pose; e?: Expr3; blink?: number;
               <Limb len={fore} r={sleeveShort || tank ? B.arm * 0.8 : B.arm * 1.05} r2={sleeveShort || tank ? B.arm * 0.7 : B.arm} c={sleeveShort || tank ? SKIN : d.top.c} />
               {!sleeveShort && !tank && <Blob p={[0, -fore + 0.012, 0]} s={[B.arm * 1.12, 0.022, B.arm * 1.12]} c={d.top.c2 ?? shade(d.top.c, 0.85)} />}
               <group position={[0, -fore - 0.045, 0]}>
-                <Blob s={[0.048, 0.055, 0.03]} c={SKIN} halo />
+                <Blob s={[0.048, 0.055, 0.03]} c={SKIN} />
                 <group position={[sd * -0.042, 0.012, 0.012]} rotation={[0.2, 0, sd * 0.75]}><Limb len={0.035} r={0.013} c={SKIN} halo={false} /></group>
                 <Line a={[-0.012, -0.045, 0.031]} b={[-0.012, -0.015, 0.031]} w={0.0035} /><Line a={[0.012, -0.045, 0.031]} b={[0.012, -0.015, 0.031]} w={0.0035} />
                 {d.chain && <mesh position={[0, -0.03, 0.03]}><torusGeometry args={[0.018, 0.005, 6, 12]} /><meshBasicMaterial color="#F2C84B" /></mesh>}
