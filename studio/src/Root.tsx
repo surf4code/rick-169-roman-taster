@@ -1,3 +1,4 @@
+import { Test25, TEST25_FRAMES } from "./gta/test25";
 import { GtaSheet } from "./gta/sheet";
 import { GtaFilm, GTA_FRAMES } from "./gta/film";
 import { Test20, TEST20_FRAMES } from "./original/test20";
@@ -123,6 +124,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="KM-8min" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 0, toLine: 99 }} calculateMetadata={kmMetadata} />
     <Composition id="KM-Demo" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 145, toLine: 151 }} calculateMetadata={kmMetadata} />
     <Composition id="KM-Full" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 0, toLine: 211 }} calculateMetadata={kmMetadata} />
+    <Composition id="GTA-Test25" component={Test25} durationInFrames={TEST25_FRAMES} fps={60} width={1920} height={1080} />
     <Composition id="GTA-Sheet" component={GtaSheet} durationInFrames={9} fps={60} width={1920} height={1080} />
     <Composition id="GTA-Film" component={GtaFilm} durationInFrames={GTA_FRAMES} fps={60} width={1920} height={1080} />
     <Composition id="OG-Test20" component={Test20} durationInFrames={TEST20_FRAMES} fps={60} width={1920} height={1080} />

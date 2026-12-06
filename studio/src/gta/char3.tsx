@@ -201,7 +201,7 @@ export const Char3: React.FC<{ d: Design; pose: Pose; e?: Expr3; blink?: number;
   const thigh = H * 0.24, shin = H * 0.21, upper = H * 0.165, fore = H * 0.15;
   const skirt = d.bottom.kind === "skirt", shorts = d.bottom.kind === "shorts";
   const tucked = d.top.kind === "uniform" || d.top.kind === "suit";
-  const torso = useMemo(() => { const h = shY - hipY + 0.05, b = Math.min(B.belly, B.ch * 0.45), bust = fem ? 0.045 : 0, hem = tucked ? hip : hip + 0.022;
+  const torso = useMemo(() => { const h = shY - hipY + 0.05, b = Math.min(B.belly, B.ch * 0.45) * 0.25, bust = fem ? 0.045 : 0, hem = tucked ? hip : hip + 0.022;
     // control points -> smooth Catmull-Rom spline: no sharp "beak" where the belly meets the chest
     const ctrl = [[hem, -0.1], [hem, -0.04], [Math.max(hip, wa) * 0.98 + b * 0.55, h * 0.18], [wa + b * 0.9, h * 0.38], [B.ch + bust * 0.4 + b * 0.45, h * 0.58], [B.ch + bust, h * 0.7], [B.ch * 0.97, h * 0.84], [sh * 0.8, h * 0.95], [0.05, h + 0.012]].map(([x, y]) => new THREE.Vector2(x, y));
     const pts = [new THREE.Vector2(0.001, -0.1), ...new THREE.SplineCurve(ctrl).getPoints(60), new THREE.Vector2(0.001, h + 0.02)];
@@ -231,6 +231,11 @@ export const Char3: React.FC<{ d: Design; pose: Pose; e?: Expr3; blink?: number;
           <mesh geometry={torso}><Mat c={d.top.c} map={topMap} /></mesh>
           <mesh geometry={torso} scale={[1 + W / B.ch, 1 + W * 0.5, 1 + W / B.ch]}><InkM /></mesh>
         </group>
+        {B.belly > 0.02 && (() => { const bb = Math.min(B.belly, B.ch * 0.5), hh = shY - hipY;
+          return <group position={[0, hipY + hh * 0.36, B.ch * depth * 0.42]} scale={[1, 1, 1]}>
+            <mesh scale={[wa * 0.98 + bb * 0.4, hh * 0.4, B.ch * depth * 0.62 + bb * 0.9]}><sphereGeometry args={[1, 48, 32]} /><Mat c={d.top.c} map={topMap} /></mesh>
+            <mesh scale={[wa * 0.98 + bb * 0.4 + W, hh * 0.4 + W, B.ch * depth * 0.62 + bb * 0.9 + W]}><sphereGeometry args={[1, 48, 32]} /><InkM /></mesh>
+          </group>; })()}
         <Clothes d={d} B={B} hipY={hipY} shY={shY} fz={fz} mid={mid} sh={sh} wa={wa} />
         {/* arms with a sheen stripe on the sleeve */}
         {[-1, 1].map((sd) => { const a = sd < 0 ? pose.L : pose.R;
@@ -240,6 +245,7 @@ export const Char3: React.FC<{ d: Design; pose: Pose; e?: Expr3; blink?: number;
               : <><Limb len={upper} r={B.arm * 1.15} r2={B.arm * 1.05} c={d.top.c} /><Line a={[sd * -B.arm * 0.5, -0.03, B.arm * 1.05]} b={[sd * -B.arm * 0.5, -upper * 0.85, B.arm * 1.0]} w={0.007} c={shade(d.top.c, 1.28)} /></>}
             <group position={[0, -upper, 0]} rotation={[-a.elbow, 0, 0]}>
               <Limb len={fore} r={sleeveShort || tank ? B.arm * 0.8 : B.arm * 1.05} r2={sleeveShort || tank ? B.arm * 0.7 : B.arm} c={sleeveShort || tank ? SKIN : d.top.c} />
+              {!sleeveShort && !tank && [0, 1].map((k) => <Line key={"fold" + k} a={[-B.arm * 0.6, 0.02 - k * 0.025, B.arm * 0.95]} b={[B.arm * 0.4, 0.035 - k * 0.025, B.arm * 1.0]} w={0.003} c={shade(d.top.c, 0.6)} />)}
               {!sleeveShort && !tank && <Blob p={[0, -fore + 0.012, 0]} s={[B.arm * 1.12, 0.022, B.arm * 1.12]} c={d.top.c2 ?? shade(d.top.c, 0.85)} />}
               <group position={[0, -fore - 0.045, 0]}>
                 <Blob s={[0.048, 0.055, 0.03]} c={SKIN} />
