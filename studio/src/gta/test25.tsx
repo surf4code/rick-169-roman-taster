@@ -31,7 +31,7 @@ const startle = (u: number): Pose => ({ ...idlePose(0, ARM.shrug, ARM.shrug), le
 const SHOTS: ShotDef[] = [
   // A: you walk the sidewalk, turn to the road, the taxi brakes one inch from your knees
   { id: "A", dur: 45.426 - T0, set: Street, bgBlur: 1.5, rim: "none", vig: 0.45,
-    cam: [{ pos: [13.6, 1.7, 9.5], look: [7.2, 1.05, 2.5], fov: 40 }, { pos: [13.2, 1.6, 14.2], look: [7.4, 1.05, 8.5], fov: 37 }],
+    cam: [{ pos: [11.6, 1.7, 10.5], look: [7.2, 1.05, 2.5], fov: 44 }, { pos: [11.5, 1.6, 15.0], look: [7.4, 1.05, 8.5], fov: 40 }],
     near: ({ t }) => { const G = T0 + t, walkEnd = 2.55, turnEnd = 2.95, brakeAt = 3.45;
       const zYou = 4.6 + W_SPEED * Math.min(t, walkEnd), xYou = t < turnEnd ? 9.3 : 9.3 - Math.min(0.55, (t - turnEnd) * 1.2);
       const ryYou = t < walkEnd ? 0 : -Math.PI / 2 * ss((t - walkEnd) / (turnEnd - walkEnd));
