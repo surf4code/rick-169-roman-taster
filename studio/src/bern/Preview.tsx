@@ -83,15 +83,15 @@ export const Preview: React.FC = () => {
       <Shot from={T.dad - 0.05} to={T.plan - 0.05}>{(f, len) => (
         <Cam f={f} len={len} fx={560} fy={640} z1={1.1}>
           <BG id="BG04b" />
-          <Stick f={f} x={330} y={900} seatY={702} size={320} head="FRANK-D" face={-1} expr={1} pose={{ ...P.sit, lean: -12, tilt: 12 }} seed={6} rim />
-          <Stick f={f} x={1150} y={1010} size={330} headScale={0.66} head="G19" face={1} expr={4} pose={P.sad} seed={8} rim />
+          <Stick f={f} x={330} y={900} seatY={702} size={320} head="FRANK-D" face={-1} expr={1} pose={{ ...P.sit, lean: -12, tilt: 12 }} seed={6} />
+          <Stick f={f} x={1150} y={1010} size={330} headScale={0.66} head="G19" face={1} expr={4} pose={P.sad} seed={8} />
           <Label f={f} from={4} x={1250} y={360} text="- LOOK AFTER DAD" />
         </Cam>
       )}</Shot>
       <Shot from={T.plan - 0.05} to={T.d}>{(f, len) => (
         <Cam f={f} len={len} fx={1050} fy={560} z1={1.1}>
           <BG id="BG15" />
-          <Stick f={f} x={1050} y={830} size={300} headScale={0.66} head="G24" face={1} expr={3} pose={track(f, [[0, P.stand], [16, { ...P.holdOut, armF: [75, 35] }], [len, { ...P.holdOut, armF: [80, 30] }]])} seed={9} hold={<Ticket />} />
+          <Stick f={f} x={1050} y={830} size={300} headScale={0.66} head="G24" face={1} expr={3} pose={track(f, [[0, P.stand], [16, { ...P.holdOut, armF: [50, 50] }], [len, { ...P.holdOut, armF: [55, 45] }]])} seed={9} hold={<Ticket />} />
           <Label f={f} from={4} x={120} y={380} text="- PLAN A WAY OUT" />
         </Cam>
       )}</Shot>
@@ -112,7 +112,7 @@ export const Preview: React.FC = () => {
       <Shot from={T.e} to={T.f}>{(f, len) => (
         <Cam f={f} len={len} fx={1300} fy={600} z1={1.1}>
           <BG id="BG22" />
-          <AbsoluteFill style={{ clipPath: "inset(0px 0px 125px 0px)" }}><Stick f={f} x={1350} y={1120} seatY={1010} size={360} rim head="GAMER" face={1} expr={3} talking={false} pose={{ ...P.sit, armF: [60, 70], armB: [50, 75], tilt: Math.sin(f / 5) * 4 }} seed={2} /></AbsoluteFill>
+          <AbsoluteFill style={{ clipPath: "inset(0px 0px 125px 0px)" }}><Stick f={f} x={1350} y={1120} seatY={1010} size={360} head="GAMER" face={1} expr={3} talking={false} pose={{ ...P.sit, armF: [60, 70], armB: [50, 75], tilt: Math.sin(f / 5) * 4 }} seed={2} /></AbsoluteFill>
         </Cam>
       )}</Shot>
       {/* F: title over the respawn corner */}

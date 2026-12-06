@@ -89,7 +89,7 @@ export const Stick: React.FC<{
 }> = ({ f, x, y, size: B, head, expr = 1, talking = false, face = 1, pose, headScale = 0.62, seed = 0, stroke, hold, holdBack, rim, seatY }) => {
   const dir = -face; // +x screen direction the figure faces
   const sw = stroke ?? Math.max(4, B * 0.03);
-  const thigh = B * 0.3, shin = B * 0.28, spine = B * 0.42, upper = B * 0.23, fore = B * 0.21;
+  const thigh = B * 0.3, shin = B * 0.28, spine = B * 0.42, upper = B * 0.27, fore = B * 0.25;
   const rad = (d: number) => (d * Math.PI) / 180;
   // limb end from a start point, angle from straight down, toward facing side
   const seg = (x0: number, y0: number, ang: number, len: number) => [x0 + Math.sin(rad(ang)) * len * dir, y0 + Math.cos(rad(ang)) * len] as const;
@@ -103,7 +103,7 @@ export const Stick: React.FC<{
   const px = x, py = seatY !== undefined ? seatY + breathe * 0.5 : y - L(stand, B * 0.32, sit) + (pose.bob ?? 0) * (B / 330) + breathe;
   const leanA = pose.lean + sway * 0.3;
   const [nx, ny] = [px + Math.sin(rad(leanA)) * spine * dir, py - Math.cos(rad(leanA)) * spine];
-  const sh = [L(px, nx, 0.8), L(py, ny, 0.8)] as const; // shoulders just below the neck
+  const sh = [L(px, nx, 0.97), L(py, ny, 0.97)] as const; // shoulders right at the jaw: no visible neck (Bernard)
   const limb = (x0: number, y0: number, l: Limb, a: number, b: number, knee = false) => {
     const [ex, ey] = seg(x0, y0, l[0], a);
     const [hx, hy] = seg(ex, ey, l[0] + (knee ? l[1] : l[1]), b);
@@ -138,7 +138,7 @@ export const Stick: React.FC<{
           src={staticFile(`bern/heads/${head}_${idx}.png`)}
           style={{
             position: "absolute", width: hw, height: hh,
-            left: nx - ax, top: ny - ay + sw * 0.6,
+            left: nx - ax, top: ny - ay + sw * 0.6 + hh * 0.05,
             transformOrigin: `${ax}px ${ay}px`,
             transform: `scaleX(${face}) rotate(${tilt * face}deg)`,
           }}
