@@ -58,7 +58,7 @@ const rotS = (R: number, x: number, y: number): V3 => [-Math.asin(Math.max(-1, M
 /* ---------------- design ---------------- */
 export type Design = {
   name: string; H: number; headR: number; build: "slim" | "avg" | "big" | "round" | "broad"; female?: boolean;
-  hair: { kind: "fringe" | "pony" | "bob" | "bun" | "curly" | "bald" | "slick" | "long" | "buzz" | "afro" | "mohawk" | "pigtails" | "spiky" | "braid" | "sidepart" | "topknot" | "wavy"; c: string };
+  hair: { kind: "longbangs" | "fringe" | "pony" | "bob" | "bun" | "curly" | "bald" | "slick" | "long" | "buzz" | "afro" | "mohawk" | "pigtails" | "spiky" | "braid" | "sidepart" | "topknot" | "wavy"; c: string };
   hat?: { kind: "cap" | "police" | "beanie" | "helmet"; c: string; c2?: string };
   top: { kind: "hoodie" | "tee" | "hawaii" | "uniform" | "suit" | "cardigan" | "tank" | "jacket" | "polo"; c: string; c2?: string };
   bottom: { kind: "jeans" | "shorts" | "skirt" | "pants"; c: string };
@@ -141,13 +141,25 @@ const HairHat: React.FC<{ d: Design; R: number; t: number }> = ({ d, R, t }) => 
         <group position={[R * 0.35, R * 0.75, -R * 0.75]} rotation={[0.4 + sw, 0.5, -0.65 + sw * 0.6]}>{[0, 1, 2].map((k) => <Blob key={k} p={[0, -R * (0.22 + k * 0.3), -R * 0.06 * k]} s={[R * (0.22 - k * 0.04), R * 0.24, R * (0.2 - k * 0.04)]} c={c} />)}</group>
         {[-1, 1].map((sd) => <Blob key={sd} p={[sd * R * 0.93, -R * 0.15, R * 0.15]} s={[R * 0.1, R * 0.32, R * 0.12]} c={c} />)}</>);
       case "bob": return (<><Cap R={R} c={c} theta={1.5} tilt={-0.25} k={1.03} /><Strands R={R} c={c} />{[-1, 1].map((sd) => <Blob key={sd} p={[sd * R * 0.86, -R * 0.22, 0]} s={[R * 0.24, R * 0.42, R * 0.7]} c={c} />)}</>);
+      case "longbangs": return (<><Cap R={R} c={c} theta={1.45} tilt={-0.28} k={1.02} />
+        <Blob p={[-R * 0.25, R * 0.72, R * 0.55]} s={[R * 0.6, R * 0.24, R * 0.32]} r={[0.3, 0, 0.5]} c={c} />
+        <Blob p={[R * 0.4, R * 0.62, R * 0.55]} s={[R * 0.42, R * 0.2, R * 0.28]} r={[0.25, 0, -0.55]} c={c} />
+        <Blob p={[0, -R * 0.55, -R * 0.55]} s={[R * 0.98, R * 1.05, R * 0.42]} c={c} />
+        {[-1, 1].map((sd) => <group key={sd}><Blob p={[sd * R * 0.88, -R * 0.35, R * 0.18]} s={[R * 0.22, R * 0.62, R * 0.24]} r={[0.15, 0, sd * -0.08]} c={c} /><Blob p={[sd * R * 0.82, -R * 1.0, R * 0.32]} s={[R * 0.2, R * 0.42, R * 0.2]} r={[0.35, 0, sd * 0.15]} c={c} /></group>)}
+        <Rect p={[R * 0.72, R * 0.62, R * 0.62]} w={R * 0.22} h={R * 0.07} c="#F2C84B" rot={[-0.5, 0.75, -0.6]} />
+        {[-0.25, 0.1, 0.4].map((x, i) => <mesh key={i} position={[x * R, R * 0.82, R * 0.38]} rotation={[-0.7, 0, x * 0.6]}><torusGeometry args={[R * 0.5, R * 0.011, 4, 18, 0.9]} /><meshBasicMaterial color={shade(c, 0.65)} /></mesh>)}</>);
       case "long": return (<><Cap R={R} c={c} theta={1.45} tilt={-0.3} /><Strands R={R} c={c} /><Blob p={[0, -R * 0.45, -R * 0.5]} s={[R * 0.95, R * 0.95, R * 0.42]} c={c} />{[-1, 1].map((sd) => <Blob key={sd} p={[sd * R * 0.9, -R * 0.5, R * 0.05]} s={[R * 0.2, R * 0.85, R * 0.3]} c={c} />)}</>);
       case "afro": return (<>{Array.from({ length: 22 }, (_, i) => { const a = (i / 11) * Math.PI * 2, el = i < 11 ? 0.45 : 1.0; return <Blob key={i} p={[Math.cos(a) * Math.sin(el) * R * 1.12, Math.cos(el) * R * 1.12 + R * 0.25, Math.sin(a) * Math.sin(el) * R * 1.12 - R * 0.1]} s={[R * 0.38, R * 0.36, R * 0.38]} c={c} />; })}<Blob p={[0, R * 1.05, -R * 0.05]} s={[R * 0.6, R * 0.45, R * 0.6]} c={c} /></>);
       case "mohawk": return (<><Cap R={R} c={shade(c, 0.6)} theta={1.05} tilt={-0.2} k={1.004} />{Array.from({ length: 7 }, (_, i) => { const a = -0.9 + i * 0.32; return <Blob key={i} p={[0, Math.cos(a) * R * 1.05, Math.sin(a) * R * 1.05]} s={[R * 0.1, R * 0.26, R * 0.14]} r={[a, 0, 0]} c={c} />; })}</>);
       case "pigtails": return (<><Cap R={R} c={c} theta={1.3} tilt={-0.3} /><Strands R={R} c={c} />{[-1, 1].map((sd) => <group key={sd}><Blob p={[sd * R * 0.95, R * 0.35, -R * 0.15]} s={[R * 0.12, R * 0.1, R * 0.12]} c="#E85A8A" /><Blob p={[sd * R * 1.18, R * 0.0, -R * 0.2]} s={[R * 0.22, R * 0.42, R * 0.22]} r={[0, 0, sd * 0.35]} c={c} /></group>)}</>);
       case "spiky": return (<><Cap R={R} c={c} theta={1.15} tilt={-0.25} />{Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * Math.PI * 2; return <Blob key={i} p={[Math.cos(a) * R * 0.5, R * 0.95, Math.sin(a) * R * 0.5 - R * 0.05]} s={[R * 0.1, R * 0.3, R * 0.1]} r={[Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5]} c={c} />; })}</>);
       case "braid": return (<><Cap R={R} c={c} theta={1.35} tilt={-0.3} /><Strands R={R} c={c} />{Array.from({ length: 6 }, (_, i) => <Blob key={i} p={[R * 0.05 * (i % 2 ? 1 : -1), -R * (0.1 + i * 0.22), -R * (0.85 + i * 0.03)]} s={[R * 0.15, R * 0.14, R * 0.13]} c={c} />)}<Blob p={[0, -R * 1.4, -R * 1.0]} s={[R * 0.08, R * 0.07, R * 0.08]} c="#5FA8C8" /></>);
-      case "sidepart": return (<><Cap R={R} c={c} theta={1.25} tilt={-0.35} /><Blob p={[R * 0.35, R * 0.78, R * 0.45]} s={[R * 0.55, R * 0.22, R * 0.42]} r={[-0.2, 0, -0.35]} c={c} /><Line a={[-R * 0.25, R * 1.02, R * 0.1]} b={[-R * 0.25, R * 0.7, R * 0.65]} w={0.004} /></>);
+      case "sidepart": return (<><Cap R={R} c={c} theta={1.28} tilt={-0.38} />
+        <Blob p={[R * 0.22, R * 0.86, R * 0.42]} s={[R * 0.68, R * 0.3, R * 0.5]} r={[-0.3, 0, -0.32]} c={c} />
+        <Blob p={[R * 0.62, R * 0.55, R * 0.62]} s={[R * 0.28, R * 0.2, R * 0.22]} r={[0, 0, -0.9]} c={c} />
+        {[[-0.1, 1.06, -0.25, 0.3], [0.2, 1.08, -0.35, -0.3]].map(([x, y, z, rz], i) => <Blob key={i} p={[x * R, y * R, z * R]} s={[R * 0.14, R * 0.24, R * 0.14]} r={[-0.5, 0, rz]} c={c} />)}
+        <Line a={[-R * 0.22, R * 1.02, R * 0.05]} b={[-R * 0.3, R * 0.72, R * 0.62]} w={0.004} />
+        {[0.1, 0.35].map((x, i) => <mesh key={i} position={[x * R, R * 0.92, R * 0.35]} rotation={[-0.6, 0, -0.5]}><torusGeometry args={[R * 0.4, R * 0.012, 4, 16, 1.0]} /><meshBasicMaterial color={shade(c, 0.65)} /></mesh>)}</>);
       case "topknot": return (<><Cap R={R} c={c} theta={1.2} tilt={-0.2} /><Strands R={R} c={c} /><Blob p={[0, R * 1.18, -R * 0.05]} s={[R * 0.22, R * 0.2, R * 0.22]} c={c} /></>);
       case "wavy": return (<><Cap R={R} c={c} theta={1.45} tilt={-0.3} /><Strands R={R} c={c} />{[-1, 1].map((sd) => [0, 1, 2].map((k) => <Blob key={sd + "-" + k} p={[sd * R * (0.9 + (k % 2) * 0.06), -R * (0.15 + k * 0.32), R * 0.0]} s={[R * 0.2, R * 0.2, R * 0.28]} c={c} />))}<Blob p={[0, -R * 0.4, -R * 0.5]} s={[R * 0.9, R * 0.8, R * 0.4]} c={c} /></>);
       case "curly": return (<>{Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2, el = 0.55 + (i % 3) * 0.25; return <Blob key={i} p={[Math.cos(a) * Math.sin(el) * R * 0.95, Math.cos(el) * R * 0.95 + R * 0.1, Math.sin(a) * Math.sin(el) * R * 0.95 - R * 0.05]} s={[R * 0.32, R * 0.3, R * 0.32]} c={c} />; })}</>);
@@ -184,13 +196,16 @@ const Shoe: React.FC<{ d: Design; sd: number }> = ({ d, sd }) => {
 /* ---------------- the character ---------------- */
 export const Char3: React.FC<{ d: Design; pose: Pose; e?: Expr3; blink?: number; p?: V3; ry?: number; t?: number }> = ({ d, pose, e = {}, blink = 0, p = [0, 0, 0], ry = 0, t = 0 }) => {
   const B = BUILD[d.build], H = d.H, R = d.headR, fem = d.female;
-  const sh = fem ? B.sh * 0.9 : B.sh, hip = fem ? B.hip * 1.12 : B.hip, wa = fem ? B.wa * 0.82 : B.wa;
+  const sh = fem ? B.sh * 0.88 : B.sh, hip = fem ? B.hip * 1.22 : B.hip, wa = fem ? B.wa * 0.72 : B.wa;
   const hipY = H * 0.48 + (pose.bob ?? 0), shY = H * 0.48 + H * 0.28 + (pose.bob ?? 0), neck = H * 0.035;
   const thigh = H * 0.24, shin = H * 0.21, upper = H * 0.165, fore = H * 0.15;
   const skirt = d.bottom.kind === "skirt", shorts = d.bottom.kind === "shorts";
-  const torso = useMemo(() => { const h = shY - hipY + 0.05, b = B.belly, bust = fem ? 0.03 : 0;
-    const pts: [number, number][] = [[0.001, -0.07], [hip, -0.06], [hip + 0.008, 0.03], [hip * 0.95 + b * 0.5, h * 0.2], [wa + b, h * 0.42], [B.ch + bust * 0.5 + b * 0.4, h * 0.62], [B.ch + bust, h * 0.74], [B.ch * 0.98, h * 0.86], [sh * 0.82, h * 0.96], [0.05, h + 0.015], [0.001, h + 0.02]];
-    return new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 48); }, [d.name, hipY, shY]);
+  const tucked = d.top.kind === "uniform" || d.top.kind === "suit";
+  const torso = useMemo(() => { const h = shY - hipY + 0.05, b = Math.min(B.belly, B.ch * 0.45), bust = fem ? 0.045 : 0, hem = tucked ? hip : hip + 0.022;
+    // control points -> smooth Catmull-Rom spline: no sharp "beak" where the belly meets the chest
+    const ctrl = [[hem, -0.1], [hem, -0.04], [Math.max(hip, wa) * 0.98 + b * 0.55, h * 0.18], [wa + b * 0.9, h * 0.38], [B.ch + bust * 0.4 + b * 0.45, h * 0.58], [B.ch + bust, h * 0.7], [B.ch * 0.97, h * 0.84], [sh * 0.8, h * 0.95], [0.05, h + 0.012]].map(([x, y]) => new THREE.Vector2(x, y));
+    const pts = [new THREE.Vector2(0.001, -0.1), ...new THREE.SplineCurve(ctrl).getPoints(60), new THREE.Vector2(0.001, h + 0.02)];
+    return new THREE.LatheGeometry(pts, 56); }, [d.name, hipY, shY]);
   const topMap = d.top.kind === "hawaii" ? hawaii(d.top.c) : undefined, depth = 0.72;
   const sleeveShort = ["tee", "hawaii", "tank", "polo"].includes(d.top.kind), tank = d.top.kind === "tank";
   const fz = B.ch * depth + 0.006, mid = (hipY + shY) / 2;
@@ -261,7 +276,7 @@ const Clothes: React.FC<{ d: Design; B: (typeof BUILD)["avg"]; hipY: number; shY
       {[-0.032, 0.032].map((x) => <group key={x}><Line a={[x, shY - 0.04, fz + 0.012]} b={[x * 1.2, shY - 0.18, fz + 0.012]} w={0.0055} c={d.top.c2 ?? "#F4EEE6"} /><Blob p={[x * 1.2, shY - 0.19, fz + 0.012]} s={[0.012, 0.014, 0.008]} c={d.top.c2 ?? "#F4EEE6"} /></group>)}
       {/* kangaroo pocket drawn as a trapezoid outline */}
       {(() => { const y0 = hipY + 0.04, y1 = hipY + 0.14, a = 0.12, b2 = 0.08; return <>{[[-a, y0, a, y0], [-a, y0, -b2, y1], [a, y0, b2, y1], [-b2, y1, b2, y1]].map(([x0, Y0, x1, Y1], i) => <Line key={i} a={[x0, Y0, fz + 0.004]} b={[x1, Y1, fz + 0.004]} w={0.005} />)}</>; })()}
-      <Line a={[-wa - 0.01, hipY + 0.02, fz - 0.02]} b={[wa + 0.01, hipY + 0.02, fz - 0.02]} w={0.004} c={dk} />
+      
     </>}
     {k === "hawaii" && <>
       <Line a={[0, shY - 0.05, z + 0.012]} b={[0, hipY + 0.02, z + 0.012]} w={0.005} />
@@ -293,23 +308,27 @@ const Clothes: React.FC<{ d: Design; B: (typeof BUILD)["avg"]; hipY: number; shY
       <Line a={[-wa - 0.01, hipY + 0.03, fz - 0.02]} b={[wa + 0.01, hipY + 0.03, fz - 0.02]} w={0.004} c={dk} />
     </>}
     {k === "tank" && <Line a={[-0.06, shY - 0.04, fz]} b={[0.06, shY - 0.04, fz]} w={0.005} />}
-    {d.apron && <>
-      <mesh position={[0, mid - 0.04, fz + 0.012]}><planeGeometry args={[0.2, shY - hipY - 0.02]} /><meshLambertMaterial color={d.apron} /></mesh>
-      {[[-0.1, mid - 0.04 - (shY - hipY - 0.02) / 2, -0.1, mid - 0.04 + (shY - hipY - 0.02) / 2], [0.1, mid - 0.04 - (shY - hipY - 0.02) / 2, 0.1, mid - 0.04 + (shY - hipY - 0.02) / 2], [-0.1, mid - 0.04 + (shY - hipY - 0.02) / 2, 0.1, mid - 0.04 + (shY - hipY - 0.02) / 2]].map(([x0, y0, x1, y1], i) => <Line key={i} a={[x0, y0, fz + 0.014]} b={[x1, y1, fz + 0.014]} w={0.005} />)}
-      <Line a={[-0.06, hipY + 0.06, fz + 0.016]} b={[0.06, hipY + 0.06, fz + 0.016]} w={0.004} />
-      {[-1, 1].map((sd) => <Line key={sd} a={[sd * 0.09, shY - 0.06, fz + 0.012]} b={[sd * 0.05, shY + 0.02, 0.02]} w={0.006} c={d.apron} />)}
-    </>}
+    {d.apron && (() => { const ay = hipY + 0.02, top = shY - 0.1;
+      return <>
+        <Rect p={[0, (top + shY - 0.2) / 2 + 0.02, fz + 0.02]} w={0.13} h={0.12} c={d.apron} />
+        <Rect p={[0, ay - 0.06, fz + 0.03]} w={0.27} h={0.24} c={d.apron} />
+        <Rect p={[0.05, ay - 0.08, fz + 0.034]} w={0.1} h={0.07} c="#E36A5C" />
+        <Line a={[0.0, ay - 0.045, fz + 0.04]} b={[0.1, ay - 0.045, fz + 0.04]} w={0.003} />
+        <Dot p={[-0.06, top - 0.04, fz + 0.03]} r={0.018} c="#FFF4EC" />
+        {[-1, 1].map((sd) => <Line key={sd} a={[sd * 0.06, top + 0.02, fz + 0.022]} b={[sd * 0.05, shY + 0.03, 0.02]} w={0.007} c={d.apron} />)}
+        {[-1, 1].map((sd) => <Line key={"t" + sd} a={[sd * 0.13, ay + 0.06, fz + 0.02]} b={[sd * (wa + 0.06), ay + 0.06, 0.0]} w={0.007} c={d.apron} />)}
+      </>; })()}
     {d.nametag && <><Rect p={[0.06, shY - 0.11, fz + 0.016]} w={0.07} h={0.03} c="#FBFAFF" /><Line a={[0.04, shY - 0.11, fz + 0.02]} b={[0.08, shY - 0.11, fz + 0.02]} w={0.003} /></>}
     {d.badge && <Dot p={[-0.09, shY - 0.1, fz + 0.012]} r={0.028} c="#F2C84B" seg={6} />}
     {d.chain && <group position={[0, shY - 0.05, fz + 0.03]} rotation={[0.35, 0, Math.PI]}><mesh><torusGeometry args={[0.08, 0.011, 8, 32, Math.PI]} /><meshBasicMaterial color="#F2C84B" /></mesh><mesh><torusGeometry args={[0.08, 0.017, 8, 32, Math.PI]} /><InkM /></mesh></group>}
-    {(d.bottom.kind === "jeans" || d.bottom.kind === "pants" || d.bottom.kind === "shorts") && <Band y={hipY - 0.01} r={B.hip + 0.012} c={shade(d.bottom.c, 0.7)} tube={0.018} />}
+    {d.bottom.kind !== "skirt" && (["uniform", "suit"].includes(d.top.kind) ? null : <Band y={hipY - 0.085} r={(d.female ? B.hip * 1.22 : B.hip) + 0.02} c={d.top.kind === "hoodie" ? (d.top.c2 && d.top.c2 !== "#F4EEE6" ? d.top.c2 : shade(d.top.c, 0.9)) : shade(d.top.c, 0.9)} tube={0.016} />)}
   </>);
 };
 
 /* ---------------- the cast ---------------- */
 export const CAST3: Record<string, Design> = {
-  you: { name: "YOU", H: 1.66, headR: 0.215, build: "avg", hair: { kind: "fringe", c: "#2E211E" }, top: { kind: "hoodie", c: "#D9603C", c2: "#F4EEE6" }, bottom: { kind: "jeans", c: "#3A4E80" }, shoes: { kind: "sneaker", c: "#F2EEE8", c2: "#D24A3A" } },
-  mia: { name: "MIA", H: 1.7, headR: 0.2, build: "slim", female: true, hair: { kind: "pony", c: "#4A2A38" }, top: { kind: "polo", c: "#E36A5C", c2: "#FFF4EC" }, bottom: { kind: "jeans", c: "#2C2838" }, shoes: { kind: "sneaker", c: "#F2EEE8", c2: "#E36A5C" }, face: { lashes: true, earrings: "#E8C25A" }, nametag: true },
+  you: { name: "YOU", H: 1.66, headR: 0.215, build: "avg", hair: { kind: "sidepart", c: "#2E211E" }, top: { kind: "hoodie", c: "#8C8A96", c2: "#F4EEE6" }, bottom: { kind: "jeans", c: "#3A4E80" }, shoes: { kind: "sneaker", c: "#F2EEE8", c2: "#D24A3A" } },
+  mia: { name: "MIA", H: 1.7, headR: 0.2, build: "slim", female: true, hair: { kind: "longbangs", c: "#4A2A38" }, apron: "#2E3552", top: { kind: "polo", c: "#E36A5C", c2: "#FFF4EC" }, bottom: { kind: "jeans", c: "#2C2838" }, shoes: { kind: "sneaker", c: "#F2EEE8", c2: "#E36A5C" }, face: { lashes: true, earrings: "#E8C25A" }, nametag: true },
   dex: { name: "DEX", H: 1.9, headR: 0.22, build: "big", hair: { kind: "buzz", c: "#8A8690" }, hat: { kind: "cap", c: "#D8483C" }, top: { kind: "hawaii", c: "#2B8E9C" }, bottom: { kind: "shorts", c: "#B89A70" }, shoes: { kind: "sandal", c: "#6A4430", c2: "#8A5A3C" }, face: { beard: "stubble" } },
   ray: { name: "OFFICER RAY", H: 1.94, headR: 0.22, build: "broad", hair: { kind: "buzz", c: "#4A3A30" }, hat: { kind: "police", c: "#283460" }, top: { kind: "uniform", c: "#34477E" }, bottom: { kind: "pants", c: "#263058" }, shoes: { kind: "boot", c: "#1A1620", c2: "#1A1620" }, face: { moustache: "#5A4232" }, badge: true },
   tony: { name: "BIG TONY", H: 1.6, headR: 0.22, build: "round", hair: { kind: "slick", c: "#24182A" }, top: { kind: "suit", c: "#E886B2", c2: "#FFF6F0" }, bottom: { kind: "pants", c: "#E886B2" }, shoes: { kind: "loafer", c: "#FFF6F0", c2: "#C89A3A" }, face: { glasses: "shades" }, chain: true },
