@@ -1,0 +1,17 @@
+{
+ "vo": {"voice": "TX3LPaxmHKxFdv7VOQHJ", "stability": 0.5,
+  "text": "You're born at 4:12 in the afternoon, in a hospital in Vice City. You will spend your whole life trying to fix things. You'll get a job, save money, look after your dad, and plan a way out. One morning, a stranger in a stolen sports car will end all of it in under a second. He won't even slow down. This is why it sucks to be an NPC in GTA 6."},
+ "sfx": {
+  "baby": "newborn baby crying softly in a quiet hospital room, monitor beeps",
+  "register": "old cash register drawer opening with a bell ding",
+  "coins": "a few coins dropped into an empty metal coffee can",
+  "cans": "empty aluminium beer cans clinking on a wooden table",
+  "birds": "calm early morning city street ambience, birds chirping, distant traffic",
+  "engine": "sports car engine revving hard and accelerating fast toward the listener",
+  "ring": "soft high tinnitus ring fading out after a sudden silence",
+  "controller": "game controller buttons clicking rapidly",
+  "sting": "short dramatic cartoon title sting, one hit"
+ },
+ "sfx_len": {"baby": 3, "register": 1.5, "coins": 1.5, "cans": 1.5, "birds": 5, "engine": 3, "ring": 3, "controller": 2, "sting": 2},
+ "music": {"prompt": "gentle bittersweet ukulele and soft piano, light quirky storybook feel with a sad undertone, slow tempo, instrumental, no vocals", "seconds": 30}
+}

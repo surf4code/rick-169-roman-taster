@@ -1,0 +1,403 @@
+{
+ "model": "eleven_v3",
+ "dur": 23.52,
+ "sentences": [
+  {
+   "text": "You're born at 4:12 in the afternoon, in a hospital in Vice City.",
+   "start": 0.0,
+   "end": 4.16
+  },
+  {
+   "text": "You will spend your whole life trying to fix things.",
+   "start": 4.32,
+   "end": 7.36
+  },
+  {
+   "text": "You'll get a job, save money, look after your dad, and plan a way out.",
+   "start": 7.44,
+   "end": 12.16
+  },
+  {
+   "text": "One morning, a stranger in a stolen sports car will end all of it in under a second.",
+   "start": 12.42,
+   "end": 17.6
+  },
+  {
+   "text": "He won't even slow down.",
+   "start": 17.76,
+   "end": 19.2
+  },
+  {
+   "text": "This is why it sucks to be an NPC in GTA 6.",
+   "start": 19.44,
+   "end": 23.52
+  }
+ ],
+ "words": [
+  {
+   "w": "You're",
+   "start": 0.0,
+   "end": 0.16
+  },
+  {
+   "w": "born",
+   "start": 0.224,
+   "end": 0.48
+  },
+  {
+   "w": "at",
+   "start": 0.56,
+   "end": 0.72
+  },
+  {
+   "w": "4:12",
+   "start": 0.84,
+   "end": 1.36
+  },
+  {
+   "w": "in",
+   "start": 1.387,
+   "end": 1.44
+  },
+  {
+   "w": "the",
+   "start": 1.46,
+   "end": 1.52
+  },
+  {
+   "w": "afternoon,",
+   "start": 1.592,
+   "end": 2.48
+  },
+  {
+   "w": "in",
+   "start": 2.507,
+   "end": 2.56
+  },
+  {
+   "w": "a",
+   "start": 2.64,
+   "end": 2.72
+  },
+  {
+   "w": "hospital",
+   "start": 2.773,
+   "end": 3.2
+  },
+  {
+   "w": "in",
+   "start": 3.253,
+   "end": 3.36
+  },
+  {
+   "w": "Vice",
+   "start": 3.424,
+   "end": 3.68
+  },
+  {
+   "w": "City.",
+   "start": 3.744,
+   "end": 4.16
+  },
+  {
+   "w": "You",
+   "start": 4.32,
+   "end": 4.8
+  },
+  {
+   "w": "will",
+   "start": 4.816,
+   "end": 4.88
+  },
+  {
+   "w": "spend",
+   "start": 4.933,
+   "end": 5.2
+  },
+  {
+   "w": "your",
+   "start": 5.248,
+   "end": 5.44
+  },
+  {
+   "w": "whole",
+   "start": 5.48,
+   "end": 5.68
+  },
+  {
+   "w": "life",
+   "start": 5.744,
+   "end": 6.0
+  },
+  {
+   "w": "trying",
+   "start": 6.046,
+   "end": 6.32
+  },
+  {
+   "w": "to",
+   "start": 6.347,
+   "end": 6.4
+  },
+  {
+   "w": "fix",
+   "start": 6.48,
+   "end": 6.72
+  },
+  {
+   "w": "things.",
+   "start": 6.789,
+   "end": 7.36
+  },
+  {
+   "w": "You'll",
+   "start": 7.44,
+   "end": 7.76
+  },
+  {
+   "w": "get",
+   "start": 7.78,
+   "end": 7.84
+  },
+  {
+   "w": "a",
+   "start": 7.88,
+   "end": 7.92
+  },
+  {
+   "w": "job,",
+   "start": 8.04,
+   "end": 8.64
+  },
+  {
+   "w": "save",
+   "start": 8.704,
+   "end": 8.96
+  },
+  {
+   "w": "money,",
+   "start": 9.013,
+   "end": 9.68
+  },
+  {
+   "w": "look",
+   "start": 9.728,
+   "end": 9.92
+  },
+  {
+   "w": "after",
+   "start": 9.96,
+   "end": 10.16
+  },
+  {
+   "w": "your",
+   "start": 10.192,
+   "end": 10.32
+  },
+  {
+   "w": "dad,",
+   "start": 10.42,
+   "end": 10.96
+  },
+  {
+   "w": "and",
+   "start": 10.98,
+   "end": 11.04
+  },
+  {
+   "w": "plan",
+   "start": 11.104,
+   "end": 11.36
+  },
+  {
+   "w": "a",
+   "start": 11.4,
+   "end": 11.44
+  },
+  {
+   "w": "way",
+   "start": 11.5,
+   "end": 11.68
+  },
+  {
+   "w": "out.",
+   "start": 11.76,
+   "end": 12.16
+  },
+  {
+   "w": "One",
+   "start": 12.42,
+   "end": 13.2
+  },
+  {
+   "w": "morning,",
+   "start": 13.26,
+   "end": 13.84
+  },
+  {
+   "w": "a",
+   "start": 13.88,
+   "end": 13.92
+  },
+  {
+   "w": "stranger",
+   "start": 13.964,
+   "end": 14.32
+  },
+  {
+   "w": "in",
+   "start": 14.347,
+   "end": 14.4
+  },
+  {
+   "w": "a",
+   "start": 14.44,
+   "end": 14.48
+  },
+  {
+   "w": "stolen",
+   "start": 14.526,
+   "end": 14.8
+  },
+  {
+   "w": "sports",
+   "start": 14.846,
+   "end": 15.12
+  },
+  {
+   "w": "car",
+   "start": 15.18,
+   "end": 15.36
+  },
+  {
+   "w": "will",
+   "start": 15.408,
+   "end": 15.6
+  },
+  {
+   "w": "end",
+   "start": 15.66,
+   "end": 15.84
+  },
+  {
+   "w": "all",
+   "start": 15.9,
+   "end": 16.08
+  },
+  {
+   "w": "of",
+   "start": 16.133,
+   "end": 16.24
+  },
+  {
+   "w": "it",
+   "start": 16.267,
+   "end": 16.32
+  },
+  {
+   "w": "in",
+   "start": 16.4,
+   "end": 16.56
+  },
+  {
+   "w": "under",
+   "start": 16.613,
+   "end": 16.88
+  },
+  {
+   "w": "a",
+   "start": 16.92,
+   "end": 16.96
+  },
+  {
+   "w": "second.",
+   "start": 17.029,
+   "end": 17.6
+  },
+  {
+   "w": "He",
+   "start": 17.76,
+   "end": 18.08
+  },
+  {
+   "w": "won't",
+   "start": 18.12,
+   "end": 18.36
+  },
+  {
+   "w": "even",
+   "start": 18.384,
+   "end": 18.48
+  },
+  {
+   "w": "slow",
+   "start": 18.544,
+   "end": 18.8
+  },
+  {
+   "w": "down.",
+   "start": 18.864,
+   "end": 19.2
+  },
+  {
+   "w": "This",
+   "start": 19.44,
+   "end": 20.4
+  },
+  {
+   "w": "is",
+   "start": 20.453,
+   "end": 20.56
+  },
+  {
+   "w": "why",
+   "start": 20.6,
+   "end": 20.72
+  },
+  {
+   "w": "it",
+   "start": 20.773,
+   "end": 20.88
+  },
+  {
+   "w": "sucks",
+   "start": 20.933,
+   "end": 21.2
+  },
+  {
+   "w": "to",
+   "start": 21.227,
+   "end": 21.28
+  },
+  {
+   "w": "be",
+   "start": 21.333,
+   "end": 21.44
+  },
+  {
+   "w": "an",
+   "start": 21.467,
+   "end": 21.52
+  },
+  {
+   "w": "NPC",
+   "start": 21.68,
+   "end": 22.16
+  },
+  {
+   "w": "in",
+   "start": 22.267,
+   "end": 22.48
+  },
+  {
+   "w": "GTA",
+   "start": 22.6,
+   "end": 22.96
+  },
+  {
+   "w": "6.",
+   "start": 23.04,
+   "end": 23.52
+  }
+ ]
+}

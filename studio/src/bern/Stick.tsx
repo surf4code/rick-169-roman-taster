@@ -82,7 +82,9 @@ export const Stick: React.FC<{
   headScale?: number;   // head height / body length (Bernard adult ~0.62, kid ~0.8)
   seed?: number;
   stroke?: number;
-}> = ({ f, x, y, size: B, head, expr = 1, talking = false, face = 1, pose, headScale = 0.62, seed = 0, stroke }) => {
+  hold?: React.ReactNode;     // drawn at the front hand (prop: can, ticket, baby...)
+  holdBack?: React.ReactNode; // drawn at the back hand (suitcase...)
+}> = ({ f, x, y, size: B, head, expr = 1, talking = false, face = 1, pose, headScale = 0.62, seed = 0, stroke, hold, holdBack }) => {
   const dir = -face; // +x screen direction the figure faces
   const sw = stroke ?? Math.max(4, B * 0.03);
   const thigh = B * 0.3, shin = B * 0.28, spine = B * 0.42, upper = B * 0.23, fore = B * 0.21;
@@ -105,6 +107,8 @@ export const Stick: React.FC<{
     const [hx, hy] = seg(ex, ey, l[0] + (knee ? l[1] : l[1]), b);
     return `M${x0},${y0} L${ex},${ey} L${hx},${hy}`;
   };
+  const hand = (l: Limb) => { const [ex, ey] = seg(sh[0], sh[1], l[0], upper); return seg(ex, ey, l[0] + l[1], fore); };
+  const hF = hand(pose.armF), hB = hand(pose.armB);
   const meta = (HEADS as unknown as Record<string, HeadMeta[]>)[head];
   const idx = talkFace(f, expr, talking, seed);
   const hm = meta?.[idx - 1] ?? meta?.[0];
@@ -113,6 +117,7 @@ export const Stick: React.FC<{
   const tilt = pose.tilt + sway + (talking ? Math.sin(f / 7 + seed) * 1.5 : 0);
   return (
     <>
+      {holdBack && <div style={{ position: "absolute", left: hB[0], top: hB[1] }}>{holdBack}</div>}
       <svg style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }} width={1} height={1}>
         <g stroke="#111" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" fill="none">
           <path d={limb(px, py, pose.legB, thigh, shin, true)} />
@@ -133,6 +138,7 @@ export const Stick: React.FC<{
           }}
         />
       )}
+      {hold && <div style={{ position: "absolute", left: hF[0], top: hF[1] }}>{hold}</div>}
     </>
   );
 };
