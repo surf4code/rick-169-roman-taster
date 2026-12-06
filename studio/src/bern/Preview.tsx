@@ -112,7 +112,7 @@ export const Preview: React.FC = () => {
       <Shot from={T.e} to={T.f}>{(f, len) => (
         <Cam f={f} len={len} fx={1300} fy={600} z1={1.1}>
           <BG id="BG22" />
-          <AbsoluteFill style={{ clipPath: "inset(0px 0px 125px 0px)" }}><Stick f={f} x={1350} y={1120} seatY={1010} size={360} head="GAMER" face={1} expr={3} talking={false} pose={{ ...P.sit, armF: [60, 70], armB: [50, 75], tilt: Math.sin(f / 5) * 4 }} seed={2} /></AbsoluteFill>
+          <AbsoluteFill style={{ clipPath: "inset(0px 0px 125px 0px)" }}><Stick f={f} x={1350} y={1120} seatY={955} size={360} head="GAMER" face={1} expr={3} talking={false} pose={{ ...P.sit, armF: [60, 70], armB: [50, 75], tilt: Math.sin(f / 5) * 4 }} seed={2} /></AbsoluteFill>
         </Cam>
       )}</Shot>
       {/* F: title over the respawn corner */}
