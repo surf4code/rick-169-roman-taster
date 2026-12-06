@@ -14,7 +14,7 @@ const tex = (k: string, w: number, h: number, draw: (g: CanvasRenderingContext2D
   if (TX[k]) return TX[k]; const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")!);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 8; return (TX[k] = t);
 };
-const asphalt = () => tex("asph", 256, 256, (g) => { g.fillStyle = "#55565E"; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 1400; i++) { const v = 70 + Math.floor((Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * 40); g.fillStyle = `rgb(${v},${v},${v + 6})`; g.fillRect((i * 37) % 256, (i * 91) % 256, 2, 2); } }, [8, 100]);
+const asphalt = () => tex("asph", 256, 256, (g) => { g.fillStyle = "#4B4C54"; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 1400; i++) { const v = 70 + Math.floor((Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1 * 40); g.fillStyle = `rgb(${v},${v},${v + 6})`; g.fillRect((i * 37) % 256, (i * 91) % 256, 2, 2); } }, [8, 100]);
 const tiles = () => tex("tiles2", 128, 128, (g) => { g.fillStyle = "#CFCBC4"; g.fillRect(0, 0, 128, 128); g.strokeStyle = "#B4AFA6"; g.lineWidth = 3; for (let i = 0; i <= 128; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 128); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(128, i); g.stroke(); } }, [3, 120]);
 const B: React.FC<{ p: V3; s: V3; c: string; e?: boolean; basic?: boolean; r?: V3 }> = ({ p, s, c, e = true, basic, r }) => (
   <mesh position={p} rotation={r}><boxGeometry args={s} />{basic ? <meshBasicMaterial color={c} toneMapped={false} /> : <meshLambertMaterial color={c} />}{e && <Edges color={INK} threshold={20} />}</mesh>
@@ -43,12 +43,12 @@ const BusStop: React.FC<{ p: V3; side: number }> = ({ p, side }) => (
 );
 
 export const DayStreet: React.FC<{ t: number; night?: boolean; parked?: boolean }> = ({ t, night, parked = true }) => {
-  const sky = useMemo(() => tex(night ? "skyN" : "skyD", 8, 256, (g) => { const l = g.createLinearGradient(0, 0, 0, 256); if (night) { l.addColorStop(0, "#0E1230"); l.addColorStop(1, "#3A3E6E"); } else { l.addColorStop(0, "#5E9ED8"); l.addColorStop(0.6, "#9CCBEE"); l.addColorStop(1, "#DDEEF8"); } g.fillStyle = l; g.fillRect(0, 0, 8, 256); }, [1, 1]), [night]);
+  const sky = useMemo(() => tex(night ? "skyN" : "skyD", 8, 256, (g) => { const l = g.createLinearGradient(0, 0, 0, 256); if (night) { l.addColorStop(0, "#0E1230"); l.addColorStop(1, "#3A3E6E"); } else { l.addColorStop(0, "#7E9FC2"); l.addColorStop(0.6, "#AFC3D6"); l.addColorStop(1, "#DCD8D0"); } g.fillStyle = l; g.fillRect(0, 0, 8, 256); }, [1, 1]), [night]);
   return (
     <>
       <ambientLight intensity={night ? 1.6 : Math.PI} />
       <mesh><sphereGeometry args={[150, 32, 16]} /><meshBasicMaterial map={sky} side={THREE.BackSide} toneMapped={false} /></mesh>
-      {!night && [[-40, 30, -100, 4], [20, 34, -110, 5], [60, 28, -90, 3.5], [-70, 26, -80, 3]].map(([x, y, z, s], i) => <Cloud key={i} p={[x, y, z]} s={s} c="#FFFFFF" />)}
+      {!night && [[-40, 30, -100, 4], [20, 34, -110, 5], [60, 28, -90, 3.5], [-70, 26, -80, 3]].map(([x, y, z, s], i) => <Cloud key={i} p={[x, y, z]} s={s} c="#F1EFEA" />)}
       {/* road + paint */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}><planeGeometry args={[16, 400]} /><meshLambertMaterial map={asphalt()} /></mesh>
       {Array.from({ length: 70 }, (_, i) => <B key={"cl" + i} p={[0, 0.012, -170 + i * 5]} s={[0.16, 0.02, 2.6]} c="#F2E7B8" e={false} />)}
@@ -65,7 +65,7 @@ export const DayStreet: React.FC<{ t: number; night?: boolean; parked?: boolean 
       <BlockRow x={-16} z0={-118} z1={60} side={-1} seed={29} night={night} shops={["DINER", "SURF SHOP", "LAUNDRY", "BANK"]} />
       {/* furniture */}
       {Array.from({ length: 10 }, (_, i) => <StreetLight key={"sl" + i} p={[(i % 2 ? -1 : 1) * 8.6, 0.16, -100 + i * 18]} side={i % 2 ? -1 : 1} night={night} />)}
-      {Array.from({ length: 12 }, (_, i) => <Palm key={"pm" + i} p={[(i % 2 ? -1 : 1) * 11.2, 0.16, -96 + i * 15]} h={7} seed={i + 2} t={t} frond="#3E7E4E" trunk="#8A6E52" />)}
+      {Array.from({ length: 12 }, (_, i) => <Palm key={"pm" + i} p={[(i % 2 ? -1 : 1) * 11.2, 0.16, -96 + i * 15]} h={7} seed={i + 2} t={t} frond="#4A6E50" trunk="#7A6450" />)}
       <TrafficLight p={[8.6, 0.16, -14.5]} side={1} t={t} /><TrafficLight p={[-8.6, 0.16, -9.5]} side={-1} t={t} />
       <Bench p={[11.3, 0.16, 2]} ry={-Math.PI / 2} /><Bench p={[-11.3, 0.16, 16]} ry={Math.PI / 2} />
       <Hydrant p={[8.5, 0.16, 6]} /><Hydrant p={[-8.5, 0.16, -22]} />

@@ -43,6 +43,7 @@ export const shadeHex = (hex: string, k: number) => { const n = parseInt(hex.sli
 /* ---------- merged-geometry builder ---------- */
 class Kit {
   parts: Record<string, THREE.BufferGeometry[]> = {};
+  sph(mat: string, p: V3, r: number, sc: V3 = [1, 1, 1]) { const g = new THREE.SphereGeometry(r, 14, 10); g.scale(...sc); g.translate(...p); (this.parts[mat] ??= []).push(g); }
   box(mat: string, p: V3, s: V3, rotY = 0) { const g = new THREE.BoxGeometry(...s); if (rotY) g.rotateY(rotY); g.translate(...p); (this.parts[mat] ??= []).push(g); }
   cyl(mat: string, p: V3, r: number, h: number, seg = 16, rotX = 0) { const g = new THREE.CylinderGeometry(r, r, h, seg); if (rotX) g.rotateX(rotX); g.translate(...p); (this.parts[mat] ??= []).push(g); }
   merged() { const out: Record<string, THREE.BufferGeometry> = {}; for (const [k, list] of Object.entries(this.parts)) out[k] = mergeGeometries(list.map((g) => g.index ? g.toNonIndexed() : g), false)!; return out; }
@@ -50,10 +51,10 @@ class Kit {
 
 export type BuildingSpec = { w: number; h: number; d?: number; floors?: number; style: BStyle; seed: number; shop?: { name: string; awning: [string, string]; sign: [string, string] } | null; night?: boolean };
 const PAL: Record<BStyle, { walls: string[]; trim: string; frame: string; glass: string }> = {
-  stucco: { walls: ["#EDE7DC", "#E2DACB", "#D8D5CF", "#E9E1D3"], trim: "#FBFAF6", frame: "#3E4652", glass: "#7EA3BF" },
-  brick: { walls: ["#A85A42", "#9A4E3A", "#B26A4E"], trim: "#E9E2D4", frame: "#2E3138", glass: "#6F93AE" },
-  glass: { walls: ["#BFC6CF", "#C9CDD3", "#B4BCC6"], trim: "#E6E9EE", frame: "#5A6270", glass: "#5F87AA" },
-  deco: { walls: ["#F2EFE8", "#EEF1EC", "#F3EEE6"], trim: "#9CC9C2", frame: "#43505C", glass: "#86AFC9" },
+  stucco: { walls: ["#D9D0C3", "#CDC6BB", "#D3CBBE", "#C6C1B8"], trim: "#ECE7DE", frame: "#353B45", glass: "#5E758A" },
+  brick: { walls: ["#8C5444", "#7E4A3C", "#93604E"], trim: "#DED6C8", frame: "#2A2C32", glass: "#56708A" },
+  glass: { walls: ["#A7AEB8", "#B1B5BC", "#9EA6B0"], trim: "#D2D6DC", frame: "#4A515C", glass: "#4F6C88" },
+  deco: { walls: ["#DCD7CC", "#D6D9D2", "#DDD6CB"], trim: "#8FAEA8", frame: "#3A4550", glass: "#64849C" },
 };
 
 export const Building: React.FC<BuildingSpec & { p: V3; ry?: number }> = ({ p, ry = 0, ...b }) => {
@@ -71,9 +72,12 @@ export const Building: React.FC<BuildingSpec & { p: V3; ry?: number }> = ({ p, r
     for (let f = ground; f < floors; f++) for (let c = 0; c < cols; c++) {
       const id = b.seed * 97 + f * 13 + c, x = -w / 2 + (c + 0.5) * (w / cols), y = f * fh + fh * 0.52;
       const ww = b.style === "glass" ? (w / cols) * 0.86 : Math.min(1.25, (w / cols) * 0.5), wh = b.style === "glass" ? fh * 0.78 : fh * 0.5;
-      k.box("frame", [x, y, fz + 0.03], [ww + 0.14, wh + 0.14, 0.06]);
+      k.box("recess", [x, y, fz + 0.02], [ww + 0.22, wh + 0.22, 0.05]);
+      k.box("frame", [x, y, fz + 0.045], [ww + 0.12, wh + 0.12, 0.04]);
       const lit = b.night && rnd(id) > 0.45, kind = rnd(id + 7);
-      k.box(lit ? "lit" : kind > 0.72 ? "glassDark" : "glass", [x, y, fz + 0.065], [ww, wh, 0.02]);
+      k.box(lit ? "lit" : kind > 0.72 ? "glassDark" : "glass", [x, y, fz + 0.06], [ww, wh, 0.02]);
+      if (!lit) { k.box("refl", [x - ww * 0.18, y + wh * 0.05, fz + 0.075], [ww * 0.1, wh * 0.85, 0.004]); k.box("refl", [x - ww * 0.02, y + wh * 0.05, fz + 0.075], [ww * 0.04, wh * 0.85, 0.004]); }
+      if (b.style !== "glass") k.box("trim", [x, y + wh / 2 + 0.16, fz + 0.1], [ww + 0.4, 0.14, 0.16]);
       if (b.style !== "glass") {
         k.box("frame", [x, y, fz + 0.08], [0.05, wh, 0.02]);                         // mullion
         k.box("trim", [x, y - wh / 2 - 0.08, fz + 0.12], [ww + 0.3, 0.08, 0.2]);     // sill
@@ -102,15 +106,17 @@ export const Building: React.FC<BuildingSpec & { p: V3; ry?: number }> = ({ p, r
       k.box("frame", [0, 2.72, fz + 0.09], [w * 0.8, 0.08, 0.05]);
       k.box("door", [w * 0.25, 1.25, fz + 0.1], [1.1, 2.2, 0.06]);
       k.box("metal", [w * 0.25 - 0.35, 1.25, fz + 0.15], [0.05, 0.4, 0.05]);
-      [-1, 1].forEach((sd) => { k.box("planter", [sd * (w * 0.42), 0.35, fz + 0.5], [0.8, 0.7, 0.6]); k.box("leaf", [sd * (w * 0.42), 0.95, fz + 0.5], [0.85, 0.5, 0.65]); });
+      [-1, 1].forEach((sd) => { const px = sd * (w * 0.42); k.cyl("planter", [px, 0.32, fz + 0.5], 0.36, 0.64, 18);
+        k.sph("leaf", [px, 0.95, fz + 0.5], 0.42, [1, 0.85, 1]); k.sph("leaf2", [px - 0.25, 0.85, fz + 0.62], 0.28); k.sph("leaf2", [px + 0.27, 0.88, fz + 0.4], 0.26); k.sph("leaf", [px + 0.05, 1.25, fz + 0.45], 0.24); });
     }
     return k.merged();
   }, [b.w, b.h, d, floors, b.style, b.seed, !!b.shop, b.night]);
   const mats: Record<string, React.ReactNode> = {
     trim: <meshLambertMaterial color={P.trim} />, base: <meshLambertMaterial color={shadeHex(wall, 0.72)} />, frame: <meshLambertMaterial color={P.frame} />,
-    glass: <meshLambertMaterial color={P.glass} />, glassDark: <meshLambertMaterial color={shadeHex(P.glass, 0.6)} />, lit: <meshBasicMaterial color="#FFE2A0" toneMapped={false} />,
-    blind: <meshLambertMaterial color="#E9E4DA" />, curtain: <meshLambertMaterial color="#C98E7A" />, metal: <meshLambertMaterial color="#8E939C" />,
-    tank: <meshLambertMaterial color="#9A7A5E" />, door: <meshLambertMaterial color="#3E4A56" />, planter: <meshLambertMaterial color="#7E6E62" />, leaf: <meshLambertMaterial color="#5E8E52" />,
+    glass: <meshLambertMaterial color={P.glass} />, glassDark: <meshLambertMaterial color={shadeHex(P.glass, 0.62)} />, lit: <meshBasicMaterial color="#FFE2A0" toneMapped={false} />,
+    recess: <meshLambertMaterial color={shadeHex(wall, 0.55)} />, refl: <meshBasicMaterial color="#C9D6E2" transparent opacity={0.45} />,
+    blind: <meshLambertMaterial color="#DAD4C8" />, curtain: <meshLambertMaterial color="#A8786A" />, metal: <meshLambertMaterial color="#82878F" />,
+    tank: <meshLambertMaterial color="#86705C" />, door: <meshLambertMaterial color="#36404A" />, planter: <meshLambertMaterial color="#6E625A" />, leaf: <meshLambertMaterial color="#4E7448" />, leaf2: <meshLambertMaterial color="#5E8452" />,
   };
   const d2 = b.d ?? 8;
   return (
@@ -130,7 +136,7 @@ export const BlockRow: React.FC<{ x: number; z0: number; z1: number; side: 1 | -
   const items = useMemo(() => {
     const out: (BuildingSpec & { z: number })[] = []; let z = z0, i = 0;
     const styles: BStyle[] = ["stucco", "brick", "glass", "deco", "stucco", "brick"];
-    const awnings: [string, string][] = [["#2E5E4A", "#F4F1EA"], ["#2E3A5E", "#F4F1EA"], ["#7A2E36", "#F4F1EA"], ["#3E4A52", "#E9E2D4"]];
+    const awnings: [string, string][] = [["#35574A", "#E6E1D6"], ["#34405C", "#E6E1D6"], ["#6E363C", "#E6E1D6"], ["#45505A", "#DCD5C8"]];
     while (z < z1) {
       const w = 9 + rnd(seed + i) * 7, st = styles[Math.floor(rnd(seed * 3 + i) * styles.length)], h = st === "glass" ? 16 + rnd(i + seed) * 12 : 9 + rnd(seed + i * 5) * 9;
       const shopName = shops[i % Math.max(1, shops.length)];

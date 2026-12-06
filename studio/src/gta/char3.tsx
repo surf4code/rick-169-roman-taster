@@ -32,7 +32,7 @@ const Blob: React.FC<{ p?: V3; s: V3; c: string; r?: V3; ink?: boolean; halo?: b
   <group position={p} rotation={r}>
     <mesh scale={s}><sphereGeometry args={[1, 40, 28]} /><Mat c={c} /></mesh>
     {ink && <mesh scale={[s[0] + W, s[1] + W, s[2] + W]}><sphereGeometry args={[1, 40, 28]} /><InkM /></mesh>}
-    {halo && <mesh scale={[s[0] + W + 0.02, s[1] + W + 0.02, s[2] + W + 0.02]}><sphereGeometry args={[1, 32, 20]} /><HaloM /></mesh>}
+    
   </group>
 );
 /** ink line drawn ON a surface: thin capsule from a to b */
@@ -118,12 +118,12 @@ const Face: React.FC<{ R: number; e: Expr3; blink: number; d: Design }> = ({ R, 
 };
 
 /* ---------------- hair & hats: caps glued to the skull ---------------- */
-const Cap: React.FC<{ R: number; c: string; theta: number; tilt?: number; k?: number }> = ({ R, c, theta, tilt = -0.35, k = 1.012 }) => (
+const Cap: React.FC<{ R: number; c: string; theta: number; tilt?: number; k?: number; lobes?: boolean }> = ({ R, c, theta, tilt = -0.35, k = 1.012, lobes = true }) => (
   <group rotation={[tilt, 0, 0]}>
     <mesh scale={R * k}><sphereGeometry args={[1, 56, 28, 0, Math.PI * 2, 0, theta]} /><Mat c={c} /></mesh>
     <mesh scale={R * k + W}><sphereGeometry args={[1, 56, 28, 0, Math.PI * 2, 0, theta]} /><InkM /></mesh>
     {/* scalloped hairline: lobes along the cap edge */}
-    {Array.from({ length: 9 }, (_, i) => { const a = -Math.PI * 0.45 + (i / 8) * Math.PI * 0.9, y = Math.cos(theta) * R, rr = Math.sin(theta) * R; return <Blob key={i} p={[Math.sin(a) * rr * 1.0, y - 0.004, Math.cos(a) * rr * 1.0]} s={[R * 0.14, R * 0.09, R * 0.06]} r={[0, a, 0]} c={c} />; })}
+    {lobes && Array.from({ length: 7 }, (_, i) => { const a = -Math.PI * 0.38 + (i / 6) * Math.PI * 0.76, y = Math.cos(theta) * R * k, rr = Math.sin(theta) * R * k; return <Blob key={i} p={[Math.sin(a) * rr, y - 0.006, Math.cos(a) * rr]} s={[R * 0.17, R * 0.08, R * 0.05]} r={[0, a, 0]} c={c} ink={false} />; })}
   </group>
 );
 const Strands: React.FC<{ R: number; c: string }> = ({ R, c }) => <>{[-0.3, 0, 0.3].map((x, i) => <mesh key={i} position={[x * R, R * 0.78, R * 0.42]} rotation={[-0.75, 0, x * 0.6]}><torusGeometry args={[R * 0.55, R * 0.012, 4, 20, 0.9]} /><meshBasicMaterial color={shade(c, 0.7)} /></mesh>)}</>;
@@ -154,12 +154,11 @@ const HairHat: React.FC<{ d: Design; R: number; t: number }> = ({ d, R, t }) => 
       case "pigtails": return (<><Cap R={R} c={c} theta={1.3} tilt={-0.3} /><Strands R={R} c={c} />{[-1, 1].map((sd) => <group key={sd}><Blob p={[sd * R * 0.95, R * 0.35, -R * 0.15]} s={[R * 0.12, R * 0.1, R * 0.12]} c="#E85A8A" /><Blob p={[sd * R * 1.18, R * 0.0, -R * 0.2]} s={[R * 0.22, R * 0.42, R * 0.22]} r={[0, 0, sd * 0.35]} c={c} /></group>)}</>);
       case "spiky": return (<><Cap R={R} c={c} theta={1.15} tilt={-0.25} />{Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * Math.PI * 2; return <Blob key={i} p={[Math.cos(a) * R * 0.5, R * 0.95, Math.sin(a) * R * 0.5 - R * 0.05]} s={[R * 0.1, R * 0.3, R * 0.1]} r={[Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5]} c={c} />; })}</>);
       case "braid": return (<><Cap R={R} c={c} theta={1.35} tilt={-0.3} /><Strands R={R} c={c} />{Array.from({ length: 6 }, (_, i) => <Blob key={i} p={[R * 0.05 * (i % 2 ? 1 : -1), -R * (0.1 + i * 0.22), -R * (0.85 + i * 0.03)]} s={[R * 0.15, R * 0.14, R * 0.13]} c={c} />)}<Blob p={[0, -R * 1.4, -R * 1.0]} s={[R * 0.08, R * 0.07, R * 0.08]} c="#5FA8C8" /></>);
-      case "sidepart": return (<><Cap R={R} c={c} theta={1.28} tilt={-0.38} />
-        <Blob p={[R * 0.22, R * 0.86, R * 0.42]} s={[R * 0.68, R * 0.3, R * 0.5]} r={[-0.3, 0, -0.32]} c={c} />
-        <Blob p={[R * 0.62, R * 0.55, R * 0.62]} s={[R * 0.28, R * 0.2, R * 0.22]} r={[0, 0, -0.9]} c={c} />
-        {[[-0.1, 1.06, -0.25, 0.3], [0.2, 1.08, -0.35, -0.3]].map(([x, y, z, rz], i) => <Blob key={i} p={[x * R, y * R, z * R]} s={[R * 0.14, R * 0.24, R * 0.14]} r={[-0.5, 0, rz]} c={c} />)}
-        <Line a={[-R * 0.22, R * 1.02, R * 0.05]} b={[-R * 0.3, R * 0.72, R * 0.62]} w={0.004} />
-        {[0.1, 0.35].map((x, i) => <mesh key={i} position={[x * R, R * 0.92, R * 0.35]} rotation={[-0.6, 0, -0.5]}><torusGeometry args={[R * 0.4, R * 0.012, 4, 16, 1.0]} /><meshBasicMaterial color={shade(c, 0.65)} /></mesh>)}</>);
+      case "sidepart": return (<><Cap R={R} c={c} theta={1.3} tilt={-0.4} k={1.02} />
+        <Blob p={[R * 0.12, R * 0.8, R * 0.5]} s={[R * 0.82, R * 0.26, R * 0.5]} r={[-0.35, 0, -0.28]} c={c} />
+        <Blob p={[R * 0.68, R * 0.42, R * 0.62]} s={[R * 0.24, R * 0.2, R * 0.2]} r={[0, 0, -1.0]} c={c} />
+        <Blob p={[-R * 0.2, R * 1.04, -R * 0.2]} s={[R * 0.12, R * 0.2, R * 0.12]} r={[-0.5, 0, 0.4]} c={c} />
+        {[0.0, 0.28].map((x, i) => <mesh key={i} position={[x * R, R * 0.86, R * 0.44]} rotation={[-0.55, 0, -0.45]}><torusGeometry args={[R * 0.46, R * 0.011, 4, 18, 0.9]} /><meshBasicMaterial color={shade(c, 0.6)} /></mesh>)}</>);
       case "topknot": return (<><Cap R={R} c={c} theta={1.2} tilt={-0.2} /><Strands R={R} c={c} /><Blob p={[0, R * 1.18, -R * 0.05]} s={[R * 0.22, R * 0.2, R * 0.22]} c={c} /></>);
       case "wavy": return (<><Cap R={R} c={c} theta={1.45} tilt={-0.3} /><Strands R={R} c={c} />{[-1, 1].map((sd) => [0, 1, 2].map((k) => <Blob key={sd + "-" + k} p={[sd * R * (0.9 + (k % 2) * 0.06), -R * (0.15 + k * 0.32), R * 0.0]} s={[R * 0.2, R * 0.2, R * 0.28]} c={c} />))}<Blob p={[0, -R * 0.4, -R * 0.5]} s={[R * 0.9, R * 0.8, R * 0.4]} c={c} /></>);
       case "curly": return (<>{Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2, el = 0.55 + (i % 3) * 0.25; return <Blob key={i} p={[Math.cos(a) * Math.sin(el) * R * 0.95, Math.cos(el) * R * 0.95 + R * 0.1, Math.sin(a) * Math.sin(el) * R * 0.95 - R * 0.05]} s={[R * 0.32, R * 0.3, R * 0.32]} c={c} />; })}</>);
@@ -168,10 +167,18 @@ const HairHat: React.FC<{ d: Design; R: number; t: number }> = ({ d, R, t }) => 
   const hat = d.hat && (() => {
     const hc = d.hat.c;
     switch (d.hat.kind) {
-      case "cap": return (<><Cap R={R} c={hc} theta={1.25} tilt={-0.15} k={1.03} /><group position={[0, R * 0.38, R * 0.7]} rotation={[0.25, 0, 0]}><mesh><cylinderGeometry args={[R * 0.75, R * 0.75, R * 0.06, 40, 1, false, -Math.PI / 2, Math.PI]} /><Mat c={d.hat.c2 ?? shade(hc, 0.85)} /></mesh><mesh scale={[1.03, 1.6, 1.03]}><cylinderGeometry args={[R * 0.75, R * 0.75, R * 0.06, 40, 1, false, -Math.PI / 2, Math.PI]} /><InkM /></mesh></group><Blob p={[0, R * 1.02, 0]} s={[R * 0.07, R * 0.04, R * 0.07]} c={hc} /></>);
-      case "beanie": return (<><Cap R={R} c={hc} theta={1.2} tilt={-0.12} k={1.05} /><group position={[0, R * 0.4, 0]} rotation={[-0.12, 0, 0]}><mesh><cylinderGeometry args={[R * 0.97, R * 0.97, R * 0.22, 48, 1, true]} /><Mat c={d.hat.c2 ?? shade(hc, 0.85)} /></mesh></group><Blob p={[0, R * 1.12, -R * 0.1]} s={[R * 0.17, R * 0.17, R * 0.17]} c={d.hat.c2 ?? hc} /></>);
-      case "helmet": return (<><Cap R={R} c={hc} theta={1.25} tilt={-0.15} k={1.1} />{[-0.35, 0, 0.35].map((x) => <Line key={x} a={[x * R, R * 1.1, R * 0.2]} b={[x * R, R * 0.9, -R * 0.6]} w={0.008} c={shade(hc, 0.7)} />)}</>);
-      case "police": return (<><Cap R={R} c={hc} theta={1.05} tilt={-0.12} k={1.03} /><group position={[0, R * 0.82, -R * 0.05]} rotation={[-0.12, 0, 0]}><mesh><cylinderGeometry args={[R * 1.02, R * 0.95, R * 0.4, 48]} /><Mat c={hc} /></mesh><mesh scale={[1.03, 1.05, 1.03]}><cylinderGeometry args={[R * 1.02, R * 0.95, R * 0.4, 48]} /><InkM /></mesh></group>
+      case "cap": return (<group rotation={[-0.12, 0, 0]}>
+        <Cap R={R} c={hc} theta={1.32} tilt={0} k={1.045} lobes={false} />
+        {[0, 1, 2, 3, 4, 5].map((i) => <mesh key={i} rotation={[0, (i * Math.PI) / 3 + Math.PI / 6, 0]}><torusGeometry args={[R * 1.05, R * 0.012, 4, 24, Math.PI * 0.45]} /><meshBasicMaterial color={shade(hc, 0.6)} /></mesh>)}
+        <Blob p={[0, R * 1.05, 0]} s={[R * 0.09, R * 0.05, R * 0.09]} c={shade(hc, 0.85)} />
+        <group position={[0, R * 0.3, R * 0.62]} rotation={[0.18, 0, 0]}>
+          <mesh scale={[R * 0.82, R * 0.07, R * 0.62]} position={[0, 0, R * 0.3]}><sphereGeometry args={[1, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2]} /><Mat c={d.hat.c2 ?? shade(hc, 0.85)} /></mesh>
+          <mesh scale={[R * 0.82 + W, R * 0.07 + W, R * 0.62 + W]} position={[0, 0, R * 0.3]}><sphereGeometry args={[1, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2]} /><InkM /></mesh>
+        </group>
+      </group>);
+      case "beanie": return (<><Cap R={R} c={hc} theta={1.2} tilt={-0.12} k={1.05} lobes={false} /><group position={[0, R * 0.4, 0]} rotation={[-0.12, 0, 0]}><mesh><cylinderGeometry args={[R * 0.97, R * 0.97, R * 0.22, 48, 1, true]} /><Mat c={d.hat.c2 ?? shade(hc, 0.85)} /></mesh></group><Blob p={[0, R * 1.12, -R * 0.1]} s={[R * 0.17, R * 0.17, R * 0.17]} c={d.hat.c2 ?? hc} /></>);
+      case "helmet": return (<><Cap R={R} c={hc} theta={1.25} tilt={-0.15} k={1.1} lobes={false} />{[-0.35, 0, 0.35].map((x) => <Line key={x} a={[x * R, R * 1.1, R * 0.2]} b={[x * R, R * 0.9, -R * 0.6]} w={0.008} c={shade(hc, 0.7)} />)}</>);
+      case "police": return (<><Cap R={R} c={hc} theta={1.05} tilt={-0.12} k={1.03} lobes={false} /><group position={[0, R * 0.82, -R * 0.05]} rotation={[-0.12, 0, 0]}><mesh><cylinderGeometry args={[R * 1.02, R * 0.95, R * 0.4, 48]} /><Mat c={hc} /></mesh><mesh scale={[1.03, 1.05, 1.03]}><cylinderGeometry args={[R * 1.02, R * 0.95, R * 0.4, 48]} /><InkM /></mesh></group>
         <group position={[0, R * 0.6, R * 0.6]} rotation={[0.3, 0, 0]}><mesh><cylinderGeometry args={[R * 0.68, R * 0.68, R * 0.05, 40, 1, false, -Math.PI / 2, Math.PI]} /><meshBasicMaterial color={INK} /></mesh></group>
         <Dot p={[0, R * 0.85, R * 0.98]} r={R * 0.12} c="#F2C84B" seg={6} /></>);
     }
@@ -260,7 +267,7 @@ export const Char3: React.FC<{ d: Design; pose: Pose; e?: Expr3; blink?: number;
           <group position={[0, neck + 0.015, 0]}><Limb len={neck + 0.05} r={0.036} c={SKIN} /></group>
           <mesh position={[0, neck * 0.6, 0.04]}><boxGeometry args={[0.06, 0.03, 0.01]} /><meshBasicMaterial color="#FBFAFF" /></mesh>
           <group position={[0, neck + R * 0.95, 0]} rotation={[pose.nod ?? 0, pose.yaw ?? 0, pose.tilt ?? 0]}>
-            <Blob s={[R, R, R * 0.98]} c={SKIN} halo />
+            <Blob s={[R, R, R * 0.98]} c={SKIN} />
             <Face R={R} e={e} blink={blink} d={d} />
             <HairHat d={d} R={R} t={t} />
           </group>
