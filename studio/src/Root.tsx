@@ -1,3 +1,4 @@
+import { TestBern, BernPoses, BERN_TEST_FRAMES } from "./bern/TestBern";
 import { Test25, TEST25_FRAMES } from "./gta/test25";
 import { GtaSheet } from "./gta/sheet";
 import { GtaFilm, GTA_FRAMES } from "./gta/film";
@@ -188,5 +189,7 @@ export const RemotionRoot: React.FC = () => (
       width={1920}
       height={1080}
     />
+    <Composition id="Bern-Test" component={TestBern} durationInFrames={BERN_TEST_FRAMES} fps={60} width={1920} height={1080} />
+    <Composition id="Bern-Poses" component={BernPoses} durationInFrames={120} fps={60} width={1920} height={1080} />
   </>
 );
