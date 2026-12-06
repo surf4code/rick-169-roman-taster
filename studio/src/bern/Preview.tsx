@@ -51,15 +51,15 @@ export const Preview: React.FC = () => {
       <Shot from={T.a} to={T.b}>{(f, len) => (
         <Cam f={f} len={len} fx={900} fy={560} z1={1.12}>
           <BG id="BG01" />
-          <Stick f={f} x={720} y={800} size={330} head="ROSA" face={-1} expr={3} pose={{ ...P.sit, armF: [70, 35], armB: [60, 45], tilt: -6 }} seed={1} hold={<Baby />} />
-          <Stick f={f} x={1240} y={940} size={360} head="FRANK" face={1} expr={f > 60 ? 3 : 5} pose={track(f, [[0, P.stand], [70, P.headHands], [130, P.shrug], [len, P.shrug]])} seed={4} />
+          <Stick f={f} x={830} y={820} size={380} head="ROSA" face={-1} expr={3} pose={{ ...P.sit, armF: [70, 35], armB: [60, 45], tilt: -6 }} seed={1} hold={<Baby />} />
+          <Stick f={f} x={1180} y={960} size={380} head="FRANK" face={1} expr={f > 60 ? 3 : 5} pose={track(f, [[0, P.stand], [70, P.headHands], [130, P.shrug], [len, P.shrug]])} seed={4} />
         </Cam>
       )}</Shot>
       {/* B: trying to fix things - 8 yrs at the stove */}
       <Shot from={T.b} to={T.c}>{(f, len) => (
         <Cam f={f} len={len} fx={820} fy={600} z1={1.1}>
           <BG id="BG09" />
-          <Stick f={f} x={1000} y={930} size={210} headScale={0.82} head="G8" face={1} expr={1}
+          <Stick f={f} x={1000} y={950} size={250} headScale={0.8} head="G8" face={1} expr={1}
             pose={mix(P.holdOut, { ...P.holdOut, armF: [95, 50] }, (Math.sin(f / 9) + 1) / 2)} seed={7} />
           <Label f={f} from={10} x={60} y={40} text="8 YEARS OLD" />
         </Cam>
@@ -83,15 +83,15 @@ export const Preview: React.FC = () => {
       <Shot from={T.dad - 0.05} to={T.plan - 0.05}>{(f, len) => (
         <Cam f={f} len={len} fx={560} fy={640} z1={1.1}>
           <BG id="BG04b" />
-          <Stick f={f} x={300} y={770} size={320} head="FRANK-D" face={-1} expr={1} pose={{ ...P.sit, lean: -12, tilt: 12 }} seed={6} />
-          <Stick f={f} x={1150} y={1010} size={330} headScale={0.66} head="G19" face={1} expr={4} pose={P.sad} seed={8} />
+          <Stick f={f} x={300} y={770} size={320} head="FRANK-D" face={-1} expr={1} pose={{ ...P.sit, lean: -12, tilt: 12 }} seed={6} rim />
+          <Stick f={f} x={1150} y={1010} size={330} headScale={0.66} head="G19" face={1} expr={4} pose={P.sad} seed={8} rim />
           <Label f={f} from={4} x={1250} y={360} text="- LOOK AFTER DAD" />
         </Cam>
       )}</Shot>
       <Shot from={T.plan - 0.05} to={T.d}>{(f, len) => (
         <Cam f={f} len={len} fx={1050} fy={560} z1={1.1}>
           <BG id="BG15" />
-          <Stick f={f} x={1050} y={830} size={300} headScale={0.66} head="G24" face={1} expr={3} pose={track(f, [[0, P.stand], [16, { ...P.holdOut, armF: [120, 40] }], [len, { ...P.holdOut, armF: [125, 35] }]])} seed={9} hold={<Ticket />} />
+          <Stick f={f} x={1050} y={830} size={300} headScale={0.66} head="G24" face={1} expr={3} pose={track(f, [[0, P.stand], [16, { ...P.holdOut, armF: [75, 35] }], [len, { ...P.holdOut, armF: [80, 30] }]])} seed={9} hold={<Ticket />} />
           <Label f={f} from={4} x={120} y={380} text="- PLAN A WAY OUT" />
         </Cam>
       )}</Shot>
@@ -112,7 +112,7 @@ export const Preview: React.FC = () => {
       <Shot from={T.e} to={T.f}>{(f, len) => (
         <Cam f={f} len={len} fx={1300} fy={600} z1={1.1}>
           <BG id="BG22" />
-          <Stick f={f} x={1350} y={1180} size={360} head="GAMER" face={1} expr={3} talking={false} pose={{ ...P.sit, armF: [60, 70], armB: [50, 75], tilt: Math.sin(f / 5) * 4 }} seed={2} />
+          <Stick f={f} x={1350} y={1120} size={360} rim head="GAMER" face={1} expr={3} talking={false} pose={{ ...P.sit, armF: [60, 70], armB: [50, 75], tilt: Math.sin(f / 5) * 4 }} seed={2} />
         </Cam>
       )}</Shot>
       {/* F: title over the respawn corner */}
@@ -123,7 +123,7 @@ export const Preview: React.FC = () => {
             <BG id="BG08_BG23" />
             <Stick f={f} x={760} y={1000} size={330} headScale={0.66} head="G24" face={-1} expr={3}
               pose={track(f, [[0, P.stand], [18, P.wave], [36, P.waveB], [54, P.wave], [72, P.waveB], [90, P.wave], [120, P.stand], [len, P.stand]])} seed={11} />
-            <div style={{ position: "absolute", left: 0, right: 0, top: 120, textAlign: "center", transform: `scale(${ti})`, opacity: ti,
+            <div style={{ position: "absolute", left: 40, width: 1100, top: 50, textAlign: "center", transform: `scale(${ti})`, opacity: ti,
               fontFamily: "'Comic Neue', cursive", fontWeight: 700, fontSize: 104, lineHeight: 1.05, color: "#FFF", WebkitTextStroke: "4px #111", textShadow: "6px 6px 0 #111" }}>
               WHY IT SUCKS TO BE<br />AN NPC IN GTA 6
             </div>

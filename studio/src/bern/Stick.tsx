@@ -82,9 +82,10 @@ export const Stick: React.FC<{
   headScale?: number;   // head height / body length (Bernard adult ~0.62, kid ~0.8)
   seed?: number;
   stroke?: number;
+  rim?: boolean;              // light halo under the black lines (dark scenes)
   hold?: React.ReactNode;     // drawn at the front hand (prop: can, ticket, baby...)
   holdBack?: React.ReactNode; // drawn at the back hand (suitcase...)
-}> = ({ f, x, y, size: B, head, expr = 1, talking = false, face = 1, pose, headScale = 0.62, seed = 0, stroke, hold, holdBack }) => {
+}> = ({ f, x, y, size: B, head, expr = 1, talking = false, face = 1, pose, headScale = 0.62, seed = 0, stroke, hold, holdBack, rim }) => {
   const dir = -face; // +x screen direction the figure faces
   const sw = stroke ?? Math.max(4, B * 0.03);
   const thigh = B * 0.3, shin = B * 0.28, spine = B * 0.42, upper = B * 0.23, fore = B * 0.21;
@@ -119,6 +120,10 @@ export const Stick: React.FC<{
     <>
       {holdBack && <div style={{ position: "absolute", left: hB[0], top: hB[1] }}>{holdBack}</div>}
       <svg style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }} width={1} height={1}>
+        {rim && <g stroke="rgba(235,235,245,0.55)" strokeWidth={sw * 2.4} strokeLinecap="round" strokeLinejoin="round" fill="none">
+          <path d={limb(px, py, pose.legB, thigh, shin, true)} /><path d={limb(sh[0], sh[1], pose.armB, upper, fore)} />
+          <path d={`M${px},${py} L${nx},${ny}`} /><path d={limb(px, py, pose.legF, thigh, shin, true)} /><path d={limb(sh[0], sh[1], pose.armF, upper, fore)} />
+        </g>}
         <g stroke="#111" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" fill="none">
           <path d={limb(px, py, pose.legB, thigh, shin, true)} />
           <path d={limb(sh[0], sh[1], pose.armB, upper, fore)} />
