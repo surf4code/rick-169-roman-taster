@@ -234,25 +234,25 @@ const SHOTS: Shot[] = [
   // 106 but this city has other plans
   S(106, { bg: "BG17", cam: [960, 500, 1.0, 1.15], a: [], fx: [{ k: "vignette" }] }),
   // 107 driving home from class
-  S(107, { bg: "BG17", cam: [960, 760, 1.0, 1.05], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [-300, 760], y: 960, t: [0, 1.8], w: 400, driver: "G19" }] }),
+  S(107, { bg: "BG17", cam: [960, 760, 1.0, 1.05], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [-300, 760], y: 1015, t: [0, 1.8], w: 560, driver: "G19" }] }),
   // 108 light is red, you stop / 109 you always stop
-  S(108, { bg: "BG17", cam: [960, 420, 1.3, 1.4], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 960, t: [0, 99], w: 400, driver: "G19" }] }),
-  S(109, { bg: "BG17", cam: [760, 860, 1.5, 1.55], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 960, t: [0, 99], w: 400, driver: "G19" }] }),
+  S(108, { bg: "BG17", cam: [900, 560, 1.15, 1.2], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 1015, t: [0, 99], w: 560, driver: "G19" }] }),
+  S(109, { bg: "BG17", cam: [760, 860, 1.25, 1.3], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 1015, t: [0, 99], w: 560, driver: "G19" }] }),
   // 110 behind you, a siren
-  S(110, { bg: "BG17", cam: [960, 760, 1.0, 1.05], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 960, t: [0, 99], w: 400, driver: "G19", e: 5 }, { k: "siren" }] }),
+  S(110, { bg: "BG17", cam: [960, 760, 1.0, 1.05], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 1015, t: [0, 99], w: 560, driver: "G19", e: 5 }, { k: "siren" }] }),
   // 111 player, five stars, half the police behind him
-  S(111, { bg: "BG17", cam: [960, 760, 1.0, 1.02], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 960, t: [0, 99], w: 400, driver: "G19", e: 5 }, { k: "car", type: "sports", c: "#C83A3A", x: [-500, 260], y: 1000, t: [0.4, 3], w: 440 }, { k: "car", type: "police", x: [-1200, -300], y: 1000, t: [1.2, 3.6], w: 440 }, { k: "car", type: "police", x: [-1800, -800], y: 1000, t: [1.6, 4.2], w: 440 }, { k: "siren" }, { k: "stars", x: 120, y: 120, t: WT(111, /five/) - SS(111) }] }),
+  S(111, { bg: "BG17", cam: [960, 760, 1.0, 1.02], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 1015, t: [0, 99], w: 560, driver: "G19", e: 5 }, { k: "car", type: "sports", c: "#C83A3A", x: [-500, 260], y: 1045, t: [0.4, 3], w: 600 }, { k: "car", type: "police", x: [-1200, -300], y: 1045, t: [1.2, 3.6], w: 600 }, { k: "car", type: "police", x: [-1800, -800], y: 1045, t: [1.6, 4.2], w: 600 }, { k: "siren" }, { k: "stars", x: 120, y: 120, t: WT(111, /five/) - SS(111) }] }),
   // 112 he doesn't go around you / 113 he goes through you
-  S(112, { bg: "BG17", cam: [600, 900, 1.2, 1.3], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 960, t: [0, 99], w: 400, driver: "G19", e: 5 }, { k: "car", type: "sports", c: "#C83A3A", x: [260, 420], y: 1000, t: [0, 1.6], w: 440 }, { k: "siren" }] }),
-  S(113, { bg: "BG17", cam: [760, 900, 1.2, 1.25], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 960, t: [0, 0.35], w: 400 }, { k: "car", type: "folded", c: "#4E7EAE", x: [820, 820], y: 960, t: [0.35, 99], w: 380 }, { k: "car", type: "sports", c: "#C83A3A", x: [420, 2500], y: 1000, t: [0.1, 1.2], w: 440 }, { k: "flash", t: 0.35 }, { k: "shake", t: 0.35 }, { k: "pow", x: 760, y: 760, t: 0.35, text: "CRUNCH" }] }),
+  S(112, { bg: "BG17", cam: [600, 900, 1.2, 1.3], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 1015, t: [0, 99], w: 560, driver: "G19", e: 5 }, { k: "car", type: "sports", c: "#C83A3A", x: [260, 420], y: 1045, t: [0, 1.6], w: 600 }, { k: "siren" }] }),
+  S(113, { bg: "BG17", cam: [760, 900, 1.2, 1.25], a: [], fx: [{ k: "car", type: "sedan", c: "#4E7EAE", x: [760, 760], y: 1015, t: [0, 0.35], w: 560 }, { k: "car", type: "folded", c: "#4E7EAE", x: [820, 820], y: 1015, t: [0.35, 99], w: 520 }, { k: "car", type: "sports", c: "#C83A3A", x: [420, 2500], y: 1045, t: [0.1, 1.2], w: 600 }, { k: "flash", t: 0.35 }, { k: "shake", t: 0.35 }, { k: "pow", x: 760, y: 760, t: 0.35, text: "CRUNCH" }] }),
   // 114 walk away without a scratch / 115 folded like a lawn chair
-  S(114, { bg: "BG17", cam: [960, 760, 1.0, 1.06], a: [A("G19", 1150, 1000, 330, { e: 5, f: -1, walk: [900, 1150, 0, 1.4] })], fx: [{ k: "car", type: "folded", c: "#4E7EAE", x: [820, 820], y: 960, t: [0, 99], w: 380 }, lab("NOT A SCRATCH", 1250, 200)] }),
-  S(115, { bg: "BG17", cam: [820, 880, 1.6, 1.7], a: [], fx: [{ k: "car", type: "folded", c: "#4E7EAE", x: [820, 820], y: 960, t: [0, 99], w: 380 }] }),
+  S(114, { bg: "BG17", cam: [960, 760, 1.0, 1.06], a: [A("G19", 1150, 1000, 330, { e: 5, f: -1, walk: [900, 1150, 0, 1.4] })], fx: [{ k: "car", type: "folded", c: "#4E7EAE", x: [820, 820], y: 1015, t: [0, 99], w: 520 }, lab("NOT A SCRATCH", 1250, 200)] }),
+  S(115, { bg: "BG17", cam: [820, 880, 1.3, 1.35], a: [], fx: [{ k: "car", type: "folded", c: "#4E7EAE", x: [820, 820], y: 1015, t: [0, 99], w: 520 }] }),
   // 116 police drive past / 117 nobody asks
-  S(116, { bg: "BG17", cam: [960, 760, 1.0, 1.04], a: [A("G19", 1150, 1000, 330, { e: 5, f: -1 })], fx: [{ k: "car", type: "folded", c: "#4E7EAE", x: [820, 820], y: 960, t: [0, 99], w: 380 }, { k: "car", type: "police", x: [-500, 2500], y: 1040, t: [0.1, 1.5], w: 440 }, { k: "car", type: "police", x: [-900, 2400], y: 1040, t: [0.7, 2.3], w: 440 }, { k: "siren" }] }),
-  S(117, { bg: "BG17", cam: [1150, 600, 1.4, 1.5], a: [A("G19", 1150, 1000, 330, { e: 4, f: -1, p: P.sad })], fx: [{ k: "car", type: "folded", c: "#4E7EAE", x: [820, 820], y: 960, t: [0, 99], w: 380 }] }),
+  S(116, { bg: "BG17", cam: [960, 760, 1.0, 1.04], a: [A("G19", 1150, 1000, 330, { e: 5, f: -1 })], fx: [{ k: "car", type: "folded", c: "#4E7EAE", x: [820, 820], y: 1015, t: [0, 99], w: 520 }, { k: "car", type: "police", x: [-500, 2500], y: 1045, t: [0.1, 1.5], w: 600 }, { k: "car", type: "police", x: [-900, 2400], y: 1045, t: [0.7, 2.3], w: 600 }, { k: "siren" }] }),
+  S(117, { bg: "BG17", cam: [1150, 600, 1.4, 1.5], a: [A("G19", 1150, 1000, 330, { e: 4, f: -1, p: P.sad })], fx: [{ k: "car", type: "folded", c: "#4E7EAE", x: [820, 820], y: 1015, t: [0, 99], w: 520 }] }),
   // 118 tow truck, road clean twenty minutes later
-  S(118, { bg: "BG17", cam: [960, 760, 1.0, 1.04], a: [A("G19", 1150, 1000, 330, { e: 4, f: -1, p: P.sad })], fx: [{ k: "car", type: "folded", c: "#4E7EAE", x: [820, -900], y: 960, t: [1.0, 3.0], w: 380 }, { k: "car", type: "tow", c: "#D8A03A", x: [400, -1300], y: 960, t: [1.0, 3.0], w: 420, flip: true }] }),
+  S(118, { bg: "BG17", cam: [960, 760, 1.0, 1.04], a: [A("G19", 1150, 1000, 330, { e: 4, f: -1, p: P.sad })], fx: [{ k: "car", type: "folded", c: "#4E7EAE", x: [820, -900], y: 1015, t: [1.0, 3.0], w: 520 }, { k: "car", type: "tow", c: "#D8A03A", x: [400, -1300], y: 1015, t: [1.0, 3.0], w: 420, flip: true }] }),
   W(118, /twenty/i, { bg: "BG18", cam: [960, 760, 1.0, 1.05], a: [A("G19", 900, 1000, 330, { e: 4, f: -1, p: P.sad })], fx: [lab("20 MINUTES LATER", 80, 80), { k: "sparkle", x: 700, y: 900, t: 0.3 }] }),
   // 119 insurance won't pay / 120 form / 121 nothing covered
   S(119, { bg: "BG19", cam: [700, 640, 1.0, 1.08], a: [A("GREY2", 400, 800, 320, { seat: 660, f: 1, p: P.sit }), A("G19", 1000, 1000, 330, { f: 1, e: 4, p: P.holdOut })], fx: [lab("INSURANCE", 1200, 120)] }),
@@ -282,7 +282,7 @@ const SHOTS: Shot[] = [
   S(134, { bg: "BG12", cam: [900, 560, 1.2, 1.3], a: [A("G24", 900, 980, 330, { e: 1, p: P.hipsHands })], fx: [age("24 YEARS OLD")] }),
   // 135 hospital up north / 136 hiring nurses / 137 yes
   S(135, { bg: "BG01", cam: [960, 540, 1.0, 1.06], a: [], fx: [{ k: "snow", light: true }, lab("UP NORTH - FAR FROM THE BEACH", 80, 80, 0, 54)] }),
-  S(136, { bg: "BG01", cam: [960, 600, 1.0, 1.06], a: [], fx: [{ k: "prop", what: "hiring", x: 1300, y: 900 }] }),
+  S(136, { bg: "BG01", cam: [960, 600, 1.0, 1.06], a: [], fx: [{ k: "prop", what: "hiring", x: 1250, y: 980, s: 1.9 }] }),
   S(137, { card: { what: "letter", text: "YOU'RE HIRED!" } }),
   // 138 one-way ticket, Friday 8 am
   S(138, { card: { what: "ticket" } }),
@@ -291,7 +291,7 @@ const SHOTS: Shot[] = [
   S(141, { bg: "BG20", cam: [700, 560, 1.3, 1.35], a: [A("FRANK-OLD", 720, 900, 360, { seat: 770, f: 1, e: 3, p: P.sit }), A("G24", 520, 900, 320, { seat: 770, f: -1, e: 1, p: P.sit })], fx: [{ k: "label", text: "NO BOTTLE TONIGHT", x: 900, y: 120, t: 0 }] }),
   S(142, { bg: "BG20", cam: [700, 640, 1.35, 1.4], a: [A("FRANK-OLD", 720, 900, 360, { seat: 770, f: 1, e: 4, p: { ...P.sit, armF: [80, 40], armB: [70, 45] }, hold: "ticket" }), A("G24", 520, 900, 320, { seat: 770, f: -1, e: 3, p: P.sit })] }),
   // 143-144 Frank: you were always the one fixing everything...
-  S(143, { bg: "BG20", cam: [640, 560, 1.3, 1.4], a: [A("FRANK-OLD", 720, 900, 360, { seat: 770, f: 1, e: 6, spk: "FRANK", p: { ...P.sit, armF: [80, 40] }, hold: "ticket" }), A("G24", 520, 900, 320, { seat: 770, f: -1, e: 6, p: P.sit })] }),
+  S(143, { bg: "BG20", cam: [620, 560, 1.2, 1.28], a: [A("FRANK-OLD", 780, 900, 360, { seat: 770, f: 1, e: 6, spk: "FRANK", p: { ...P.sit, armF: [80, 40] }, hold: "ticket" }), A("G24", 440, 900, 320, { seat: 770, f: -1, e: 6, p: P.sit })] }),
   // 145 pack one suitcase / 146 clothes, scrubs, photo, can $312
   S(145, { bg: "BG12", cam: [600, 760, 1.0, 1.1], a: [A("G24", 900, 980, 330, { f: 1, e: 1, p: P.holdOut })], fx: [{ k: "prop", what: "suitcase", x: 560, y: 900, s: 1.6 }] }),
   S(146, { bg: "BG12", cam: [560, 760, 1.2, 1.25], a: [], fx: [{ k: "prop", what: "suitcase", x: 560, y: 900, s: 1.6 }, lab("CLOTHES", 900, 160, 0, 54), { k: "label", text: "SCRUBS", x: 900, y: 240, t: WT(146, /scrubs/) - SS(146), size: 54 }] }),
@@ -392,7 +392,7 @@ const WorldFx: React.FC<{ fx: Fx; t: number; sh: Shot }> = ({ fx, t, sh }) => {
       const moving = fx.x[0] !== fx.x[1];
       const flip = fx.flip ?? fx.x[1] < fx.x[0];
       return <div style={{ position: "absolute", left: x, top: fx.y, transform: moving ? `translateY(${Math.sin(f / 3) * 1.5}px)` : undefined }}>
-        {fx.driver && <div style={{ position: "absolute", left: 0, top: 0 }}><img alt="" src={staticFile(`bern/heads/${fx.driver}_${fx.e ?? 1}.png`)} style={{ position: "absolute", width: 95, left: -40, top: -(fx.w ?? 440) * 0.34 - 62, transform: "scaleX(-1)" }} /></div>}
+        {fx.driver && <div style={{ position: "absolute", left: 0, top: 0 }}><img alt="" src={staticFile(`bern/heads/${fx.driver}_${fx.e ?? 1}.png`)} style={{ position: "absolute", width: (fx.w ?? 440) * 0.22, left: -(fx.w ?? 440) * 0.09, top: -(fx.w ?? 440) * 0.48, transform: "scaleX(-1)" }} /></div>}
         <PR.Car type={fx.type} c={fx.c} w={fx.w ?? 440} flip={flip} wheel={moving ? f * 25 : 0} />
       </div>;
     }
@@ -435,7 +435,8 @@ const WorldFx: React.FC<{ fx: Fx; t: number; sh: Shot }> = ({ fx, t, sh }) => {
     case "boom": {
       if (t < fx.t) return null; const k = Math.min(1, (t - fx.t) / 1.4);
       return <><AbsoluteFill style={{ background: `radial-gradient(circle at ${fx.x}px ${fx.y}px, rgba(255,230,140,${1 - k * 0.5}) 0px, rgba(255,120,40,${0.85 - k * 0.4}) ${120 + 500 * k}px, rgba(255,90,30,0) ${300 + 900 * k}px)` }} />
-        {Array.from({ length: 9 }, (_, i) => { const a = -Math.PI / 2 + (i - 4) * 0.35; return <div key={i} style={{ position: "absolute", left: fx.x + Math.cos(a) * 260 * k - 60, top: fx.y + Math.sin(a) * 320 * k - 60, width: 120 + 80 * k, height: 120 + 80 * k, borderRadius: "50%", background: "#5A5560", border: "5px solid #16141A", opacity: 0.85 }} />; })}</>;
+        {Array.from({ length: 12 }, (_, i) => { const r = (n: number) => { const x = Math.sin((i + 1) * n * 12.9898) * 43758.5453; return x - Math.floor(x); }; const sz = 90 + r(3) * 140 + 160 * k;
+          return <div key={i} style={{ position: "absolute", left: fx.x + (r(1) - 0.5) * 420 * (0.4 + k) - sz / 2, top: fx.y - 80 - r(2) * 380 * k - 260 * k - sz / 2, width: sz, height: sz, borderRadius: "50%", background: i % 3 ? "#4E4A54" : "#6A6470", border: "5px solid #16141A", opacity: 0.9 * (1 - k * 0.3) }} />; })}</>;
     }
     case "windowGlow": { const k = Math.max(0, 1 - Math.abs(t - 0.4) * 1.4); return <AbsoluteFill style={{ background: `radial-gradient(circle at ${fx.x}px ${fx.y}px, rgba(255,150,60,${0.85 * k}) 0px, rgba(255,120,40,0) 700px)` }} />; }
     case "calendar": return <div style={{ position: "absolute", left: fx.x - 220, top: fx.y - 200, width: 440, height: 400, background: "#FBF7EC", border: "7px solid #16141A", borderRadius: 14, fontFamily: "'Comic Neue',cursive", fontWeight: 700, textAlign: "center" }}><div style={{ background: "#D8404A", height: 110, borderBottom: "7px solid #16141A" }} /><div style={{ fontSize: 76, marginTop: 70 }}>{fx.text}</div></div>;
