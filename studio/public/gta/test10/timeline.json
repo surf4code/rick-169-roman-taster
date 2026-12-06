@@ -1,0 +1,199 @@
+{
+ "lines": [
+  {
+   "i": 0,
+   "spk": "NARRATOR",
+   "text": "You walk the same street every morning.",
+   "file": "l000.mp3",
+   "start": 0.0,
+   "dur": 2.12
+  },
+  {
+   "i": 1,
+   "spk": "NARRATOR",
+   "text": "Same taxi. Same coffee.",
+   "file": "l001.mp3",
+   "start": 2.57,
+   "dur": 2.28
+  },
+  {
+   "i": 2,
+   "spk": "NARRATOR",
+   "text": "But today, you can see what the players are about to do.",
+   "file": "l002.mp3",
+   "start": 5.3,
+   "dur": 3.24
+  }
+ ],
+ "sentences": [
+  {
+   "line": 0,
+   "spk": "NARRATOR",
+   "text": "You walk the same street every morning.",
+   "start": 0.0,
+   "end": 2.0
+  },
+  {
+   "line": 1,
+   "spk": "NARRATOR",
+   "text": "Same taxi.",
+   "start": 2.57,
+   "end": 3.45
+  },
+  {
+   "line": 1,
+   "spk": "NARRATOR",
+   "text": "Same coffee.",
+   "start": 3.578,
+   "end": 4.73
+  },
+  {
+   "line": 2,
+   "spk": "NARRATOR",
+   "text": "But today, you can see what the players are about to do.",
+   "start": 5.3,
+   "end": 8.42
+  }
+ ],
+ "words": [
+  {
+   "line": 0,
+   "w": "You",
+   "start": 0.0,
+   "end": 0.08
+  },
+  {
+   "line": 0,
+   "w": "walk",
+   "start": 0.128,
+   "end": 0.32
+  },
+  {
+   "line": 0,
+   "w": "the",
+   "start": 0.34,
+   "end": 0.4
+  },
+  {
+   "line": 0,
+   "w": "same",
+   "start": 0.464,
+   "end": 0.72
+  },
+  {
+   "line": 0,
+   "w": "street",
+   "start": 0.777,
+   "end": 1.12
+  },
+  {
+   "line": 0,
+   "w": "every",
+   "start": 1.173,
+   "end": 1.44
+  },
+  {
+   "line": 0,
+   "w": "morning.",
+   "start": 1.49,
+   "end": 2.0
+  },
+  {
+   "line": 1,
+   "w": "Same",
+   "start": 2.57,
+   "end": 2.81
+  },
+  {
+   "line": 1,
+   "w": "taxi.",
+   "start": 2.922,
+   "end": 3.45
+  },
+  {
+   "line": 1,
+   "w": "Same",
+   "start": 3.578,
+   "end": 4.09
+  },
+  {
+   "line": 1,
+   "w": "coffee.",
+   "start": 4.159,
+   "end": 4.73
+  },
+  {
+   "line": 2,
+   "w": "But",
+   "start": 5.3,
+   "end": 5.46
+  },
+  {
+   "line": 2,
+   "w": "today,",
+   "start": 5.54,
+   "end": 6.34
+  },
+  {
+   "line": 2,
+   "w": "you",
+   "start": 6.36,
+   "end": 6.42
+  },
+  {
+   "line": 2,
+   "w": "can",
+   "start": 6.46,
+   "end": 6.58
+  },
+  {
+   "line": 2,
+   "w": "see",
+   "start": 6.64,
+   "end": 6.82
+  },
+  {
+   "line": 2,
+   "w": "what",
+   "start": 6.852,
+   "end": 6.98
+  },
+  {
+   "line": 2,
+   "w": "the",
+   "start": 7.0,
+   "end": 7.06
+  },
+  {
+   "line": 2,
+   "w": "players",
+   "start": 7.11,
+   "end": 7.46
+  },
+  {
+   "line": 2,
+   "w": "are",
+   "start": 7.48,
+   "end": 7.54
+  },
+  {
+   "line": 2,
+   "w": "about",
+   "start": 7.593,
+   "end": 7.86
+  },
+  {
+   "line": 2,
+   "w": "to",
+   "start": 7.913,
+   "end": 8.02
+  },
+  {
+   "line": 2,
+   "w": "do.",
+   "start": 8.1,
+   "end": 8.42
+  }
+ ],
+ "dur": 8.54
+}
