@@ -1,3 +1,4 @@
+import { NpcFilm, FILM_FRAMES } from "./bern/Film";
 import { Preview as BernPreview, PREVIEW_FRAMES } from "./bern/Preview";
 import { TestBern, BernPoses, BERN_TEST_FRAMES } from "./bern/TestBern";
 import { Test25, TEST25_FRAMES } from "./gta/test25";
@@ -193,5 +194,6 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Bern-Test" component={TestBern} durationInFrames={BERN_TEST_FRAMES} fps={60} width={1920} height={1080} />
     <Composition id="Bern-Poses" component={BernPoses} durationInFrames={120} fps={60} width={1920} height={1080} />
     <Composition id="Bern-Preview" component={BernPreview} durationInFrames={PREVIEW_FRAMES} fps={60} width={1920} height={1080} />
+    <Composition id="Bern-NPC" component={NpcFilm} durationInFrames={FILM_FRAMES} fps={60} width={1920} height={1080} />
   </>
 );

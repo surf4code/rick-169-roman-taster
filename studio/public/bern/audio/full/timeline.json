@@ -1,0 +1,10079 @@
+{
+ "lines": [
+  {
+   "i": 0,
+   "spk": "NARRATOR",
+   "text": "You're born at 4:12 in the afternoon, in a hospital in Vice City. You will spend your whole life trying to fix things. You'll get a job, save money, look after your dad, and plan a way out. One morning a stranger in a stolen sports car will end all of it in under a second. He won't even slow down. This is why it sucks to be an NPC in GTA 6.",
+   "file": "l000.mp3",
+   "start": 0.0,
+   "dur": 26.44
+  },
+  {
+   "i": 1,
+   "spk": "NARRATOR",
+   "text": "The first thing you hear is a car alarm. The second is your mom, laughing, because the car alarm is louder than you. Her name is Rosa. She works the night shift at a gas station on the corner of Fifth and Ocean, and she smells like coffee and cherry air freshener.",
+   "file": "l001.mp3",
+   "start": 26.89,
+   "dur": 14.68
+  },
+  {
+   "i": 2,
+   "spk": "NARRATOR",
+   "text": "Your dad, Frank, fixes air conditioners. In Vice City that makes him the most important man in any building from May to October. He says the same three things every day.",
+   "file": "l002.mp3",
+   "start": 42.02,
+   "dur": 10.44
+  },
+  {
+   "i": 3,
+   "spk": "FRANK",
+   "text": "Hot one today.",
+   "file": "l003.mp3",
+   "start": 52.76,
+   "dur": 1.32
+  },
+  {
+   "i": 4,
+   "spk": "FRANK",
+   "text": "Where's my keys?",
+   "file": "l004.mp3",
+   "start": 54.53,
+   "dur": 1.48
+  },
+  {
+   "i": 5,
+   "spk": "FRANK",
+   "text": "Love you, kiddo.",
+   "file": "l005.mp3",
+   "start": 56.46,
+   "dur": 1.08
+  },
+  {
+   "i": 6,
+   "spk": "NARRATOR",
+   "text": "For a long time you think that's just how dads are. The truth is, that's how everyone here is. Every person in this city has a small loop. Wake up, walk, work, sleep, repeat. You have a loop too. You just don't know it yet.",
+   "file": "l006.mp3",
+   "start": 57.84,
+   "dur": 17.48
+  },
+  {
+   "i": 7,
+   "spk": "NARRATOR",
+   "text": "Your mom teaches you your first line before you can tie your shoes. You say it to everyone. The mailman. The man at the bus stop. A pigeon.",
+   "file": "l007.mp3",
+   "start": 75.77,
+   "dur": 9.16
+  },
+  {
+   "i": 8,
+   "spk": "KID",
+   "text": "Have a nice day!",
+   "file": "l008.mp3",
+   "start": 85.23,
+   "dur": 1.24
+  },
+  {
+   "i": 9,
+   "spk": "ROSA",
+   "text": "That's my girl. You say that to everybody, okay? Nice people get nice days.",
+   "file": "l009.mp3",
+   "start": 86.77,
+   "dur": 5.08
+  },
+  {
+   "i": 10,
+   "spk": "NARRATOR",
+   "text": "So you do.",
+   "file": "l010.mp3",
+   "start": 92.15,
+   "dur": 0.84
+  },
+  {
+   "i": 11,
+   "spk": "NARRATOR",
+   "text": "You're six the first time you see one of Them. You and your mom are buying ice cream when a car drives straight through the fruit stand across the street. Oranges everywhere. The driver gets out, punches a man in a suit for no reason, steals his car, and drives off. Ten seconds later everything goes back to normal. Nobody talks about it. The fruit stand is fixed by morning.",
+   "file": "l011.mp3",
+   "start": 93.44,
+   "dur": 21.32
+  },
+  {
+   "i": 12,
+   "spk": "KID",
+   "text": "Mom, who was that?",
+   "file": "l012.mp3",
+   "start": 115.06,
+   "dur": 1.24
+  },
+  {
+   "i": 13,
+   "spk": "ROSA",
+   "text": "Just a player, baby. Don't look at them. They're only passing through.",
+   "file": "l013.mp3",
+   "start": 116.6,
+   "dur": 3.88
+  },
+  {
+   "i": 14,
+   "spk": "NARRATOR",
+   "text": "You learn the rules fast. Players don't wait at red lights. Players don't say sorry. Players can do anything they want, and the city just cleans up after them. Your job is to stay on the sidewalk, keep your head down, and have a nice day.",
+   "file": "l014.mp3",
+   "start": 120.78,
+   "dur": 14.52
+  },
+  {
+   "i": 15,
+   "spk": "NARRATOR",
+   "text": "You're eight when your mom doesn't come home.",
+   "file": "l015.mp3",
+   "start": 135.75,
+   "dur": 2.12
+  },
+  {
+   "i": 16,
+   "spk": "NARRATOR",
+   "text": "It's a Tuesday. Somebody blows up the gas station on Fifth and Ocean. You hear it from your bedroom, three blocks away, like a door slamming inside the whole sky. By the time the sun comes up, there's a brand new gas station on the corner. Same sign. Same coffee machine. A different woman behind the counter.",
+   "file": "l016.mp3",
+   "start": 138.32,
+   "dur": 18.68
+  },
+  {
+   "i": 17,
+   "spk": "NARRATOR",
+   "text": "Your dad sits on the edge of your bed and tells you. You don't cry right away. You ask who's going to make breakfast. He doesn't know.",
+   "file": "l017.mp3",
+   "start": 157.45,
+   "dur": 8.2
+  },
+  {
+   "i": 18,
+   "spk": "NARRATOR",
+   "text": "After that, your dad's loop changes. It used to be work, dinner, TV. Now it's couch, fridge, couch. The fridge is full of beer and nothing else. He still says \"Love you, kiddo,\" but now he says it to the TV.",
+   "file": "l018.mp3",
+   "start": 166.1,
+   "dur": 15.8
+  },
+  {
+   "i": 19,
+   "spk": "NARRATOR",
+   "text": "So you make breakfast. You're eight. You learn to make eggs, then pancakes, then excuses for why your dad can't come to the school play.",
+   "file": "l019.mp3",
+   "start": 182.35,
+   "dur": 8.52
+  },
+  {
+   "i": 20,
+   "spk": "NARRATOR",
+   "text": "You're fifteen when you get your first job, at a corner store called QuikMart. The pay is nine dollars an hour, and the store gets robbed about fourteen times a week. Your manager, Mr. Patel, trains you on your first day.",
+   "file": "l020.mp3",
+   "start": 191.32,
+   "dur": 13.08
+  },
+  {
+   "i": 21,
+   "spk": "PATEL",
+   "text": "Register, then hands up. Don't be a hero. The money comes back tomorrow anyway.",
+   "file": "l021.mp3",
+   "start": 204.7,
+   "dur": 6.36
+  },
+  {
+   "i": 22,
+   "spk": "NARRATOR",
+   "text": "He's right. You get so good at it that you open the register before the player even asks. One of them laughs and gives you a thumbs up. It's the nicest thing a player has ever done for you.",
+   "file": "l022.mp3",
+   "start": 211.36,
+   "dur": 10.04
+  },
+  {
+   "i": 23,
+   "spk": "NARRATOR",
+   "text": "You keep your savings in a coffee can under your bed. Every week, a little more. Four hundred dollars. Nine hundred. Two thousand. The plan is simple. Community college. Nursing school. A real job where you fix people, not just shelves. Then a little apartment for you and your dad somewhere quiet, where nothing explodes.",
+   "file": "l023.mp3",
+   "start": 221.85,
+   "dur": 19.8
+  },
+  {
+   "i": 24,
+   "spk": "NARRATOR",
+   "text": "You're nineteen when things finally start going right.",
+   "file": "l024.mp3",
+   "start": 242.1,
+   "dur": 2.76
+  },
+  {
+   "i": 25,
+   "spk": "NARRATOR",
+   "text": "Your dad comes home one night, pours every can down the sink, and goes to a meeting in a church basement. He comes back with a tiny plastic coin. Thirty days sober. Then sixty. Then ninety. He starts fixing air conditioners again. He hums while he works. One Sunday he makes you pancakes. They're burnt. You eat every single one.",
+   "file": "l025.mp3",
+   "start": 245.31,
+   "dur": 25.48
+  },
+  {
+   "i": 26,
+   "spk": "NARRATOR",
+   "text": "You get into nursing school. You meet a boy named Marcus at the bus stop. He drives a delivery van and laughs at your jokes, even the bad ones. With the coffee can money you buy a used car. It's blue and slow, and the radio only plays one station, but it's yours.",
+   "file": "l026.mp3",
+   "start": 271.24,
+   "dur": 15.88
+  },
+  {
+   "i": 27,
+   "spk": "NARRATOR",
+   "text": "For one whole summer, your loop is a good one.",
+   "file": "l027.mp3",
+   "start": 287.57,
+   "dur": 3.24
+  },
+  {
+   "i": 28,
+   "spk": "NARRATOR",
+   "text": "But this city has other plans.",
+   "file": "l028.mp3",
+   "start": 291.26,
+   "dur": 2.6
+  },
+  {
+   "i": 29,
+   "spk": "NARRATOR",
+   "text": "One night you're driving home from class. The light is red, so you stop. You always stop. Behind you, a siren. A player with five stars on his wanted level comes flying down the road with half the police in Vice City behind him. He doesn't go around you. He goes through you.",
+   "file": "l029.mp3",
+   "start": 294.31,
+   "dur": 16.76
+  },
+  {
+   "i": 30,
+   "spk": "NARRATOR",
+   "text": "You walk away without a scratch. Your car is folded like a lawn chair. The police drive past you to keep chasing him. Nobody asks if you're okay. The tow truck takes your car, and twenty minutes later the road is so clean you can't even tell it happened.",
+   "file": "l030.mp3",
+   "start": 311.52,
+   "dur": 13.4
+  },
+  {
+   "i": 31,
+   "spk": "NARRATOR",
+   "text": "Insurance won't pay. Your form says \"player-related incident,\" and that isn't covered. The truth is, nothing in this city is covered for that.",
+   "file": "l031.mp3",
+   "start": 325.37,
+   "dur": 9.0
+  },
+  {
+   "i": 32,
+   "spk": "NARRATOR",
+   "text": "You start over. You take the bus.",
+   "file": "l032.mp3",
+   "start": 334.82,
+   "dur": 2.28
+  },
+  {
+   "i": 33,
+   "spk": "NARRATOR",
+   "text": "You're twenty-two when Marcus's van gets stolen in the middle of a delivery. You never see him at the bus stop again. Maybe he moved. Maybe his loop changed. Nobody tells you, and in this city, nobody has to.",
+   "file": "l033.mp3",
+   "start": 337.55,
+   "dur": 12.68
+  },
+  {
+   "i": 34,
+   "spk": "NARRATOR",
+   "text": "That winter, your dad's coin goes missing. You find it in the trash next to three empty bottles. You don't yell. You put a blanket on him, turn off the TV, and go to work.",
+   "file": "l034.mp3",
+   "start": 350.68,
+   "dur": 11.0
+  },
+  {
+   "i": 35,
+   "spk": "NARRATOR",
+   "text": "You start a new coffee can.",
+   "file": "l035.mp3",
+   "start": 362.13,
+   "dur": 1.56
+  },
+  {
+   "i": 36,
+   "spk": "NARRATOR",
+   "text": "You're twenty-four, and you've finally had enough. There's a hospital up north, in a small town far away from the beach and the sports cars and the explosions. They're hiring nurses. They said yes to you. You buy a one-way bus ticket for Friday morning, 8:00 a.m.",
+   "file": "l036.mp3",
+   "start": 364.14,
+   "dur": 16.76
+  },
+  {
+   "i": 37,
+   "spk": "NARRATOR",
+   "text": "The night before, you sit with your dad on the porch. He's sober, just for tonight. He holds the ticket like it's made of glass.",
+   "file": "l037.mp3",
+   "start": 381.35,
+   "dur": 7.24
+  },
+  {
+   "i": 38,
+   "spk": "FRANK",
+   "text": "You were always the one fixing everything, kiddo. Go fix something that stays fixed.",
+   "file": "l038.mp3",
+   "start": 388.89,
+   "dur": 6.36
+  },
+  {
+   "i": 39,
+   "spk": "NARRATOR",
+   "text": "You pack one suitcase. Clothes, your scrubs, a photo of your mom at the gas station, and a fresh coffee can with three hundred and twelve dollars inside.",
+   "file": "l039.mp3",
+   "start": 395.55,
+   "dur": 10.04
+  },
+  {
+   "i": 40,
+   "spk": "NARRATOR",
+   "text": "Friday. 7:40 a.m. The sky is pink. The bus stop is across the street. You wait at the crosswalk. The little white man lights up, and you step off the curb. An old man is walking the other way, and you say your line to him, out of habit.",
+   "file": "l040.mp3",
+   "start": 406.04,
+   "dur": 15.88
+  },
+  {
+   "i": 41,
+   "spk": "GIRL",
+   "text": "Have a nice day.",
+   "file": "l041.mp3",
+   "start": 422.22,
+   "dur": 1.08
+  },
+  {
+   "i": 42,
+   "spk": "NARRATOR",
+   "text": "He smiles. You smile back.",
+   "file": "l042.mp3",
+   "start": 423.6,
+   "dur": 1.8
+  },
+  {
+   "i": 43,
+   "spk": "NARRATOR",
+   "text": "You don't hear the engine until it's too late. Somewhere, far away from Vice City, somebody is sitting on a couch holding a controller. He's trying a stunt jump for a video. He wants the perfect angle. He wants the curb.",
+   "file": "l043.mp3",
+   "start": 425.85,
+   "dur": 14.76
+  },
+  {
+   "i": 44,
+   "spk": "NARRATOR",
+   "text": "You don't see the car. You only see the light change. Everything goes white and quiet, like the inside of a cloud.",
+   "file": "l044.mp3",
+   "start": 441.06,
+   "dur": 7.72
+  },
+  {
+   "i": 45,
+   "spk": "NARRATOR",
+   "text": "On his screen, a big word appears in the middle. He laughs and hits restart. He's already forgotten you.",
+   "file": "l045.mp3",
+   "start": 449.23,
+   "dur": 6.52
+  },
+  {
+   "i": 46,
+   "spk": "NARRATOR",
+   "text": "Eight seconds later, the game cleans up the street. Your suitcase disappears. The coffee can disappears. The bus to the north pulls up, waits forty seconds, and leaves with an empty seat. At home your dad sits on the porch until dark, waiting for a call that never comes, because the game never sends one.",
+   "file": "l046.mp3",
+   "start": 456.2,
+   "dur": 19.16
+  },
+  {
+   "i": 47,
+   "spk": "NARRATOR",
+   "text": "And three blocks away, on the corner of Fifth and Ocean, the city spawns a new girl. Same hair. Same face. Same small, hopeful smile. She walks up to a stranger, waves, and says the only thing anyone ever taught her to say.",
+   "file": "l047.mp3",
+   "start": 475.81,
+   "dur": 17.48
+  },
+  {
+   "i": 48,
+   "spk": "GIRL",
+   "text": "Have a nice day!",
+   "file": "l048.mp3",
+   "start": 493.59,
+   "dur": 2.52
+  }
+ ],
+ "sentences": [
+  {
+   "line": 0,
+   "spk": "NARRATOR",
+   "text": "You're born at 4:12 in the afternoon, in a hospital in Vice City.",
+   "start": 0.0,
+   "end": 4.88
+  },
+  {
+   "line": 0,
+   "spk": "NARRATOR",
+   "text": "You will spend your whole life trying to fix things.",
+   "start": 5.1,
+   "end": 8.56
+  },
+  {
+   "line": 0,
+   "spk": "NARRATOR",
+   "text": "You'll get a job, save money, look after your dad, and plan a way out.",
+   "start": 8.64,
+   "end": 13.6
+  },
+  {
+   "line": 0,
+   "spk": "NARRATOR",
+   "text": "One morning a stranger in a stolen sports car will end all of it in under a second.",
+   "start": 13.8,
+   "end": 19.44
+  },
+  {
+   "line": 0,
+   "spk": "NARRATOR",
+   "text": "He won't even slow down.",
+   "start": 19.68,
+   "end": 21.6
+  },
+  {
+   "line": 0,
+   "spk": "NARRATOR",
+   "text": "This is why it sucks to be an NPC in GTA 6.",
+   "start": 21.856,
+   "end": 26.32
+  },
+  {
+   "line": 1,
+   "spk": "NARRATOR",
+   "text": "The first thing you hear is a car alarm.",
+   "start": 26.89,
+   "end": 29.09
+  },
+  {
+   "line": 1,
+   "spk": "NARRATOR",
+   "text": "The second is your mom, laughing, because the car alarm is louder than you.",
+   "start": 29.18,
+   "end": 33.45
+  },
+  {
+   "line": 1,
+   "spk": "NARRATOR",
+   "text": "Her name is Rosa.",
+   "start": 33.61,
+   "end": 35.17
+  },
+  {
+   "line": 1,
+   "spk": "NARRATOR",
+   "text": "She works the night shift at a gas station on the corner of Fifth and Ocean, and she smells like coffee and cherry air freshener.",
+   "start": 35.26,
+   "end": 41.45
+  },
+  {
+   "line": 2,
+   "spk": "NARRATOR",
+   "text": "Your dad, Frank, fixes air conditioners.",
+   "start": 42.02,
+   "end": 44.66
+  },
+  {
+   "line": 2,
+   "spk": "NARRATOR",
+   "text": "In Vice City that makes him the most important man in any building from May to October.",
+   "start": 44.687,
+   "end": 49.7
+  },
+  {
+   "line": 2,
+   "spk": "NARRATOR",
+   "text": "He says the same three things every day.",
+   "start": 49.753,
+   "end": 52.34
+  },
+  {
+   "line": 3,
+   "spk": "FRANK",
+   "text": "Hot one today.",
+   "start": 52.76,
+   "end": 53.96
+  },
+  {
+   "line": 4,
+   "spk": "FRANK",
+   "text": "Where's my keys?",
+   "start": 54.53,
+   "end": 55.89
+  },
+  {
+   "line": 5,
+   "spk": "FRANK",
+   "text": "Love you, kiddo.",
+   "start": 56.46,
+   "end": 57.42
+  },
+  {
+   "line": 6,
+   "spk": "NARRATOR",
+   "text": "For a long time you think that's just how dads are.",
+   "start": 57.84,
+   "end": 60.48
+  },
+  {
+   "line": 6,
+   "spk": "NARRATOR",
+   "text": "The truth is, that's how everyone here is.",
+   "start": 60.7,
+   "end": 64.4
+  },
+  {
+   "line": 6,
+   "spk": "NARRATOR",
+   "text": "Every person in this city has a small loop.",
+   "start": 64.573,
+   "end": 67.36
+  },
+  {
+   "line": 6,
+   "spk": "NARRATOR",
+   "text": "Wake up, walk, work, sleep, repeat.",
+   "start": 67.488,
+   "end": 71.04
+  },
+  {
+   "line": 6,
+   "spk": "NARRATOR",
+   "text": "You have a loop too.",
+   "start": 71.34,
+   "end": 73.12
+  },
+  {
+   "line": 6,
+   "spk": "NARRATOR",
+   "text": "You just don't know it yet.",
+   "start": 73.36,
+   "end": 75.2
+  },
+  {
+   "line": 7,
+   "spk": "NARRATOR",
+   "text": "Your mom teaches you your first line before you can tie your shoes.",
+   "start": 75.77,
+   "end": 79.29
+  },
+  {
+   "line": 7,
+   "spk": "NARRATOR",
+   "text": "You say it to everyone.",
+   "start": 79.45,
+   "end": 80.89
+  },
+  {
+   "line": 7,
+   "spk": "NARRATOR",
+   "text": "The mailman.",
+   "start": 80.99,
+   "end": 82.09
+  },
+  {
+   "line": 7,
+   "spk": "NARRATOR",
+   "text": "The man at the bus stop.",
+   "start": 82.17,
+   "end": 83.53
+  },
+  {
+   "line": 7,
+   "spk": "NARRATOR",
+   "text": "A pigeon.",
+   "start": 83.85,
+   "end": 84.81
+  },
+  {
+   "line": 8,
+   "spk": "KID",
+   "text": "Have a nice day!",
+   "start": 85.23,
+   "end": 86.35
+  },
+  {
+   "line": 9,
+   "spk": "ROSA",
+   "text": "That's my girl.",
+   "start": 86.77,
+   "end": 87.65
+  },
+  {
+   "line": 9,
+   "spk": "ROSA",
+   "text": "You say that to everybody, okay?",
+   "start": 87.71,
+   "end": 89.41
+  },
+  {
+   "line": 9,
+   "spk": "ROSA",
+   "text": "Nice people get nice days.",
+   "start": 89.538,
+   "end": 91.73
+  },
+  {
+   "line": 10,
+   "spk": "NARRATOR",
+   "text": "So you do.",
+   "start": 92.15,
+   "end": 92.87
+  },
+  {
+   "line": 11,
+   "spk": "NARRATOR",
+   "text": "You're six the first time you see one of Them.",
+   "start": 93.44,
+   "end": 95.92
+  },
+  {
+   "line": 11,
+   "spk": "NARRATOR",
+   "text": "You and your mom are buying ice cream when a car drives straight through the fruit stand across the street.",
+   "start": 96.16,
+   "end": 101.44
+  },
+  {
+   "line": 11,
+   "spk": "NARRATOR",
+   "text": "Oranges everywhere.",
+   "start": 101.493,
+   "end": 102.8
+  },
+  {
+   "line": 11,
+   "spk": "NARRATOR",
+   "text": "The driver gets out, punches a man in a suit for no reason, steals his car, and drives off.",
+   "start": 102.94,
+   "end": 107.92
+  },
+  {
+   "line": 11,
+   "spk": "NARRATOR",
+   "text": "Ten seconds later everything goes back to normal.",
+   "start": 108.12,
+   "end": 110.96
+  },
+  {
+   "line": 11,
+   "spk": "NARRATOR",
+   "text": "Nobody talks about it.",
+   "start": 111.086,
+   "end": 112.56
+  },
+  {
+   "line": 11,
+   "spk": "NARRATOR",
+   "text": "The fruit stand is fixed by morning.",
+   "start": 112.72,
+   "end": 114.64
+  },
+  {
+   "line": 12,
+   "spk": "KID",
+   "text": "Mom, who was that?",
+   "start": 115.06,
+   "end": 116.18
+  },
+  {
+   "line": 13,
+   "spk": "ROSA",
+   "text": "Just a player, baby.",
+   "start": 116.6,
+   "end": 117.64
+  },
+  {
+   "line": 13,
+   "spk": "ROSA",
+   "text": "Don't look at them.",
+   "start": 117.76,
+   "end": 118.76
+  },
+  {
+   "line": 13,
+   "spk": "ROSA",
+   "text": "They're only passing through.",
+   "start": 118.824,
+   "end": 120.36
+  },
+  {
+   "line": 14,
+   "spk": "NARRATOR",
+   "text": "You learn the rules fast.",
+   "start": 120.78,
+   "end": 122.06
+  },
+  {
+   "line": 14,
+   "spk": "NARRATOR",
+   "text": "Players don't wait at red lights.",
+   "start": 122.16,
+   "end": 124.14
+  },
+  {
+   "line": 14,
+   "spk": "NARRATOR",
+   "text": "Players don't say sorry.",
+   "start": 124.23,
+   "end": 126.3
+  },
+  {
+   "line": 14,
+   "spk": "NARRATOR",
+   "text": "Players can do anything they want, and the city just cleans up after them.",
+   "start": 126.36,
+   "end": 130.22
+  },
+  {
+   "line": 14,
+   "spk": "NARRATOR",
+   "text": "Your job is to stay on the sidewalk, keep your head down, and have a nice day.",
+   "start": 130.412,
+   "end": 135.18
+  },
+  {
+   "line": 15,
+   "spk": "NARRATOR",
+   "text": "You're eight when your mom doesn't come home.",
+   "start": 135.75,
+   "end": 137.75
+  },
+  {
+   "line": 16,
+   "spk": "NARRATOR",
+   "text": "It's a Tuesday.",
+   "start": 138.32,
+   "end": 139.2
+  },
+  {
+   "line": 16,
+   "spk": "NARRATOR",
+   "text": "Somebody blows up the gas station on Fifth and Ocean.",
+   "start": 139.271,
+   "end": 142.32
+  },
+  {
+   "line": 16,
+   "spk": "NARRATOR",
+   "text": "You hear it from your bedroom, three blocks away, like a door slamming inside the whole sky.",
+   "start": 142.46,
+   "end": 147.52
+  },
+  {
+   "line": 16,
+   "spk": "NARRATOR",
+   "text": "By the time the sun comes up, there's a brand new gas station on the corner.",
+   "start": 147.893,
+   "end": 152.08
+  },
+  {
+   "line": 16,
+   "spk": "NARRATOR",
+   "text": "Same sign.",
+   "start": 152.176,
+   "end": 153.12
+  },
+  {
+   "line": 16,
+   "spk": "NARRATOR",
+   "text": "Same coffee machine.",
+   "start": 153.2,
+   "end": 154.48
+  },
+  {
+   "line": 16,
+   "spk": "NARRATOR",
+   "text": "A different woman behind the counter.",
+   "start": 154.68,
+   "end": 156.88
+  },
+  {
+   "line": 17,
+   "spk": "NARRATOR",
+   "text": "Your dad sits on the edge of your bed and tells you.",
+   "start": 157.45,
+   "end": 159.69
+  },
+  {
+   "line": 17,
+   "spk": "NARRATOR",
+   "text": "You don't cry right away.",
+   "start": 159.89,
+   "end": 161.53
+  },
+  {
+   "line": 17,
+   "spk": "NARRATOR",
+   "text": "You ask who's going to make breakfast.",
+   "start": 161.75,
+   "end": 163.93
+  },
+  {
+   "line": 17,
+   "spk": "NARRATOR",
+   "text": "He doesn't know.",
+   "start": 164.25,
+   "end": 165.53
+  },
+  {
+   "line": 18,
+   "spk": "NARRATOR",
+   "text": "After that, your dad's loop changes.",
+   "start": 166.1,
+   "end": 168.1
+  },
+  {
+   "line": 18,
+   "spk": "NARRATOR",
+   "text": "It used to be work, dinner, TV.",
+   "start": 168.233,
+   "end": 171.3
+  },
+  {
+   "line": 18,
+   "spk": "NARRATOR",
+   "text": "Now it's couch, fridge, couch.",
+   "start": 171.42,
+   "end": 174.58
+  },
+  {
+   "line": 18,
+   "spk": "NARRATOR",
+   "text": "The fridge is full of beer and nothing else.",
+   "start": 174.76,
+   "end": 177.62
+  },
+  {
+   "line": 18,
+   "spk": "NARRATOR",
+   "text": "He still says \"Love you, kiddo,\" but now he says it to the TV.",
+   "start": 177.753,
+   "end": 181.78
+  },
+  {
+   "line": 19,
+   "spk": "NARRATOR",
+   "text": "So you make breakfast.",
+   "start": 182.35,
+   "end": 183.47
+  },
+  {
+   "line": 19,
+   "spk": "NARRATOR",
+   "text": "You're eight.",
+   "start": 183.57,
+   "end": 184.27
+  },
+  {
+   "line": 19,
+   "spk": "NARRATOR",
+   "text": "You learn to make eggs, then pancakes, then excuses for why your dad can't come to the school play.",
+   "start": 184.41,
+   "end": 190.75
+  },
+  {
+   "line": 20,
+   "spk": "NARRATOR",
+   "text": "You're fifteen when you get your first job, at a corner store called QuikMart.",
+   "start": 191.32,
+   "end": 195.56
+  },
+  {
+   "line": 20,
+   "spk": "NARRATOR",
+   "text": "The pay is nine dollars an hour, and the store gets robbed about fourteen times a week.",
+   "start": 195.7,
+   "end": 200.44
+  },
+  {
+   "line": 20,
+   "spk": "NARRATOR",
+   "text": "Your manager, Mr.",
+   "start": 200.6,
+   "end": 202.12
+  },
+  {
+   "line": 20,
+   "spk": "NARRATOR",
+   "text": "Patel, trains you on your first day.",
+   "start": 202.213,
+   "end": 204.28
+  },
+  {
+   "line": 21,
+   "spk": "PATEL",
+   "text": "Register, then hands up.",
+   "start": 204.7,
+   "end": 207.02
+  },
+  {
+   "line": 21,
+   "spk": "PATEL",
+   "text": "Don't be a hero.",
+   "start": 207.16,
+   "end": 208.54
+  },
+  {
+   "line": 21,
+   "spk": "PATEL",
+   "text": "The money comes back tomorrow anyway.",
+   "start": 208.64,
+   "end": 210.94
+  },
+  {
+   "line": 22,
+   "spk": "NARRATOR",
+   "text": "He's right.",
+   "start": 211.36,
+   "end": 212.0
+  },
+  {
+   "line": 22,
+   "spk": "NARRATOR",
+   "text": "You get so good at it that you open the register before the player even asks.",
+   "start": 212.08,
+   "end": 216.16
+  },
+  {
+   "line": 22,
+   "spk": "NARRATOR",
+   "text": "One of them laughs and gives you a thumbs up.",
+   "start": 216.22,
+   "end": 218.16
+  },
+  {
+   "line": 22,
+   "spk": "NARRATOR",
+   "text": "It's the nicest thing a player has ever done for you.",
+   "start": 218.293,
+   "end": 221.28
+  },
+  {
+   "line": 23,
+   "spk": "NARRATOR",
+   "text": "You keep your savings in a coffee can under your bed.",
+   "start": 221.85,
+   "end": 224.25
+  },
+  {
+   "line": 23,
+   "spk": "NARRATOR",
+   "text": "Every week, a little more.",
+   "start": 224.357,
+   "end": 226.01
+  },
+  {
+   "line": 23,
+   "spk": "NARRATOR",
+   "text": "Four hundred dollars.",
+   "start": 226.154,
+   "end": 227.69
+  },
+  {
+   "line": 23,
+   "spk": "NARRATOR",
+   "text": "Nine hundred.",
+   "start": 227.786,
+   "end": 229.05
+  },
+  {
+   "line": 23,
+   "spk": "NARRATOR",
+   "text": "Two thousand.",
+   "start": 229.09,
+   "end": 229.85
+  },
+  {
+   "line": 23,
+   "spk": "NARRATOR",
+   "text": "The plan is simple.",
+   "start": 230.03,
+   "end": 231.45
+  },
+  {
+   "line": 23,
+   "spk": "NARRATOR",
+   "text": "Community college.",
+   "start": 231.514,
+   "end": 232.97
+  },
+  {
+   "line": 23,
+   "spk": "NARRATOR",
+   "text": "Nursing school.",
+   "start": 233.0,
+   "end": 233.61
+  },
+  {
+   "line": 23,
+   "spk": "NARRATOR",
+   "text": "A real job where you fix people, not just shelves.",
+   "start": 233.77,
+   "end": 236.57
+  },
+  {
+   "line": 23,
+   "spk": "NARRATOR",
+   "text": "Then a little apartment for you and your dad somewhere quiet, where nothing explodes.",
+   "start": 236.73,
+   "end": 241.53
+  },
+  {
+   "line": 24,
+   "spk": "NARRATOR",
+   "text": "You're nineteen when things finally start going right.",
+   "start": 242.1,
+   "end": 244.74
+  },
+  {
+   "line": 25,
+   "spk": "NARRATOR",
+   "text": "Your dad comes home one night, pours every can down the sink, and goes to a meeting in a church basement.",
+   "start": 245.31,
+   "end": 251.87
+  },
+  {
+   "line": 25,
+   "spk": "NARRATOR",
+   "text": "He comes back with a tiny plastic coin.",
+   "start": 251.897,
+   "end": 255.07
+  },
+  {
+   "line": 25,
+   "spk": "NARRATOR",
+   "text": "Thirty days sober.",
+   "start": 255.139,
+   "end": 256.35
+  },
+  {
+   "line": 25,
+   "spk": "NARRATOR",
+   "text": "Then sixty.",
+   "start": 256.51,
+   "end": 258.07
+  },
+  {
+   "line": 25,
+   "spk": "NARRATOR",
+   "text": "Then ninety.",
+   "start": 258.158,
+   "end": 259.07
+  },
+  {
+   "line": 25,
+   "spk": "NARRATOR",
+   "text": "He starts fixing air conditioners again.",
+   "start": 259.39,
+   "end": 261.79
+  },
+  {
+   "line": 25,
+   "spk": "NARRATOR",
+   "text": "He hums while he works.",
+   "start": 262.003,
+   "end": 263.87
+  },
+  {
+   "line": 25,
+   "spk": "NARRATOR",
+   "text": "One Sunday he makes you pancakes.",
+   "start": 264.09,
+   "end": 266.75
+  },
+  {
+   "line": 25,
+   "spk": "NARRATOR",
+   "text": "They're burnt.",
+   "start": 266.83,
+   "end": 267.63
+  },
+  {
+   "line": 25,
+   "spk": "NARRATOR",
+   "text": "You eat every single one.",
+   "start": 267.85,
+   "end": 270.67
+  },
+  {
+   "line": 26,
+   "spk": "NARRATOR",
+   "text": "You get into nursing school.",
+   "start": 271.24,
+   "end": 272.44
+  },
+  {
+   "line": 26,
+   "spk": "NARRATOR",
+   "text": "You meet a boy named Marcus at the bus stop.",
+   "start": 272.54,
+   "end": 274.92
+  },
+  {
+   "line": 26,
+   "spk": "NARRATOR",
+   "text": "He drives a delivery van and laughs at your jokes, even the bad ones.",
+   "start": 275.053,
+   "end": 278.68
+  },
+  {
+   "line": 26,
+   "spk": "NARRATOR",
+   "text": "With the coffee can money you buy a used car.",
+   "start": 278.84,
+   "end": 281.64
+  },
+  {
+   "line": 26,
+   "spk": "NARRATOR",
+   "text": "It's blue and slow, and the radio only plays one station, but it's yours.",
+   "start": 281.827,
+   "end": 287.0
+  },
+  {
+   "line": 27,
+   "spk": "NARRATOR",
+   "text": "For one whole summer, your loop is a good one.",
+   "start": 287.57,
+   "end": 290.69
+  },
+  {
+   "line": 28,
+   "spk": "NARRATOR",
+   "text": "But this city has other plans.",
+   "start": 291.26,
+   "end": 293.74
+  },
+  {
+   "line": 29,
+   "spk": "NARRATOR",
+   "text": "One night you're driving home from class.",
+   "start": 294.31,
+   "end": 296.15
+  },
+  {
+   "line": 29,
+   "spk": "NARRATOR",
+   "text": "The light is red, so you stop.",
+   "start": 296.25,
+   "end": 297.991
+  },
+  {
+   "line": 29,
+   "spk": "NARRATOR",
+   "text": "You always stop.",
+   "start": 298.15,
+   "end": 299.35
+  },
+  {
+   "line": 29,
+   "spk": "NARRATOR",
+   "text": "Behind you, a siren.",
+   "start": 299.476,
+   "end": 301.35
+  },
+  {
+   "line": 29,
+   "spk": "NARRATOR",
+   "text": "A player with five stars on his wanted level comes flying down the road with half the police in Vice City behind him.",
+   "start": 301.63,
+   "end": 307.35
+  },
+  {
+   "line": 29,
+   "spk": "NARRATOR",
+   "text": "He doesn't go around you.",
+   "start": 307.563,
+   "end": 309.19
+  },
+  {
+   "line": 29,
+   "spk": "NARRATOR",
+   "text": "He goes through you.",
+   "start": 309.323,
+   "end": 310.95
+  },
+  {
+   "line": 30,
+   "spk": "NARRATOR",
+   "text": "You walk away without a scratch.",
+   "start": 311.52,
+   "end": 313.04
+  },
+  {
+   "line": 30,
+   "spk": "NARRATOR",
+   "text": "Your car is folded like a lawn chair.",
+   "start": 313.088,
+   "end": 314.96
+  },
+  {
+   "line": 30,
+   "spk": "NARRATOR",
+   "text": "The police drive past you to keep chasing him.",
+   "start": 315.1,
+   "end": 317.96
+  },
+  {
+   "line": 30,
+   "spk": "NARRATOR",
+   "text": "Nobody asks if you're okay.",
+   "start": 318.011,
+   "end": 319.36
+  },
+  {
+   "line": 30,
+   "spk": "NARRATOR",
+   "text": "The tow truck takes your car, and twenty minutes later the road is so clean you can't even tell it happened.",
+   "start": 319.56,
+   "end": 324.8
+  },
+  {
+   "line": 31,
+   "spk": "NARRATOR",
+   "text": "Insurance won't pay.",
+   "start": 325.37,
+   "end": 326.49
+  },
+  {
+   "line": 31,
+   "spk": "NARRATOR",
+   "text": "Your form says \"player-related incident,\" and that isn't covered.",
+   "start": 326.586,
+   "end": 330.49
+  },
+  {
+   "line": 31,
+   "spk": "NARRATOR",
+   "text": "The truth is, nothing in this city is covered for that.",
+   "start": 330.67,
+   "end": 334.25
+  },
+  {
+   "line": 32,
+   "spk": "NARRATOR",
+   "text": "You start over.",
+   "start": 334.82,
+   "end": 335.62
+  },
+  {
+   "line": 32,
+   "spk": "NARRATOR",
+   "text": "You take the bus.",
+   "start": 335.76,
+   "end": 336.98
+  },
+  {
+   "line": 33,
+   "spk": "NARRATOR",
+   "text": "You're twenty-two when Marcus's van gets stolen in the middle of a delivery.",
+   "start": 337.55,
+   "end": 341.07
+  },
+  {
+   "line": 33,
+   "spk": "NARRATOR",
+   "text": "You never see him at the bus stop again.",
+   "start": 341.23,
+   "end": 343.23
+  },
+  {
+   "line": 33,
+   "spk": "NARRATOR",
+   "text": "Maybe he moved.",
+   "start": 343.377,
+   "end": 344.75
+  },
+  {
+   "line": 33,
+   "spk": "NARRATOR",
+   "text": "Maybe his loop changed.",
+   "start": 344.87,
+   "end": 346.43
+  },
+  {
+   "line": 33,
+   "spk": "NARRATOR",
+   "text": "Nobody tells you, and in this city, nobody has to.",
+   "start": 346.556,
+   "end": 350.11
+  },
+  {
+   "line": 34,
+   "spk": "NARRATOR",
+   "text": "That winter, your dad's coin goes missing.",
+   "start": 350.68,
+   "end": 353.0
+  },
+  {
+   "line": 34,
+   "spk": "NARRATOR",
+   "text": "You find it in the trash next to three empty bottles.",
+   "start": 353.14,
+   "end": 356.12
+  },
+  {
+   "line": 34,
+   "spk": "NARRATOR",
+   "text": "You don't yell.",
+   "start": 356.32,
+   "end": 357.48
+  },
+  {
+   "line": 34,
+   "spk": "NARRATOR",
+   "text": "You put a blanket on him, turn off the TV, and go to work.",
+   "start": 357.64,
+   "end": 361.56
+  },
+  {
+   "line": 35,
+   "spk": "NARRATOR",
+   "text": "You start a new coffee can.",
+   "start": 362.13,
+   "end": 363.57
+  },
+  {
+   "line": 36,
+   "spk": "NARRATOR",
+   "text": "You're twenty-four, and you've finally had enough.",
+   "start": 364.14,
+   "end": 367.02
+  },
+  {
+   "line": 36,
+   "spk": "NARRATOR",
+   "text": "There's a hospital up north, in a small town far away from the beach and the sports cars and the explosions.",
+   "start": 367.113,
+   "end": 373.58
+  },
+  {
+   "line": 36,
+   "spk": "NARRATOR",
+   "text": "They're hiring nurses.",
+   "start": 373.708,
+   "end": 375.18
+  },
+  {
+   "line": 36,
+   "spk": "NARRATOR",
+   "text": "They said yes to you.",
+   "start": 375.276,
+   "end": 376.54
+  },
+  {
+   "line": 36,
+   "spk": "NARRATOR",
+   "text": "You buy a one-way bus ticket for Friday morning, 8:00 a.",
+   "start": 376.8,
+   "end": 380.5
+  },
+  {
+   "line": 36,
+   "spk": "NARRATOR",
+   "text": "m.",
+   "start": 380.5,
+   "end": 380.78
+  },
+  {
+   "line": 37,
+   "spk": "NARRATOR",
+   "text": "The night before, you sit with your dad on the porch.",
+   "start": 381.35,
+   "end": 383.83
+  },
+  {
+   "line": 37,
+   "spk": "NARRATOR",
+   "text": "He's sober, just for tonight.",
+   "start": 383.963,
+   "end": 386.39
+  },
+  {
+   "line": 37,
+   "spk": "NARRATOR",
+   "text": "He holds the ticket like it's made of glass.",
+   "start": 386.443,
+   "end": 388.47
+  },
+  {
+   "line": 38,
+   "spk": "FRANK",
+   "text": "You were always the one fixing everything, kiddo.",
+   "start": 388.89,
+   "end": 391.77
+  },
+  {
+   "line": 38,
+   "spk": "FRANK",
+   "text": "Go fix something that stays fixed.",
+   "start": 392.01,
+   "end": 395.13
+  },
+  {
+   "line": 39,
+   "spk": "NARRATOR",
+   "text": "You pack one suitcase.",
+   "start": 395.55,
+   "end": 396.83
+  },
+  {
+   "line": 39,
+   "spk": "NARRATOR",
+   "text": "Clothes, your scrubs, a photo of your mom at the gas station, and a fresh coffee can with three hundred and twelve dollars inside.",
+   "start": 396.97,
+   "end": 405.47
+  },
+  {
+   "line": 40,
+   "spk": "NARRATOR",
+   "text": "Friday.",
+   "start": 406.04,
+   "end": 406.44
+  },
+  {
+   "line": 40,
+   "spk": "NARRATOR",
+   "text": "7:40 a.",
+   "start": 406.84,
+   "end": 407.64
+  },
+  {
+   "line": 40,
+   "spk": "NARRATOR",
+   "text": "m.",
+   "start": 407.64,
+   "end": 407.88
+  },
+  {
+   "line": 40,
+   "spk": "NARRATOR",
+   "text": "The sky is pink.",
+   "start": 408.1,
+   "end": 409.72
+  },
+  {
+   "line": 40,
+   "spk": "NARRATOR",
+   "text": "The bus stop is across the street.",
+   "start": 409.88,
+   "end": 411.88
+  },
+  {
+   "line": 40,
+   "spk": "NARRATOR",
+   "text": "You wait at the crosswalk.",
+   "start": 412.1,
+   "end": 413.88
+  },
+  {
+   "line": 40,
+   "spk": "NARRATOR",
+   "text": "The little white man lights up, and you step off the curb.",
+   "start": 414.02,
+   "end": 417.08
+  },
+  {
+   "line": 40,
+   "spk": "NARRATOR",
+   "text": "An old man is walking the other way, and you say your line to him, out of habit.",
+   "start": 417.427,
+   "end": 421.8
+  },
+  {
+   "line": 41,
+   "spk": "GIRL",
+   "text": "Have a nice day.",
+   "start": 422.22,
+   "end": 423.18
+  },
+  {
+   "line": 42,
+   "spk": "NARRATOR",
+   "text": "He smiles.",
+   "start": 423.6,
+   "end": 424.24
+  },
+  {
+   "line": 42,
+   "spk": "NARRATOR",
+   "text": "You smile back.",
+   "start": 424.34,
+   "end": 425.28
+  },
+  {
+   "line": 43,
+   "spk": "NARRATOR",
+   "text": "You don't hear the engine until it's too late.",
+   "start": 425.85,
+   "end": 428.01
+  },
+  {
+   "line": 43,
+   "spk": "NARRATOR",
+   "text": "Somewhere, far away from Vice City, somebody is sitting on a couch holding a controller.",
+   "start": 428.23,
+   "end": 433.61
+  },
+  {
+   "line": 43,
+   "spk": "NARRATOR",
+   "text": "He's trying a stunt jump for a video.",
+   "start": 433.85,
+   "end": 436.25
+  },
+  {
+   "line": 43,
+   "spk": "NARRATOR",
+   "text": "He wants the perfect angle.",
+   "start": 436.49,
+   "end": 438.33
+  },
+  {
+   "line": 43,
+   "spk": "NARRATOR",
+   "text": "He wants the curb.",
+   "start": 438.597,
+   "end": 440.49
+  },
+  {
+   "line": 44,
+   "spk": "NARRATOR",
+   "text": "You don't see the car.",
+   "start": 441.06,
+   "end": 442.46
+  },
+  {
+   "line": 44,
+   "spk": "NARRATOR",
+   "text": "You only see the light change.",
+   "start": 442.51,
+   "end": 444.34
+  },
+  {
+   "line": 44,
+   "spk": "NARRATOR",
+   "text": "Everything goes white and quiet, like the inside of a cloud.",
+   "start": 444.42,
+   "end": 448.66
+  },
+  {
+   "line": 45,
+   "spk": "NARRATOR",
+   "text": "On his screen, a big word appears in the middle.",
+   "start": 449.23,
+   "end": 451.71
+  },
+  {
+   "line": 45,
+   "spk": "NARRATOR",
+   "text": "He laughs and hits restart.",
+   "start": 451.897,
+   "end": 453.71
+  },
+  {
+   "line": 45,
+   "spk": "NARRATOR",
+   "text": "He's already forgotten you.",
+   "start": 453.923,
+   "end": 455.63
+  },
+  {
+   "line": 46,
+   "spk": "NARRATOR",
+   "text": "Eight seconds later, the game cleans up the street.",
+   "start": 456.2,
+   "end": 458.76
+  },
+  {
+   "line": 46,
+   "spk": "NARRATOR",
+   "text": "Your suitcase disappears.",
+   "start": 458.872,
+   "end": 460.72
+  },
+  {
+   "line": 46,
+   "spk": "NARRATOR",
+   "text": "The coffee can disappears.",
+   "start": 460.75,
+   "end": 462.36
+  },
+  {
+   "line": 46,
+   "spk": "NARRATOR",
+   "text": "The bus to the north pulls up, waits forty seconds, and leaves with an empty seat.",
+   "start": 462.46,
+   "end": 467.24
+  },
+  {
+   "line": 46,
+   "spk": "NARRATOR",
+   "text": "At home your dad sits on the porch until dark, waiting for a call that never comes, because the game never sends one.",
+   "start": 467.587,
+   "end": 475.24
+  },
+  {
+   "line": 47,
+   "spk": "NARRATOR",
+   "text": "And three blocks away, on the corner of Fifth and Ocean, the city spawns a new girl.",
+   "start": 475.81,
+   "end": 480.85
+  },
+  {
+   "line": 47,
+   "spk": "NARRATOR",
+   "text": "Same hair.",
+   "start": 481.09,
+   "end": 482.97
+  },
+  {
+   "line": 47,
+   "spk": "NARRATOR",
+   "text": "Same face.",
+   "start": 483.074,
+   "end": 484.05
+  },
+  {
+   "line": 47,
+   "spk": "NARRATOR",
+   "text": "Same small, hopeful smile.",
+   "start": 484.274,
+   "end": 486.93
+  },
+  {
+   "line": 47,
+   "spk": "NARRATOR",
+   "text": "She walks up to a stranger, waves, and says the only thing anyone ever taught her to say.",
+   "start": 487.19,
+   "end": 493.17
+  },
+  {
+   "line": 48,
+   "spk": "GIRL",
+   "text": "Have a nice day!",
+   "start": 493.59,
+   "end": 495.99
+  }
+ ],
+ "words": [
+  {
+   "line": 0,
+   "w": "You're",
+   "start": 0.0,
+   "end": 0.16
+  },
+  {
+   "line": 0,
+   "w": "born",
+   "start": 0.256,
+   "end": 0.64
+  },
+  {
+   "line": 0,
+   "w": "at",
+   "start": 0.72,
+   "end": 0.88
+  },
+  {
+   "line": 0,
+   "w": "4:12",
+   "start": 1.04,
+   "end": 1.76
+  },
+  {
+   "line": 0,
+   "w": "in",
+   "start": 1.787,
+   "end": 1.84
+  },
+  {
+   "line": 0,
+   "w": "the",
+   "start": 1.88,
+   "end": 2.0
+  },
+  {
+   "line": 0,
+   "w": "afternoon,",
+   "start": 2.072,
+   "end": 2.88
+  },
+  {
+   "line": 0,
+   "w": "in",
+   "start": 2.933,
+   "end": 3.04
+  },
+  {
+   "line": 0,
+   "w": "a",
+   "start": 3.08,
+   "end": 3.12
+  },
+  {
+   "line": 0,
+   "w": "hospital",
+   "start": 3.182,
+   "end": 3.68
+  },
+  {
+   "line": 0,
+   "w": "in",
+   "start": 3.813,
+   "end": 4.08
+  },
+  {
+   "line": 0,
+   "w": "Vice",
+   "start": 4.144,
+   "end": 4.4
+  },
+  {
+   "line": 0,
+   "w": "City.",
+   "start": 4.48,
+   "end": 4.88
+  },
+  {
+   "line": 0,
+   "w": "You",
+   "start": 5.1,
+   "end": 5.76
+  },
+  {
+   "line": 0,
+   "w": "will",
+   "start": 5.776,
+   "end": 5.84
+  },
+  {
+   "line": 0,
+   "w": "spend",
+   "start": 5.893,
+   "end": 6.16
+  },
+  {
+   "line": 0,
+   "w": "your",
+   "start": 6.208,
+   "end": 6.4
+  },
+  {
+   "line": 0,
+   "w": "whole",
+   "start": 6.44,
+   "end": 6.64
+  },
+  {
+   "line": 0,
+   "w": "life",
+   "start": 6.704,
+   "end": 6.96
+  },
+  {
+   "line": 0,
+   "w": "trying",
+   "start": 7.017,
+   "end": 7.36
+  },
+  {
+   "line": 0,
+   "w": "to",
+   "start": 7.44,
+   "end": 7.6
+  },
+  {
+   "line": 0,
+   "w": "fix",
+   "start": 7.66,
+   "end": 7.84
+  },
+  {
+   "line": 0,
+   "w": "things.",
+   "start": 7.92,
+   "end": 8.56
+  },
+  {
+   "line": 0,
+   "w": "You'll",
+   "start": 8.64,
+   "end": 8.96
+  },
+  {
+   "line": 0,
+   "w": "get",
+   "start": 8.98,
+   "end": 9.04
+  },
+  {
+   "line": 0,
+   "w": "a",
+   "start": 9.12,
+   "end": 9.2
+  },
+  {
+   "line": 0,
+   "w": "job,",
+   "start": 9.3,
+   "end": 10.0
+  },
+  {
+   "line": 0,
+   "w": "save",
+   "start": 10.048,
+   "end": 10.24
+  },
+  {
+   "line": 0,
+   "w": "money,",
+   "start": 10.307,
+   "end": 11.04
+  },
+  {
+   "line": 0,
+   "w": "look",
+   "start": 11.072,
+   "end": 11.2
+  },
+  {
+   "line": 0,
+   "w": "after",
+   "start": 11.24,
+   "end": 11.44
+  },
+  {
+   "line": 0,
+   "w": "your",
+   "start": 11.488,
+   "end": 11.68
+  },
+  {
+   "line": 0,
+   "w": "dad,",
+   "start": 11.78,
+   "end": 12.24
+  },
+  {
+   "line": 0,
+   "w": "and",
+   "start": 12.28,
+   "end": 12.4
+  },
+  {
+   "line": 0,
+   "w": "plan",
+   "start": 12.48,
+   "end": 12.8
+  },
+  {
+   "line": 0,
+   "w": "a",
+   "start": 12.84,
+   "end": 12.88
+  },
+  {
+   "line": 0,
+   "w": "way",
+   "start": 12.94,
+   "end": 13.12
+  },
+  {
+   "line": 0,
+   "w": "out.",
+   "start": 13.2,
+   "end": 13.6
+  },
+  {
+   "line": 0,
+   "w": "One",
+   "start": 13.8,
+   "end": 14.4
+  },
+  {
+   "line": 0,
+   "w": "morning",
+   "start": 14.47,
+   "end": 14.96
+  },
+  {
+   "line": 0,
+   "w": "a",
+   "start": 15.04,
+   "end": 15.12
+  },
+  {
+   "line": 0,
+   "w": "stranger",
+   "start": 15.182,
+   "end": 15.68
+  },
+  {
+   "line": 0,
+   "w": "in",
+   "start": 15.733,
+   "end": 15.84
+  },
+  {
+   "line": 0,
+   "w": "a",
+   "start": 15.88,
+   "end": 15.92
+  },
+  {
+   "line": 0,
+   "w": "stolen",
+   "start": 15.977,
+   "end": 16.32
+  },
+  {
+   "line": 0,
+   "w": "sports",
+   "start": 16.377,
+   "end": 16.72
+  },
+  {
+   "line": 0,
+   "w": "car",
+   "start": 16.82,
+   "end": 17.12
+  },
+  {
+   "line": 0,
+   "w": "will",
+   "start": 17.184,
+   "end": 17.44
+  },
+  {
+   "line": 0,
+   "w": "end",
+   "start": 17.52,
+   "end": 17.76
+  },
+  {
+   "line": 0,
+   "w": "all",
+   "start": 17.84,
+   "end": 18.08
+  },
+  {
+   "line": 0,
+   "w": "of",
+   "start": 18.107,
+   "end": 18.16
+  },
+  {
+   "line": 0,
+   "w": "it",
+   "start": 18.213,
+   "end": 18.32
+  },
+  {
+   "line": 0,
+   "w": "in",
+   "start": 18.373,
+   "end": 18.48
+  },
+  {
+   "line": 0,
+   "w": "under",
+   "start": 18.533,
+   "end": 18.8
+  },
+  {
+   "line": 0,
+   "w": "a",
+   "start": 18.84,
+   "end": 18.88
+  },
+  {
+   "line": 0,
+   "w": "second.",
+   "start": 18.949,
+   "end": 19.44
+  },
+  {
+   "line": 0,
+   "w": "He",
+   "start": 19.68,
+   "end": 20.16
+  },
+  {
+   "line": 0,
+   "w": "won't",
+   "start": 20.22,
+   "end": 20.48
+  },
+  {
+   "line": 0,
+   "w": "even",
+   "start": 20.544,
+   "end": 20.8
+  },
+  {
+   "line": 0,
+   "w": "slow",
+   "start": 20.864,
+   "end": 21.12
+  },
+  {
+   "line": 0,
+   "w": "down.",
+   "start": 21.2,
+   "end": 21.6
+  },
+  {
+   "line": 0,
+   "w": "This",
+   "start": 21.856,
+   "end": 22.88
+  },
+  {
+   "line": 0,
+   "w": "is",
+   "start": 22.933,
+   "end": 23.04
+  },
+  {
+   "line": 0,
+   "w": "why",
+   "start": 23.08,
+   "end": 23.2
+  },
+  {
+   "line": 0,
+   "w": "it",
+   "start": 23.253,
+   "end": 23.36
+  },
+  {
+   "line": 0,
+   "w": "sucks",
+   "start": 23.427,
+   "end": 23.76
+  },
+  {
+   "line": 0,
+   "w": "to",
+   "start": 23.787,
+   "end": 23.84
+  },
+  {
+   "line": 0,
+   "w": "be",
+   "start": 23.893,
+   "end": 24.0
+  },
+  {
+   "line": 0,
+   "w": "an",
+   "start": 24.027,
+   "end": 24.08
+  },
+  {
+   "line": 0,
+   "w": "NPC",
+   "start": 24.28,
+   "end": 24.88
+  },
+  {
+   "line": 0,
+   "w": "in",
+   "start": 24.987,
+   "end": 25.2
+  },
+  {
+   "line": 0,
+   "w": "GTA",
+   "start": 25.32,
+   "end": 25.68
+  },
+  {
+   "line": 0,
+   "w": "6.",
+   "start": 25.84,
+   "end": 26.32
+  },
+  {
+   "line": 1,
+   "w": "The",
+   "start": 26.89,
+   "end": 26.97
+  },
+  {
+   "line": 1,
+   "w": "first",
+   "start": 27.01,
+   "end": 27.21
+  },
+  {
+   "line": 1,
+   "w": "thing",
+   "start": 27.237,
+   "end": 27.37
+  },
+  {
+   "line": 1,
+   "w": "you",
+   "start": 27.41,
+   "end": 27.53
+  },
+  {
+   "line": 1,
+   "w": "hear",
+   "start": 27.578,
+   "end": 27.77
+  },
+  {
+   "line": 1,
+   "w": "is",
+   "start": 27.823,
+   "end": 27.93
+  },
+  {
+   "line": 1,
+   "w": "a",
+   "start": 27.97,
+   "end": 28.01
+  },
+  {
+   "line": 1,
+   "w": "car",
+   "start": 28.07,
+   "end": 28.25
+  },
+  {
+   "line": 1,
+   "w": "alarm.",
+   "start": 28.33,
+   "end": 29.09
+  },
+  {
+   "line": 1,
+   "w": "The",
+   "start": 29.18,
+   "end": 29.45
+  },
+  {
+   "line": 1,
+   "w": "second",
+   "start": 29.53,
+   "end": 30.01
+  },
+  {
+   "line": 1,
+   "w": "is",
+   "start": 30.063,
+   "end": 30.17
+  },
+  {
+   "line": 1,
+   "w": "your",
+   "start": 30.202,
+   "end": 30.33
+  },
+  {
+   "line": 1,
+   "w": "mom,",
+   "start": 30.41,
+   "end": 30.89
+  },
+  {
+   "line": 1,
+   "w": "laughing,",
+   "start": 30.943,
+   "end": 31.45
+  },
+  {
+   "line": 1,
+   "w": "because",
+   "start": 31.49,
+   "end": 31.77
+  },
+  {
+   "line": 1,
+   "w": "the",
+   "start": 31.79,
+   "end": 31.85
+  },
+  {
+   "line": 1,
+   "w": "car",
+   "start": 31.91,
+   "end": 32.09
+  },
+  {
+   "line": 1,
+   "w": "alarm",
+   "start": 32.157,
+   "end": 32.49
+  },
+  {
+   "line": 1,
+   "w": "is",
+   "start": 32.543,
+   "end": 32.65
+  },
+  {
+   "line": 1,
+   "w": "louder",
+   "start": 32.696,
+   "end": 32.97
+  },
+  {
+   "line": 1,
+   "w": "than",
+   "start": 33.002,
+   "end": 33.13
+  },
+  {
+   "line": 1,
+   "w": "you.",
+   "start": 33.17,
+   "end": 33.45
+  },
+  {
+   "line": 1,
+   "w": "Her",
+   "start": 33.61,
+   "end": 34.09
+  },
+  {
+   "line": 1,
+   "w": "name",
+   "start": 34.122,
+   "end": 34.25
+  },
+  {
+   "line": 1,
+   "w": "is",
+   "start": 34.277,
+   "end": 34.33
+  },
+  {
+   "line": 1,
+   "w": "Rosa.",
+   "start": 34.426,
+   "end": 35.17
+  },
+  {
+   "line": 1,
+   "w": "She",
+   "start": 35.26,
+   "end": 35.53
+  },
+  {
+   "line": 1,
+   "w": "works",
+   "start": 35.557,
+   "end": 35.69
+  },
+  {
+   "line": 1,
+   "w": "the",
+   "start": 35.73,
+   "end": 35.85
+  },
+  {
+   "line": 1,
+   "w": "night",
+   "start": 35.89,
+   "end": 36.09
+  },
+  {
+   "line": 1,
+   "w": "shift",
+   "start": 36.13,
+   "end": 36.33
+  },
+  {
+   "line": 1,
+   "w": "at",
+   "start": 36.357,
+   "end": 36.41
+  },
+  {
+   "line": 1,
+   "w": "a",
+   "start": 36.45,
+   "end": 36.49
+  },
+  {
+   "line": 1,
+   "w": "gas",
+   "start": 36.55,
+   "end": 36.73
+  },
+  {
+   "line": 1,
+   "w": "station",
+   "start": 36.78,
+   "end": 37.13
+  },
+  {
+   "line": 1,
+   "w": "on",
+   "start": 37.183,
+   "end": 37.29
+  },
+  {
+   "line": 1,
+   "w": "the",
+   "start": 37.31,
+   "end": 37.37
+  },
+  {
+   "line": 1,
+   "w": "corner",
+   "start": 37.416,
+   "end": 37.69
+  },
+  {
+   "line": 1,
+   "w": "of",
+   "start": 37.743,
+   "end": 37.85
+  },
+  {
+   "line": 1,
+   "w": "Fifth",
+   "start": 37.89,
+   "end": 38.09
+  },
+  {
+   "line": 1,
+   "w": "and",
+   "start": 38.13,
+   "end": 38.25
+  },
+  {
+   "line": 1,
+   "w": "Ocean,",
+   "start": 38.317,
+   "end": 38.89
+  },
+  {
+   "line": 1,
+   "w": "and",
+   "start": 38.91,
+   "end": 38.97
+  },
+  {
+   "line": 1,
+   "w": "she",
+   "start": 39.03,
+   "end": 39.21
+  },
+  {
+   "line": 1,
+   "w": "smells",
+   "start": 39.244,
+   "end": 39.45
+  },
+  {
+   "line": 1,
+   "w": "like",
+   "start": 39.498,
+   "end": 39.69
+  },
+  {
+   "line": 1,
+   "w": "coffee",
+   "start": 39.747,
+   "end": 40.09
+  },
+  {
+   "line": 1,
+   "w": "and",
+   "start": 40.13,
+   "end": 40.25
+  },
+  {
+   "line": 1,
+   "w": "cherry",
+   "start": 40.307,
+   "end": 40.65
+  },
+  {
+   "line": 1,
+   "w": "air",
+   "start": 40.71,
+   "end": 40.89
+  },
+  {
+   "line": 1,
+   "w": "freshener.",
+   "start": 40.93,
+   "end": 41.45
+  },
+  {
+   "line": 2,
+   "w": "Your",
+   "start": 42.02,
+   "end": 42.1
+  },
+  {
+   "line": 2,
+   "w": "dad,",
+   "start": 42.2,
+   "end": 42.66
+  },
+  {
+   "line": 2,
+   "w": "Frank,",
+   "start": 42.727,
+   "end": 43.22
+  },
+  {
+   "line": 2,
+   "w": "fixes",
+   "start": 43.273,
+   "end": 43.54
+  },
+  {
+   "line": 2,
+   "w": "air",
+   "start": 43.58,
+   "end": 43.7
+  },
+  {
+   "line": 2,
+   "w": "conditioners.",
+   "start": 43.748,
+   "end": 44.66
+  },
+  {
+   "line": 2,
+   "w": "In",
+   "start": 44.687,
+   "end": 44.74
+  },
+  {
+   "line": 2,
+   "w": "Vice",
+   "start": 44.788,
+   "end": 44.98
+  },
+  {
+   "line": 2,
+   "w": "City",
+   "start": 45.044,
+   "end": 45.3
+  },
+  {
+   "line": 2,
+   "w": "that",
+   "start": 45.348,
+   "end": 45.54
+  },
+  {
+   "line": 2,
+   "w": "makes",
+   "start": 45.567,
+   "end": 45.7
+  },
+  {
+   "line": 2,
+   "w": "him",
+   "start": 45.74,
+   "end": 45.86
+  },
+  {
+   "line": 2,
+   "w": "the",
+   "start": 45.9,
+   "end": 46.02
+  },
+  {
+   "line": 2,
+   "w": "most",
+   "start": 46.084,
+   "end": 46.34
+  },
+  {
+   "line": 2,
+   "w": "important",
+   "start": 46.388,
+   "end": 46.82
+  },
+  {
+   "line": 2,
+   "w": "man",
+   "start": 46.88,
+   "end": 47.06
+  },
+  {
+   "line": 2,
+   "w": "in",
+   "start": 47.113,
+   "end": 47.22
+  },
+  {
+   "line": 2,
+   "w": "any",
+   "start": 47.28,
+   "end": 47.46
+  },
+  {
+   "line": 2,
+   "w": "building",
+   "start": 47.513,
+   "end": 47.94
+  },
+  {
+   "line": 2,
+   "w": "from",
+   "start": 48.004,
+   "end": 48.26
+  },
+  {
+   "line": 2,
+   "w": "May",
+   "start": 48.32,
+   "end": 48.5
+  },
+  {
+   "line": 2,
+   "w": "to",
+   "start": 48.553,
+   "end": 48.66
+  },
+  {
+   "line": 2,
+   "w": "October.",
+   "start": 48.73,
+   "end": 49.7
+  },
+  {
+   "line": 2,
+   "w": "He",
+   "start": 49.753,
+   "end": 49.86
+  },
+  {
+   "line": 2,
+   "w": "says",
+   "start": 49.892,
+   "end": 50.02
+  },
+  {
+   "line": 2,
+   "w": "the",
+   "start": 50.08,
+   "end": 50.26
+  },
+  {
+   "line": 2,
+   "w": "same",
+   "start": 50.324,
+   "end": 50.58
+  },
+  {
+   "line": 2,
+   "w": "three",
+   "start": 50.62,
+   "end": 50.82
+  },
+  {
+   "line": 2,
+   "w": "things",
+   "start": 50.911,
+   "end": 51.46
+  },
+  {
+   "line": 2,
+   "w": "every",
+   "start": 51.513,
+   "end": 51.78
+  },
+  {
+   "line": 2,
+   "w": "day.",
+   "start": 51.88,
+   "end": 52.34
+  },
+  {
+   "line": 3,
+   "w": "Hot",
+   "start": 52.76,
+   "end": 53.08
+  },
+  {
+   "line": 3,
+   "w": "one",
+   "start": 53.16,
+   "end": 53.4
+  },
+  {
+   "line": 3,
+   "w": "today.",
+   "start": 53.48,
+   "end": 53.96
+  },
+  {
+   "line": 4,
+   "w": "Where's",
+   "start": 54.53,
+   "end": 54.69
+  },
+  {
+   "line": 4,
+   "w": "my",
+   "start": 54.77,
+   "end": 54.93
+  },
+  {
+   "line": 4,
+   "w": "keys?",
+   "start": 55.058,
+   "end": 55.89
+  },
+  {
+   "line": 5,
+   "w": "Love",
+   "start": 56.46,
+   "end": 56.62
+  },
+  {
+   "line": 5,
+   "w": "you,",
+   "start": 56.64,
+   "end": 56.78
+  },
+  {
+   "line": 5,
+   "w": "kiddo.",
+   "start": 56.828,
+   "end": 57.42
+  },
+  {
+   "line": 6,
+   "w": "For",
+   "start": 57.84,
+   "end": 57.92
+  },
+  {
+   "line": 6,
+   "w": "a",
+   "start": 57.96,
+   "end": 58.0
+  },
+  {
+   "line": 6,
+   "w": "long",
+   "start": 58.048,
+   "end": 58.24
+  },
+  {
+   "line": 6,
+   "w": "time",
+   "start": 58.304,
+   "end": 58.56
+  },
+  {
+   "line": 6,
+   "w": "you",
+   "start": 58.6,
+   "end": 58.72
+  },
+  {
+   "line": 6,
+   "w": "think",
+   "start": 58.76,
+   "end": 58.96
+  },
+  {
+   "line": 6,
+   "w": "that's",
+   "start": 59.024,
+   "end": 59.36
+  },
+  {
+   "line": 6,
+   "w": "just",
+   "start": 59.392,
+   "end": 59.52
+  },
+  {
+   "line": 6,
+   "w": "how",
+   "start": 59.56,
+   "end": 59.68
+  },
+  {
+   "line": 6,
+   "w": "dads",
+   "start": 59.76,
+   "end": 60.08
+  },
+  {
+   "line": 6,
+   "w": "are.",
+   "start": 60.16,
+   "end": 60.48
+  },
+  {
+   "line": 6,
+   "w": "The",
+   "start": 60.7,
+   "end": 61.36
+  },
+  {
+   "line": 6,
+   "w": "truth",
+   "start": 61.413,
+   "end": 61.68
+  },
+  {
+   "line": 6,
+   "w": "is,",
+   "start": 61.787,
+   "end": 62.32
+  },
+  {
+   "line": 6,
+   "w": "that's",
+   "start": 62.384,
+   "end": 62.72
+  },
+  {
+   "line": 6,
+   "w": "how",
+   "start": 62.76,
+   "end": 62.88
+  },
+  {
+   "line": 6,
+   "w": "everyone",
+   "start": 62.96,
+   "end": 63.6
+  },
+  {
+   "line": 6,
+   "w": "here",
+   "start": 63.664,
+   "end": 63.92
+  },
+  {
+   "line": 6,
+   "w": "is.",
+   "start": 64.027,
+   "end": 64.4
+  },
+  {
+   "line": 6,
+   "w": "Every",
+   "start": 64.573,
+   "end": 65.44
+  },
+  {
+   "line": 6,
+   "w": "person",
+   "start": 65.497,
+   "end": 65.84
+  },
+  {
+   "line": 6,
+   "w": "in",
+   "start": 65.867,
+   "end": 65.92
+  },
+  {
+   "line": 6,
+   "w": "this",
+   "start": 65.936,
+   "end": 66.0
+  },
+  {
+   "line": 6,
+   "w": "city",
+   "start": 66.08,
+   "end": 66.4
+  },
+  {
+   "line": 6,
+   "w": "has",
+   "start": 66.42,
+   "end": 66.48
+  },
+  {
+   "line": 6,
+   "w": "a",
+   "start": 66.52,
+   "end": 66.56
+  },
+  {
+   "line": 6,
+   "w": "small",
+   "start": 66.627,
+   "end": 66.96
+  },
+  {
+   "line": 6,
+   "w": "loop.",
+   "start": 67.024,
+   "end": 67.36
+  },
+  {
+   "line": 6,
+   "w": "Wake",
+   "start": 67.488,
+   "end": 68.0
+  },
+  {
+   "line": 6,
+   "w": "up,",
+   "start": 68.08,
+   "end": 68.32
+  },
+  {
+   "line": 6,
+   "w": "walk,",
+   "start": 68.448,
+   "end": 69.2
+  },
+  {
+   "line": 6,
+   "w": "work,",
+   "start": 69.264,
+   "end": 69.84
+  },
+  {
+   "line": 6,
+   "w": "sleep,",
+   "start": 69.893,
+   "end": 70.48
+  },
+  {
+   "line": 6,
+   "w": "repeat.",
+   "start": 70.549,
+   "end": 71.04
+  },
+  {
+   "line": 6,
+   "w": "You",
+   "start": 71.34,
+   "end": 72.24
+  },
+  {
+   "line": 6,
+   "w": "have",
+   "start": 72.272,
+   "end": 72.4
+  },
+  {
+   "line": 6,
+   "w": "a",
+   "start": 72.44,
+   "end": 72.48
+  },
+  {
+   "line": 6,
+   "w": "loop",
+   "start": 72.528,
+   "end": 72.72
+  },
+  {
+   "line": 6,
+   "w": "too.",
+   "start": 72.8,
+   "end": 73.12
+  },
+  {
+   "line": 6,
+   "w": "You",
+   "start": 73.36,
+   "end": 74.08
+  },
+  {
+   "line": 6,
+   "w": "just",
+   "start": 74.128,
+   "end": 74.32
+  },
+  {
+   "line": 6,
+   "w": "don't",
+   "start": 74.34,
+   "end": 74.48
+  },
+  {
+   "line": 6,
+   "w": "know",
+   "start": 74.512,
+   "end": 74.64
+  },
+  {
+   "line": 6,
+   "w": "it",
+   "start": 74.693,
+   "end": 74.8
+  },
+  {
+   "line": 6,
+   "w": "yet.",
+   "start": 74.86,
+   "end": 75.2
+  },
+  {
+   "line": 7,
+   "w": "Your",
+   "start": 75.77,
+   "end": 75.85
+  },
+  {
+   "line": 7,
+   "w": "mom",
+   "start": 75.93,
+   "end": 76.17
+  },
+  {
+   "line": 7,
+   "w": "teaches",
+   "start": 76.22,
+   "end": 76.57
+  },
+  {
+   "line": 7,
+   "w": "you",
+   "start": 76.61,
+   "end": 76.73
+  },
+  {
+   "line": 7,
+   "w": "your",
+   "start": 76.762,
+   "end": 76.89
+  },
+  {
+   "line": 7,
+   "w": "first",
+   "start": 76.943,
+   "end": 77.21
+  },
+  {
+   "line": 7,
+   "w": "line",
+   "start": 77.274,
+   "end": 77.53
+  },
+  {
+   "line": 7,
+   "w": "before",
+   "start": 77.587,
+   "end": 77.93
+  },
+  {
+   "line": 7,
+   "w": "you",
+   "start": 77.97,
+   "end": 78.09
+  },
+  {
+   "line": 7,
+   "w": "can",
+   "start": 78.13,
+   "end": 78.25
+  },
+  {
+   "line": 7,
+   "w": "tie",
+   "start": 78.31,
+   "end": 78.49
+  },
+  {
+   "line": 7,
+   "w": "your",
+   "start": 78.506,
+   "end": 78.57
+  },
+  {
+   "line": 7,
+   "w": "shoes.",
+   "start": 78.663,
+   "end": 79.29
+  },
+  {
+   "line": 7,
+   "w": "You",
+   "start": 79.45,
+   "end": 79.93
+  },
+  {
+   "line": 7,
+   "w": "say",
+   "start": 79.97,
+   "end": 80.09
+  },
+  {
+   "line": 7,
+   "w": "it",
+   "start": 80.117,
+   "end": 80.17
+  },
+  {
+   "line": 7,
+   "w": "to",
+   "start": 80.197,
+   "end": 80.25
+  },
+  {
+   "line": 7,
+   "w": "everyone.",
+   "start": 80.312,
+   "end": 80.89
+  },
+  {
+   "line": 7,
+   "w": "The",
+   "start": 80.99,
+   "end": 81.29
+  },
+  {
+   "line": 7,
+   "w": "mailman.",
+   "start": 81.37,
+   "end": 82.09
+  },
+  {
+   "line": 7,
+   "w": "The",
+   "start": 82.17,
+   "end": 82.41
+  },
+  {
+   "line": 7,
+   "w": "man",
+   "start": 82.47,
+   "end": 82.65
+  },
+  {
+   "line": 7,
+   "w": "at",
+   "start": 82.677,
+   "end": 82.73
+  },
+  {
+   "line": 7,
+   "w": "the",
+   "start": 82.75,
+   "end": 82.81
+  },
+  {
+   "line": 7,
+   "w": "bus",
+   "start": 82.89,
+   "end": 83.13
+  },
+  {
+   "line": 7,
+   "w": "stop.",
+   "start": 83.194,
+   "end": 83.53
+  },
+  {
+   "line": 7,
+   "w": "A",
+   "start": 83.85,
+   "end": 84.17
+  },
+  {
+   "line": 7,
+   "w": "pigeon.",
+   "start": 84.239,
+   "end": 84.81
+  },
+  {
+   "line": 8,
+   "w": "Have",
+   "start": 85.23,
+   "end": 85.31
+  },
+  {
+   "line": 8,
+   "w": "a",
+   "start": 85.35,
+   "end": 85.39
+  },
+  {
+   "line": 8,
+   "w": "nice",
+   "start": 85.438,
+   "end": 85.63
+  },
+  {
+   "line": 8,
+   "w": "day!",
+   "start": 85.75,
+   "end": 86.35
+  },
+  {
+   "line": 9,
+   "w": "That's",
+   "start": 86.77,
+   "end": 87.01
+  },
+  {
+   "line": 9,
+   "w": "my",
+   "start": 87.063,
+   "end": 87.17
+  },
+  {
+   "line": 9,
+   "w": "girl.",
+   "start": 87.25,
+   "end": 87.65
+  },
+  {
+   "line": 9,
+   "w": "You",
+   "start": 87.71,
+   "end": 87.89
+  },
+  {
+   "line": 9,
+   "w": "say",
+   "start": 87.93,
+   "end": 88.05
+  },
+  {
+   "line": 9,
+   "w": "that",
+   "start": 88.098,
+   "end": 88.29
+  },
+  {
+   "line": 9,
+   "w": "to",
+   "start": 88.317,
+   "end": 88.37
+  },
+  {
+   "line": 9,
+   "w": "everybody,",
+   "start": 88.418,
+   "end": 88.93
+  },
+  {
+   "line": 9,
+   "w": "okay?",
+   "start": 89.01,
+   "end": 89.41
+  },
+  {
+   "line": 9,
+   "w": "Nice",
+   "start": 89.538,
+   "end": 90.05
+  },
+  {
+   "line": 9,
+   "w": "people",
+   "start": 90.096,
+   "end": 90.37
+  },
+  {
+   "line": 9,
+   "w": "get",
+   "start": 90.41,
+   "end": 90.53
+  },
+  {
+   "line": 9,
+   "w": "nice",
+   "start": 90.594,
+   "end": 90.85
+  },
+  {
+   "line": 9,
+   "w": "days.",
+   "start": 90.978,
+   "end": 91.73
+  },
+  {
+   "line": 10,
+   "w": "So",
+   "start": 92.15,
+   "end": 92.39
+  },
+  {
+   "line": 10,
+   "w": "you",
+   "start": 92.41,
+   "end": 92.47
+  },
+  {
+   "line": 10,
+   "w": "do.",
+   "start": 92.55,
+   "end": 92.87
+  },
+  {
+   "line": 11,
+   "w": "You're",
+   "start": 93.44,
+   "end": 93.68
+  },
+  {
+   "line": 11,
+   "w": "six",
+   "start": 93.78,
+   "end": 94.08
+  },
+  {
+   "line": 11,
+   "w": "the",
+   "start": 94.1,
+   "end": 94.16
+  },
+  {
+   "line": 11,
+   "w": "first",
+   "start": 94.2,
+   "end": 94.4
+  },
+  {
+   "line": 11,
+   "w": "time",
+   "start": 94.448,
+   "end": 94.64
+  },
+  {
+   "line": 11,
+   "w": "you",
+   "start": 94.68,
+   "end": 94.8
+  },
+  {
+   "line": 11,
+   "w": "see",
+   "start": 94.84,
+   "end": 94.96
+  },
+  {
+   "line": 11,
+   "w": "one",
+   "start": 95.0,
+   "end": 95.12
+  },
+  {
+   "line": 11,
+   "w": "of",
+   "start": 95.173,
+   "end": 95.28
+  },
+  {
+   "line": 11,
+   "w": "Them.",
+   "start": 95.392,
+   "end": 95.92
+  },
+  {
+   "line": 11,
+   "w": "You",
+   "start": 96.16,
+   "end": 96.88
+  },
+  {
+   "line": 11,
+   "w": "and",
+   "start": 96.92,
+   "end": 97.04
+  },
+  {
+   "line": 11,
+   "w": "your",
+   "start": 97.056,
+   "end": 97.12
+  },
+  {
+   "line": 11,
+   "w": "mom",
+   "start": 97.18,
+   "end": 97.36
+  },
+  {
+   "line": 11,
+   "w": "are",
+   "start": 97.38,
+   "end": 97.44
+  },
+  {
+   "line": 11,
+   "w": "buying",
+   "start": 97.486,
+   "end": 97.76
+  },
+  {
+   "line": 11,
+   "w": "ice",
+   "start": 97.82,
+   "end": 98.0
+  },
+  {
+   "line": 11,
+   "w": "cream",
+   "start": 98.04,
+   "end": 98.24
+  },
+  {
+   "line": 11,
+   "w": "when",
+   "start": 98.256,
+   "end": 98.32
+  },
+  {
+   "line": 11,
+   "w": "a",
+   "start": 98.36,
+   "end": 98.4
+  },
+  {
+   "line": 11,
+   "w": "car",
+   "start": 98.48,
+   "end": 98.72
+  },
+  {
+   "line": 11,
+   "w": "drives",
+   "start": 98.766,
+   "end": 99.04
+  },
+  {
+   "line": 11,
+   "w": "straight",
+   "start": 99.076,
+   "end": 99.36
+  },
+  {
+   "line": 11,
+   "w": "through",
+   "start": 99.38,
+   "end": 99.52
+  },
+  {
+   "line": 11,
+   "w": "the",
+   "start": 99.54,
+   "end": 99.6
+  },
+  {
+   "line": 11,
+   "w": "fruit",
+   "start": 99.64,
+   "end": 99.84
+  },
+  {
+   "line": 11,
+   "w": "stand",
+   "start": 99.88,
+   "end": 100.08
+  },
+  {
+   "line": 11,
+   "w": "across",
+   "start": 100.137,
+   "end": 100.48
+  },
+  {
+   "line": 11,
+   "w": "the",
+   "start": 100.5,
+   "end": 100.56
+  },
+  {
+   "line": 11,
+   "w": "street.",
+   "start": 100.617,
+   "end": 101.44
+  },
+  {
+   "line": 11,
+   "w": "Oranges",
+   "start": 101.493,
+   "end": 102.0
+  },
+  {
+   "line": 11,
+   "w": "everywhere.",
+   "start": 102.065,
+   "end": 102.8
+  },
+  {
+   "line": 11,
+   "w": "The",
+   "start": 102.94,
+   "end": 103.36
+  },
+  {
+   "line": 11,
+   "w": "driver",
+   "start": 103.406,
+   "end": 103.68
+  },
+  {
+   "line": 11,
+   "w": "gets",
+   "start": 103.728,
+   "end": 103.92
+  },
+  {
+   "line": 11,
+   "w": "out,",
+   "start": 103.98,
+   "end": 104.32
+  },
+  {
+   "line": 11,
+   "w": "punches",
+   "start": 104.36,
+   "end": 104.64
+  },
+  {
+   "line": 11,
+   "w": "a",
+   "start": 104.68,
+   "end": 104.72
+  },
+  {
+   "line": 11,
+   "w": "man",
+   "start": 104.78,
+   "end": 104.96
+  },
+  {
+   "line": 11,
+   "w": "in",
+   "start": 104.987,
+   "end": 105.04
+  },
+  {
+   "line": 11,
+   "w": "a",
+   "start": 105.08,
+   "end": 105.12
+  },
+  {
+   "line": 11,
+   "w": "suit",
+   "start": 105.168,
+   "end": 105.36
+  },
+  {
+   "line": 11,
+   "w": "for",
+   "start": 105.4,
+   "end": 105.52
+  },
+  {
+   "line": 11,
+   "w": "no",
+   "start": 105.573,
+   "end": 105.68
+  },
+  {
+   "line": 11,
+   "w": "reason,",
+   "start": 105.737,
+   "end": 106.24
+  },
+  {
+   "line": 11,
+   "w": "steals",
+   "start": 106.286,
+   "end": 106.56
+  },
+  {
+   "line": 11,
+   "w": "his",
+   "start": 106.6,
+   "end": 106.72
+  },
+  {
+   "line": 11,
+   "w": "car,",
+   "start": 106.78,
+   "end": 107.04
+  },
+  {
+   "line": 11,
+   "w": "and",
+   "start": 107.06,
+   "end": 107.12
+  },
+  {
+   "line": 11,
+   "w": "drives",
+   "start": 107.177,
+   "end": 107.52
+  },
+  {
+   "line": 11,
+   "w": "off.",
+   "start": 107.6,
+   "end": 107.92
+  },
+  {
+   "line": 11,
+   "w": "Ten",
+   "start": 108.12,
+   "end": 108.72
+  },
+  {
+   "line": 11,
+   "w": "seconds",
+   "start": 108.76,
+   "end": 109.04
+  },
+  {
+   "line": 11,
+   "w": "later",
+   "start": 109.093,
+   "end": 109.36
+  },
+  {
+   "line": 11,
+   "w": "everything",
+   "start": 109.418,
+   "end": 110.0
+  },
+  {
+   "line": 11,
+   "w": "goes",
+   "start": 110.048,
+   "end": 110.24
+  },
+  {
+   "line": 11,
+   "w": "back",
+   "start": 110.272,
+   "end": 110.4
+  },
+  {
+   "line": 11,
+   "w": "to",
+   "start": 110.453,
+   "end": 110.56
+  },
+  {
+   "line": 11,
+   "w": "normal.",
+   "start": 110.606,
+   "end": 110.96
+  },
+  {
+   "line": 11,
+   "w": "Nobody",
+   "start": 111.086,
+   "end": 111.84
+  },
+  {
+   "line": 11,
+   "w": "talks",
+   "start": 111.893,
+   "end": 112.16
+  },
+  {
+   "line": 11,
+   "w": "about",
+   "start": 112.187,
+   "end": 112.32
+  },
+  {
+   "line": 11,
+   "w": "it.",
+   "start": 112.373,
+   "end": 112.56
+  },
+  {
+   "line": 11,
+   "w": "The",
+   "start": 112.72,
+   "end": 113.2
+  },
+  {
+   "line": 11,
+   "w": "fruit",
+   "start": 113.227,
+   "end": 113.36
+  },
+  {
+   "line": 11,
+   "w": "stand",
+   "start": 113.4,
+   "end": 113.6
+  },
+  {
+   "line": 11,
+   "w": "is",
+   "start": 113.653,
+   "end": 113.76
+  },
+  {
+   "line": 11,
+   "w": "fixed",
+   "start": 113.8,
+   "end": 114.0
+  },
+  {
+   "line": 11,
+   "w": "by",
+   "start": 114.053,
+   "end": 114.16
+  },
+  {
+   "line": 11,
+   "w": "morning.",
+   "start": 114.21,
+   "end": 114.64
+  },
+  {
+   "line": 12,
+   "w": "Mom,",
+   "start": 115.06,
+   "end": 115.54
+  },
+  {
+   "line": 12,
+   "w": "who",
+   "start": 115.58,
+   "end": 115.7
+  },
+  {
+   "line": 12,
+   "w": "was",
+   "start": 115.74,
+   "end": 115.86
+  },
+  {
+   "line": 12,
+   "w": "that?",
+   "start": 115.908,
+   "end": 116.18
+  },
+  {
+   "line": 13,
+   "w": "Just",
+   "start": 116.6,
+   "end": 116.76
+  },
+  {
+   "line": 13,
+   "w": "a",
+   "start": 116.8,
+   "end": 116.84
+  },
+  {
+   "line": 13,
+   "w": "player,",
+   "start": 116.886,
+   "end": 117.24
+  },
+  {
+   "line": 13,
+   "w": "baby.",
+   "start": 117.304,
+   "end": 117.64
+  },
+  {
+   "line": 13,
+   "w": "Don't",
+   "start": 117.76,
+   "end": 118.2
+  },
+  {
+   "line": 13,
+   "w": "look",
+   "start": 118.216,
+   "end": 118.28
+  },
+  {
+   "line": 13,
+   "w": "at",
+   "start": 118.333,
+   "end": 118.44
+  },
+  {
+   "line": 13,
+   "w": "them.",
+   "start": 118.488,
+   "end": 118.76
+  },
+  {
+   "line": 13,
+   "w": "They're",
+   "start": 118.824,
+   "end": 119.16
+  },
+  {
+   "line": 13,
+   "w": "only",
+   "start": 119.208,
+   "end": 119.4
+  },
+  {
+   "line": 13,
+   "w": "passing",
+   "start": 119.45,
+   "end": 119.8
+  },
+  {
+   "line": 13,
+   "w": "through.",
+   "start": 119.85,
+   "end": 120.36
+  },
+  {
+   "line": 14,
+   "w": "You",
+   "start": 120.78,
+   "end": 120.86
+  },
+  {
+   "line": 14,
+   "w": "learn",
+   "start": 120.887,
+   "end": 121.02
+  },
+  {
+   "line": 14,
+   "w": "the",
+   "start": 121.04,
+   "end": 121.1
+  },
+  {
+   "line": 14,
+   "w": "rules",
+   "start": 121.153,
+   "end": 121.42
+  },
+  {
+   "line": 14,
+   "w": "fast.",
+   "start": 121.532,
+   "end": 122.06
+  },
+  {
+   "line": 14,
+   "w": "Players",
+   "start": 122.16,
+   "end": 122.86
+  },
+  {
+   "line": 14,
+   "w": "don't",
+   "start": 122.88,
+   "end": 123.02
+  },
+  {
+   "line": 14,
+   "w": "wait",
+   "start": 123.068,
+   "end": 123.26
+  },
+  {
+   "line": 14,
+   "w": "at",
+   "start": 123.287,
+   "end": 123.34
+  },
+  {
+   "line": 14,
+   "w": "red",
+   "start": 123.38,
+   "end": 123.5
+  },
+  {
+   "line": 14,
+   "w": "lights.",
+   "start": 123.569,
+   "end": 124.14
+  },
+  {
+   "line": 14,
+   "w": "Players",
+   "start": 124.23,
+   "end": 124.86
+  },
+  {
+   "line": 14,
+   "w": "don't",
+   "start": 124.88,
+   "end": 125.02
+  },
+  {
+   "line": 14,
+   "w": "say",
+   "start": 125.08,
+   "end": 125.26
+  },
+  {
+   "line": 14,
+   "w": "sorry.",
+   "start": 125.353,
+   "end": 126.3
+  },
+  {
+   "line": 14,
+   "w": "Players",
+   "start": 126.36,
+   "end": 126.78
+  },
+  {
+   "line": 14,
+   "w": "can",
+   "start": 126.82,
+   "end": 126.94
+  },
+  {
+   "line": 14,
+   "w": "do",
+   "start": 127.02,
+   "end": 127.18
+  },
+  {
+   "line": 14,
+   "w": "anything",
+   "start": 127.224,
+   "end": 127.58
+  },
+  {
+   "line": 14,
+   "w": "they",
+   "start": 127.628,
+   "end": 127.82
+  },
+  {
+   "line": 14,
+   "w": "want,",
+   "start": 127.916,
+   "end": 128.46
+  },
+  {
+   "line": 14,
+   "w": "and",
+   "start": 128.48,
+   "end": 128.54
+  },
+  {
+   "line": 14,
+   "w": "the",
+   "start": 128.56,
+   "end": 128.62
+  },
+  {
+   "line": 14,
+   "w": "city",
+   "start": 128.684,
+   "end": 128.94
+  },
+  {
+   "line": 14,
+   "w": "just",
+   "start": 129.004,
+   "end": 129.26
+  },
+  {
+   "line": 14,
+   "w": "cleans",
+   "start": 129.294,
+   "end": 129.5
+  },
+  {
+   "line": 14,
+   "w": "up",
+   "start": 129.553,
+   "end": 129.66
+  },
+  {
+   "line": 14,
+   "w": "after",
+   "start": 129.713,
+   "end": 129.98
+  },
+  {
+   "line": 14,
+   "w": "them.",
+   "start": 130.012,
+   "end": 130.22
+  },
+  {
+   "line": 14,
+   "w": "Your",
+   "start": 130.412,
+   "end": 131.18
+  },
+  {
+   "line": 14,
+   "w": "job",
+   "start": 131.28,
+   "end": 131.58
+  },
+  {
+   "line": 14,
+   "w": "is",
+   "start": 131.633,
+   "end": 131.74
+  },
+  {
+   "line": 14,
+   "w": "to",
+   "start": 131.793,
+   "end": 131.9
+  },
+  {
+   "line": 14,
+   "w": "stay",
+   "start": 131.932,
+   "end": 132.06
+  },
+  {
+   "line": 14,
+   "w": "on",
+   "start": 132.087,
+   "end": 132.14
+  },
+  {
+   "line": 14,
+   "w": "the",
+   "start": 132.16,
+   "end": 132.22
+  },
+  {
+   "line": 14,
+   "w": "sidewalk,",
+   "start": 132.282,
+   "end": 133.02
+  },
+  {
+   "line": 14,
+   "w": "keep",
+   "start": 133.068,
+   "end": 133.26
+  },
+  {
+   "line": 14,
+   "w": "your",
+   "start": 133.276,
+   "end": 133.34
+  },
+  {
+   "line": 14,
+   "w": "head",
+   "start": 133.372,
+   "end": 133.5
+  },
+  {
+   "line": 14,
+   "w": "down,",
+   "start": 133.58,
+   "end": 134.22
+  },
+  {
+   "line": 14,
+   "w": "and",
+   "start": 134.26,
+   "end": 134.38
+  },
+  {
+   "line": 14,
+   "w": "have",
+   "start": 134.412,
+   "end": 134.54
+  },
+  {
+   "line": 14,
+   "w": "a",
+   "start": 134.58,
+   "end": 134.62
+  },
+  {
+   "line": 14,
+   "w": "nice",
+   "start": 134.668,
+   "end": 134.86
+  },
+  {
+   "line": 14,
+   "w": "day.",
+   "start": 134.92,
+   "end": 135.18
+  },
+  {
+   "line": 15,
+   "w": "You're",
+   "start": 135.75,
+   "end": 135.99
+  },
+  {
+   "line": 15,
+   "w": "eight",
+   "start": 136.03,
+   "end": 136.23
+  },
+  {
+   "line": 15,
+   "w": "when",
+   "start": 136.278,
+   "end": 136.47
+  },
+  {
+   "line": 15,
+   "w": "your",
+   "start": 136.502,
+   "end": 136.63
+  },
+  {
+   "line": 15,
+   "w": "mom",
+   "start": 136.69,
+   "end": 136.87
+  },
+  {
+   "line": 15,
+   "w": "doesn't",
+   "start": 136.897,
+   "end": 137.19
+  },
+  {
+   "line": 15,
+   "w": "come",
+   "start": 137.222,
+   "end": 137.35
+  },
+  {
+   "line": 15,
+   "w": "home.",
+   "start": 137.414,
+   "end": 137.75
+  },
+  {
+   "line": 16,
+   "w": "It's",
+   "start": 138.32,
+   "end": 138.48
+  },
+  {
+   "line": 16,
+   "w": "a",
+   "start": 138.52,
+   "end": 138.56
+  },
+  {
+   "line": 16,
+   "w": "Tuesday.",
+   "start": 138.63,
+   "end": 139.2
+  },
+  {
+   "line": 16,
+   "w": "Somebody",
+   "start": 139.271,
+   "end": 139.84
+  },
+  {
+   "line": 16,
+   "w": "blows",
+   "start": 139.907,
+   "end": 140.24
+  },
+  {
+   "line": 16,
+   "w": "up",
+   "start": 140.293,
+   "end": 140.4
+  },
+  {
+   "line": 16,
+   "w": "the",
+   "start": 140.42,
+   "end": 140.48
+  },
+  {
+   "line": 16,
+   "w": "gas",
+   "start": 140.54,
+   "end": 140.72
+  },
+  {
+   "line": 16,
+   "w": "station",
+   "start": 140.77,
+   "end": 141.12
+  },
+  {
+   "line": 16,
+   "w": "on",
+   "start": 141.173,
+   "end": 141.28
+  },
+  {
+   "line": 16,
+   "w": "Fifth",
+   "start": 141.333,
+   "end": 141.6
+  },
+  {
+   "line": 16,
+   "w": "and",
+   "start": 141.62,
+   "end": 141.68
+  },
+  {
+   "line": 16,
+   "w": "Ocean.",
+   "start": 141.76,
+   "end": 142.32
+  },
+  {
+   "line": 16,
+   "w": "You",
+   "start": 142.46,
+   "end": 142.88
+  },
+  {
+   "line": 16,
+   "w": "hear",
+   "start": 142.912,
+   "end": 143.04
+  },
+  {
+   "line": 16,
+   "w": "it",
+   "start": 143.067,
+   "end": 143.12
+  },
+  {
+   "line": 16,
+   "w": "from",
+   "start": 143.168,
+   "end": 143.36
+  },
+  {
+   "line": 16,
+   "w": "your",
+   "start": 143.392,
+   "end": 143.52
+  },
+  {
+   "line": 16,
+   "w": "bedroom,",
+   "start": 143.57,
+   "end": 144.0
+  },
+  {
+   "line": 16,
+   "w": "three",
+   "start": 144.027,
+   "end": 144.16
+  },
+  {
+   "line": 16,
+   "w": "blocks",
+   "start": 144.217,
+   "end": 144.56
+  },
+  {
+   "line": 16,
+   "w": "away,",
+   "start": 144.608,
+   "end": 145.04
+  },
+  {
+   "line": 16,
+   "w": "like",
+   "start": 145.072,
+   "end": 145.2
+  },
+  {
+   "line": 16,
+   "w": "a",
+   "start": 145.24,
+   "end": 145.28
+  },
+  {
+   "line": 16,
+   "w": "door",
+   "start": 145.36,
+   "end": 145.68
+  },
+  {
+   "line": 16,
+   "w": "slamming",
+   "start": 145.733,
+   "end": 146.16
+  },
+  {
+   "line": 16,
+   "w": "inside",
+   "start": 146.206,
+   "end": 146.48
+  },
+  {
+   "line": 16,
+   "w": "the",
+   "start": 146.52,
+   "end": 146.64
+  },
+  {
+   "line": 16,
+   "w": "whole",
+   "start": 146.68,
+   "end": 146.88
+  },
+  {
+   "line": 16,
+   "w": "sky.",
+   "start": 147.0,
+   "end": 147.52
+  },
+  {
+   "line": 16,
+   "w": "By",
+   "start": 147.893,
+   "end": 148.64
+  },
+  {
+   "line": 16,
+   "w": "the",
+   "start": 148.66,
+   "end": 148.72
+  },
+  {
+   "line": 16,
+   "w": "time",
+   "start": 148.768,
+   "end": 148.96
+  },
+  {
+   "line": 16,
+   "w": "the",
+   "start": 148.98,
+   "end": 149.04
+  },
+  {
+   "line": 16,
+   "w": "sun",
+   "start": 149.1,
+   "end": 149.28
+  },
+  {
+   "line": 16,
+   "w": "comes",
+   "start": 149.333,
+   "end": 149.6
+  },
+  {
+   "line": 16,
+   "w": "up,",
+   "start": 149.653,
+   "end": 149.84
+  },
+  {
+   "line": 16,
+   "w": "there's",
+   "start": 149.853,
+   "end": 150.0
+  },
+  {
+   "line": 16,
+   "w": "a",
+   "start": 150.04,
+   "end": 150.08
+  },
+  {
+   "line": 16,
+   "w": "brand",
+   "start": 150.133,
+   "end": 150.4
+  },
+  {
+   "line": 16,
+   "w": "new",
+   "start": 150.44,
+   "end": 150.56
+  },
+  {
+   "line": 16,
+   "w": "gas",
+   "start": 150.64,
+   "end": 150.88
+  },
+  {
+   "line": 16,
+   "w": "station",
+   "start": 150.93,
+   "end": 151.28
+  },
+  {
+   "line": 16,
+   "w": "on",
+   "start": 151.307,
+   "end": 151.36
+  },
+  {
+   "line": 16,
+   "w": "the",
+   "start": 151.4,
+   "end": 151.52
+  },
+  {
+   "line": 16,
+   "w": "corner.",
+   "start": 151.577,
+   "end": 152.08
+  },
+  {
+   "line": 16,
+   "w": "Same",
+   "start": 152.176,
+   "end": 152.56
+  },
+  {
+   "line": 16,
+   "w": "sign.",
+   "start": 152.656,
+   "end": 153.12
+  },
+  {
+   "line": 16,
+   "w": "Same",
+   "start": 153.2,
+   "end": 153.52
+  },
+  {
+   "line": 16,
+   "w": "coffee",
+   "start": 153.577,
+   "end": 153.92
+  },
+  {
+   "line": 16,
+   "w": "machine.",
+   "start": 153.98,
+   "end": 154.48
+  },
+  {
+   "line": 16,
+   "w": "A",
+   "start": 154.68,
+   "end": 154.88
+  },
+  {
+   "line": 16,
+   "w": "different",
+   "start": 154.904,
+   "end": 155.12
+  },
+  {
+   "line": 16,
+   "w": "woman",
+   "start": 155.173,
+   "end": 155.44
+  },
+  {
+   "line": 16,
+   "w": "behind",
+   "start": 155.486,
+   "end": 155.76
+  },
+  {
+   "line": 16,
+   "w": "the",
+   "start": 155.78,
+   "end": 155.84
+  },
+  {
+   "line": 16,
+   "w": "counter.",
+   "start": 155.89,
+   "end": 156.88
+  },
+  {
+   "line": 17,
+   "w": "Your",
+   "start": 157.45,
+   "end": 157.53
+  },
+  {
+   "line": 17,
+   "w": "dad",
+   "start": 157.61,
+   "end": 157.85
+  },
+  {
+   "line": 17,
+   "w": "sits",
+   "start": 157.898,
+   "end": 158.09
+  },
+  {
+   "line": 17,
+   "w": "on",
+   "start": 158.117,
+   "end": 158.17
+  },
+  {
+   "line": 17,
+   "w": "the",
+   "start": 158.21,
+   "end": 158.33
+  },
+  {
+   "line": 17,
+   "w": "edge",
+   "start": 158.362,
+   "end": 158.49
+  },
+  {
+   "line": 17,
+   "w": "of",
+   "start": 158.517,
+   "end": 158.57
+  },
+  {
+   "line": 17,
+   "w": "your",
+   "start": 158.602,
+   "end": 158.73
+  },
+  {
+   "line": 17,
+   "w": "bed",
+   "start": 158.79,
+   "end": 158.97
+  },
+  {
+   "line": 17,
+   "w": "and",
+   "start": 158.99,
+   "end": 159.05
+  },
+  {
+   "line": 17,
+   "w": "tells",
+   "start": 159.103,
+   "end": 159.37
+  },
+  {
+   "line": 17,
+   "w": "you.",
+   "start": 159.43,
+   "end": 159.69
+  },
+  {
+   "line": 17,
+   "w": "You",
+   "start": 159.89,
+   "end": 160.49
+  },
+  {
+   "line": 17,
+   "w": "don't",
+   "start": 160.51,
+   "end": 160.65
+  },
+  {
+   "line": 17,
+   "w": "cry",
+   "start": 160.73,
+   "end": 160.97
+  },
+  {
+   "line": 17,
+   "w": "right",
+   "start": 160.997,
+   "end": 161.13
+  },
+  {
+   "line": 17,
+   "w": "away.",
+   "start": 161.194,
+   "end": 161.53
+  },
+  {
+   "line": 17,
+   "w": "You",
+   "start": 161.75,
+   "end": 162.41
+  },
+  {
+   "line": 17,
+   "w": "ask",
+   "start": 162.47,
+   "end": 162.65
+  },
+  {
+   "line": 17,
+   "w": "who's",
+   "start": 162.67,
+   "end": 162.81
+  },
+  {
+   "line": 17,
+   "w": "going",
+   "start": 162.837,
+   "end": 162.97
+  },
+  {
+   "line": 17,
+   "w": "to",
+   "start": 162.997,
+   "end": 163.05
+  },
+  {
+   "line": 17,
+   "w": "make",
+   "start": 163.082,
+   "end": 163.21
+  },
+  {
+   "line": 17,
+   "w": "breakfast.",
+   "start": 163.266,
+   "end": 163.93
+  },
+  {
+   "line": 17,
+   "w": "He",
+   "start": 164.25,
+   "end": 164.89
+  },
+  {
+   "line": 17,
+   "w": "doesn't",
+   "start": 164.917,
+   "end": 165.13
+  },
+  {
+   "line": 17,
+   "w": "know.",
+   "start": 165.194,
+   "end": 165.53
+  },
+  {
+   "line": 18,
+   "w": "After",
+   "start": 166.1,
+   "end": 166.34
+  },
+  {
+   "line": 18,
+   "w": "that,",
+   "start": 166.388,
+   "end": 166.74
+  },
+  {
+   "line": 18,
+   "w": "your",
+   "start": 166.772,
+   "end": 166.9
+  },
+  {
+   "line": 18,
+   "w": "dad's",
+   "start": 166.96,
+   "end": 167.22
+  },
+  {
+   "line": 18,
+   "w": "loop",
+   "start": 167.268,
+   "end": 167.46
+  },
+  {
+   "line": 18,
+   "w": "changes.",
+   "start": 167.53,
+   "end": 168.1
+  },
+  {
+   "line": 18,
+   "w": "It",
+   "start": 168.233,
+   "end": 168.5
+  },
+  {
+   "line": 18,
+   "w": "used",
+   "start": 168.548,
+   "end": 168.74
+  },
+  {
+   "line": 18,
+   "w": "to",
+   "start": 168.793,
+   "end": 168.9
+  },
+  {
+   "line": 18,
+   "w": "be",
+   "start": 168.98,
+   "end": 169.14
+  },
+  {
+   "line": 18,
+   "w": "work,",
+   "start": 169.236,
+   "end": 169.86
+  },
+  {
+   "line": 18,
+   "w": "dinner,",
+   "start": 169.906,
+   "end": 170.42
+  },
+  {
+   "line": 18,
+   "w": "TV.",
+   "start": 170.607,
+   "end": 171.3
+  },
+  {
+   "line": 18,
+   "w": "Now",
+   "start": 171.42,
+   "end": 171.78
+  },
+  {
+   "line": 18,
+   "w": "it's",
+   "start": 171.86,
+   "end": 172.1
+  },
+  {
+   "line": 18,
+   "w": "couch,",
+   "start": 172.207,
+   "end": 172.82
+  },
+  {
+   "line": 18,
+   "w": "fridge,",
+   "start": 172.934,
+   "end": 173.94
+  },
+  {
+   "line": 18,
+   "w": "couch.",
+   "start": 174.02,
+   "end": 174.58
+  },
+  {
+   "line": 18,
+   "w": "The",
+   "start": 174.76,
+   "end": 175.3
+  },
+  {
+   "line": 18,
+   "w": "fridge",
+   "start": 175.346,
+   "end": 175.62
+  },
+  {
+   "line": 18,
+   "w": "is",
+   "start": 175.673,
+   "end": 175.78
+  },
+  {
+   "line": 18,
+   "w": "full",
+   "start": 175.812,
+   "end": 175.94
+  },
+  {
+   "line": 18,
+   "w": "of",
+   "start": 175.993,
+   "end": 176.1
+  },
+  {
+   "line": 18,
+   "w": "beer",
+   "start": 176.164,
+   "end": 176.42
+  },
+  {
+   "line": 18,
+   "w": "and",
+   "start": 176.5,
+   "end": 176.74
+  },
+  {
+   "line": 18,
+   "w": "nothing",
+   "start": 176.78,
+   "end": 177.06
+  },
+  {
+   "line": 18,
+   "w": "else.",
+   "start": 177.14,
+   "end": 177.62
+  },
+  {
+   "line": 18,
+   "w": "He",
+   "start": 177.753,
+   "end": 178.02
+  },
+  {
+   "line": 18,
+   "w": "still",
+   "start": 178.047,
+   "end": 178.18
+  },
+  {
+   "line": 18,
+   "w": "says",
+   "start": 178.26,
+   "end": 178.58
+  },
+  {
+   "line": 18,
+   "w": "\"Love",
+   "start": 178.7,
+   "end": 178.9
+  },
+  {
+   "line": 18,
+   "w": "you,",
+   "start": 178.92,
+   "end": 179.06
+  },
+  {
+   "line": 18,
+   "w": "kiddo,\"",
+   "start": 179.108,
+   "end": 179.86
+  },
+  {
+   "line": 18,
+   "w": "but",
+   "start": 179.9,
+   "end": 180.02
+  },
+  {
+   "line": 18,
+   "w": "now",
+   "start": 180.12,
+   "end": 180.42
+  },
+  {
+   "line": 18,
+   "w": "he",
+   "start": 180.527,
+   "end": 180.74
+  },
+  {
+   "line": 18,
+   "w": "says",
+   "start": 180.772,
+   "end": 180.9
+  },
+  {
+   "line": 18,
+   "w": "it",
+   "start": 180.927,
+   "end": 180.98
+  },
+  {
+   "line": 18,
+   "w": "to",
+   "start": 181.033,
+   "end": 181.14
+  },
+  {
+   "line": 18,
+   "w": "the",
+   "start": 181.16,
+   "end": 181.22
+  },
+  {
+   "line": 18,
+   "w": "TV.",
+   "start": 181.353,
+   "end": 181.78
+  },
+  {
+   "line": 19,
+   "w": "So",
+   "start": 182.35,
+   "end": 182.43
+  },
+  {
+   "line": 19,
+   "w": "you",
+   "start": 182.47,
+   "end": 182.59
+  },
+  {
+   "line": 19,
+   "w": "make",
+   "start": 182.638,
+   "end": 182.83
+  },
+  {
+   "line": 19,
+   "w": "breakfast.",
+   "start": 182.886,
+   "end": 183.47
+  },
+  {
+   "line": 19,
+   "w": "You're",
+   "start": 183.57,
+   "end": 183.95
+  },
+  {
+   "line": 19,
+   "w": "eight.",
+   "start": 184.003,
+   "end": 184.27
+  },
+  {
+   "line": 19,
+   "w": "You",
+   "start": 184.41,
+   "end": 184.83
+  },
+  {
+   "line": 19,
+   "w": "learn",
+   "start": 184.857,
+   "end": 184.99
+  },
+  {
+   "line": 19,
+   "w": "to",
+   "start": 185.017,
+   "end": 185.07
+  },
+  {
+   "line": 19,
+   "w": "make",
+   "start": 185.118,
+   "end": 185.31
+  },
+  {
+   "line": 19,
+   "w": "eggs,",
+   "start": 185.406,
+   "end": 186.11
+  },
+  {
+   "line": 19,
+   "w": "then",
+   "start": 186.142,
+   "end": 186.27
+  },
+  {
+   "line": 19,
+   "w": "pancakes,",
+   "start": 186.35,
+   "end": 187.07
+  },
+  {
+   "line": 19,
+   "w": "then",
+   "start": 187.15,
+   "end": 187.47
+  },
+  {
+   "line": 19,
+   "w": "excuses",
+   "start": 187.55,
+   "end": 188.11
+  },
+  {
+   "line": 19,
+   "w": "for",
+   "start": 188.15,
+   "end": 188.27
+  },
+  {
+   "line": 19,
+   "w": "why",
+   "start": 188.33,
+   "end": 188.51
+  },
+  {
+   "line": 19,
+   "w": "your",
+   "start": 188.542,
+   "end": 188.67
+  },
+  {
+   "line": 19,
+   "w": "dad",
+   "start": 188.73,
+   "end": 188.91
+  },
+  {
+   "line": 19,
+   "w": "can't",
+   "start": 188.97,
+   "end": 189.23
+  },
+  {
+   "line": 19,
+   "w": "come",
+   "start": 189.294,
+   "end": 189.55
+  },
+  {
+   "line": 19,
+   "w": "to",
+   "start": 189.577,
+   "end": 189.63
+  },
+  {
+   "line": 19,
+   "w": "the",
+   "start": 189.65,
+   "end": 189.71
+  },
+  {
+   "line": 19,
+   "w": "school",
+   "start": 189.756,
+   "end": 190.03
+  },
+  {
+   "line": 19,
+   "w": "play.",
+   "start": 190.11,
+   "end": 190.75
+  },
+  {
+   "line": 20,
+   "w": "You're",
+   "start": 191.32,
+   "end": 191.48
+  },
+  {
+   "line": 20,
+   "w": "fifteen",
+   "start": 191.53,
+   "end": 191.88
+  },
+  {
+   "line": 20,
+   "w": "when",
+   "start": 191.928,
+   "end": 192.12
+  },
+  {
+   "line": 20,
+   "w": "you",
+   "start": 192.14,
+   "end": 192.2
+  },
+  {
+   "line": 20,
+   "w": "get",
+   "start": 192.24,
+   "end": 192.36
+  },
+  {
+   "line": 20,
+   "w": "your",
+   "start": 192.392,
+   "end": 192.52
+  },
+  {
+   "line": 20,
+   "w": "first",
+   "start": 192.56,
+   "end": 192.76
+  },
+  {
+   "line": 20,
+   "w": "job,",
+   "start": 192.86,
+   "end": 193.64
+  },
+  {
+   "line": 20,
+   "w": "at",
+   "start": 193.667,
+   "end": 193.72
+  },
+  {
+   "line": 20,
+   "w": "a",
+   "start": 193.76,
+   "end": 193.8
+  },
+  {
+   "line": 20,
+   "w": "corner",
+   "start": 193.846,
+   "end": 194.12
+  },
+  {
+   "line": 20,
+   "w": "store",
+   "start": 194.173,
+   "end": 194.44
+  },
+  {
+   "line": 20,
+   "w": "called",
+   "start": 194.474,
+   "end": 194.68
+  },
+  {
+   "line": 20,
+   "w": "QuikMart.",
+   "start": 194.76,
+   "end": 195.56
+  },
+  {
+   "line": 20,
+   "w": "The",
+   "start": 195.7,
+   "end": 196.12
+  },
+  {
+   "line": 20,
+   "w": "pay",
+   "start": 196.18,
+   "end": 196.36
+  },
+  {
+   "line": 20,
+   "w": "is",
+   "start": 196.413,
+   "end": 196.52
+  },
+  {
+   "line": 20,
+   "w": "nine",
+   "start": 196.568,
+   "end": 196.76
+  },
+  {
+   "line": 20,
+   "w": "dollars",
+   "start": 196.81,
+   "end": 197.16
+  },
+  {
+   "line": 20,
+   "w": "an",
+   "start": 197.187,
+   "end": 197.24
+  },
+  {
+   "line": 20,
+   "w": "hour,",
+   "start": 197.304,
+   "end": 197.8
+  },
+  {
+   "line": 20,
+   "w": "and",
+   "start": 197.82,
+   "end": 197.88
+  },
+  {
+   "line": 20,
+   "w": "the",
+   "start": 197.9,
+   "end": 197.96
+  },
+  {
+   "line": 20,
+   "w": "store",
+   "start": 198.013,
+   "end": 198.28
+  },
+  {
+   "line": 20,
+   "w": "gets",
+   "start": 198.328,
+   "end": 198.52
+  },
+  {
+   "line": 20,
+   "w": "robbed",
+   "start": 198.566,
+   "end": 198.84
+  },
+  {
+   "line": 20,
+   "w": "about",
+   "start": 198.893,
+   "end": 199.16
+  },
+  {
+   "line": 20,
+   "w": "fourteen",
+   "start": 199.204,
+   "end": 199.56
+  },
+  {
+   "line": 20,
+   "w": "times",
+   "start": 199.627,
+   "end": 199.96
+  },
+  {
+   "line": 20,
+   "w": "a",
+   "start": 200.0,
+   "end": 200.04
+  },
+  {
+   "line": 20,
+   "w": "week.",
+   "start": 200.104,
+   "end": 200.44
+  },
+  {
+   "line": 20,
+   "w": "Your",
+   "start": 200.6,
+   "end": 201.24
+  },
+  {
+   "line": 20,
+   "w": "manager,",
+   "start": 201.29,
+   "end": 201.88
+  },
+  {
+   "line": 20,
+   "w": "Mr.",
+   "start": 201.907,
+   "end": 202.12
+  },
+  {
+   "line": 20,
+   "w": "Patel,",
+   "start": 202.213,
+   "end": 202.84
+  },
+  {
+   "line": 20,
+   "w": "trains",
+   "start": 202.897,
+   "end": 203.24
+  },
+  {
+   "line": 20,
+   "w": "you",
+   "start": 203.26,
+   "end": 203.32
+  },
+  {
+   "line": 20,
+   "w": "on",
+   "start": 203.347,
+   "end": 203.4
+  },
+  {
+   "line": 20,
+   "w": "your",
+   "start": 203.432,
+   "end": 203.56
+  },
+  {
+   "line": 20,
+   "w": "first",
+   "start": 203.613,
+   "end": 203.88
+  },
+  {
+   "line": 20,
+   "w": "day.",
+   "start": 203.94,
+   "end": 204.28
+  },
+  {
+   "line": 21,
+   "w": "Register,",
+   "start": 204.7,
+   "end": 205.74
+  },
+  {
+   "line": 21,
+   "w": "then",
+   "start": 205.804,
+   "end": 206.06
+  },
+  {
+   "line": 21,
+   "w": "hands",
+   "start": 206.167,
+   "end": 206.7
+  },
+  {
+   "line": 21,
+   "w": "up.",
+   "start": 206.78,
+   "end": 207.02
+  },
+  {
+   "line": 21,
+   "w": "Don't",
+   "start": 207.16,
+   "end": 207.66
+  },
+  {
+   "line": 21,
+   "w": "be",
+   "start": 207.713,
+   "end": 207.82
+  },
+  {
+   "line": 21,
+   "w": "a",
+   "start": 207.9,
+   "end": 207.98
+  },
+  {
+   "line": 21,
+   "w": "hero.",
+   "start": 208.06,
+   "end": 208.54
+  },
+  {
+   "line": 21,
+   "w": "The",
+   "start": 208.64,
+   "end": 208.94
+  },
+  {
+   "line": 21,
+   "w": "money",
+   "start": 208.98,
+   "end": 209.18
+  },
+  {
+   "line": 21,
+   "w": "comes",
+   "start": 209.233,
+   "end": 209.5
+  },
+  {
+   "line": 21,
+   "w": "back",
+   "start": 209.564,
+   "end": 209.82
+  },
+  {
+   "line": 21,
+   "w": "tomorrow",
+   "start": 209.873,
+   "end": 210.3
+  },
+  {
+   "line": 21,
+   "w": "anyway.",
+   "start": 210.369,
+   "end": 210.94
+  },
+  {
+   "line": 22,
+   "w": "He's",
+   "start": 211.36,
+   "end": 211.6
+  },
+  {
+   "line": 22,
+   "w": "right.",
+   "start": 211.653,
+   "end": 212.0
+  },
+  {
+   "line": 22,
+   "w": "You",
+   "start": 212.08,
+   "end": 212.32
+  },
+  {
+   "line": 22,
+   "w": "get",
+   "start": 212.36,
+   "end": 212.48
+  },
+  {
+   "line": 22,
+   "w": "so",
+   "start": 212.56,
+   "end": 212.72
+  },
+  {
+   "line": 22,
+   "w": "good",
+   "start": 212.768,
+   "end": 212.96
+  },
+  {
+   "line": 22,
+   "w": "at",
+   "start": 213.013,
+   "end": 213.12
+  },
+  {
+   "line": 22,
+   "w": "it",
+   "start": 213.147,
+   "end": 213.2
+  },
+  {
+   "line": 22,
+   "w": "that",
+   "start": 213.232,
+   "end": 213.36
+  },
+  {
+   "line": 22,
+   "w": "you",
+   "start": 213.38,
+   "end": 213.44
+  },
+  {
+   "line": 22,
+   "w": "open",
+   "start": 213.488,
+   "end": 213.68
+  },
+  {
+   "line": 22,
+   "w": "the",
+   "start": 213.7,
+   "end": 213.76
+  },
+  {
+   "line": 22,
+   "w": "register",
+   "start": 213.804,
+   "end": 214.16
+  },
+  {
+   "line": 22,
+   "w": "before",
+   "start": 214.206,
+   "end": 214.48
+  },
+  {
+   "line": 22,
+   "w": "the",
+   "start": 214.5,
+   "end": 214.56
+  },
+  {
+   "line": 22,
+   "w": "player",
+   "start": 214.606,
+   "end": 214.88
+  },
+  {
+   "line": 22,
+   "w": "even",
+   "start": 214.928,
+   "end": 215.12
+  },
+  {
+   "line": 22,
+   "w": "asks.",
+   "start": 215.232,
+   "end": 216.16
+  },
+  {
+   "line": 22,
+   "w": "One",
+   "start": 216.22,
+   "end": 216.4
+  },
+  {
+   "line": 22,
+   "w": "of",
+   "start": 216.427,
+   "end": 216.48
+  },
+  {
+   "line": 22,
+   "w": "them",
+   "start": 216.512,
+   "end": 216.64
+  },
+  {
+   "line": 22,
+   "w": "laughs",
+   "start": 216.697,
+   "end": 217.04
+  },
+  {
+   "line": 22,
+   "w": "and",
+   "start": 217.06,
+   "end": 217.12
+  },
+  {
+   "line": 22,
+   "w": "gives",
+   "start": 217.16,
+   "end": 217.36
+  },
+  {
+   "line": 22,
+   "w": "you",
+   "start": 217.38,
+   "end": 217.44
+  },
+  {
+   "line": 22,
+   "w": "a",
+   "start": 217.48,
+   "end": 217.52
+  },
+  {
+   "line": 22,
+   "w": "thumbs",
+   "start": 217.566,
+   "end": 217.84
+  },
+  {
+   "line": 22,
+   "w": "up.",
+   "start": 217.92,
+   "end": 218.16
+  },
+  {
+   "line": 22,
+   "w": "It's",
+   "start": 218.293,
+   "end": 218.64
+  },
+  {
+   "line": 22,
+   "w": "the",
+   "start": 218.66,
+   "end": 218.72
+  },
+  {
+   "line": 22,
+   "w": "nicest",
+   "start": 218.82,
+   "end": 219.28
+  },
+  {
+   "line": 22,
+   "w": "thing",
+   "start": 219.333,
+   "end": 219.6
+  },
+  {
+   "line": 22,
+   "w": "a",
+   "start": 219.64,
+   "end": 219.68
+  },
+  {
+   "line": 22,
+   "w": "player",
+   "start": 219.726,
+   "end": 220.0
+  },
+  {
+   "line": 22,
+   "w": "has",
+   "start": 220.04,
+   "end": 220.16
+  },
+  {
+   "line": 22,
+   "w": "ever",
+   "start": 220.224,
+   "end": 220.48
+  },
+  {
+   "line": 22,
+   "w": "done",
+   "start": 220.528,
+   "end": 220.72
+  },
+  {
+   "line": 22,
+   "w": "for",
+   "start": 220.78,
+   "end": 220.96
+  },
+  {
+   "line": 22,
+   "w": "you.",
+   "start": 221.0,
+   "end": 221.28
+  },
+  {
+   "line": 23,
+   "w": "You",
+   "start": 221.85,
+   "end": 221.93
+  },
+  {
+   "line": 23,
+   "w": "keep",
+   "start": 221.962,
+   "end": 222.09
+  },
+  {
+   "line": 23,
+   "w": "your",
+   "start": 222.122,
+   "end": 222.25
+  },
+  {
+   "line": 23,
+   "w": "savings",
+   "start": 222.3,
+   "end": 222.65
+  },
+  {
+   "line": 23,
+   "w": "in",
+   "start": 222.677,
+   "end": 222.73
+  },
+  {
+   "line": 23,
+   "w": "a",
+   "start": 222.77,
+   "end": 222.81
+  },
+  {
+   "line": 23,
+   "w": "coffee",
+   "start": 222.856,
+   "end": 223.13
+  },
+  {
+   "line": 23,
+   "w": "can",
+   "start": 223.21,
+   "end": 223.45
+  },
+  {
+   "line": 23,
+   "w": "under",
+   "start": 223.49,
+   "end": 223.69
+  },
+  {
+   "line": 23,
+   "w": "your",
+   "start": 223.722,
+   "end": 223.85
+  },
+  {
+   "line": 23,
+   "w": "bed.",
+   "start": 223.93,
+   "end": 224.25
+  },
+  {
+   "line": 23,
+   "w": "Every",
+   "start": 224.357,
+   "end": 224.89
+  },
+  {
+   "line": 23,
+   "w": "week,",
+   "start": 224.938,
+   "end": 225.37
+  },
+  {
+   "line": 23,
+   "w": "a",
+   "start": 225.41,
+   "end": 225.45
+  },
+  {
+   "line": 23,
+   "w": "little",
+   "start": 225.484,
+   "end": 225.69
+  },
+  {
+   "line": 23,
+   "w": "more.",
+   "start": 225.738,
+   "end": 226.01
+  },
+  {
+   "line": 23,
+   "w": "Four",
+   "start": 226.154,
+   "end": 226.73
+  },
+  {
+   "line": 23,
+   "w": "hundred",
+   "start": 226.76,
+   "end": 226.97
+  },
+  {
+   "line": 23,
+   "w": "dollars.",
+   "start": 227.04,
+   "end": 227.69
+  },
+  {
+   "line": 23,
+   "w": "Nine",
+   "start": 227.786,
+   "end": 228.17
+  },
+  {
+   "line": 23,
+   "w": "hundred.",
+   "start": 228.23,
+   "end": 229.05
+  },
+  {
+   "line": 23,
+   "w": "Two",
+   "start": 229.09,
+   "end": 229.21
+  },
+  {
+   "line": 23,
+   "w": "thousand.",
+   "start": 229.272,
+   "end": 229.85
+  },
+  {
+   "line": 23,
+   "w": "The",
+   "start": 230.03,
+   "end": 230.57
+  },
+  {
+   "line": 23,
+   "w": "plan",
+   "start": 230.618,
+   "end": 230.81
+  },
+  {
+   "line": 23,
+   "w": "is",
+   "start": 230.863,
+   "end": 230.97
+  },
+  {
+   "line": 23,
+   "w": "simple.",
+   "start": 231.016,
+   "end": 231.45
+  },
+  {
+   "line": 23,
+   "w": "Community",
+   "start": 231.514,
+   "end": 232.09
+  },
+  {
+   "line": 23,
+   "w": "college.",
+   "start": 232.17,
+   "end": 232.97
+  },
+  {
+   "line": 23,
+   "w": "Nursing",
+   "start": 233.0,
+   "end": 233.21
+  },
+  {
+   "line": 23,
+   "w": "school.",
+   "start": 233.267,
+   "end": 233.61
+  },
+  {
+   "line": 23,
+   "w": "A",
+   "start": 233.77,
+   "end": 233.93
+  },
+  {
+   "line": 23,
+   "w": "real",
+   "start": 233.978,
+   "end": 234.17
+  },
+  {
+   "line": 23,
+   "w": "job",
+   "start": 234.25,
+   "end": 234.49
+  },
+  {
+   "line": 23,
+   "w": "where",
+   "start": 234.517,
+   "end": 234.65
+  },
+  {
+   "line": 23,
+   "w": "you",
+   "start": 234.69,
+   "end": 234.81
+  },
+  {
+   "line": 23,
+   "w": "fix",
+   "start": 234.87,
+   "end": 235.05
+  },
+  {
+   "line": 23,
+   "w": "people,",
+   "start": 235.107,
+   "end": 235.61
+  },
+  {
+   "line": 23,
+   "w": "not",
+   "start": 235.65,
+   "end": 235.77
+  },
+  {
+   "line": 23,
+   "w": "just",
+   "start": 235.818,
+   "end": 236.01
+  },
+  {
+   "line": 23,
+   "w": "shelves.",
+   "start": 236.07,
+   "end": 236.57
+  },
+  {
+   "line": 23,
+   "w": "Then",
+   "start": 236.73,
+   "end": 237.37
+  },
+  {
+   "line": 23,
+   "w": "a",
+   "start": 237.41,
+   "end": 237.45
+  },
+  {
+   "line": 23,
+   "w": "little",
+   "start": 237.473,
+   "end": 237.61
+  },
+  {
+   "line": 23,
+   "w": "apartment",
+   "start": 237.658,
+   "end": 238.09
+  },
+  {
+   "line": 23,
+   "w": "for",
+   "start": 238.15,
+   "end": 238.33
+  },
+  {
+   "line": 23,
+   "w": "you",
+   "start": 238.37,
+   "end": 238.49
+  },
+  {
+   "line": 23,
+   "w": "and",
+   "start": 238.53,
+   "end": 238.65
+  },
+  {
+   "line": 23,
+   "w": "your",
+   "start": 238.682,
+   "end": 238.81
+  },
+  {
+   "line": 23,
+   "w": "dad",
+   "start": 238.87,
+   "end": 239.05
+  },
+  {
+   "line": 23,
+   "w": "somewhere",
+   "start": 239.09,
+   "end": 239.45
+  },
+  {
+   "line": 23,
+   "w": "quiet,",
+   "start": 239.517,
+   "end": 240.01
+  },
+  {
+   "line": 23,
+   "w": "where",
+   "start": 240.05,
+   "end": 240.25
+  },
+  {
+   "line": 23,
+   "w": "nothing",
+   "start": 240.3,
+   "end": 240.65
+  },
+  {
+   "line": 23,
+   "w": "explodes.",
+   "start": 240.73,
+   "end": 241.53
+  },
+  {
+   "line": 24,
+   "w": "You're",
+   "start": 242.1,
+   "end": 242.34
+  },
+  {
+   "line": 24,
+   "w": "nineteen",
+   "start": 242.393,
+   "end": 242.82
+  },
+  {
+   "line": 24,
+   "w": "when",
+   "start": 242.868,
+   "end": 243.06
+  },
+  {
+   "line": 24,
+   "w": "things",
+   "start": 243.106,
+   "end": 243.38
+  },
+  {
+   "line": 24,
+   "w": "finally",
+   "start": 243.42,
+   "end": 243.7
+  },
+  {
+   "line": 24,
+   "w": "start",
+   "start": 243.74,
+   "end": 243.94
+  },
+  {
+   "line": 24,
+   "w": "going",
+   "start": 243.993,
+   "end": 244.26
+  },
+  {
+   "line": 24,
+   "w": "right.",
+   "start": 244.313,
+   "end": 244.74
+  },
+  {
+   "line": 25,
+   "w": "Your",
+   "start": 245.31,
+   "end": 245.39
+  },
+  {
+   "line": 25,
+   "w": "dad",
+   "start": 245.47,
+   "end": 245.71
+  },
+  {
+   "line": 25,
+   "w": "comes",
+   "start": 245.75,
+   "end": 245.95
+  },
+  {
+   "line": 25,
+   "w": "home",
+   "start": 245.982,
+   "end": 246.11
+  },
+  {
+   "line": 25,
+   "w": "one",
+   "start": 246.15,
+   "end": 246.27
+  },
+  {
+   "line": 25,
+   "w": "night,",
+   "start": 246.323,
+   "end": 246.99
+  },
+  {
+   "line": 25,
+   "w": "pours",
+   "start": 247.043,
+   "end": 247.31
+  },
+  {
+   "line": 25,
+   "w": "every",
+   "start": 247.377,
+   "end": 247.71
+  },
+  {
+   "line": 25,
+   "w": "can",
+   "start": 247.79,
+   "end": 248.03
+  },
+  {
+   "line": 25,
+   "w": "down",
+   "start": 248.078,
+   "end": 248.27
+  },
+  {
+   "line": 25,
+   "w": "the",
+   "start": 248.31,
+   "end": 248.43
+  },
+  {
+   "line": 25,
+   "w": "sink,",
+   "start": 248.494,
+   "end": 249.15
+  },
+  {
+   "line": 25,
+   "w": "and",
+   "start": 249.19,
+   "end": 249.31
+  },
+  {
+   "line": 25,
+   "w": "goes",
+   "start": 249.358,
+   "end": 249.55
+  },
+  {
+   "line": 25,
+   "w": "to",
+   "start": 249.577,
+   "end": 249.63
+  },
+  {
+   "line": 25,
+   "w": "a",
+   "start": 249.71,
+   "end": 249.79
+  },
+  {
+   "line": 25,
+   "w": "meeting",
+   "start": 249.84,
+   "end": 250.19
+  },
+  {
+   "line": 25,
+   "w": "in",
+   "start": 250.243,
+   "end": 250.35
+  },
+  {
+   "line": 25,
+   "w": "a",
+   "start": 250.39,
+   "end": 250.43
+  },
+  {
+   "line": 25,
+   "w": "church",
+   "start": 250.464,
+   "end": 250.67
+  },
+  {
+   "line": 25,
+   "w": "basement.",
+   "start": 250.723,
+   "end": 251.87
+  },
+  {
+   "line": 25,
+   "w": "He",
+   "start": 251.897,
+   "end": 251.95
+  },
+  {
+   "line": 25,
+   "w": "comes",
+   "start": 252.003,
+   "end": 252.27
+  },
+  {
+   "line": 25,
+   "w": "back",
+   "start": 252.35,
+   "end": 252.67
+  },
+  {
+   "line": 25,
+   "w": "with",
+   "start": 252.75,
+   "end": 253.07
+  },
+  {
+   "line": 25,
+   "w": "a",
+   "start": 253.11,
+   "end": 253.15
+  },
+  {
+   "line": 25,
+   "w": "tiny",
+   "start": 253.246,
+   "end": 253.63
+  },
+  {
+   "line": 25,
+   "w": "plastic",
+   "start": 253.7,
+   "end": 254.19
+  },
+  {
+   "line": 25,
+   "w": "coin.",
+   "start": 254.27,
+   "end": 255.07
+  },
+  {
+   "line": 25,
+   "w": "Thirty",
+   "start": 255.139,
+   "end": 255.55
+  },
+  {
+   "line": 25,
+   "w": "days",
+   "start": 255.614,
+   "end": 255.87
+  },
+  {
+   "line": 25,
+   "w": "sober.",
+   "start": 255.937,
+   "end": 256.35
+  },
+  {
+   "line": 25,
+   "w": "Then",
+   "start": 256.51,
+   "end": 257.15
+  },
+  {
+   "line": 25,
+   "w": "sixty.",
+   "start": 257.23,
+   "end": 258.07
+  },
+  {
+   "line": 25,
+   "w": "Then",
+   "start": 258.158,
+   "end": 258.51
+  },
+  {
+   "line": 25,
+   "w": "ninety.",
+   "start": 258.579,
+   "end": 259.07
+  },
+  {
+   "line": 25,
+   "w": "He",
+   "start": 259.39,
+   "end": 260.03
+  },
+  {
+   "line": 25,
+   "w": "starts",
+   "start": 260.076,
+   "end": 260.35
+  },
+  {
+   "line": 25,
+   "w": "fixing",
+   "start": 260.396,
+   "end": 260.67
+  },
+  {
+   "line": 25,
+   "w": "air",
+   "start": 260.71,
+   "end": 260.83
+  },
+  {
+   "line": 25,
+   "w": "conditioners",
+   "start": 260.87,
+   "end": 261.39
+  },
+  {
+   "line": 25,
+   "w": "again.",
+   "start": 261.443,
+   "end": 261.79
+  },
+  {
+   "line": 25,
+   "w": "He",
+   "start": 262.003,
+   "end": 262.43
+  },
+  {
+   "line": 25,
+   "w": "hums",
+   "start": 262.53,
+   "end": 262.91
+  },
+  {
+   "line": 25,
+   "w": "while",
+   "start": 262.937,
+   "end": 263.07
+  },
+  {
+   "line": 25,
+   "w": "he",
+   "start": 263.15,
+   "end": 263.31
+  },
+  {
+   "line": 25,
+   "w": "works.",
+   "start": 263.377,
+   "end": 263.87
+  },
+  {
+   "line": 25,
+   "w": "One",
+   "start": 264.09,
+   "end": 264.75
+  },
+  {
+   "line": 25,
+   "w": "Sunday",
+   "start": 264.807,
+   "end": 265.15
+  },
+  {
+   "line": 25,
+   "w": "he",
+   "start": 265.203,
+   "end": 265.31
+  },
+  {
+   "line": 25,
+   "w": "makes",
+   "start": 265.35,
+   "end": 265.55
+  },
+  {
+   "line": 25,
+   "w": "you",
+   "start": 265.57,
+   "end": 265.63
+  },
+  {
+   "line": 25,
+   "w": "pancakes.",
+   "start": 265.71,
+   "end": 266.75
+  },
+  {
+   "line": 25,
+   "w": "They're",
+   "start": 266.83,
+   "end": 267.23
+  },
+  {
+   "line": 25,
+   "w": "burnt.",
+   "start": 267.283,
+   "end": 267.63
+  },
+  {
+   "line": 25,
+   "w": "You",
+   "start": 267.85,
+   "end": 268.51
+  },
+  {
+   "line": 25,
+   "w": "eat",
+   "start": 268.59,
+   "end": 268.83
+  },
+  {
+   "line": 25,
+   "w": "every",
+   "start": 268.923,
+   "end": 269.39
+  },
+  {
+   "line": 25,
+   "w": "single",
+   "start": 269.481,
+   "end": 270.03
+  },
+  {
+   "line": 25,
+   "w": "one.",
+   "start": 270.17,
+   "end": 270.67
+  },
+  {
+   "line": 26,
+   "w": "You",
+   "start": 271.24,
+   "end": 271.32
+  },
+  {
+   "line": 26,
+   "w": "get",
+   "start": 271.36,
+   "end": 271.48
+  },
+  {
+   "line": 26,
+   "w": "into",
+   "start": 271.512,
+   "end": 271.64
+  },
+  {
+   "line": 26,
+   "w": "nursing",
+   "start": 271.68,
+   "end": 271.96
+  },
+  {
+   "line": 26,
+   "w": "school.",
+   "start": 272.017,
+   "end": 272.44
+  },
+  {
+   "line": 26,
+   "w": "You",
+   "start": 272.54,
+   "end": 272.84
+  },
+  {
+   "line": 26,
+   "w": "meet",
+   "start": 272.872,
+   "end": 273.0
+  },
+  {
+   "line": 26,
+   "w": "a",
+   "start": 273.04,
+   "end": 273.08
+  },
+  {
+   "line": 26,
+   "w": "boy",
+   "start": 273.14,
+   "end": 273.32
+  },
+  {
+   "line": 26,
+   "w": "named",
+   "start": 273.36,
+   "end": 273.56
+  },
+  {
+   "line": 26,
+   "w": "Marcus",
+   "start": 273.617,
+   "end": 273.96
+  },
+  {
+   "line": 26,
+   "w": "at",
+   "start": 273.987,
+   "end": 274.04
+  },
+  {
+   "line": 26,
+   "w": "the",
+   "start": 274.06,
+   "end": 274.12
+  },
+  {
+   "line": 26,
+   "w": "bus",
+   "start": 274.18,
+   "end": 274.36
+  },
+  {
+   "line": 26,
+   "w": "stop.",
+   "start": 274.44,
+   "end": 274.92
+  },
+  {
+   "line": 26,
+   "w": "He",
+   "start": 275.053,
+   "end": 275.32
+  },
+  {
+   "line": 26,
+   "w": "drives",
+   "start": 275.354,
+   "end": 275.56
+  },
+  {
+   "line": 26,
+   "w": "a",
+   "start": 275.6,
+   "end": 275.64
+  },
+  {
+   "line": 26,
+   "w": "delivery",
+   "start": 275.684,
+   "end": 276.04
+  },
+  {
+   "line": 26,
+   "w": "van",
+   "start": 276.12,
+   "end": 276.36
+  },
+  {
+   "line": 26,
+   "w": "and",
+   "start": 276.38,
+   "end": 276.44
+  },
+  {
+   "line": 26,
+   "w": "laughs",
+   "start": 276.486,
+   "end": 276.76
+  },
+  {
+   "line": 26,
+   "w": "at",
+   "start": 276.787,
+   "end": 276.84
+  },
+  {
+   "line": 26,
+   "w": "your",
+   "start": 276.872,
+   "end": 277.0
+  },
+  {
+   "line": 26,
+   "w": "jokes,",
+   "start": 277.067,
+   "end": 277.64
+  },
+  {
+   "line": 26,
+   "w": "even",
+   "start": 277.688,
+   "end": 277.88
+  },
+  {
+   "line": 26,
+   "w": "the",
+   "start": 277.9,
+   "end": 277.96
+  },
+  {
+   "line": 26,
+   "w": "bad",
+   "start": 278.02,
+   "end": 278.2
+  },
+  {
+   "line": 26,
+   "w": "ones.",
+   "start": 278.28,
+   "end": 278.68
+  },
+  {
+   "line": 26,
+   "w": "With",
+   "start": 278.84,
+   "end": 279.48
+  },
+  {
+   "line": 26,
+   "w": "the",
+   "start": 279.5,
+   "end": 279.56
+  },
+  {
+   "line": 26,
+   "w": "coffee",
+   "start": 279.606,
+   "end": 279.88
+  },
+  {
+   "line": 26,
+   "w": "can",
+   "start": 279.94,
+   "end": 280.12
+  },
+  {
+   "line": 26,
+   "w": "money",
+   "start": 280.173,
+   "end": 280.44
+  },
+  {
+   "line": 26,
+   "w": "you",
+   "start": 280.46,
+   "end": 280.52
+  },
+  {
+   "line": 26,
+   "w": "buy",
+   "start": 280.58,
+   "end": 280.76
+  },
+  {
+   "line": 26,
+   "w": "a",
+   "start": 280.8,
+   "end": 280.84
+  },
+  {
+   "line": 26,
+   "w": "used",
+   "start": 280.92,
+   "end": 281.24
+  },
+  {
+   "line": 26,
+   "w": "car.",
+   "start": 281.32,
+   "end": 281.64
+  },
+  {
+   "line": 26,
+   "w": "It's",
+   "start": 281.827,
+   "end": 282.28
+  },
+  {
+   "line": 26,
+   "w": "blue",
+   "start": 282.392,
+   "end": 282.84
+  },
+  {
+   "line": 26,
+   "w": "and",
+   "start": 282.9,
+   "end": 283.08
+  },
+  {
+   "line": 26,
+   "w": "slow,",
+   "start": 283.192,
+   "end": 283.8
+  },
+  {
+   "line": 26,
+   "w": "and",
+   "start": 283.82,
+   "end": 283.88
+  },
+  {
+   "line": 26,
+   "w": "the",
+   "start": 283.9,
+   "end": 283.96
+  },
+  {
+   "line": 26,
+   "w": "radio",
+   "start": 284.027,
+   "end": 284.36
+  },
+  {
+   "line": 26,
+   "w": "only",
+   "start": 284.408,
+   "end": 284.6
+  },
+  {
+   "line": 26,
+   "w": "plays",
+   "start": 284.667,
+   "end": 285.0
+  },
+  {
+   "line": 26,
+   "w": "one",
+   "start": 285.06,
+   "end": 285.24
+  },
+  {
+   "line": 26,
+   "w": "station,",
+   "start": 285.31,
+   "end": 286.12
+  },
+  {
+   "line": 26,
+   "w": "but",
+   "start": 286.16,
+   "end": 286.28
+  },
+  {
+   "line": 26,
+   "w": "it's",
+   "start": 286.307,
+   "end": 286.44
+  },
+  {
+   "line": 26,
+   "w": "yours.",
+   "start": 286.507,
+   "end": 287.0
+  },
+  {
+   "line": 27,
+   "w": "For",
+   "start": 287.57,
+   "end": 287.65
+  },
+  {
+   "line": 27,
+   "w": "one",
+   "start": 287.73,
+   "end": 287.97
+  },
+  {
+   "line": 27,
+   "w": "whole",
+   "start": 288.01,
+   "end": 288.21
+  },
+  {
+   "line": 27,
+   "w": "summer,",
+   "start": 288.267,
+   "end": 289.01
+  },
+  {
+   "line": 27,
+   "w": "your",
+   "start": 289.058,
+   "end": 289.25
+  },
+  {
+   "line": 27,
+   "w": "loop",
+   "start": 289.33,
+   "end": 289.65
+  },
+  {
+   "line": 27,
+   "w": "is",
+   "start": 289.783,
+   "end": 290.05
+  },
+  {
+   "line": 27,
+   "w": "a",
+   "start": 290.09,
+   "end": 290.13
+  },
+  {
+   "line": 27,
+   "w": "good",
+   "start": 290.178,
+   "end": 290.37
+  },
+  {
+   "line": 27,
+   "w": "one.",
+   "start": 290.43,
+   "end": 290.69
+  },
+  {
+   "line": 28,
+   "w": "But",
+   "start": 291.26,
+   "end": 291.42
+  },
+  {
+   "line": 28,
+   "w": "this",
+   "start": 291.468,
+   "end": 291.66
+  },
+  {
+   "line": 28,
+   "w": "city",
+   "start": 291.74,
+   "end": 292.06
+  },
+  {
+   "line": 28,
+   "w": "has",
+   "start": 292.2,
+   "end": 292.62
+  },
+  {
+   "line": 28,
+   "w": "other",
+   "start": 292.66,
+   "end": 292.86
+  },
+  {
+   "line": 28,
+   "w": "plans.",
+   "start": 292.967,
+   "end": 293.74
+  },
+  {
+   "line": 29,
+   "w": "One",
+   "start": 294.31,
+   "end": 294.39
+  },
+  {
+   "line": 29,
+   "w": "night",
+   "start": 294.443,
+   "end": 294.71
+  },
+  {
+   "line": 29,
+   "w": "you're",
+   "start": 294.73,
+   "end": 294.87
+  },
+  {
+   "line": 29,
+   "w": "driving",
+   "start": 294.91,
+   "end": 295.19
+  },
+  {
+   "line": 29,
+   "w": "home",
+   "start": 295.222,
+   "end": 295.35
+  },
+  {
+   "line": 29,
+   "w": "from",
+   "start": 295.382,
+   "end": 295.51
+  },
+  {
+   "line": 29,
+   "w": "class.",
+   "start": 295.603,
+   "end": 296.15
+  },
+  {
+   "line": 29,
+   "w": "The",
+   "start": 296.25,
+   "end": 296.55
+  },
+  {
+   "line": 29,
+   "w": "light",
+   "start": 296.59,
+   "end": 296.79
+  },
+  {
+   "line": 29,
+   "w": "is",
+   "start": 296.817,
+   "end": 296.87
+  },
+  {
+   "line": 29,
+   "w": "red,",
+   "start": 296.95,
+   "end": 297.27
+  },
+  {
+   "line": 29,
+   "w": "so",
+   "start": 297.323,
+   "end": 297.43
+  },
+  {
+   "line": 29,
+   "w": "you",
+   "start": 297.45,
+   "end": 297.51
+  },
+  {
+   "line": 29,
+   "w": "stop.",
+   "start": 297.606,
+   "end": 297.991
+  },
+  {
+   "line": 29,
+   "w": "You",
+   "start": 298.15,
+   "end": 298.63
+  },
+  {
+   "line": 29,
+   "w": "always",
+   "start": 298.676,
+   "end": 298.95
+  },
+  {
+   "line": 29,
+   "w": "stop.",
+   "start": 299.014,
+   "end": 299.35
+  },
+  {
+   "line": 29,
+   "w": "Behind",
+   "start": 299.476,
+   "end": 300.23
+  },
+  {
+   "line": 29,
+   "w": "you,",
+   "start": 300.27,
+   "end": 300.55
+  },
+  {
+   "line": 29,
+   "w": "a",
+   "start": 300.59,
+   "end": 300.63
+  },
+  {
+   "line": 29,
+   "w": "siren.",
+   "start": 300.71,
+   "end": 301.35
+  },
+  {
+   "line": 29,
+   "w": "A",
+   "start": 301.63,
+   "end": 301.91
+  },
+  {
+   "line": 29,
+   "w": "player",
+   "start": 301.944,
+   "end": 302.15
+  },
+  {
+   "line": 29,
+   "w": "with",
+   "start": 302.182,
+   "end": 302.31
+  },
+  {
+   "line": 29,
+   "w": "five",
+   "start": 302.374,
+   "end": 302.63
+  },
+  {
+   "line": 29,
+   "w": "stars",
+   "start": 302.697,
+   "end": 303.03
+  },
+  {
+   "line": 29,
+   "w": "on",
+   "start": 303.083,
+   "end": 303.19
+  },
+  {
+   "line": 29,
+   "w": "his",
+   "start": 303.21,
+   "end": 303.27
+  },
+  {
+   "line": 29,
+   "w": "wanted",
+   "start": 303.327,
+   "end": 303.67
+  },
+  {
+   "line": 29,
+   "w": "level",
+   "start": 303.71,
+   "end": 303.91
+  },
+  {
+   "line": 29,
+   "w": "comes",
+   "start": 303.95,
+   "end": 304.15
+  },
+  {
+   "line": 29,
+   "w": "flying",
+   "start": 304.207,
+   "end": 304.55
+  },
+  {
+   "line": 29,
+   "w": "down",
+   "start": 304.598,
+   "end": 304.79
+  },
+  {
+   "line": 29,
+   "w": "the",
+   "start": 304.81,
+   "end": 304.87
+  },
+  {
+   "line": 29,
+   "w": "road",
+   "start": 304.934,
+   "end": 305.19
+  },
+  {
+   "line": 29,
+   "w": "with",
+   "start": 305.222,
+   "end": 305.35
+  },
+  {
+   "line": 29,
+   "w": "half",
+   "start": 305.398,
+   "end": 305.59
+  },
+  {
+   "line": 29,
+   "w": "the",
+   "start": 305.61,
+   "end": 305.67
+  },
+  {
+   "line": 29,
+   "w": "police",
+   "start": 305.727,
+   "end": 306.07
+  },
+  {
+   "line": 29,
+   "w": "in",
+   "start": 306.097,
+   "end": 306.15
+  },
+  {
+   "line": 29,
+   "w": "Vice",
+   "start": 306.214,
+   "end": 306.47
+  },
+  {
+   "line": 29,
+   "w": "City",
+   "start": 306.518,
+   "end": 306.71
+  },
+  {
+   "line": 29,
+   "w": "behind",
+   "start": 306.767,
+   "end": 307.11
+  },
+  {
+   "line": 29,
+   "w": "him.",
+   "start": 307.15,
+   "end": 307.35
+  },
+  {
+   "line": 29,
+   "w": "He",
+   "start": 307.563,
+   "end": 307.99
+  },
+  {
+   "line": 29,
+   "w": "doesn't",
+   "start": 308.017,
+   "end": 308.23
+  },
+  {
+   "line": 29,
+   "w": "go",
+   "start": 308.283,
+   "end": 308.39
+  },
+  {
+   "line": 29,
+   "w": "around",
+   "start": 308.459,
+   "end": 308.87
+  },
+  {
+   "line": 29,
+   "w": "you.",
+   "start": 308.93,
+   "end": 309.19
+  },
+  {
+   "line": 29,
+   "w": "He",
+   "start": 309.323,
+   "end": 309.59
+  },
+  {
+   "line": 29,
+   "w": "goes",
+   "start": 309.67,
+   "end": 309.99
+  },
+  {
+   "line": 29,
+   "w": "through",
+   "start": 310.05,
+   "end": 310.47
+  },
+  {
+   "line": 29,
+   "w": "you.",
+   "start": 310.55,
+   "end": 310.95
+  },
+  {
+   "line": 30,
+   "w": "You",
+   "start": 311.52,
+   "end": 311.6
+  },
+  {
+   "line": 30,
+   "w": "walk",
+   "start": 311.632,
+   "end": 311.76
+  },
+  {
+   "line": 30,
+   "w": "away",
+   "start": 311.808,
+   "end": 312.0
+  },
+  {
+   "line": 30,
+   "w": "without",
+   "start": 312.03,
+   "end": 312.24
+  },
+  {
+   "line": 30,
+   "w": "a",
+   "start": 312.28,
+   "end": 312.32
+  },
+  {
+   "line": 30,
+   "w": "scratch.",
+   "start": 312.38,
+   "end": 313.04
+  },
+  {
+   "line": 30,
+   "w": "Your",
+   "start": 313.088,
+   "end": 313.28
+  },
+  {
+   "line": 30,
+   "w": "car",
+   "start": 313.34,
+   "end": 313.52
+  },
+  {
+   "line": 30,
+   "w": "is",
+   "start": 313.573,
+   "end": 313.68
+  },
+  {
+   "line": 30,
+   "w": "folded",
+   "start": 313.726,
+   "end": 314.0
+  },
+  {
+   "line": 30,
+   "w": "like",
+   "start": 314.032,
+   "end": 314.16
+  },
+  {
+   "line": 30,
+   "w": "a",
+   "start": 314.2,
+   "end": 314.24
+  },
+  {
+   "line": 30,
+   "w": "lawn",
+   "start": 314.288,
+   "end": 314.48
+  },
+  {
+   "line": 30,
+   "w": "chair.",
+   "start": 314.547,
+   "end": 314.96
+  },
+  {
+   "line": 30,
+   "w": "The",
+   "start": 315.1,
+   "end": 315.52
+  },
+  {
+   "line": 30,
+   "w": "police",
+   "start": 315.566,
+   "end": 315.84
+  },
+  {
+   "line": 30,
+   "w": "drive",
+   "start": 315.893,
+   "end": 316.16
+  },
+  {
+   "line": 30,
+   "w": "past",
+   "start": 316.24,
+   "end": 316.56
+  },
+  {
+   "line": 30,
+   "w": "you",
+   "start": 316.58,
+   "end": 316.64
+  },
+  {
+   "line": 30,
+   "w": "to",
+   "start": 316.693,
+   "end": 316.8
+  },
+  {
+   "line": 30,
+   "w": "keep",
+   "start": 316.832,
+   "end": 316.96
+  },
+  {
+   "line": 30,
+   "w": "chasing",
+   "start": 317.01,
+   "end": 317.36
+  },
+  {
+   "line": 30,
+   "w": "him.",
+   "start": 317.42,
+   "end": 317.96
+  },
+  {
+   "line": 30,
+   "w": "Nobody",
+   "start": 318.011,
+   "end": 318.32
+  },
+  {
+   "line": 30,
+   "w": "asks",
+   "start": 318.384,
+   "end": 318.64
+  },
+  {
+   "line": 30,
+   "w": "if",
+   "start": 318.667,
+   "end": 318.72
+  },
+  {
+   "line": 30,
+   "w": "you're",
+   "start": 318.76,
+   "end": 319.08
+  },
+  {
+   "line": 30,
+   "w": "okay.",
+   "start": 319.12,
+   "end": 319.36
+  },
+  {
+   "line": 30,
+   "w": "The",
+   "start": 319.56,
+   "end": 320.16
+  },
+  {
+   "line": 30,
+   "w": "tow",
+   "start": 320.2,
+   "end": 320.32
+  },
+  {
+   "line": 30,
+   "w": "truck",
+   "start": 320.36,
+   "end": 320.56
+  },
+  {
+   "line": 30,
+   "w": "takes",
+   "start": 320.6,
+   "end": 320.8
+  },
+  {
+   "line": 30,
+   "w": "your",
+   "start": 320.832,
+   "end": 320.96
+  },
+  {
+   "line": 30,
+   "w": "car,",
+   "start": 321.04,
+   "end": 321.36
+  },
+  {
+   "line": 30,
+   "w": "and",
+   "start": 321.4,
+   "end": 321.52
+  },
+  {
+   "line": 30,
+   "w": "twenty",
+   "start": 321.543,
+   "end": 321.68
+  },
+  {
+   "line": 30,
+   "w": "minutes",
+   "start": 321.72,
+   "end": 322.0
+  },
+  {
+   "line": 30,
+   "w": "later",
+   "start": 322.04,
+   "end": 322.24
+  },
+  {
+   "line": 30,
+   "w": "the",
+   "start": 322.26,
+   "end": 322.32
+  },
+  {
+   "line": 30,
+   "w": "road",
+   "start": 322.368,
+   "end": 322.56
+  },
+  {
+   "line": 30,
+   "w": "is",
+   "start": 322.587,
+   "end": 322.64
+  },
+  {
+   "line": 30,
+   "w": "so",
+   "start": 322.72,
+   "end": 322.88
+  },
+  {
+   "line": 30,
+   "w": "clean",
+   "start": 322.947,
+   "end": 323.28
+  },
+  {
+   "line": 30,
+   "w": "you",
+   "start": 323.34,
+   "end": 323.52
+  },
+  {
+   "line": 30,
+   "w": "can't",
+   "start": 323.56,
+   "end": 323.8
+  },
+  {
+   "line": 30,
+   "w": "even",
+   "start": 323.824,
+   "end": 323.92
+  },
+  {
+   "line": 30,
+   "w": "tell",
+   "start": 323.952,
+   "end": 324.08
+  },
+  {
+   "line": 30,
+   "w": "it",
+   "start": 324.133,
+   "end": 324.24
+  },
+  {
+   "line": 30,
+   "w": "happened.",
+   "start": 324.284,
+   "end": 324.8
+  },
+  {
+   "line": 31,
+   "w": "Insurance",
+   "start": 325.37,
+   "end": 325.85
+  },
+  {
+   "line": 31,
+   "w": "won't",
+   "start": 325.89,
+   "end": 326.09
+  },
+  {
+   "line": 31,
+   "w": "pay.",
+   "start": 326.17,
+   "end": 326.49
+  },
+  {
+   "line": 31,
+   "w": "Your",
+   "start": 326.586,
+   "end": 326.97
+  },
+  {
+   "line": 31,
+   "w": "form",
+   "start": 327.034,
+   "end": 327.29
+  },
+  {
+   "line": 31,
+   "w": "says",
+   "start": 327.354,
+   "end": 327.61
+  },
+  {
+   "line": 31,
+   "w": "\"player-related",
+   "start": 327.69,
+   "end": 328.49
+  },
+  {
+   "line": 31,
+   "w": "incident,\"",
+   "start": 328.543,
+   "end": 329.21
+  },
+  {
+   "line": 31,
+   "w": "and",
+   "start": 329.25,
+   "end": 329.37
+  },
+  {
+   "line": 31,
+   "w": "that",
+   "start": 329.418,
+   "end": 329.61
+  },
+  {
+   "line": 31,
+   "w": "isn't",
+   "start": 329.67,
+   "end": 329.93
+  },
+  {
+   "line": 31,
+   "w": "covered.",
+   "start": 329.98,
+   "end": 330.49
+  },
+  {
+   "line": 31,
+   "w": "The",
+   "start": 330.67,
+   "end": 331.21
+  },
+  {
+   "line": 31,
+   "w": "truth",
+   "start": 331.25,
+   "end": 331.45
+  },
+  {
+   "line": 31,
+   "w": "is,",
+   "start": 331.557,
+   "end": 332.01
+  },
+  {
+   "line": 31,
+   "w": "nothing",
+   "start": 332.07,
+   "end": 332.49
+  },
+  {
+   "line": 31,
+   "w": "in",
+   "start": 332.543,
+   "end": 332.65
+  },
+  {
+   "line": 31,
+   "w": "this",
+   "start": 332.666,
+   "end": 332.73
+  },
+  {
+   "line": 31,
+   "w": "city",
+   "start": 332.81,
+   "end": 333.13
+  },
+  {
+   "line": 31,
+   "w": "is",
+   "start": 333.183,
+   "end": 333.29
+  },
+  {
+   "line": 31,
+   "w": "covered",
+   "start": 333.33,
+   "end": 333.61
+  },
+  {
+   "line": 31,
+   "w": "for",
+   "start": 333.65,
+   "end": 333.77
+  },
+  {
+   "line": 31,
+   "w": "that.",
+   "start": 333.834,
+   "end": 334.25
+  },
+  {
+   "line": 32,
+   "w": "You",
+   "start": 334.82,
+   "end": 334.9
+  },
+  {
+   "line": 32,
+   "w": "start",
+   "start": 334.953,
+   "end": 335.22
+  },
+  {
+   "line": 32,
+   "w": "over.",
+   "start": 335.284,
+   "end": 335.62
+  },
+  {
+   "line": 32,
+   "w": "You",
+   "start": 335.76,
+   "end": 336.18
+  },
+  {
+   "line": 32,
+   "w": "take",
+   "start": 336.212,
+   "end": 336.34
+  },
+  {
+   "line": 32,
+   "w": "the",
+   "start": 336.36,
+   "end": 336.42
+  },
+  {
+   "line": 32,
+   "w": "bus.",
+   "start": 336.52,
+   "end": 336.98
+  },
+  {
+   "line": 33,
+   "w": "You're",
+   "start": 337.55,
+   "end": 337.71
+  },
+  {
+   "line": 33,
+   "w": "twenty-two",
+   "start": 337.744,
+   "end": 338.19
+  },
+  {
+   "line": 33,
+   "w": "when",
+   "start": 338.222,
+   "end": 338.35
+  },
+  {
+   "line": 33,
+   "w": "Marcus's",
+   "start": 338.407,
+   "end": 338.83
+  },
+  {
+   "line": 33,
+   "w": "van",
+   "start": 338.93,
+   "end": 339.23
+  },
+  {
+   "line": 33,
+   "w": "gets",
+   "start": 339.262,
+   "end": 339.39
+  },
+  {
+   "line": 33,
+   "w": "stolen",
+   "start": 339.447,
+   "end": 339.79
+  },
+  {
+   "line": 33,
+   "w": "in",
+   "start": 339.817,
+   "end": 339.87
+  },
+  {
+   "line": 33,
+   "w": "the",
+   "start": 339.89,
+   "end": 339.95
+  },
+  {
+   "line": 33,
+   "w": "middle",
+   "start": 339.984,
+   "end": 340.19
+  },
+  {
+   "line": 33,
+   "w": "of",
+   "start": 340.217,
+   "end": 340.27
+  },
+  {
+   "line": 33,
+   "w": "a",
+   "start": 340.31,
+   "end": 340.35
+  },
+  {
+   "line": 33,
+   "w": "delivery.",
+   "start": 340.412,
+   "end": 341.07
+  },
+  {
+   "line": 33,
+   "w": "You",
+   "start": 341.23,
+   "end": 341.71
+  },
+  {
+   "line": 33,
+   "w": "never",
+   "start": 341.737,
+   "end": 341.87
+  },
+  {
+   "line": 33,
+   "w": "see",
+   "start": 341.91,
+   "end": 342.03
+  },
+  {
+   "line": 33,
+   "w": "him",
+   "start": 342.07,
+   "end": 342.19
+  },
+  {
+   "line": 33,
+   "w": "at",
+   "start": 342.217,
+   "end": 342.27
+  },
+  {
+   "line": 33,
+   "w": "the",
+   "start": 342.29,
+   "end": 342.35
+  },
+  {
+   "line": 33,
+   "w": "bus",
+   "start": 342.39,
+   "end": 342.51
+  },
+  {
+   "line": 33,
+   "w": "stop",
+   "start": 342.574,
+   "end": 342.83
+  },
+  {
+   "line": 33,
+   "w": "again.",
+   "start": 342.883,
+   "end": 343.23
+  },
+  {
+   "line": 33,
+   "w": "Maybe",
+   "start": 343.377,
+   "end": 344.11
+  },
+  {
+   "line": 33,
+   "w": "he",
+   "start": 344.163,
+   "end": 344.27
+  },
+  {
+   "line": 33,
+   "w": "moved.",
+   "start": 344.337,
+   "end": 344.75
+  },
+  {
+   "line": 33,
+   "w": "Maybe",
+   "start": 344.87,
+   "end": 345.47
+  },
+  {
+   "line": 33,
+   "w": "his",
+   "start": 345.51,
+   "end": 345.63
+  },
+  {
+   "line": 33,
+   "w": "loop",
+   "start": 345.678,
+   "end": 345.87
+  },
+  {
+   "line": 33,
+   "w": "changed.",
+   "start": 345.94,
+   "end": 346.43
+  },
+  {
+   "line": 33,
+   "w": "Nobody",
+   "start": 346.556,
+   "end": 347.31
+  },
+  {
+   "line": 33,
+   "w": "tells",
+   "start": 347.363,
+   "end": 347.63
+  },
+  {
+   "line": 33,
+   "w": "you,",
+   "start": 347.69,
+   "end": 348.03
+  },
+  {
+   "line": 33,
+   "w": "and",
+   "start": 348.05,
+   "end": 348.11
+  },
+  {
+   "line": 33,
+   "w": "in",
+   "start": 348.163,
+   "end": 348.27
+  },
+  {
+   "line": 33,
+   "w": "this",
+   "start": 348.286,
+   "end": 348.35
+  },
+  {
+   "line": 33,
+   "w": "city,",
+   "start": 348.43,
+   "end": 349.15
+  },
+  {
+   "line": 33,
+   "w": "nobody",
+   "start": 349.196,
+   "end": 349.47
+  },
+  {
+   "line": 33,
+   "w": "has",
+   "start": 349.55,
+   "end": 349.79
+  },
+  {
+   "line": 33,
+   "w": "to.",
+   "start": 349.843,
+   "end": 350.11
+  },
+  {
+   "line": 34,
+   "w": "That",
+   "start": 350.68,
+   "end": 350.92
+  },
+  {
+   "line": 34,
+   "w": "winter,",
+   "start": 350.966,
+   "end": 351.48
+  },
+  {
+   "line": 34,
+   "w": "your",
+   "start": 351.512,
+   "end": 351.64
+  },
+  {
+   "line": 34,
+   "w": "dad's",
+   "start": 351.68,
+   "end": 351.96
+  },
+  {
+   "line": 34,
+   "w": "coin",
+   "start": 352.008,
+   "end": 352.2
+  },
+  {
+   "line": 34,
+   "w": "goes",
+   "start": 352.248,
+   "end": 352.44
+  },
+  {
+   "line": 34,
+   "w": "missing.",
+   "start": 352.5,
+   "end": 353.0
+  },
+  {
+   "line": 34,
+   "w": "You",
+   "start": 353.14,
+   "end": 353.56
+  },
+  {
+   "line": 34,
+   "w": "find",
+   "start": 353.592,
+   "end": 353.72
+  },
+  {
+   "line": 34,
+   "w": "it",
+   "start": 353.747,
+   "end": 353.8
+  },
+  {
+   "line": 34,
+   "w": "in",
+   "start": 353.827,
+   "end": 353.88
+  },
+  {
+   "line": 34,
+   "w": "the",
+   "start": 353.92,
+   "end": 354.04
+  },
+  {
+   "line": 34,
+   "w": "trash",
+   "start": 354.107,
+   "end": 354.44
+  },
+  {
+   "line": 34,
+   "w": "next",
+   "start": 354.488,
+   "end": 354.68
+  },
+  {
+   "line": 34,
+   "w": "to",
+   "start": 354.733,
+   "end": 354.84
+  },
+  {
+   "line": 34,
+   "w": "three",
+   "start": 354.88,
+   "end": 355.08
+  },
+  {
+   "line": 34,
+   "w": "empty",
+   "start": 355.147,
+   "end": 355.48
+  },
+  {
+   "line": 34,
+   "w": "bottles.",
+   "start": 355.55,
+   "end": 356.12
+  },
+  {
+   "line": 34,
+   "w": "You",
+   "start": 356.32,
+   "end": 356.92
+  },
+  {
+   "line": 34,
+   "w": "don't",
+   "start": 356.94,
+   "end": 357.08
+  },
+  {
+   "line": 34,
+   "w": "yell.",
+   "start": 357.144,
+   "end": 357.48
+  },
+  {
+   "line": 34,
+   "w": "You",
+   "start": 357.64,
+   "end": 358.12
+  },
+  {
+   "line": 34,
+   "w": "put",
+   "start": 358.14,
+   "end": 358.2
+  },
+  {
+   "line": 34,
+   "w": "a",
+   "start": 358.24,
+   "end": 358.28
+  },
+  {
+   "line": 34,
+   "w": "blanket",
+   "start": 358.33,
+   "end": 358.68
+  },
+  {
+   "line": 34,
+   "w": "on",
+   "start": 358.733,
+   "end": 358.84
+  },
+  {
+   "line": 34,
+   "w": "him,",
+   "start": 358.88,
+   "end": 359.4
+  },
+  {
+   "line": 34,
+   "w": "turn",
+   "start": 359.432,
+   "end": 359.56
+  },
+  {
+   "line": 34,
+   "w": "off",
+   "start": 359.6,
+   "end": 359.72
+  },
+  {
+   "line": 34,
+   "w": "the",
+   "start": 359.76,
+   "end": 359.88
+  },
+  {
+   "line": 34,
+   "w": "TV,",
+   "start": 360.04,
+   "end": 360.84
+  },
+  {
+   "line": 34,
+   "w": "and",
+   "start": 360.86,
+   "end": 360.92
+  },
+  {
+   "line": 34,
+   "w": "go",
+   "start": 360.973,
+   "end": 361.08
+  },
+  {
+   "line": 34,
+   "w": "to",
+   "start": 361.107,
+   "end": 361.16
+  },
+  {
+   "line": 34,
+   "w": "work.",
+   "start": 361.224,
+   "end": 361.56
+  },
+  {
+   "line": 35,
+   "w": "You",
+   "start": 362.13,
+   "end": 362.21
+  },
+  {
+   "line": 35,
+   "w": "start",
+   "start": 362.25,
+   "end": 362.45
+  },
+  {
+   "line": 35,
+   "w": "a",
+   "start": 362.49,
+   "end": 362.53
+  },
+  {
+   "line": 35,
+   "w": "new",
+   "start": 362.57,
+   "end": 362.69
+  },
+  {
+   "line": 35,
+   "w": "coffee",
+   "start": 362.747,
+   "end": 363.09
+  },
+  {
+   "line": 35,
+   "w": "can.",
+   "start": 363.19,
+   "end": 363.57
+  },
+  {
+   "line": 36,
+   "w": "You're",
+   "start": 364.14,
+   "end": 364.3
+  },
+  {
+   "line": 36,
+   "w": "twenty-four,",
+   "start": 364.357,
+   "end": 365.18
+  },
+  {
+   "line": 36,
+   "w": "and",
+   "start": 365.22,
+   "end": 365.34
+  },
+  {
+   "line": 36,
+   "w": "you've",
+   "start": 365.36,
+   "end": 365.58
+  },
+  {
+   "line": 36,
+   "w": "finally",
+   "start": 365.63,
+   "end": 365.98
+  },
+  {
+   "line": 36,
+   "w": "had",
+   "start": 366.06,
+   "end": 366.3
+  },
+  {
+   "line": 36,
+   "w": "enough.",
+   "start": 366.38,
+   "end": 367.02
+  },
+  {
+   "line": 36,
+   "w": "There's",
+   "start": 367.113,
+   "end": 367.62
+  },
+  {
+   "line": 36,
+   "w": "a",
+   "start": 367.64,
+   "end": 367.66
+  },
+  {
+   "line": 36,
+   "w": "hospital",
+   "start": 367.713,
+   "end": 368.14
+  },
+  {
+   "line": 36,
+   "w": "up",
+   "start": 368.193,
+   "end": 368.3
+  },
+  {
+   "line": 36,
+   "w": "north,",
+   "start": 368.367,
+   "end": 368.78
+  },
+  {
+   "line": 36,
+   "w": "in",
+   "start": 368.833,
+   "end": 368.94
+  },
+  {
+   "line": 36,
+   "w": "a",
+   "start": 368.98,
+   "end": 369.02
+  },
+  {
+   "line": 36,
+   "w": "small",
+   "start": 369.073,
+   "end": 369.34
+  },
+  {
+   "line": 36,
+   "w": "town",
+   "start": 369.42,
+   "end": 369.74
+  },
+  {
+   "line": 36,
+   "w": "far",
+   "start": 369.86,
+   "end": 370.22
+  },
+  {
+   "line": 36,
+   "w": "away",
+   "start": 370.268,
+   "end": 370.46
+  },
+  {
+   "line": 36,
+   "w": "from",
+   "start": 370.492,
+   "end": 370.62
+  },
+  {
+   "line": 36,
+   "w": "the",
+   "start": 370.64,
+   "end": 370.7
+  },
+  {
+   "line": 36,
+   "w": "beach",
+   "start": 370.78,
+   "end": 371.18
+  },
+  {
+   "line": 36,
+   "w": "and",
+   "start": 371.24,
+   "end": 371.42
+  },
+  {
+   "line": 36,
+   "w": "the",
+   "start": 371.44,
+   "end": 371.5
+  },
+  {
+   "line": 36,
+   "w": "sports",
+   "start": 371.557,
+   "end": 371.9
+  },
+  {
+   "line": 36,
+   "w": "cars",
+   "start": 371.996,
+   "end": 372.38
+  },
+  {
+   "line": 36,
+   "w": "and",
+   "start": 372.42,
+   "end": 372.54
+  },
+  {
+   "line": 36,
+   "w": "the",
+   "start": 372.56,
+   "end": 372.62
+  },
+  {
+   "line": 36,
+   "w": "explosions.",
+   "start": 372.693,
+   "end": 373.58
+  },
+  {
+   "line": 36,
+   "w": "They're",
+   "start": 373.708,
+   "end": 374.38
+  },
+  {
+   "line": 36,
+   "w": "hiring",
+   "start": 374.403,
+   "end": 374.54
+  },
+  {
+   "line": 36,
+   "w": "nurses.",
+   "start": 374.62,
+   "end": 375.18
+  },
+  {
+   "line": 36,
+   "w": "They",
+   "start": 375.276,
+   "end": 375.66
+  },
+  {
+   "line": 36,
+   "w": "said",
+   "start": 375.692,
+   "end": 375.82
+  },
+  {
+   "line": 36,
+   "w": "yes",
+   "start": 375.88,
+   "end": 376.06
+  },
+  {
+   "line": 36,
+   "w": "to",
+   "start": 376.113,
+   "end": 376.22
+  },
+  {
+   "line": 36,
+   "w": "you.",
+   "start": 376.28,
+   "end": 376.54
+  },
+  {
+   "line": 36,
+   "w": "You",
+   "start": 376.8,
+   "end": 377.58
+  },
+  {
+   "line": 36,
+   "w": "buy",
+   "start": 377.62,
+   "end": 377.74
+  },
+  {
+   "line": 36,
+   "w": "a",
+   "start": 377.82,
+   "end": 377.9
+  },
+  {
+   "line": 36,
+   "w": "one-way",
+   "start": 377.94,
+   "end": 378.3
+  },
+  {
+   "line": 36,
+   "w": "bus",
+   "start": 378.38,
+   "end": 378.62
+  },
+  {
+   "line": 36,
+   "w": "ticket",
+   "start": 378.666,
+   "end": 378.94
+  },
+  {
+   "line": 36,
+   "w": "for",
+   "start": 378.96,
+   "end": 379.02
+  },
+  {
+   "line": 36,
+   "w": "Friday",
+   "start": 379.077,
+   "end": 379.42
+  },
+  {
+   "line": 36,
+   "w": "morning,",
+   "start": 379.48,
+   "end": 380.06
+  },
+  {
+   "line": 36,
+   "w": "8:00",
+   "start": 380.14,
+   "end": 380.407
+  },
+  {
+   "line": 36,
+   "w": "a.m.",
+   "start": 380.433,
+   "end": 380.78
+  },
+  {
+   "line": 37,
+   "w": "The",
+   "start": 381.35,
+   "end": 381.43
+  },
+  {
+   "line": 37,
+   "w": "night",
+   "start": 381.47,
+   "end": 381.67
+  },
+  {
+   "line": 37,
+   "w": "before,",
+   "start": 381.727,
+   "end": 382.15
+  },
+  {
+   "line": 37,
+   "w": "you",
+   "start": 382.19,
+   "end": 382.31
+  },
+  {
+   "line": 37,
+   "w": "sit",
+   "start": 382.35,
+   "end": 382.47
+  },
+  {
+   "line": 37,
+   "w": "with",
+   "start": 382.502,
+   "end": 382.63
+  },
+  {
+   "line": 37,
+   "w": "your",
+   "start": 382.646,
+   "end": 382.71
+  },
+  {
+   "line": 37,
+   "w": "dad",
+   "start": 382.77,
+   "end": 382.95
+  },
+  {
+   "line": 37,
+   "w": "on",
+   "start": 383.003,
+   "end": 383.11
+  },
+  {
+   "line": 37,
+   "w": "the",
+   "start": 383.13,
+   "end": 383.19
+  },
+  {
+   "line": 37,
+   "w": "porch.",
+   "start": 383.27,
+   "end": 383.83
+  },
+  {
+   "line": 37,
+   "w": "He's",
+   "start": 383.963,
+   "end": 384.39
+  },
+  {
+   "line": 37,
+   "w": "sober,",
+   "start": 384.443,
+   "end": 384.95
+  },
+  {
+   "line": 37,
+   "w": "just",
+   "start": 384.982,
+   "end": 385.11
+  },
+  {
+   "line": 37,
+   "w": "for",
+   "start": 385.15,
+   "end": 385.27
+  },
+  {
+   "line": 37,
+   "w": "tonight.",
+   "start": 385.32,
+   "end": 386.39
+  },
+  {
+   "line": 37,
+   "w": "He",
+   "start": 386.443,
+   "end": 386.55
+  },
+  {
+   "line": 37,
+   "w": "holds",
+   "start": 386.59,
+   "end": 386.79
+  },
+  {
+   "line": 37,
+   "w": "the",
+   "start": 386.83,
+   "end": 386.95
+  },
+  {
+   "line": 37,
+   "w": "ticket",
+   "start": 386.996,
+   "end": 387.27
+  },
+  {
+   "line": 37,
+   "w": "like",
+   "start": 387.302,
+   "end": 387.43
+  },
+  {
+   "line": 37,
+   "w": "it's",
+   "start": 387.457,
+   "end": 387.59
+  },
+  {
+   "line": 37,
+   "w": "made",
+   "start": 387.622,
+   "end": 387.75
+  },
+  {
+   "line": 37,
+   "w": "of",
+   "start": 387.803,
+   "end": 387.91
+  },
+  {
+   "line": 37,
+   "w": "glass.",
+   "start": 387.99,
+   "end": 388.47
+  },
+  {
+   "line": 38,
+   "w": "You",
+   "start": 388.89,
+   "end": 388.97
+  },
+  {
+   "line": 38,
+   "w": "were",
+   "start": 389.002,
+   "end": 389.13
+  },
+  {
+   "line": 38,
+   "w": "always",
+   "start": 389.187,
+   "end": 389.53
+  },
+  {
+   "line": 38,
+   "w": "the",
+   "start": 389.57,
+   "end": 389.69
+  },
+  {
+   "line": 38,
+   "w": "one",
+   "start": 389.75,
+   "end": 389.93
+  },
+  {
+   "line": 38,
+   "w": "fixing",
+   "start": 389.999,
+   "end": 390.41
+  },
+  {
+   "line": 38,
+   "w": "everything,",
+   "start": 390.468,
+   "end": 391.13
+  },
+  {
+   "line": 38,
+   "w": "kiddo.",
+   "start": 391.178,
+   "end": 391.77
+  },
+  {
+   "line": 38,
+   "w": "Go",
+   "start": 392.01,
+   "end": 392.49
+  },
+  {
+   "line": 38,
+   "w": "fix",
+   "start": 392.59,
+   "end": 392.89
+  },
+  {
+   "line": 38,
+   "w": "something",
+   "start": 392.93,
+   "end": 393.29
+  },
+  {
+   "line": 38,
+   "w": "that",
+   "start": 393.338,
+   "end": 393.53
+  },
+  {
+   "line": 38,
+   "w": "stays",
+   "start": 393.637,
+   "end": 394.17
+  },
+  {
+   "line": 38,
+   "w": "fixed.",
+   "start": 394.303,
+   "end": 395.13
+  },
+  {
+   "line": 39,
+   "w": "You",
+   "start": 395.55,
+   "end": 395.63
+  },
+  {
+   "line": 39,
+   "w": "pack",
+   "start": 395.678,
+   "end": 395.87
+  },
+  {
+   "line": 39,
+   "w": "one",
+   "start": 395.93,
+   "end": 396.11
+  },
+  {
+   "line": 39,
+   "w": "suitcase.",
+   "start": 396.181,
+   "end": 396.83
+  },
+  {
+   "line": 39,
+   "w": "Clothes,",
+   "start": 396.97,
+   "end": 398.03
+  },
+  {
+   "line": 39,
+   "w": "your",
+   "start": 398.094,
+   "end": 398.35
+  },
+  {
+   "line": 39,
+   "w": "scrubs,",
+   "start": 398.41,
+   "end": 398.99
+  },
+  {
+   "line": 39,
+   "w": "a",
+   "start": 399.15,
+   "end": 399.31
+  },
+  {
+   "line": 39,
+   "w": "photo",
+   "start": 399.35,
+   "end": 399.55
+  },
+  {
+   "line": 39,
+   "w": "of",
+   "start": 399.577,
+   "end": 399.63
+  },
+  {
+   "line": 39,
+   "w": "your",
+   "start": 399.662,
+   "end": 399.79
+  },
+  {
+   "line": 39,
+   "w": "mom",
+   "start": 399.85,
+   "end": 400.03
+  },
+  {
+   "line": 39,
+   "w": "at",
+   "start": 400.057,
+   "end": 400.11
+  },
+  {
+   "line": 39,
+   "w": "the",
+   "start": 400.13,
+   "end": 400.19
+  },
+  {
+   "line": 39,
+   "w": "gas",
+   "start": 400.25,
+   "end": 400.43
+  },
+  {
+   "line": 39,
+   "w": "station,",
+   "start": 400.49,
+   "end": 400.99
+  },
+  {
+   "line": 39,
+   "w": "and",
+   "start": 401.13,
+   "end": 401.55
+  },
+  {
+   "line": 39,
+   "w": "a",
+   "start": 401.59,
+   "end": 401.63
+  },
+  {
+   "line": 39,
+   "w": "fresh",
+   "start": 401.683,
+   "end": 401.95
+  },
+  {
+   "line": 39,
+   "w": "coffee",
+   "start": 402.007,
+   "end": 402.35
+  },
+  {
+   "line": 39,
+   "w": "can",
+   "start": 402.43,
+   "end": 402.67
+  },
+  {
+   "line": 39,
+   "w": "with",
+   "start": 402.734,
+   "end": 402.99
+  },
+  {
+   "line": 39,
+   "w": "three",
+   "start": 403.03,
+   "end": 403.23
+  },
+  {
+   "line": 39,
+   "w": "hundred",
+   "start": 403.29,
+   "end": 403.71
+  },
+  {
+   "line": 39,
+   "w": "and",
+   "start": 403.77,
+   "end": 403.95
+  },
+  {
+   "line": 39,
+   "w": "twelve",
+   "start": 403.996,
+   "end": 404.27
+  },
+  {
+   "line": 39,
+   "w": "dollars",
+   "start": 404.33,
+   "end": 404.75
+  },
+  {
+   "line": 39,
+   "w": "inside.",
+   "start": 404.841,
+   "end": 405.47
+  },
+  {
+   "line": 40,
+   "w": "Friday.",
+   "start": 406.04,
+   "end": 406.44
+  },
+  {
+   "line": 40,
+   "w": "7:40",
+   "start": 406.84,
+   "end": 407.4
+  },
+  {
+   "line": 40,
+   "w": "a.m.",
+   "start": 407.48,
+   "end": 407.88
+  },
+  {
+   "line": 40,
+   "w": "The",
+   "start": 408.1,
+   "end": 408.76
+  },
+  {
+   "line": 40,
+   "w": "sky",
+   "start": 408.84,
+   "end": 409.08
+  },
+  {
+   "line": 40,
+   "w": "is",
+   "start": 409.107,
+   "end": 409.16
+  },
+  {
+   "line": 40,
+   "w": "pink.",
+   "start": 409.256,
+   "end": 409.72
+  },
+  {
+   "line": 40,
+   "w": "The",
+   "start": 409.88,
+   "end": 410.36
+  },
+  {
+   "line": 40,
+   "w": "bus",
+   "start": 410.4,
+   "end": 410.52
+  },
+  {
+   "line": 40,
+   "w": "stop",
+   "start": 410.584,
+   "end": 410.84
+  },
+  {
+   "line": 40,
+   "w": "is",
+   "start": 410.867,
+   "end": 410.92
+  },
+  {
+   "line": 40,
+   "w": "across",
+   "start": 410.966,
+   "end": 411.24
+  },
+  {
+   "line": 40,
+   "w": "the",
+   "start": 411.28,
+   "end": 411.4
+  },
+  {
+   "line": 40,
+   "w": "street.",
+   "start": 411.446,
+   "end": 411.88
+  },
+  {
+   "line": 40,
+   "w": "You",
+   "start": 412.1,
+   "end": 412.76
+  },
+  {
+   "line": 40,
+   "w": "wait",
+   "start": 412.792,
+   "end": 412.92
+  },
+  {
+   "line": 40,
+   "w": "at",
+   "start": 412.947,
+   "end": 413.0
+  },
+  {
+   "line": 40,
+   "w": "the",
+   "start": 413.02,
+   "end": 413.08
+  },
+  {
+   "line": 40,
+   "w": "crosswalk.",
+   "start": 413.133,
+   "end": 413.88
+  },
+  {
+   "line": 40,
+   "w": "The",
+   "start": 414.02,
+   "end": 414.44
+  },
+  {
+   "line": 40,
+   "w": "little",
+   "start": 414.474,
+   "end": 414.68
+  },
+  {
+   "line": 40,
+   "w": "white",
+   "start": 414.72,
+   "end": 414.92
+  },
+  {
+   "line": 40,
+   "w": "man",
+   "start": 414.98,
+   "end": 415.16
+  },
+  {
+   "line": 40,
+   "w": "lights",
+   "start": 415.206,
+   "end": 415.48
+  },
+  {
+   "line": 40,
+   "w": "up,",
+   "start": 415.56,
+   "end": 415.88
+  },
+  {
+   "line": 40,
+   "w": "and",
+   "start": 415.9,
+   "end": 415.96
+  },
+  {
+   "line": 40,
+   "w": "you",
+   "start": 416.0,
+   "end": 416.12
+  },
+  {
+   "line": 40,
+   "w": "step",
+   "start": 416.168,
+   "end": 416.36
+  },
+  {
+   "line": 40,
+   "w": "off",
+   "start": 416.4,
+   "end": 416.52
+  },
+  {
+   "line": 40,
+   "w": "the",
+   "start": 416.54,
+   "end": 416.6
+  },
+  {
+   "line": 40,
+   "w": "curb.",
+   "start": 416.68,
+   "end": 417.08
+  },
+  {
+   "line": 40,
+   "w": "An",
+   "start": 417.427,
+   "end": 418.12
+  },
+  {
+   "line": 40,
+   "w": "old",
+   "start": 418.16,
+   "end": 418.28
+  },
+  {
+   "line": 40,
+   "w": "man",
+   "start": 418.34,
+   "end": 418.52
+  },
+  {
+   "line": 40,
+   "w": "is",
+   "start": 418.573,
+   "end": 418.68
+  },
+  {
+   "line": 40,
+   "w": "walking",
+   "start": 418.72,
+   "end": 419.0
+  },
+  {
+   "line": 40,
+   "w": "the",
+   "start": 419.02,
+   "end": 419.08
+  },
+  {
+   "line": 40,
+   "w": "other",
+   "start": 419.107,
+   "end": 419.24
+  },
+  {
+   "line": 40,
+   "w": "way,",
+   "start": 419.32,
+   "end": 419.72
+  },
+  {
+   "line": 40,
+   "w": "and",
+   "start": 419.76,
+   "end": 419.88
+  },
+  {
+   "line": 40,
+   "w": "you",
+   "start": 419.92,
+   "end": 420.04
+  },
+  {
+   "line": 40,
+   "w": "say",
+   "start": 420.08,
+   "end": 420.2
+  },
+  {
+   "line": 40,
+   "w": "your",
+   "start": 420.216,
+   "end": 420.28
+  },
+  {
+   "line": 40,
+   "w": "line",
+   "start": 420.328,
+   "end": 420.52
+  },
+  {
+   "line": 40,
+   "w": "to",
+   "start": 420.547,
+   "end": 420.6
+  },
+  {
+   "line": 40,
+   "w": "him,",
+   "start": 420.66,
+   "end": 420.92
+  },
+  {
+   "line": 40,
+   "w": "out",
+   "start": 421.0,
+   "end": 421.24
+  },
+  {
+   "line": 40,
+   "w": "of",
+   "start": 421.267,
+   "end": 421.32
+  },
+  {
+   "line": 40,
+   "w": "habit.",
+   "start": 421.387,
+   "end": 421.8
+  },
+  {
+   "line": 41,
+   "w": "Have",
+   "start": 422.22,
+   "end": 422.38
+  },
+  {
+   "line": 41,
+   "w": "a",
+   "start": 422.46,
+   "end": 422.54
+  },
+  {
+   "line": 41,
+   "w": "nice",
+   "start": 422.572,
+   "end": 422.7
+  },
+  {
+   "line": 41,
+   "w": "day.",
+   "start": 422.78,
+   "end": 423.18
+  },
+  {
+   "line": 42,
+   "w": "He",
+   "start": 423.6,
+   "end": 423.68
+  },
+  {
+   "line": 42,
+   "w": "smiles.",
+   "start": 423.749,
+   "end": 424.24
+  },
+  {
+   "line": 42,
+   "w": "You",
+   "start": 424.34,
+   "end": 424.64
+  },
+  {
+   "line": 42,
+   "w": "smile",
+   "start": 424.68,
+   "end": 424.88
+  },
+  {
+   "line": 42,
+   "w": "back.",
+   "start": 424.944,
+   "end": 425.28
+  },
+  {
+   "line": 43,
+   "w": "You",
+   "start": 425.85,
+   "end": 425.93
+  },
+  {
+   "line": 43,
+   "w": "don't",
+   "start": 425.97,
+   "end": 426.17
+  },
+  {
+   "line": 43,
+   "w": "hear",
+   "start": 426.202,
+   "end": 426.33
+  },
+  {
+   "line": 43,
+   "w": "the",
+   "start": 426.37,
+   "end": 426.49
+  },
+  {
+   "line": 43,
+   "w": "engine",
+   "start": 426.536,
+   "end": 426.81
+  },
+  {
+   "line": 43,
+   "w": "until",
+   "start": 426.863,
+   "end": 427.13
+  },
+  {
+   "line": 43,
+   "w": "it's",
+   "start": 427.157,
+   "end": 427.37
+  },
+  {
+   "line": 43,
+   "w": "too",
+   "start": 427.41,
+   "end": 427.53
+  },
+  {
+   "line": 43,
+   "w": "late.",
+   "start": 427.61,
+   "end": 428.01
+  },
+  {
+   "line": 43,
+   "w": "Somewhere,",
+   "start": 428.23,
+   "end": 429.37
+  },
+  {
+   "line": 43,
+   "w": "far",
+   "start": 429.41,
+   "end": 429.53
+  },
+  {
+   "line": 43,
+   "w": "away",
+   "start": 429.578,
+   "end": 429.77
+  },
+  {
+   "line": 43,
+   "w": "from",
+   "start": 429.818,
+   "end": 430.01
+  },
+  {
+   "line": 43,
+   "w": "Vice",
+   "start": 430.074,
+   "end": 430.33
+  },
+  {
+   "line": 43,
+   "w": "City,",
+   "start": 430.394,
+   "end": 430.89
+  },
+  {
+   "line": 43,
+   "w": "somebody",
+   "start": 430.943,
+   "end": 431.37
+  },
+  {
+   "line": 43,
+   "w": "is",
+   "start": 431.423,
+   "end": 431.53
+  },
+  {
+   "line": 43,
+   "w": "sitting",
+   "start": 431.56,
+   "end": 431.77
+  },
+  {
+   "line": 43,
+   "w": "on",
+   "start": 431.823,
+   "end": 431.93
+  },
+  {
+   "line": 43,
+   "w": "a",
+   "start": 431.97,
+   "end": 432.01
+  },
+  {
+   "line": 43,
+   "w": "couch",
+   "start": 432.077,
+   "end": 432.41
+  },
+  {
+   "line": 43,
+   "w": "holding",
+   "start": 432.46,
+   "end": 432.81
+  },
+  {
+   "line": 43,
+   "w": "a",
+   "start": 432.89,
+   "end": 432.97
+  },
+  {
+   "line": 43,
+   "w": "controller.",
+   "start": 433.021,
+   "end": 433.61
+  },
+  {
+   "line": 43,
+   "w": "He's",
+   "start": 433.85,
+   "end": 434.41
+  },
+  {
+   "line": 43,
+   "w": "trying",
+   "start": 434.456,
+   "end": 434.73
+  },
+  {
+   "line": 43,
+   "w": "a",
+   "start": 434.77,
+   "end": 434.81
+  },
+  {
+   "line": 43,
+   "w": "stunt",
+   "start": 434.863,
+   "end": 435.13
+  },
+  {
+   "line": 43,
+   "w": "jump",
+   "start": 435.194,
+   "end": 435.45
+  },
+  {
+   "line": 43,
+   "w": "for",
+   "start": 435.49,
+   "end": 435.61
+  },
+  {
+   "line": 43,
+   "w": "a",
+   "start": 435.65,
+   "end": 435.69
+  },
+  {
+   "line": 43,
+   "w": "video.",
+   "start": 435.757,
+   "end": 436.25
+  },
+  {
+   "line": 43,
+   "w": "He",
+   "start": 436.49,
+   "end": 436.97
+  },
+  {
+   "line": 43,
+   "w": "wants",
+   "start": 437.023,
+   "end": 437.29
+  },
+  {
+   "line": 43,
+   "w": "the",
+   "start": 437.31,
+   "end": 437.37
+  },
+  {
+   "line": 43,
+   "w": "perfect",
+   "start": 437.43,
+   "end": 437.85
+  },
+  {
+   "line": 43,
+   "w": "angle.",
+   "start": 437.917,
+   "end": 438.33
+  },
+  {
+   "line": 43,
+   "w": "He",
+   "start": 438.597,
+   "end": 439.13
+  },
+  {
+   "line": 43,
+   "w": "wants",
+   "start": 439.21,
+   "end": 439.61
+  },
+  {
+   "line": 43,
+   "w": "the",
+   "start": 439.67,
+   "end": 439.85
+  },
+  {
+   "line": 43,
+   "w": "curb.",
+   "start": 439.962,
+   "end": 440.49
+  },
+  {
+   "line": 44,
+   "w": "You",
+   "start": 441.06,
+   "end": 441.14
+  },
+  {
+   "line": 44,
+   "w": "don't",
+   "start": 441.18,
+   "end": 441.38
+  },
+  {
+   "line": 44,
+   "w": "see",
+   "start": 441.44,
+   "end": 441.62
+  },
+  {
+   "line": 44,
+   "w": "the",
+   "start": 441.68,
+   "end": 441.86
+  },
+  {
+   "line": 44,
+   "w": "car.",
+   "start": 441.96,
+   "end": 442.46
+  },
+  {
+   "line": 44,
+   "w": "You",
+   "start": 442.51,
+   "end": 442.66
+  },
+  {
+   "line": 44,
+   "w": "only",
+   "start": 442.74,
+   "end": 443.06
+  },
+  {
+   "line": 44,
+   "w": "see",
+   "start": 443.14,
+   "end": 443.38
+  },
+  {
+   "line": 44,
+   "w": "the",
+   "start": 443.42,
+   "end": 443.54
+  },
+  {
+   "line": 44,
+   "w": "light",
+   "start": 443.593,
+   "end": 443.86
+  },
+  {
+   "line": 44,
+   "w": "change.",
+   "start": 443.917,
+   "end": 444.34
+  },
+  {
+   "line": 44,
+   "w": "Everything",
+   "start": 444.42,
+   "end": 445.22
+  },
+  {
+   "line": 44,
+   "w": "goes",
+   "start": 445.268,
+   "end": 445.46
+  },
+  {
+   "line": 44,
+   "w": "white",
+   "start": 445.527,
+   "end": 445.86
+  },
+  {
+   "line": 44,
+   "w": "and",
+   "start": 445.92,
+   "end": 446.1
+  },
+  {
+   "line": 44,
+   "w": "quiet,",
+   "start": 446.207,
+   "end": 447.06
+  },
+  {
+   "line": 44,
+   "w": "like",
+   "start": 447.092,
+   "end": 447.22
+  },
+  {
+   "line": 44,
+   "w": "the",
+   "start": 447.24,
+   "end": 447.3
+  },
+  {
+   "line": 44,
+   "w": "inside",
+   "start": 447.38,
+   "end": 447.86
+  },
+  {
+   "line": 44,
+   "w": "of",
+   "start": 447.887,
+   "end": 447.94
+  },
+  {
+   "line": 44,
+   "w": "a",
+   "start": 447.98,
+   "end": 448.02
+  },
+  {
+   "line": 44,
+   "w": "cloud.",
+   "start": 448.1,
+   "end": 448.66
+  },
+  {
+   "line": 45,
+   "w": "On",
+   "start": 449.23,
+   "end": 449.39
+  },
+  {
+   "line": 45,
+   "w": "his",
+   "start": 449.43,
+   "end": 449.55
+  },
+  {
+   "line": 45,
+   "w": "screen,",
+   "start": 449.607,
+   "end": 450.03
+  },
+  {
+   "line": 45,
+   "w": "a",
+   "start": 450.11,
+   "end": 450.19
+  },
+  {
+   "line": 45,
+   "w": "big",
+   "start": 450.25,
+   "end": 450.43
+  },
+  {
+   "line": 45,
+   "w": "word",
+   "start": 450.478,
+   "end": 450.67
+  },
+  {
+   "line": 45,
+   "w": "appears",
+   "start": 450.72,
+   "end": 451.07
+  },
+  {
+   "line": 45,
+   "w": "in",
+   "start": 451.097,
+   "end": 451.15
+  },
+  {
+   "line": 45,
+   "w": "the",
+   "start": 451.19,
+   "end": 451.31
+  },
+  {
+   "line": 45,
+   "w": "middle.",
+   "start": 451.344,
+   "end": 451.71
+  },
+  {
+   "line": 45,
+   "w": "He",
+   "start": 451.897,
+   "end": 452.27
+  },
+  {
+   "line": 45,
+   "w": "laughs",
+   "start": 452.35,
+   "end": 452.83
+  },
+  {
+   "line": 45,
+   "w": "and",
+   "start": 452.85,
+   "end": 452.91
+  },
+  {
+   "line": 45,
+   "w": "hits",
+   "start": 452.958,
+   "end": 453.15
+  },
+  {
+   "line": 45,
+   "w": "restart.",
+   "start": 453.21,
+   "end": 453.71
+  },
+  {
+   "line": 45,
+   "w": "He's",
+   "start": 453.923,
+   "end": 454.43
+  },
+  {
+   "line": 45,
+   "w": "already",
+   "start": 454.47,
+   "end": 454.75
+  },
+  {
+   "line": 45,
+   "w": "forgotten",
+   "start": 454.798,
+   "end": 455.23
+  },
+  {
+   "line": 45,
+   "w": "you.",
+   "start": 455.29,
+   "end": 455.63
+  },
+  {
+   "line": 46,
+   "w": "Eight",
+   "start": 456.2,
+   "end": 456.36
+  },
+  {
+   "line": 46,
+   "w": "seconds",
+   "start": 456.41,
+   "end": 456.76
+  },
+  {
+   "line": 46,
+   "w": "later,",
+   "start": 456.827,
+   "end": 457.32
+  },
+  {
+   "line": 46,
+   "w": "the",
+   "start": 457.36,
+   "end": 457.48
+  },
+  {
+   "line": 46,
+   "w": "game",
+   "start": 457.528,
+   "end": 457.72
+  },
+  {
+   "line": 46,
+   "w": "cleans",
+   "start": 457.766,
+   "end": 458.04
+  },
+  {
+   "line": 46,
+   "w": "up",
+   "start": 458.093,
+   "end": 458.2
+  },
+  {
+   "line": 46,
+   "w": "the",
+   "start": 458.22,
+   "end": 458.28
+  },
+  {
+   "line": 46,
+   "w": "street.",
+   "start": 458.337,
+   "end": 458.76
+  },
+  {
+   "line": 46,
+   "w": "Your",
+   "start": 458.872,
+   "end": 459.32
+  },
+  {
+   "line": 46,
+   "w": "suitcase",
+   "start": 459.373,
+   "end": 459.8
+  },
+  {
+   "line": 46,
+   "w": "disappears.",
+   "start": 459.873,
+   "end": 460.72
+  },
+  {
+   "line": 46,
+   "w": "The",
+   "start": 460.75,
+   "end": 460.84
+  },
+  {
+   "line": 46,
+   "w": "coffee",
+   "start": 460.897,
+   "end": 461.24
+  },
+  {
+   "line": 46,
+   "w": "can",
+   "start": 461.32,
+   "end": 461.56
+  },
+  {
+   "line": 46,
+   "w": "disappears.",
+   "start": 461.625,
+   "end": 462.36
+  },
+  {
+   "line": 46,
+   "w": "The",
+   "start": 462.46,
+   "end": 462.76
+  },
+  {
+   "line": 46,
+   "w": "bus",
+   "start": 462.84,
+   "end": 463.08
+  },
+  {
+   "line": 46,
+   "w": "to",
+   "start": 463.133,
+   "end": 463.24
+  },
+  {
+   "line": 46,
+   "w": "the",
+   "start": 463.26,
+   "end": 463.32
+  },
+  {
+   "line": 46,
+   "w": "north",
+   "start": 463.373,
+   "end": 463.64
+  },
+  {
+   "line": 46,
+   "w": "pulls",
+   "start": 463.707,
+   "end": 464.04
+  },
+  {
+   "line": 46,
+   "w": "up,",
+   "start": 464.12,
+   "end": 464.36
+  },
+  {
+   "line": 46,
+   "w": "waits",
+   "start": 464.44,
+   "end": 464.84
+  },
+  {
+   "line": 46,
+   "w": "forty",
+   "start": 464.88,
+   "end": 465.08
+  },
+  {
+   "line": 46,
+   "w": "seconds,",
+   "start": 465.15,
+   "end": 465.8
+  },
+  {
+   "line": 46,
+   "w": "and",
+   "start": 465.82,
+   "end": 465.88
+  },
+  {
+   "line": 46,
+   "w": "leaves",
+   "start": 465.937,
+   "end": 466.28
+  },
+  {
+   "line": 46,
+   "w": "with",
+   "start": 466.312,
+   "end": 466.44
+  },
+  {
+   "line": 46,
+   "w": "an",
+   "start": 466.467,
+   "end": 466.52
+  },
+  {
+   "line": 46,
+   "w": "empty",
+   "start": 466.573,
+   "end": 466.84
+  },
+  {
+   "line": 46,
+   "w": "seat.",
+   "start": 466.904,
+   "end": 467.24
+  },
+  {
+   "line": 46,
+   "w": "At",
+   "start": 467.587,
+   "end": 468.28
+  },
+  {
+   "line": 46,
+   "w": "home",
+   "start": 468.36,
+   "end": 468.68
+  },
+  {
+   "line": 46,
+   "w": "your",
+   "start": 468.728,
+   "end": 468.92
+  },
+  {
+   "line": 46,
+   "w": "dad",
+   "start": 469.0,
+   "end": 469.24
+  },
+  {
+   "line": 46,
+   "w": "sits",
+   "start": 469.288,
+   "end": 469.48
+  },
+  {
+   "line": 46,
+   "w": "on",
+   "start": 469.507,
+   "end": 469.56
+  },
+  {
+   "line": 46,
+   "w": "the",
+   "start": 469.58,
+   "end": 469.64
+  },
+  {
+   "line": 46,
+   "w": "porch",
+   "start": 469.693,
+   "end": 469.96
+  },
+  {
+   "line": 46,
+   "w": "until",
+   "start": 470.0,
+   "end": 470.2
+  },
+  {
+   "line": 46,
+   "w": "dark,",
+   "start": 470.28,
+   "end": 471.0
+  },
+  {
+   "line": 46,
+   "w": "waiting",
+   "start": 471.04,
+   "end": 471.32
+  },
+  {
+   "line": 46,
+   "w": "for",
+   "start": 471.36,
+   "end": 471.48
+  },
+  {
+   "line": 46,
+   "w": "a",
+   "start": 471.56,
+   "end": 471.64
+  },
+  {
+   "line": 46,
+   "w": "call",
+   "start": 471.704,
+   "end": 471.96
+  },
+  {
+   "line": 46,
+   "w": "that",
+   "start": 471.992,
+   "end": 472.12
+  },
+  {
+   "line": 46,
+   "w": "never",
+   "start": 472.147,
+   "end": 472.28
+  },
+  {
+   "line": 46,
+   "w": "comes,",
+   "start": 472.36,
+   "end": 473.32
+  },
+  {
+   "line": 46,
+   "w": "because",
+   "start": 473.35,
+   "end": 473.56
+  },
+  {
+   "line": 46,
+   "w": "the",
+   "start": 473.6,
+   "end": 473.72
+  },
+  {
+   "line": 46,
+   "w": "game",
+   "start": 473.8,
+   "end": 474.12
+  },
+  {
+   "line": 46,
+   "w": "never",
+   "start": 474.187,
+   "end": 474.52
+  },
+  {
+   "line": 46,
+   "w": "sends",
+   "start": 474.587,
+   "end": 474.92
+  },
+  {
+   "line": 46,
+   "w": "one.",
+   "start": 474.98,
+   "end": 475.24
+  },
+  {
+   "line": 47,
+   "w": "And",
+   "start": 475.81,
+   "end": 475.97
+  },
+  {
+   "line": 47,
+   "w": "three",
+   "start": 476.01,
+   "end": 476.21
+  },
+  {
+   "line": 47,
+   "w": "blocks",
+   "start": 476.256,
+   "end": 476.53
+  },
+  {
+   "line": 47,
+   "w": "away,",
+   "start": 476.61,
+   "end": 477.17
+  },
+  {
+   "line": 47,
+   "w": "on",
+   "start": 477.197,
+   "end": 477.25
+  },
+  {
+   "line": 47,
+   "w": "the",
+   "start": 477.29,
+   "end": 477.41
+  },
+  {
+   "line": 47,
+   "w": "corner",
+   "start": 477.444,
+   "end": 477.65
+  },
+  {
+   "line": 47,
+   "w": "of",
+   "start": 477.703,
+   "end": 477.81
+  },
+  {
+   "line": 47,
+   "w": "Fifth",
+   "start": 477.85,
+   "end": 478.05
+  },
+  {
+   "line": 47,
+   "w": "and",
+   "start": 478.09,
+   "end": 478.21
+  },
+  {
+   "line": 47,
+   "w": "Ocean,",
+   "start": 478.277,
+   "end": 479.09
+  },
+  {
+   "line": 47,
+   "w": "the",
+   "start": 479.11,
+   "end": 479.17
+  },
+  {
+   "line": 47,
+   "w": "city",
+   "start": 479.234,
+   "end": 479.49
+  },
+  {
+   "line": 47,
+   "w": "spawns",
+   "start": 479.559,
+   "end": 479.97
+  },
+  {
+   "line": 47,
+   "w": "a",
+   "start": 480.05,
+   "end": 480.13
+  },
+  {
+   "line": 47,
+   "w": "new",
+   "start": 480.19,
+   "end": 480.37
+  },
+  {
+   "line": 47,
+   "w": "girl.",
+   "start": 480.45,
+   "end": 480.85
+  },
+  {
+   "line": 47,
+   "w": "Same",
+   "start": 481.09,
+   "end": 482.05
+  },
+  {
+   "line": 47,
+   "w": "hair.",
+   "start": 482.13,
+   "end": 482.97
+  },
+  {
+   "line": 47,
+   "w": "Same",
+   "start": 483.074,
+   "end": 483.49
+  },
+  {
+   "line": 47,
+   "w": "face.",
+   "start": 483.586,
+   "end": 484.05
+  },
+  {
+   "line": 47,
+   "w": "Same",
+   "start": 484.274,
+   "end": 485.17
+  },
+  {
+   "line": 47,
+   "w": "small,",
+   "start": 485.263,
+   "end": 485.89
+  },
+  {
+   "line": 47,
+   "w": "hopeful",
+   "start": 485.94,
+   "end": 486.29
+  },
+  {
+   "line": 47,
+   "w": "smile.",
+   "start": 486.383,
+   "end": 486.93
+  },
+  {
+   "line": 47,
+   "w": "She",
+   "start": 487.19,
+   "end": 487.97
+  },
+  {
+   "line": 47,
+   "w": "walks",
+   "start": 488.01,
+   "end": 488.21
+  },
+  {
+   "line": 47,
+   "w": "up",
+   "start": 488.263,
+   "end": 488.37
+  },
+  {
+   "line": 47,
+   "w": "to",
+   "start": 488.397,
+   "end": 488.45
+  },
+  {
+   "line": 47,
+   "w": "a",
+   "start": 488.53,
+   "end": 488.61
+  },
+  {
+   "line": 47,
+   "w": "stranger,",
+   "start": 488.663,
+   "end": 489.41
+  },
+  {
+   "line": 47,
+   "w": "waves,",
+   "start": 489.49,
+   "end": 490.29
+  },
+  {
+   "line": 47,
+   "w": "and",
+   "start": 490.33,
+   "end": 490.45
+  },
+  {
+   "line": 47,
+   "w": "says",
+   "start": 490.498,
+   "end": 490.69
+  },
+  {
+   "line": 47,
+   "w": "the",
+   "start": 490.71,
+   "end": 490.77
+  },
+  {
+   "line": 47,
+   "w": "only",
+   "start": 490.834,
+   "end": 491.09
+  },
+  {
+   "line": 47,
+   "w": "thing",
+   "start": 491.143,
+   "end": 491.41
+  },
+  {
+   "line": 47,
+   "w": "anyone",
+   "start": 491.479,
+   "end": 491.89
+  },
+  {
+   "line": 47,
+   "w": "ever",
+   "start": 491.938,
+   "end": 492.13
+  },
+  {
+   "line": 47,
+   "w": "taught",
+   "start": 492.176,
+   "end": 492.45
+  },
+  {
+   "line": 47,
+   "w": "her",
+   "start": 492.49,
+   "end": 492.61
+  },
+  {
+   "line": 47,
+   "w": "to",
+   "start": 492.637,
+   "end": 492.69
+  },
+  {
+   "line": 47,
+   "w": "say.",
+   "start": 492.79,
+   "end": 493.17
+  },
+  {
+   "line": 48,
+   "w": "Have",
+   "start": 493.59,
+   "end": 493.67
+  },
+  {
+   "line": 48,
+   "w": "a",
+   "start": 493.71,
+   "end": 493.75
+  },
+  {
+   "line": 48,
+   "w": "nice",
+   "start": 493.798,
+   "end": 493.99
+  },
+  {
+   "line": 48,
+   "w": "day!",
+   "start": 494.07,
+   "end": 495.99
+  }
+ ],
+ "dur": 496.11
+}

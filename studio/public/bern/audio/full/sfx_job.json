@@ -1,0 +1,16 @@
+{"sfx": {
+ "alarm": "car alarm wailing loudly on a city street",
+ "crash": "cartoon car crash, crunching metal and a short wooden stand breaking",
+ "punch": "cartoon punch bonk sound effect",
+ "tires": "car tires screeching and speeding away",
+ "sparkle": "magical cartoon sparkle chime",
+ "boom": "distant muffled explosion boom heard from far away at night",
+ "fridge": "refrigerator door opening with glass bottles clinking",
+ "crowd": "short cartoon alarm bell ding ding ding",
+ "pour": "liquid pouring down a kitchen sink drain",
+ "stamp": "rubber stamp thud on paper",
+ "siren": "police sirens approaching fast",
+ "bus": "city bus pulling up with air brakes hiss and doors opening",
+ "sting_sad": "short sad descending piano sting",
+ "spawn": "video game respawn shimmer whoosh"},
+ "sfx_len": {"alarm": 4, "crash": 2, "punch": 1, "tires": 2, "sparkle": 1.5, "boom": 3, "fridge": 1.5, "crowd": 1.5, "pour": 2.5, "stamp": 1, "siren": 6, "bus": 3, "sting_sad": 2, "spawn": 2}}

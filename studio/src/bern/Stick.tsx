@@ -86,7 +86,8 @@ export const Stick: React.FC<{
   rim?: boolean;              // light halo under the black lines (dark scenes)
   hold?: React.ReactNode;     // drawn at the front hand (prop: can, ticket, baby...)
   holdBack?: React.ReactNode; // drawn at the back hand (suitcase...)
-}> = ({ f, x, y, size: B, head, expr = 1, talking = false, face = 1, pose, headScale = 0.62, seed = 0, stroke, hold, holdBack, rim, seatY }) => {
+}> = ({ f, x, y, size: B, head: headIn, expr = 1, talking = false, face = 1, pose, headScale = 0.62, seed = 0, stroke, hold, holdBack, rim, seatY }) => {
+  let head = headIn;
   const dir = -face; // +x screen direction the figure faces
   const sw = stroke ?? Math.max(4, B * 0.03);
   const thigh = B * 0.3, shin = B * 0.28, spine = B * 0.42, upper = B * 0.27, fore = B * 0.25;
@@ -111,7 +112,13 @@ export const Stick: React.FC<{
   };
   const hand = (l: Limb) => { const [ex, ey] = seg(sh[0], sh[1], l[0], upper); return seg(ex, ey, l[0] + l[1], fore); };
   const hF = hand(pose.armF), hB = hand(pose.armB);
-  const meta = (HEADS as unknown as Record<string, HeadMeta[]>)[head];
+  const HM = HEADS as unknown as Record<string, HeadMeta[]>;
+  // stand-ins until the user's redo sheets arrive (picked up automatically once the real sheet is cut)
+  const ALIAS: Record<string, string> = { PLAYER: "ROBBER", PATEL: "OLDMAN", "FRANK-OLD": "FRANK" };
+  if (!HM[head] && ALIAS[head]) head = ALIAS[head];
+  const grey = head.startsWith("GREY");
+  const ink = grey ? "#4A4A50" : "#111";
+  const meta = HM[head];
   const idx = talkFace(f, expr, talking, seed);
   const hm = meta?.[idx - 1] ?? meta?.[0];
   const hh = B * headScale, hw = hm ? (hh * hm.w) / hm.h : hh;
@@ -125,7 +132,7 @@ export const Stick: React.FC<{
           <path d={limb(px, py, pose.legB, thigh, shin, true)} /><path d={limb(sh[0], sh[1], pose.armB, upper, fore)} />
           <path d={`M${px},${py} L${nx},${ny}`} /><path d={limb(px, py, pose.legF, thigh, shin, true)} /><path d={limb(sh[0], sh[1], pose.armF, upper, fore)} />
         </g>}
-        <g stroke="#111" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <g stroke={ink} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" fill="none">
           <path d={limb(px, py, pose.legB, thigh, shin, true)} />
           <path d={limb(sh[0], sh[1], pose.armB, upper, fore)} />
           <path d={`M${px},${py} L${nx},${ny}`} />
@@ -133,12 +140,16 @@ export const Stick: React.FC<{
           <path d={limb(sh[0], sh[1], pose.armF, upper, fore)} />
         </g>
       </svg>
-      {hm && (
+      {grey && (() => { const r = B * 0.2; return (
+        <svg style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }} width={1} height={1}>
+          <circle cx={nx} cy={ny - r * 0.92} r={r} fill={head === "GREY2" ? "#9C9AA4" : "#8C8A92"} stroke="#4A4A50" strokeWidth={sw * 0.8} />
+        </svg>); })()}
+      {hm && !grey && (
         <Img
           src={staticFile(`bern/heads/${head}_${idx}.png`)}
           style={{
             position: "absolute", width: hw, height: hh,
-            left: nx - ax, top: ny - ay + sw * 0.6 + hh * 0.05,
+            left: nx - ax, top: ny - ay + sw * 0.6 + hh * 0.02,
             transformOrigin: `${ax}px ${ay}px`,
             transform: `scaleX(${face}) rotate(${tilt * face}deg)`,
           }}
