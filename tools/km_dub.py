@@ -169,14 +169,10 @@ def atempo(a, f):
 
 def make_line(k, text):
     l = L[k]; sec = slot(k); tag = TAGS.get(str(l["i"]))
-    for attempt in range(3):
-        a = tts(text, l["speaker"], tag); d = len(a) / SR; ratio = d / sec
-        if ratio <= 1.0:
-            return a, text, 1.0
-        if ratio <= 1.35:
-            return atempo(a, ratio)[: int(sec * SR)], text, ratio
-        text = shorten(k, text, sec, ratio)
-    return atempo(a, min(ratio, 1.35))[: int(sec * SR)], text, ratio
+    a = tts(text, l["speaker"], tag); d = len(a) / SR; ratio = d / sec
+    if ratio <= 1.0:
+        return a, text, 1.0
+    return atempo(a, min(ratio, 1.45))[: int(sec * SR)], text, ratio
 
 
 def srt_time(t):
