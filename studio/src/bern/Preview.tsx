@@ -49,10 +49,10 @@ export const Preview: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       {/* A: born in a hospital */}
       <Shot from={T.a} to={T.b}>{(f, len) => (
-        <Cam f={f} len={len} fx={900} fy={560} z1={1.12}>
+        <Cam f={f} len={len} fx={760} fy={560} z1={1.12}>
           <BG id="BG01" />
-          <Stick f={f} x={830} y={820} size={380} head="ROSA" face={-1} expr={3} pose={{ ...P.sit, armF: [70, 35], armB: [60, 45], tilt: -6 }} seed={1} hold={<Baby />} />
-          <Stick f={f} x={1180} y={960} size={380} head="FRANK" face={1} expr={f > 60 ? 3 : 5} pose={track(f, [[0, P.stand], [70, P.headHands], [130, P.shrug], [len, P.shrug]])} seed={4} />
+          <Stick f={f} x={560} y={800} seatY={618} size={340} head="ROSA" face={-1} expr={3} pose={{ ...P.sit, armF: [70, 35], armB: [60, 45], tilt: -6 }} seed={1} hold={<Baby />} />
+          <Stick f={f} x={1120} y={960} size={380} head="FRANK" face={1} expr={f > 60 ? 3 : 5} pose={track(f, [[0, P.stand], [70, P.headHands], [130, P.shrug], [len, P.shrug]])} seed={4} />
         </Cam>
       )}</Shot>
       {/* B: trying to fix things - 8 yrs at the stove */}
@@ -83,7 +83,7 @@ export const Preview: React.FC = () => {
       <Shot from={T.dad - 0.05} to={T.plan - 0.05}>{(f, len) => (
         <Cam f={f} len={len} fx={560} fy={640} z1={1.1}>
           <BG id="BG04b" />
-          <Stick f={f} x={300} y={770} size={320} head="FRANK-D" face={-1} expr={1} pose={{ ...P.sit, lean: -12, tilt: 12 }} seed={6} rim />
+          <Stick f={f} x={330} y={900} seatY={702} size={320} head="FRANK-D" face={-1} expr={1} pose={{ ...P.sit, lean: -12, tilt: 12 }} seed={6} rim />
           <Stick f={f} x={1150} y={1010} size={330} headScale={0.66} head="G19" face={1} expr={4} pose={P.sad} seed={8} rim />
           <Label f={f} from={4} x={1250} y={360} text="- LOOK AFTER DAD" />
         </Cam>

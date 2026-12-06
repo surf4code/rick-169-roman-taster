@@ -88,14 +88,39 @@ def cut(path):
     out = []
     for crop in out_raw:
         crop = cv2.resize(crop, (max(1, round(crop.shape[1] * s)), max(1, round(crop.shape[0] * s))), interpolation=cv2.INTER_AREA)
-        al = crop[:, :, 3] > 128
-        ys, xs = np.where(al)
-        hh = crop.shape[0]
-        band = al[int(hh * 0.93):, :]
-        bx = np.where(band.any(0))[0]
-        neck_x = float(bx.mean()) if len(bx) else crop.shape[1] / 2
-        out.append((crop, [round(neck_x / crop.shape[1], 4), round(ys.max() / hh, 4)]))
+        crop, neck = cut_neck(crop)
+        out.append((crop, neck))
     return out
+
+def cut_neck(crop):
+    """Remove the neck stub: keep the head only down to the jaw/chin. The cut edge gets a black jaw line.
+    Returns the trimmed crop and the body attach point (centre of the old neck at the cut), normalised."""
+    al = crop[:, :, 3] > 128
+    hh, ww = al.shape
+    rows = [np.where(al[y])[0] for y in range(hh)]
+    ys = [y for y in range(hh) if len(rows[y])]
+    yb = ys[-1]
+    base = [y for y in ys if y >= yb - max(3, int(hh * 0.025))]
+    nl = min(rows[y].min() for y in base); nr = max(rows[y].max() for y in base)
+    nw = nr - nl + 1
+    yc = yb
+    if nw < ww * 0.45:  # there is a narrow neck at the bottom -> walk up until the jaw widens past it
+        for y in range(yb, ys[0], -1):
+            r = rows[y]
+            if not len(r): continue
+            if r.min() < nl - ww * 0.03 or r.max() > nr + ww * 0.03 or (r.max() - r.min() + 1) > nw * 1.7:
+                yc = y; break
+        yc = min(yb, yc + max(2, int(hh * 0.01)))  # keep the chin's own outline row
+    neck = [round((nl + nr) / 2 / ww, 4), 1.0]
+    if yc < yb:
+        crop = crop[:yc + 1].copy()
+        a = crop[:, :, 3]
+        lw = max(3, int(hh * 0.008))
+        cut_cols = np.where(a[yc] > 128)[0]
+        for x in cut_cols:  # close the open cut with an ink line
+            crop[yc - lw + 1:yc + 1, x, :3] = (20, 18, 24); crop[yc - lw + 1:yc + 1, x, 3] = 255
+        neck = [round((nl + nr) / 2 / ww, 4), round(yc / crop.shape[0], 4)]
+    return crop, neck
 
 def main(src, dst):
     os.makedirs(dst, exist_ok=True)

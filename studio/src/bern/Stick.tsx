@@ -82,10 +82,11 @@ export const Stick: React.FC<{
   headScale?: number;   // head height / body length (Bernard adult ~0.62, kid ~0.8)
   seed?: number;
   stroke?: number;
+  seatY?: number;             // sit ON something real: pelvis rests at this y (bed, couch, bench); legs hang from it
   rim?: boolean;              // light halo under the black lines (dark scenes)
   hold?: React.ReactNode;     // drawn at the front hand (prop: can, ticket, baby...)
   holdBack?: React.ReactNode; // drawn at the back hand (suitcase...)
-}> = ({ f, x, y, size: B, head, expr = 1, talking = false, face = 1, pose, headScale = 0.62, seed = 0, stroke, hold, holdBack, rim }) => {
+}> = ({ f, x, y, size: B, head, expr = 1, talking = false, face = 1, pose, headScale = 0.62, seed = 0, stroke, hold, holdBack, rim, seatY }) => {
   const dir = -face; // +x screen direction the figure faces
   const sw = stroke ?? Math.max(4, B * 0.03);
   const thigh = B * 0.3, shin = B * 0.28, spine = B * 0.42, upper = B * 0.23, fore = B * 0.21;
@@ -99,7 +100,7 @@ export const Stick: React.FC<{
   const legH = (l: Limb) => Math.cos(rad(l[0])) * thigh + Math.cos(rad(l[0] + l[1])) * shin;
   const stand = Math.max(legH(pose.legF), legH(pose.legB));
   const sit = pose.sit ?? 0;
-  const px = x, py = y - L(stand, B * 0.32, sit) + (pose.bob ?? 0) * (B / 330) + breathe;
+  const px = x, py = seatY !== undefined ? seatY + breathe * 0.5 : y - L(stand, B * 0.32, sit) + (pose.bob ?? 0) * (B / 330) + breathe;
   const leanA = pose.lean + sway * 0.3;
   const [nx, ny] = [px + Math.sin(rad(leanA)) * spine * dir, py - Math.cos(rad(leanA)) * spine];
   const sh = [L(px, nx, 0.8), L(py, ny, 0.8)] as const; // shoulders just below the neck
