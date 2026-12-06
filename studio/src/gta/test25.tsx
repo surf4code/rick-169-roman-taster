@@ -20,8 +20,8 @@ const blink = (t: number, seed: number) => { const per = 1.6 + (seed % 3) * 0.35
 const W_SPEED = 1.45, PHI_RATE = 7.5;   // m/s, rad/s  (one step = pi rad = 0.42 s; stride ~0.6 m -> planted feet)
 const Lights: React.FC = () => (<><ambientLight intensity={1.55} /><directionalLight intensity={1.15} position={[-4, 6, 5]} color="#FFE6CC" /><directionalLight intensity={0.4} position={[5, 2, -4]} color="#C8B8F0" /></>);
 const Street: React.FC<{ t: number }> = ({ t }) => <OceanDrive t={t} chase />;
-const walkers = (G: number) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-  const d = npcDesign(i + 3), side = i % 2 ? 1 : -1, dir = i % 3 ? 1 : -1, z0 = -20 + i * 7;
+const walkers = (G: number, avoidRight = false) => [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+  const d = npcDesign(i + 3), side = avoidRight ? -1 : i % 2 ? 1 : -1, dir = i % 3 ? 1 : -1, z0 = -20 + i * 7;
   const z = z0 + dir * W_SPEED * 0.85 * G, x = side * (9.4 + (i % 2) * 0.9);
   return <Char3 key={i} d={d} pose={walkPose(G * PHI_RATE * 0.85 + i)} e={{ mouth: i % 3 ? "flat" : "smile" }} blink={blink(G, i + 2)} p={[x, 0.16, ((z + 60) % 80) - 40]} ry={dir > 0 ? 0 : Math.PI} t={G} />;
 });
@@ -36,19 +36,18 @@ const SHOTS: ShotDef[] = [
       const ryYou = t < walkEnd ? 0 : -Math.PI / 2 * ss((t - walkEnd) / (turnEnd - walkEnd));
       const pose: Pose = t < walkEnd ? walkPose(t * PHI_RATE) : t < brakeAt ? walkPose((t - walkEnd) * PHI_RATE * 0.7 + walkEnd * PHI_RATE, { lean: 0.02 }) : startle((t - brakeAt) / 0.5);
       const zTaxi = -26 + 34.6 * (1 - Math.pow(1 - Math.min(1, t / brakeAt), 2.2)), dip = t > brakeAt - 0.05 && t < brakeAt + 0.5 ? -0.05 * Math.sin(((t - brakeAt + 0.05) / 0.55) * Math.PI) : 0;
-      return (<><Lights />{walkers(G)}
+      return (<><Lights />{walkers(G, true)}
         <Char3 d={CAST3.you} pose={pose} e={t > brakeAt ? { eyes: "wide", mouth: "o", brow: 1 } : { mouth: "flat", gaze: [0, 0] }} blink={t > brakeAt ? 0 : blink(t, 1)} p={[xYou, 0.16, zYou]} ry={ryYou} t={G} />
         <group scale={1.28}><CarHD p={[6.6 / 1.28, 0, zTaxi / 1.28]} body="#F2C84B" kind="taxi" spin={-zTaxi / 0.36} dip={dip} /></group>
         <Char3 d={CAST3.dex} pose={idlePose(t, { pitch: 0.95, roll: 0.05, elbow: 0.9 }, { pitch: 0.95, roll: 0.05, elbow: 0.9 })} e={{ mouth: "smirk" }} blink={blink(t, 3)} p={[6.6 - 0.42 * 1.28, -0.12, zTaxi + 0.1]} ry={0} t={G} />
       </>); } },
   // B: Dex leans to the open window: "You gettin' in, or ..."
   { id: "B", dur: 49.594 - 45.426, set: Street, bgBlur: 5, rim: "none", vig: 0.5,
-    cam: [{ pos: [9.6, 1.55, 11.4], look: [6.0, 1.45, 8.4], fov: 30 }, { pos: [9.45, 1.55, 11.1], look: [6.0, 1.45, 8.5], fov: 28 }],
+    cam: [{ pos: [10.2, 1.85, 10.4], look: [6.3, 1.45, 8.7], fov: 30 }, { pos: [10.0, 1.82, 10.2], look: [6.3, 1.45, 8.75], fov: 28 }],
     near: ({ t }) => { const G = 45.426 + t, a = talk(G, "DEX");
       return (<><Lights />
         <group scale={1.28}><CarHD p={[6.6 / 1.28, 0, 8.6 / 1.28]} body="#F2C84B" kind="taxi" /></group>
-        <Char3 d={CAST3.dex} pose={{ ...idlePose(t, { pitch: 0.95, roll: 0.05, elbow: 0.9 }, { pitch: 0.4 + 0.15 * Math.sin(t * 3), roll: 0.9, elbow: 1.2 }), lean: 0.1 }} e={{ mouth: "smirk", talk: a, brow: 0.3, gaze: [0.3, 0] }} blink={blink(t, 3)} p={[6.6 - 0.42 * 1.28 + 0.15, -0.12, 8.7]} ry={0.9 * ss(t / 0.4)} t={G} />
-        <Char3 d={CAST3.you} pose={startle(1)} e={{ eyes: "wide", mouth: "o", brow: 0.8 }} blink={blink(t, 1)} p={[9.0, 0.16, 9.6]} ry={-2.2} t={G} />
+        <Char3 d={CAST3.dex} pose={{ ...idlePose(t, { pitch: 0.95, roll: 0.05, elbow: 0.9 }, { pitch: 0.4 + 0.15 * Math.sin(t * 3), roll: 0.9, elbow: 1.2 }), lean: 0.1 }} e={{ mouth: "smirk", talk: a, brow: 0.3, gaze: [0.3, 0] }} blink={blink(t, 3)} p={[6.6 + 0.05, -0.08, 8.75]} ry={1.1 * ss(t / 0.4)} t={G} />
       </>); } },
   // C1: inside the cab: Dex at the wheel, you in the back
   { id: "C1", dur: 53.74 - 49.594, set: TaxiInside, bgBlur: 3, rim: "none", vig: 0.5,
@@ -61,12 +60,12 @@ const SHOTS: ShotDef[] = [
   // C2: outside: the cab blasts down Ocean Drive, never braking
   { id: "C2", dur: 58.185 - 53.74, set: Street, bgBlur: 1.5, rim: "none", vig: 0.45,
     cam: [{ pos: [-4, 2.2, 22], look: [4, 1.0, 4], fov: 44 }, { pos: [-3.2, 2.0, 20], look: [5, 1.0, -8], fov: 42 }],
-    near: ({ t }) => { const G = 53.74 + t, z = 30 - t * 16;
+    near: ({ t }) => { const G = 53.74 + t, z = 30 - t * 9;
       return (<><Lights />{walkers(G)}<group scale={1.28}><CarHD p={[5.8 / 1.28, 0, z / 1.28]} ry={Math.PI} body="#F2C84B" kind="taxi" spin={t * 40} /></group>
-        {[0, 1].map((k) => <group key={k} scale={1.25}><CarHD p={[(-5.5 + k * 1.5) / 1.25, 0, (-20 + k * 14 + t * 6) / 1.25]} body={k ? "#5FA8C8" : "#E85A4A"} spin={-t * 18} /></group>)}</>); } },
+        {[0, 1].map((k) => <group key={k} scale={1.25}><CarHD p={[-6.2 / 1.25, 0, (-40 - k * 12 + t * 7) / 1.25]} body={k ? "#5FA8C8" : "#E85A4A"} spin={-t * 18} /></group>)}</>); } },
   // D: Dex turns back mid-drive: "First time in Leonida? ... eyebrows"
   { id: "D", dur: 63.865 - 58.185, set: TaxiInside, bgBlur: 3, rim: "none", vig: 0.5,
-    cam: [{ pos: [2.4, 1.5, 0.4], look: [-0.3, 1.3, 0.2], fov: 40 }, { pos: [2.2, 1.48, 0.5], look: [-0.3, 1.3, 0.2], fov: 37 }],
+    cam: [{ pos: [0.75, 1.6, -1.9], look: [-0.05, 1.3, 0.45], fov: 50 }, { pos: [0.7, 1.58, -1.75], look: [-0.05, 1.3, 0.45], fov: 47 }],
     near: ({ t }) => { const G = 58.185 + t, a = talk(G, "DEX"), turn = ss((t - 0.1) / 0.45) * (1 - ss((t - 4.8) / 0.5));
       return (<><Lights />
         <Char3 d={CAST3.dex} pose={{ L: { pitch: 1.0, roll: 0.15, elbow: 0.75 }, R: { pitch: 0.5 + 0.2 * Math.sin(t * 2.5), roll: 0.9, elbow: 1.4 }, legL: [1.5, 1.5], legR: [1.5, 1.5], yaw: 1.2 * turn, tilt: 0.05 }} e={{ mouth: "grin", talk: a, brow: 0.4 }} blink={blink(t, 3)} p={[-0.5, -0.17, -0.35]} ry={Math.PI} t={G} />

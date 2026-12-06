@@ -52,7 +52,7 @@ export const CarHD: React.FC<{ p: V3; ry?: number; body: string; roof?: string; 
         </group>)}
         {/* interior: seats + steering wheel + dash */}
         <P p={[0, 0.98, 0.95]} s={[1.6, 0.16, 0.5]} c="#3A3442" e={false} />
-        {[-0.42, 0.42].map((x) => <P key={x} p={[x, 1.05, 0.1]} s={[0.62, 0.62, 0.18]} c="#5E4434" rr={0.06} />)}
+        {[-0.42, 0.42].map((x) => <P key={x} p={[x, 0.92, 0.1]} s={[0.62, 0.3, 0.16]} c="#5E4434" rr={0.06} />)}
         <P p={[0, 0.98, -0.85]} s={[1.6, 0.5, 0.2]} c="#5E4434" rr={0.06} />
         <mesh position={[-0.42, 1.18, 0.62]} rotation={[-1.0, 0, 0]}><torusGeometry args={[0.17, 0.025, 8, 28]} /><meshLambertMaterial color="#1E1A24" /></mesh>
         {kind === "taxi" && <><P p={[0, 1.7, -0.25]} s={[0.66, 0.2, 0.32]} c="#FFE27A" rr={0.05} basic /><mesh position={[0, 1.7, -0.08]}><planeGeometry args={[0.5, 0.12]} /><meshBasicMaterial color="#1C1838" /></mesh></>}
