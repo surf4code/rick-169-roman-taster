@@ -148,6 +148,19 @@ export const rigFor = (set: string, props: Record<string, unknown> = {}): Rig | 
       ? { ...exterior("street", time, [0, 0, -4]), tint: [0.9, 0.9, 0.9], grade: { filter: "saturate(0.7) contrast(1.02) brightness(1.0)", vig: 0.45, leak: 0 } }
       : exterior("street", time, [0, 0, -4]);
     case "tiltyard": return exterior("tiltyard", "day", [0, 0, 0]);
+    // ZERO (Hollowmere): moonlit cemetery (cold blue, NO red before 13:30), the town by day, Akira's garden, the Bone Rite hall (torches)
+    case "cemetery": return { ...exterior("cemetery", "night", [0, 0, -4]), sky: ["#0e1430", "#172048", "#22305e", "#34477a"], fog: ["#2a3a66", 14, 90],
+      key: { dir: nrm([-0.45, 0.55, -0.5]), color: "#B8CCFF", k: 0.42 }, rim: { color: "#C8DCFF", k: 0.75 }, tint: [0.7, 0.76, 0.96], glows: [{ p: [-14, 17, -60], s: 9, color: "#DCE8FF", o: 0.22 }] };
+    case "town": return exterior("town", time, [0, 0, -6]);
+    case "marrow": return exterior("marrow", time, [0, 0, 1]);
+    case "bonehall": {
+      const glows: GlowSpec[] = []; for (const x of [-5.6, 5.6]) for (const z of [1.5, 5, 8.5]) glows.push(...candleGlow([x, 3.1, z], 1.6));
+      glows.push({ p: [0, 2.2, 1.2], s: 1.6, color: "#BEE6FF", o: 0.35 });
+      return interior({ id: "bonehall", hemi: ["#8A90C8", "#4A3E48", 0.85], key: { dir: nrm([0.2, 0.9, 0.35]), color: "#FFD8A8", k: 0.35 },
+        points: [-5.6, 5.6].flatMap((x) => [1.5, 5, 8.5].map((z) => ({ p: [x, 3.1, z] as V3, color: "#FFB060", k: 1.0, dist: 7, fire: true }))), room: [-6.5, 6.5, 0, 0, 9],
+        ao: [0.3, 0.28, 0.2], fog: ["#2e2a3a", 14, 60], tint: [0.86, 0.8, 0.82], rim: { color: "#FFC080", k: 0.6 }, glows,
+        shafts: [{ c: [0, 7.4, 0.06], w: 2.2, h: 3.2, d: nrm([0, -0.75, 0.66]), color: "#C8D8FF", k: 0.09, motes: 30 }], face: [-5.6, 3.1, 4] }, true);
+    }
     default: return null;
   }
 };

@@ -41,7 +41,7 @@ export type TudorFigureProps = {
   bodySq?: number;
 };
 export type HandKind = "mitten" | "point" | "fist" | "open" | "palmUp";
-export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread" | "purse" | "trunk" | "luteup" | "luteN";
+export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread" | "purse" | "trunk" | "luteup" | "luteN" | "shovel" | "staff" | "broom" | "stick";
 
 /** where the default arm joints are (exported so shots can animate arms consistently) */
 export const tudorArm = (sd: -1 | 1, cx: number, cy: number, r: number, build = 1, turn = 0): Pt[] => {
@@ -72,6 +72,20 @@ export const Prop: React.FC<{ kind: PropKind; r: number; ink?: string; sd?: numb
     case "coin": return <circle cx={0} cy={-0.15 * r} r={0.13 * r} fill="#D8AC3C" stroke={ink} strokeWidth={lw} />;
     case "candle": return <g transform="rotate(-90)"><rect x={-0.08 * r} y={-0.7 * r} width={0.16 * r} height={0.7 * r} fill="#F2ECE0" stroke={ink} strokeWidth={lw} /><path d={`M 0 ${-0.95 * r} Q ${0.1 * r} ${-0.8 * r} 0 ${-0.72 * r} Q ${-0.1 * r} ${-0.8 * r} 0 ${-0.95 * r} Z`} fill="#FFC060" /></g>;
     case "sword": return <g transform="rotate(-90)"><rect x={-0.05 * r} y={-1.9 * r} width={0.1 * r} height={1.7 * r} fill="#D8DCE4" stroke={ink} strokeWidth={lw} /><rect x={-0.25 * r} y={-0.22 * r} width={0.5 * r} height={0.08 * r} fill="#C9A24A" stroke={ink} strokeWidth={lw * 0.7} /></g>;
+    case "shovel": return <g transform="rotate(90)">{/* ZERO: Akira's shovel - wooden shaft with a dark crack, iron blade, T grip */}
+      <rect x={-0.07 * r} y={-2.6 * r} width={0.14 * r} height={2.9 * r} rx={0.05 * r} fill="#9A6A3E" stroke={ink} strokeWidth={lw} />
+      <path d={`M ${-0.02 * r} ${-1.05 * r} l ${0.06 * r} ${0.16 * r} l ${-0.07 * r} ${0.14 * r} l ${0.07 * r} ${0.18 * r}`} fill="none" stroke="#2a160c" strokeWidth={lw * 0.9} strokeLinejoin="round" />
+      <rect x={-0.26 * r} y={0.24 * r} width={0.52 * r} height={0.1 * r} rx={0.04 * r} fill="#9A6A3E" stroke={ink} strokeWidth={lw} />
+      <path d={`M ${-0.32 * r} ${-2.55 * r} L ${0.32 * r} ${-2.55 * r} L ${0.28 * r} ${-3.25 * r} Q 0 ${-3.5 * r} ${-0.28 * r} ${-3.25 * r} Z`} fill="#8E96A6" stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+      <path d={`M ${-0.16 * r} ${-2.7 * r} L ${-0.14 * r} ${-3.15 * r}`} stroke="#C8D0DC" strokeWidth={lw * 0.8} /></g>;
+    case "staff": return <g transform="rotate(90)">{/* the Bone Rite staff: white bone shaft, knuckle joints, frost-blue crystal tip */}
+      <rect x={-0.07 * r} y={-2.9 * r} width={0.14 * r} height={3.3 * r} rx={0.06 * r} fill="#EEE6D4" stroke={ink} strokeWidth={lw} />
+      {[-0.6, -1.4, -2.2].map((y) => <ellipse key={y} cx={0} cy={y * r} rx={0.13 * r} ry={0.08 * r} fill="#F6F0E2" stroke={ink} strokeWidth={lw * 0.8} />)}
+      <path d={`M 0 ${-3.6 * r} L ${0.2 * r} ${-3.05 * r} L 0 ${-2.85 * r} L ${-0.2 * r} ${-3.05 * r} Z`} fill="#BEE8FF" stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+      <circle cx={0} cy={-3.2 * r} r={0.42 * r} fill="#BEE8FF" opacity={0.25} /></g>;
+    case "stick": return <g transform="rotate(90)"><rect x={-0.06 * r} y={-0.3 * r} width={0.12 * r} height={2.6 * r} rx={0.05 * r} fill="#9A7448" stroke={ink} strokeWidth={lw} /></g>;
+    case "broom": return <g transform="rotate(90)"><rect x={-0.05 * r} y={-2.4 * r} width={0.1 * r} height={2.8 * r} fill="#8A6A44" stroke={ink} strokeWidth={lw} />
+      <path d={`M ${-0.12 * r} ${-2.4 * r} L ${0.12 * r} ${-2.4 * r} L ${0.4 * r} ${-3.2 * r} L ${-0.4 * r} ${-3.2 * r} Z`} fill="#D8B868" stroke={ink} strokeWidth={lw} strokeLinejoin="round" /></g>;
     case "handkerchief": return <path d={`M 0 0 q ${0.3 * r} ${0.1 * r} ${0.2 * r} ${0.5 * r} q ${-0.2 * r} ${-0.05 * r} ${-0.35 * r} ${0.1 * r} Z`} fill="#F4F0E8" stroke={ink} strokeWidth={lw} />;
     case "hoop": return <g transform="rotate(-80)"><circle cx={0} cy={-0.45 * r} r={0.42 * r} fill="#F2ECE0" stroke="#8a5a2a" strokeWidth={0.09 * r} /><path d={`M ${-0.15 * r} ${-0.5 * r} q ${0.1 * r} ${-0.15 * r} ${0.25 * r} ${0.05 * r}`} fill="none" stroke="#C0303A" strokeWidth={0.06 * r} /><circle cx={0} cy={-0.45 * r} r={0.42 * r} fill="none" stroke={ink} strokeWidth={lw * 0.6} /></g>;
     case "lute": { // pear-shaped bowl at the strumming hand, neck up and across the body to the other hand, pegbox bent back

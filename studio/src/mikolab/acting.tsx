@@ -97,6 +97,14 @@ export const ACTIONS: Record<string, ActionDef> = {
   chin_up: { inF: 4, holdF: 30, outF: 10, ease: "BO", pose: () => ({ headDy: -0.05, headTilt: -10, lean: -4, sq: 1.03, aL: arms([0.21, 0.75], [0.12, 1.55]), aR: arms([0.21, 0.75], [0.12, 1.55]), expr: "shock" }) },
   yawn: { inF: 8, holdF: 30, outF: 10, ease: "SS", pose: ({ lf }) => ({ aR: arms([-0.7, -0.1], [-0.55, -0.75]), handR: "open", headTilt: -12, expr: lf < 30 ? "yawn" : "sleep" }) },
   doze: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ t }) => { const c = (t * 0.7) % 1, drop = c < 0.8 ? ss(c / 0.8) : 1 - ss((c - 0.8) / 0.06); return { headDy: 0.12 * drop, headTilt: -14 * drop, pitch: 0.1 * drop, expr: "sleep" }; } },
+  // ZERO: both hands pushed out at a tiny dead mouse, trembling with effort (nothing happens)
+  strain: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => { const j = 0.02 * Math.sin(lf * 2.3); return { aL: arms([0.5, 0.55], [1.25 + j, 0.62]), aR: arms([0.5, 0.55], [1.25 - j, 0.6]), handL: "open", handR: "open", lean: 5, pitch: 0.12, headTilt: -3 + 2 * Math.sin(lf * 1.7), expr: "worried" }; } },
+  // ZERO: a big overhead swing of the staff (anticipation up, strike down)
+  swing: { inF: 6, holdF: 30, outF: 10, ease: "BO", ant: 4, pose: ({ lf }) => { const k = Math.min(1, Math.max(0, (lf - 8) / 5)); return { aR: arms([0.6 - 0.4 * k, -0.5 + 1.0 * k], [0.5 + 0.9 * k, -1.3 + 1.9 * k]), aL: arms([0.5 - 0.3 * k, -0.4 + 0.9 * k], [0.4 + 0.8 * k, -1.2 + 1.8 * k]), handR: "fist", handL: "fist", propR: "staff", lean: -4 + 10 * k, pitch: 0.15 * k, headTilt: -6 + 8 * k }; } },
+  // ZERO: a small boy practising swings with a stick, over and over
+  swing4: { inF: 6, holdF: INF, outF: 10, ease: "SS", pose: ({ lf }) => { const c = (lf % 34) / 34, k = c < 0.55 ? 0 : Math.min(1, (c - 0.55) / 0.15); return { aR: arms([0.6 - 0.4 * k, -0.5 + 1.0 * k], [0.5 + 0.9 * k, -1.3 + 1.9 * k]), aL: arms([0.5 - 0.3 * k, -0.4 + 0.9 * k], [0.4 + 0.8 * k, -1.2 + 1.8 * k]), handR: "fist", handL: "fist", propR: "stick", lean: -4 + 10 * k, pitch: 0.12 * k, headTilt: -6 + 8 * k, expr: "grin" }; } },
+  // ZERO: shovel held upright at the side, blade on the ground
+  shovel: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.42, 0.66], [0.55, 1.05 + 0.006 * Math.sin(lf * 0.12)]), handR: "fist", propR: "shovel" }) },
   sparkle: { inF: 4, holdF: 30, outF: 6, ease: "BO", pose: () => ({ headTilt: 6, expr: "love", fx: "sparkle" }) },
   sweat: { inF: 4, holdF: 30, outF: 6, ease: "SS", pose: () => ({ headTilt: -4, expr: "worried", fx: "sweat", shoulderDy: -0.04 }) },
 };

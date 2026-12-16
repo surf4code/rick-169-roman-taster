@@ -1,0 +1,246 @@
+import React from "react";
+import { Scene, Actor, Beat, OverlayCtx, V3 } from "./engine";
+import { SetCam } from "./sets";
+import { cemY } from "./zero_sets";
+import { OX_SEAT, houndRise } from "./zero_cast";
+import "./zero_cast";
+
+/**
+ * ZERO - the first minute (v8_2 voice, public/zero/timeline.json, lines 0-24), built exactly like King's Mistress:
+ * engine scenes (set + 2D actors in 3D + word-timed beats), Miko camera grammar, gold floating labels, inserts.
+ * Line map: 0 million | 1 kneeling | 2 same boy | 3 staff | 4 sword | 5 shovel | 6 ten years ago / dead mouse | 7 that boy is you |
+ * 8 Hollowmere | 9 the dead have jobs | 10 sweep | 11 knead / bakery | 12 ox + mayor's cart | 13 forty years, never late | 14 every child |
+ * 15 the Bone Rite | 16 300 people | 17 one staff one swing | 18 you're 10 | 19 since you were 4 | 20 Garrick goes first |
+ * 21 counselor's son | 22 new boots | 23 he swings, floor splits | 24 200 skeleton hounds.
+ * No red sky / red moon anywhere (rule: none before 13:30). Hound eyes are dull ember-orange (locked pre-Red-Moon look).
+ */
+const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+const backOut = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t <= 0 ? 0 : 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2); };
+const cam = (pos: V3, look: V3, fov = 38): SetCam => ({ pos, look, fov });
+
+// ------------------------------------------------------------------ gold floating label (Miko: heavy round type, warm gold, soft glow, no box)
+let gid = 0;
+export const Gold: React.FC<{ text: string; x: number; y: number; t: number; at: number; size?: number; strike?: boolean; until?: number; anchor?: "middle" | "start" | "end"; sub?: string }> = ({ text, x, y, t, at, size = 64, strike, until, anchor = "middle", sub }) => {
+  const id = React.useMemo(() => `zg${gid++}`, []);
+  const a = ss((t - at) / 0.14) * (until !== undefined ? 1 - ss((t - until) / 0.2) : 1); if (a <= 0) return null;
+  const pop = 0.82 + 0.18 * backOut((t - at) / 0.3), w = text.length * size * 0.62;
+  const sx = anchor === "middle" ? x - w / 2 : anchor === "end" ? x - w : x;
+  const k = ss((t - at - 0.25) / 0.22);
+  return (
+    <g opacity={a} transform={`translate(${x} ${y}) scale(${pop}) translate(${-x} ${-y})`}>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF2B8" /><stop offset="0.5" stopColor="#F2C450" /><stop offset="1" stopColor="#C88A1E" /></linearGradient>
+        <filter id={id + "f"} x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation={size * 0.09} result="b" /><feFlood floodColor="#FFB030" floodOpacity={0.65} /><feComposite in2="b" operator="in" result="g" /><feMerge><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
+      <text x={x} y={y} textAnchor={anchor} fontFamily="Poppins, sans-serif" fontWeight={800} fontSize={size} fill={`url(#${id})`} stroke="#3a2208" strokeWidth={size * 0.05} paintOrder="stroke" filter={`url(#${id}f)`} letterSpacing={size * 0.02}>{text}</text>
+      {sub && <text x={x} y={y + size * 0.62} textAnchor={anchor} fontFamily="Poppins, sans-serif" fontWeight={700} fontSize={size * 0.34} fill="#FFF4D8" stroke="#2a1a08" strokeWidth={size * 0.02} paintOrder="stroke">{sub}</text>}
+      {strike && k > 0 && <path d={`M ${sx - 10} ${y - size * 0.3} L ${sx - 10 + (w + 20) * k} ${y - size * 0.36}`} stroke="#FFFFFF" strokeWidth={size * 0.09} strokeLinecap="round" />}
+    </g>
+  );
+};
+/** time (shot-relative) a word is spoken: absolute word time minus the shot start (ctx.T - t) */
+const rel = (ctx: OverlayCtx, t: number, abs: number) => abs - (ctx.T - t);
+const headR = (ctx: OverlayCtx, id: string) => ctx.head(id);
+
+// ------------------------------------------------------------------ inserts
+/** ECU: Akira's hand on the shovel handle, the crack running up the wood (moonlit, cold) */
+const ShovelECU = (t: number, _c: SetCam, ctx: OverlayCtx) => {
+  const s = 1 + 0.05 * ss(t / ctx.dur), crackAt = rel(ctx, t, 11.44), glow = ss((t - crackAt + 0.2) / 0.4);
+  return (
+    <g transform={`translate(640 360) scale(${s}) translate(-640 -360)`}>
+      <rect x={0} y={0} width={1280} height={720} fill="#0c1228" opacity={0.35} />
+      {/* shaft */}
+      <g transform="rotate(-62 640 360)">
+        <rect x={-200} y={318} width={1700} height={84} rx={20} fill="#151230" />
+        <rect x={-196} y={324} width={1692} height={72} rx={16} fill="#9A6A3E" />
+        <rect x={-196} y={330} width={1692} height={14} fill="#C8A07A" opacity={0.5} />
+        {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M ${-150 + i * 260} ${344 + (i % 3) * 12} q 60 6 140 2`} stroke="#7A5230" strokeWidth={4} fill="none" />)}
+        <path d="M 760 324 L 800 344 L 770 358 L 830 372 L 796 384 L 850 396" fill="none" stroke="#151230" strokeWidth={9} strokeLinejoin="round" />
+        <path d="M 760 324 L 800 344 L 770 358 L 830 372 L 796 384 L 850 396" fill="none" stroke="#BFE0FF" strokeWidth={3} strokeLinejoin="round" opacity={0.35 + 0.5 * glow} />
+        <rect x={-196} y={324} width={1692} height={6} fill="#C8DCFF" opacity={0.55} />
+      </g>
+      {/* the hand + black coat sleeve with red lining */}
+      <path d="M 60 760 L 300 520 C 340 480 400 470 430 500 L 470 560 L 260 790 Z" fill="#1E1C26" stroke="#151230" strokeWidth={8} strokeLinejoin="round" />
+      <path d="M 300 520 C 340 480 400 470 430 500 L 420 516 C 392 494 346 500 316 534 Z" fill="#A8202C" />
+      <g transform="translate(470 470)"><ellipse rx={92} ry={78} fill="#FFF0E6" stroke="#151230" strokeWidth={8} />
+        {[-42, -14, 14, 42].map((x) => <path key={x} d={`M ${x} -64 q 22 -10 26 18`} fill="none" stroke="#151230" strokeWidth={6} strokeLinecap="round" />)}
+        <path d="M -60 -30 q 40 -30 90 -10" fill="none" stroke="#E6D6D6" strokeWidth={10} /></g>
+      <Gold text="CRACKED" x={980} y={250} t={t} at={crackAt - 0.05} size={70} />
+    </g>
+  );
+};
+/** sparkle stars on Garrick's polished boots */
+const BootShine = (t: number) => <g>{[[560, 470, 0], [700, 500, 0.15], [760, 430, 0.3], [610, 400, 0.45]].map(([x, y, d], k) => { const u = ss((t - d) / 0.15) * (1 - ss((t - d - 0.45) / 0.2)), sc = 0.4 + u;
+  return u > 0 ? <path key={k} transform={`translate(${x} ${y}) scale(${sc})`} d="M 0 -26 Q 4 -4 26 0 Q 4 4 0 26 Q -4 4 -26 0 Q -4 -4 0 -26 Z" fill="#FFF6D0" stroke="#3a2208" strokeWidth={2} opacity={u} /> : null; })}</g>;
+/** the hound counter: 0 -> 200 */
+const Counter = (t: number, at: number) => { const v = Math.round(200 * ss((t - at) / 1.3)); return t < at ? null : <Gold text={String(v)} x={1100} y={190} t={t} at={at} size={96} sub="SKELETON HOUNDS" />; };
+
+// ------------------------------------------------------------------ actors
+const yC = (x: number, z: number) => cemY(x, z);
+const kneelers = (): Actor[] => {
+  const out: Actor[] = []; let n = 0;
+  for (const z of [1.7, 2.7, 3.8, 5.0, 6.3]) for (let x = -4.6; x <= 4.6; x += 1.05) {
+    const jx = x + ((n * 37) % 10) / 30 - 0.15, jz = z + ((n * 53) % 10) / 40;
+    if (Math.abs(jx) < 0.75) { n++; continue; }
+    out.push({ id: `xk${n++}`, cast: "SKEL_KB", at: [jx, yC(jx, jz), jz], turn: 0 });
+  }
+  for (const [x, z] of [[-2.6, -2.4], [-1.5, -3.1], [-0.4, -3.4], [0.8, -3.3], [1.9, -2.9], [2.9, -2.2], [-3.4, -0.6], [3.5, -0.8], [-2.2, -4.4], [0.2, -4.6], [2.4, -4.3]] as [number, number][])
+    out.push({ id: `xf${n++}`, cast: "SKEL_KF", at: [x, yC(x, z), z], turn: -x * 0.12 });
+  return out;
+};
+const AK20: V3 = [0, yC(0, -1) - 0.02, -1];
+
+// ------------------------------------------------------------------ scenes
+const FLASH: Scene = {
+  id: "z_flash", set: "cemetery", wide: cam([0, 3.2, 12], [0, 1.2, -1], 40), light: [-14, 17, -60],
+  actors: [{ id: "akira", cast: "AKIRA20", at: AK20, turn: 0, expr: "flat", gaze: [0, 0.02] }, ...kneelers()],
+  beats: [
+    { line: 0, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 10, 24], [0, 0.4, -8], 46), cam1: cam([0, 5.2, 14.5], [0, 1.0, -2], 40) },
+      overlay: (t) => <Gold text="1,000,000" x={640} y={170} t={t} at={0.35} size={92} sub="SKELETONS" /> },
+    { line: 1, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-2.8, 0.95, 7.6], [-1.0, 0.95, 0], 36), cam1: cam([2.6, 0.95, 7.4], [1.0, 0.95, 0], 36) } },
+    { line: 2, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 1.45, 10.5], [0, 1.6, -1], 32), cam1: cam([0, 1.55, 5.6], [0, 1.7, -1], 30) } },
+    { line: 3, act: { akira: "shovel" }, frame: { kind: "close", a: "akira", side: 0.25 }, move: "push",
+      overlay: (t, _c, ctx) => { const h = headR(ctx, "akira"); return h ? <Gold text="STAFF" x={Math.min(1080, h.x + h.r * 3.4)} y={h.y + h.r * 2.2} t={t} at={rel(ctx, t, 7.36) - 0.05} size={66} strike /> : null; } },
+    { line: 4, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-1.25, 2.05, 2.2], [0.1, 1.95, -1], 34), cam1: cam([-1.1, 2.0, 1.75], [0.1, 1.95, -1], 33) },
+      overlay: (t, _c, ctx) => { const h = headR(ctx, "akira"); return h ? <Gold text="SWORD" x={Math.max(200, h.x - h.r * 3.4)} y={h.y + h.r * 2.4} t={t} at={rel(ctx, t, 9.14) - 0.05} size={66} strike /> : null; } },
+    { line: 5, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0.7, 0.75, 1.4], [0.3, 0.75, -1], 32), cam1: cam([0.65, 0.75, 1.0], [0.3, 0.75, -1], 32) }, blur: 9, overlay: ShovelECU },
+  ],
+};
+const GARDEN: Scene = {
+  id: "z_garden", set: "marrow", wide: cam([0.9, 1.5, 7.6], [-0.3, 0.75, 2.6], 36),
+  actors: [{ id: "akira10", cast: "AKIRA10", at: [-0.55, 0, 2.35], turn: 0.15, expr: "worried" }, { id: "xmouse", cast: "MOUSE", at: [-0.05, 0, 3.25], turn: 0 }],
+  beats: [
+    { line: 6, act: { akira10: "strain" }, frame: { kind: "wide" }, move: "push", label: "10 YEARS AGO" },
+    { line: 6, atWord: "raise", act: { akira10: "strain" }, frame: { kind: "cam", cam: cam([0.55, 0.32, 4.7], [-0.15, 0.42, 2.9], 34), cam1: cam([0.45, 0.3, 4.4], [-0.15, 0.4, 2.9], 33) },
+      overlay: (t, _c, ctx) => <Gold text="0" x={1060} y={200} t={t} at={rel(ctx, t, 14.88)} size={110} sub="MICE RAISED" /> },
+    { line: 7, act: { akira10: "look_down" }, expr: { akira10: "sad" }, frame: { kind: "close", a: "akira10", side: 0 }, move: "push" },
+  ],
+};
+const TOWN_FOLK = [{ n: 9, area: [-3.0, 3.0, -9, 4] as [number, number, number, number], kind: "town" as const, face: [0, -6] as [number, number], seed: 7 }];
+const HOLLOW: Scene = {
+  id: "z_hollow", set: "town", wide: cam([0, 1.7, 12], [0, 2.0, -6], 44), extras: TOWN_FOLK,
+  actors: [{ id: "sk1", cast: "SKEL_CARRY", at: [-1.6, 0, 6], walk: [[-1.6, 0, 6], [-1.6, 0, -2], 17.0, 26.0] }, { id: "sk2", cast: "SKEL_WALK", at: [1.4, 0, -1], walk: [[1.4, 0, -1], [1.4, 0, 6], 17.0, 25.0] }],
+  beats: [
+    { line: 8, act: { sk1: "nod" }, frame: { kind: "cam", cam: cam([0, 0.75, 19.5], [0, 1.0, 8], 44), cam1: cam([0, 9.5, 23], [0, 3.2, -12], 46) },
+      overlay: (t, _c, ctx) => <><Gold text="HOLLOWMERE" x={640} y={250} t={t} at={rel(ctx, t, 18.12) - 0.05} size={104} />
+        <Gold text="a town built on its own graveyard" x={640} y={318} t={t} at={rel(ctx, t, 19.26)} size={40} /></> },
+  ],
+};
+const STREET: Scene = {
+  id: "z_street", set: "town", wide: cam([2.9, 1.6, 4.5], [-4, 1.5, 4.5], 40), extras: [{ n: 6, area: [-2.8, 2.6, -8, 6], kind: "town", face: [0, 0], seed: 11 }],
+  actors: [
+    { id: "carrier", cast: "SKEL_CARRY", at: [-2.4, 0, 7.5], walk: [[-2.4, 0, 7.5], [-2.4, 0, 1.6], 21.2, 25.0], turn: 0.5 },
+    { id: "walker", cast: "SKEL_WALK", at: [-1.2, 0, 0.0], walk: [[-1.2, 0, 0.0], [-1.2, 0, 5.0], 21.2, 25.6], turn: -0.5 },
+    { id: "sweeper", cast: "SKEL_SWEEP", at: [-2.2, 0, -0.9], turn: 0.4 },
+    { id: "baker", cast: "SKEL_BAKER", at: [-2.75, 0, 1.6], turn: 0.25 },
+    { id: "nell", cast: "NELL", at: [-3.25, 0, -0.55], turn: 0.45, expr: "happy" },
+  ],
+  beats: [
+    { line: 9, act: { carrier: "nod" }, frame: { kind: "cam", cam: cam([2.9, 1.6, 6.4], [-4, 1.4, 6.4], 40), cam1: cam([2.9, 1.6, 3.4], [-4, 1.4, 3.4], 40) },
+      overlay: (t, _c, ctx) => <Gold text="THE DEAD HAVE JOBS" x={640} y={150} t={t} at={rel(ctx, t, 22.7) - 0.1} size={58} /> },
+    { line: 10, act: { sweeper: "nod" }, frame: { kind: "cam", cam: cam([2.9, 1.5, 1.4], [-4, 1.2, 1.0], 40), cam1: cam([2.9, 1.5, -1.0], [-4, 1.2, -1.4], 40) },
+      overlay: (t, _c, ctx) => <Gold text="SWEEP" x={1040} y={170} t={t} at={rel(ctx, t, 24.18)} size={70} /> },
+    { line: 11, act: { baker: "nod", nell: { do: "wave", at: 0.6 } }, frame: { kind: "cam", cam: cam([1.9, 1.55, 3.9], [-3.6, 1.45, 0.7], 36), cam1: cam([1.75, 1.55, 3.75], [-3.6, 1.45, 0.7], 35) },
+      overlay: (t, _c, ctx) => <Gold text="KNEAD" x={1020} y={170} t={t} at={rel(ctx, t, 26.26)} size={70} /> },
+  ],
+};
+const OXZ0 = 4.5, OXZ1 = -6.5;
+const OXRIDE: Scene = {
+  id: "z_ox", set: "town", wide: cam([3.6, 1.5, 0], [-1.2, 1.1, 0], 42), extras: [{ n: 4, area: [1.8, 3.0, -8, 6], kind: "town", face: [-1, 0], seed: 21 }],
+  actors: [
+    { id: "ox", cast: "OXCART", at: [-1.3, 0, OXZ0], turn: 0.5, walk: [[-1.3, 0, OXZ0], [-1.3, 0, OXZ1], 27.7, 31.0] },
+    { id: "mayor", cast: "MAYOR", at: [-1.36, 0.82, OXZ0 + OX_SEAT], turn: 0.4, expr: "flat", walk: [[-1.36, 0.82, OXZ0 + OX_SEAT], [-1.36, 0.82, OXZ1 + OX_SEAT], 27.7, 31.0] },
+  ],
+  beats: [
+    { line: 12, act: { mayor: "sit", ox: "nod" }, frame: { kind: "cam", cam: cam([3.8, 1.45, 3.6], [-1.3, 1.1, 2.6], 40), cam1: cam([3.8, 1.45, -0.6], [-1.3, 1.1, -1.6], 40) },
+      overlay: (t, _c, ctx) => <Gold text="THE MAYOR'S CART" x={640} y={150} t={t} at={rel(ctx, t, 29.68) - 0.1} size={56} /> },
+  ],
+};
+const SQUARE: Scene = {
+  id: "z_square", set: "town", setProps: { clockAt: [11.93, 12.0, 30.4, 33.5] }, wide: cam([7.5, 2.4, -11], [-0.5, 4.5, -23], 46),
+  extras: [{ n: 7, area: [-6, 6, -20, -13], kind: "town", face: [-1, -21], seed: 31 }],
+  actors: [
+    { id: "ox", cast: "OXCART", at: [-1.2, 0, -13], turn: 0.5, walk: [[-1.2, 0, -13], [-1.2, 0, -20.6], 30.3, 32.6] },
+    { id: "mayor", cast: "MAYOR", at: [-1.26, 0.82, -13 + OX_SEAT], turn: 0.4, expr: "flat", walk: [[-1.26, 0.82, -13 + OX_SEAT], [-1.26, 0.82, -20.6 + OX_SEAT], 30.3, 32.6] },
+  ],
+  beats: [
+    { line: 13, act: { mayor: "sit", ox: "nod" }, frame: { kind: "cam", cam: cam([7.8, 2.2, -10.5], [-1.0, 3.8, -22], 48), cam1: cam([7.4, 2.3, -11.4], [-1.0, 4.0, -22], 47) },
+      overlay: (t, _c, ctx) => <Gold text="40 YEARS" x={1000} y={170} t={t} at={rel(ctx, t, 31.0)} size={78} /> },
+    { line: 13, atWord: "never", act: { mayor: { do: "nod", at: 1.0 } }, frame: { kind: "cam", cam: cam([0.6, 11.4, -18.4], [0, 11.6, -24.6], 28), cam1: cam([0.4, 11.5, -19.4], [0, 11.6, -24.6], 26) },
+      overlay: (t, _c, ctx) => <Gold text="NEVER LATE" x={1030} y={600} t={t} at={rel(ctx, t, 33.5)} size={66} /> },
+  ],
+};
+const QUEUE_KIDS: Actor[] = [
+  { id: "qa", cast: "AKIRA10", at: [0.2, 0, -19.2], turn: -0.1, expr: "worried" },
+  { id: "q1", cast: "TOBIN10", at: [0.25, 0, -18.3], turn: -0.15, expr: "neutral" },
+  { id: "q2", cast: "KID0", at: [0.15, 0, -20.1], turn: -0.1 }, { id: "q3", cast: "KID1", at: [0.3, 0, -21.0], turn: -0.1 },
+  { id: "q4", cast: "LYRA10", at: [0.2, 0, -17.4], turn: -0.1 }, { id: "q5", cast: "KID2", at: [0.25, 0, -21.9], turn: 0 },
+  { id: "q6", cast: "KID3", at: [0.3, 0, -16.5], turn: -0.1 }, { id: "q7", cast: "KID4", at: [0.2, 0, -15.6], turn: -0.1 },
+];
+const HALLFRONT: Scene = {
+  id: "z_hallfront", set: "town", setProps: { doors: [37.1, 0.75], clock: 12.02 }, wide: cam([6.5, 5.0, -11.5], [0, 1.2, -20.5], 42),
+  extras: [{ n: 9, area: [-5, -1.6, -22, -14], kind: "town", face: [0.3, -19], seed: 41 }, { n: 7, area: [1.6, 5, -22, -14], kind: "town", face: [0.3, -19], seed: 43 }],
+  actors: QUEUE_KIDS,
+  beats: [
+    { line: 14, act: { qa: "clasp", q1: "hips" }, frame: { kind: "cam", cam: cam([6.8, 5.2, -11.0], [0, 1.0, -19.5], 42), cam1: cam([6.0, 4.6, -12.2], [0, 1.1, -19.5], 40) },
+      overlay: (t, _c, ctx) => <Gold text="ONE DAY" x={1040} y={160} t={t} at={rel(ctx, t, 35.06)} size={72} sub="TO PROVE YOU BELONG" /> },
+    { line: 15, act: { qa: "look_down" }, frame: { kind: "cam", cam: cam([1.4, 0.75, -20.6], [0, 2.6, -25], 44), cam1: cam([1.2, 0.7, -21.0], [0, 2.7, -25], 42) },
+      overlay: (t, _c, ctx) => <Gold text="THE BONE RITE" x={640} y={170} t={t} at={rel(ctx, t, 37.46) - 0.05} size={92} /> },
+  ],
+};
+// ---- inside the hall
+const HALL_CROWD = [
+  { n: 13, area: [-4.0, -2.3, 5.4, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 51 },
+  { n: 13, area: [2.3, 4.0, 5.4, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 53 },
+  { n: 7, area: [4.3, 4.6, 4.5, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 55, y: 0.4 },
+  { n: 7, area: [-4.6, -4.3, 4.5, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 57, y: 0.4 },
+  { n: 6, area: [5.0, 5.3, 5, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 59, y: 1.2 },
+  { n: 6, area: [-5.3, -5.0, 5, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 61, y: 1.2 },
+];
+const HOUNDS: Actor[] = [[-0.3, 3.0, 54.0], [0.6, 3.4, 54.25], [-1.1, 3.6, 54.45], [1.3, 3.1, 54.6], [0.1, 4.1, 54.85], [-1.8, 3.2, 55.05], [1.9, 3.8, 55.2], [-0.8, 4.4, 55.45], [0.9, 4.6, 55.7], [-2.2, 4.2, 55.9], [2.3, 4.5, 56.1], [0, 5.0, 56.3]]
+  .map(([x, z, at], k) => ({ id: `xh${k}`, cast: houndRise(at), at: [x, 0, z] as V3, turn: k % 2 ? 0.5 : -0.5 }));
+const KIDS_ROW: Actor[] = [
+  { id: "akira10", cast: "AKIRA10", at: [1.25, 0, 5.0], turn: -0.15, expr: "worried" },
+  { id: "tobin", cast: "TOBIN10", at: [1.95, 0, 5.15], turn: -0.2 }, { id: "lyra", cast: "LYRA10", at: [2.6, 0, 5.05], turn: -0.25, expr: "flat" },
+  { id: "pell", cast: "PELL10", at: [-1.55, 0, 5.05], turn: 0.2, expr: "grin" }, { id: "dace", cast: "DACE10", at: [-2.15, 0, 5.2], turn: 0.25, expr: "grin" },
+  { id: "sable", cast: "SABLE10", at: [-2.75, 0, 5.1], turn: 0.25, expr: "smug" },
+  { id: "bertram", cast: "BERTRAM", at: [-3.1, 0, 6.3], turn: 0.3, expr: "smug" },
+];
+const GARRICK_START: V3 = [-0.85, 0, 5.0], GARRICK_ALTAR: V3 = [0, 0, 2.95];
+const HALL: Scene = {
+  id: "z_hall", set: "bonehall", setProps: { crack: [52.3, 1.1] }, wide: cam([0, 2.6, 13.4], [0, 1.4, 3], 44), extras: HALL_CROWD,
+  actors: [{ id: "garrick", cast: "GARRICK10", at: GARRICK_START, turn: 0.1, expr: "smug" }, ...KIDS_ROW, ...HOUNDS],
+  beats: [
+    { line: 16, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0, 8.3, 13.4], [0, 0.2, 4], 50), cam1: cam([0, 4.4, 13.5], [0, 1.3, 3], 46) },
+      overlay: (t, _c, ctx) => <Gold text="300" x={1060} y={180} t={t} at={rel(ctx, t, 38.26)} size={110} sub="PEOPLE" /> },
+    { line: 17, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0.6, 1.62, 3.05], [0, 1.22, 1.25], 32), cam1: cam([0.42, 1.52, 2.55], [0, 1.22, 1.25], 30) }, blur: 5,
+      overlay: (t, _c, ctx) => <><Gold text="ONE STAFF" x={330} y={170} t={t} at={rel(ctx, t, 41.64) - 0.05} size={64} /><Gold text="ONE SWING" x={950} y={170} t={t} at={rel(ctx, t, 42.88) - 0.05} size={64} /></> },
+    { line: 18, act: { akira10: "clasp" }, frame: { kind: "close", a: "akira10", side: -0.2 }, move: "push", label: "AGE 10" },
+  ],
+};
+const GARDEN4: Scene = {
+  id: "z_garden4", set: "marrow", wide: cam([1.6, 1.3, 7.2], [0.2, 0.7, 2.6], 36),
+  actors: [{ id: "akira4", cast: "AKIRA4", at: [0.4, 0, 2.6], turn: 0.3, expr: "grin" }],
+  beats: [{ line: 19, act: { akira4: "swing4" }, frame: { kind: "wide" }, move: "push", label: "AGE 4",
+    overlay: (t, _c, ctx) => <Gold text="EVERY DAY" x={300} y={170} t={t} at={rel(ctx, t, 45.68)} size={60} sub="SINCE YOU WERE 4" /> }],
+};
+const HALL2: Scene = {
+  ...HALL, id: "z_hall2", actors: HALL.actors.map((a) => ({ ...a })),
+  beats: [
+    { line: 20, act: { garrick: { do: "walk", to: GARRICK_ALTAR, walk: 1.5 } }, frame: { kind: "cam", cam: cam([-0.3, 0.55, 7.6], [-0.3, 1.25, 3.0], 40), cam1: cam([-0.15, 0.6, 6.9], [-0.1, 1.25, 2.9], 38) },
+      overlay: (t, _c, ctx) => <Gold text="GARRICK VANE" x={960} y={170} t={t} at={rel(ctx, t, 46.84)} size={64} /> },
+    { line: 21, act: { bertram: "chin_up", garrick: "hips" }, frame: { kind: "cam", cam: cam([-4.6, 1.75, 9.6], [-1.6, 1.35, 4.0], 38), cam1: cam([-4.3, 1.75, 9.2], [-1.6, 1.35, 4.0], 37) },
+      overlay: (t, _c, ctx) => <Gold text="THE COUNCILOR'S SON" x={760} y={150} t={t} at={rel(ctx, t, 49.1)} size={52} /> },
+    { line: 22, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0.3, 0.2, 4.05], [0, 0.14, 2.95], 30), cam1: cam([0.26, 0.2, 3.85], [0, 0.14, 2.95], 29) },
+      overlay: (t, _c, ctx) => <><BootShineG t={t} /><Gold text="NEW BOOTS" x={980} y={170} t={t} at={rel(ctx, t, 50.34)} size={62} /></> },
+    { line: 23, act: { garrick: "swing" }, frame: { kind: "cam", cam: cam([0.35, 0.95, 5.9], [0, 1.05, 2.9], 36), cam1: cam([0.3, 0.9, 5.4], [0, 1.05, 2.9], 35) } },
+    { line: 23, atWord: "floor", act: { garrick: "chin_up", akira10: "cheeks", tobin: "cheeks" }, expr: { akira10: "shock", tobin: "shock", lyra: "shock", pell: "shock", dace: "shock", sable: "shock" },
+      frame: { kind: "cam", cam: cam([0, 1.3, 8.8], [0, 0.1, 2.8], 42), cam1: cam([0.15, 1.15, 8.3], [0, 0.1, 2.8], 41) } },
+    { line: 24, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0, 0.42, 9.2], [0, 0.55, 3.2], 46), cam1: cam([0, 1.5, 8.6], [0, 0.85, 3.2], 44) },
+      overlay: (t, _c, ctx) => Counter(t, rel(ctx, t, 54.0)) },
+    { line: 24, atWord: "climb", act: { garrick: "hips", pell: "cheer", dace: { do: "cheer", at: 0.3 } }, expr: { garrick: "smug" },
+      frame: { kind: "cam", cam: cam([5.2, 1.7, 8.2], [0, 0.9, 3.6], 42), cam1: cam([4.8, 1.65, 7.6], [0, 0.9, 3.6], 41) } },
+  ],
+};
+const BootShineG: React.FC<{ t: number }> = ({ t }) => BootShine(t);
+void (null as unknown as Beat);
+
+export const ZERO_SCENES: Scene[] = [FLASH, GARDEN, HOLLOW, STREET, OXRIDE, SQUARE, HALLFRONT, HALL, GARDEN4, HALL2];

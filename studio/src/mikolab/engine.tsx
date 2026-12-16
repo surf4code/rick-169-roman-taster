@@ -11,6 +11,7 @@ import { TudorManorSet, TudorRoomSet, Sleeper } from "./tudor";
 import { CourtHallSet, ChapelSet, CastleExtSet } from "./tudor2";
 import { GardenSet, ParkSet, HarborSet, StreetSet, TiltyardSet, StudySet, PapalSet, StableSet } from "./tudor3";
 import { CalaisCorridorSet } from "./tudor4";
+import { CemeterySet, TownSet, BoneHallSet, MarrowGardenSet } from "./zero_sets";
 import { TudorFigure, TudorFigureProps, tudorArm } from "./tudorchars";
 import { poseAt, Act, Pose } from "./acting";
 import { rigFor, RigCtx, Look3D, prepShadows, SHADOWS, probeAt, Rig } from "./lightrig";
@@ -75,7 +76,10 @@ const gazeAt = (t: number, seed: number, amp = 0.045): [number, number] => {
 // ------------------------------------------------------------------ cast
 const SKIN = { fill: ["#FFF2E8", "#E6D6D6"] as [string, string] };
 const LADY = { fill: ["#FFF4EE", "#EEDCE0"] as [string, string] };
-type CastDef = { h: number; speaker?: string; fig: Omit<TudorFigureProps, "cx" | "cy" | "r" | "head"> & { head: Omit<HeadProps, "cx" | "cy" | "r"> }; baby?: boolean };
+export type DrawArgs = { t: number; T: number; turn: number; seed: number; expr: string; stride: number; walk: number; lid: number };
+export type CastDef = { h: number; speaker?: string; fig: Omit<TudorFigureProps, "cx" | "cy" | "r" | "head"> & { head: Omit<HeadProps, "cx" | "cy" | "r"> }; baby?: boolean;
+  /** custom 2D figure (skeletons, animals): drawn in the TudorFigure space (head centre 640,340, r 42, feet at y 556) instead of a TudorFigure */
+  draw?: (o: DrawArgs) => React.ReactNode; headK?: number };
 const beard = (c: string, seed: number) => <Beard color={c} seed={seed} />;
 export const CAST: Record<string, CastDef> = {
   MARY_CHILD: { h: 1.12, speaker: "MARY", fig: { outfit: "gown", build: 0.85, color: ["#6E8FB8", "#5C7AA6"], accent: "#E8DCCC", under: "#C8D6EA", hair: "girl", hairColor: "#8A4A2A", head: { eyes: "open", brows: "flat", mouth: "smile", curl: false, shape: "egg", light: LADY } } },
@@ -135,7 +139,8 @@ const envAt = (tl: Timeline, t: number) => tl.env[Math.max(0, Math.min(tl.env.le
 
 // ------------------------------------------------------------------ scene spec
 export type SetId = "manor" | "room" | "hall_fr" | "hall_en" | "chapel" | "abbey" | "hever" | "calais" | "tower" | "rochford" | "black"
-  | "garden" | "park" | "harbor" | "street" | "tiltyard" | "study" | "papal" | "stable" | "calais_corridor";
+  | "garden" | "park" | "harbor" | "street" | "tiltyard" | "study" | "papal" | "stable" | "calais_corridor"
+  | "cemetery" | "town" | "bonehall" | "marrow";
 export type Actor = { id: string; cast: string; at: V3; turn?: number; expr?: string; hold?: "baby" | "babycry"; walk?: [V3, V3, number, number]; hide?: boolean; lying?: boolean;
   gaze?: [number, number]; rest?: string; exit?: { x0: number; x1: number; y1: number; z: number };   // walks out through this doorway: drawn only inside the opening once past it
   loop?: "talk" | "drink" | "laugh" | "nod" | "fan" | "look" | "walk"; patrol?: [number, number, number];
@@ -202,7 +207,7 @@ const crowdOf = (sc: Scene): Actor[] => {
 };
 
 // ------------------------------------------------------------------ framing from actor positions
-const headPos = (a: Actor, T: number): V3 => { const p = actorPos(a, T); const c = CAST[a.cast]; return [p[0], p[1] + c.h * (c.baby ? 0.3 : 0.837), p[2]]; };
+const headPos = (a: Actor, T: number): V3 => { const p = actorPos(a, T); const c = CAST[a.cast]; return [p[0], p[1] + c.h * (c.baby ? 0.3 : c.headK ?? 0.837), p[2]]; };
 const actorPos = (a: Actor, T: number): V3 => {
   if (a.walk) return lerp3(a.walk[0], a.walk[1], ss((T - a.walk[2]) / Math.max(0.01, a.walk[3] - a.walk[2])));
   if (a.patrol) { const [x0, x1, sp] = a.patrol, L = Math.abs(x1 - x0) || 1, ph = ((T * sp) / L + hash(a.id.length * 7 + a.at[2]) * 2) % 2, k = ph < 1 ? ph : 2 - ph; return [x0 + (x1 - x0) * k, a.at[1], a.at[2]]; }
@@ -306,6 +311,10 @@ const SetView: React.FC<{ sc: Scene; cam: SetCam; t: number; T: number }> = ({ s
     case "papal": return <PapalSet cam={cam} t={T} />;
     case "stable": return <StableSet cam={cam} t={T} />;
     case "calais_corridor": return <CalaisCorridorSet cam={cam} t={T} {...p} />;
+    case "cemetery": return <CemeterySet cam={cam} t={T} {...p} />;
+    case "town": return <TownSet cam={cam} t={T} {...p} />;
+    case "bonehall": return <BoneHallSet cam={cam} t={T} {...p} />;
+    case "marrow": return <MarrowGardenSet cam={cam} t={T} {...p} />;
     default: return null;
   }
 };
@@ -471,7 +480,8 @@ const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: s
     <g transform={tf} style={blurSt}>
     <g transform={`translate(640 ${556 + dy}) scale(${1 / Math.sqrt(sq)} ${sq}) translate(-640 -556)`}>
       <g>
-        {c.baby ? <g><Baby x={640} y={492} r={40} eyes={expr === "cry" ? "closed" : "open"} lid={lidAt(t, seed)} cry={expr === "cry" ? 1 : 0} t={t} />
+        {c.draw ? c.draw({ t, T, turn, seed, expr, stride: Math.sin(9 * t + 2 * seed) * walkW(a, T), walk: walkW(a, T), lid: lidAt(t, seed) })
+          : c.baby ? <g><Baby x={640} y={492} r={40} eyes={expr === "cry" ? "closed" : "open"} lid={lidAt(t, seed)} cry={expr === "cry" ? 1 : 0} t={t} />
 </g>
           : <TudorFigure cx={640} cy={340} r={42} turn={turn} {...c.fig} head={head} bodySq={sq} stride={Math.sin(9 * t + 2 * seed) * walkW(a, T)}
               holding={hold ? <Baby x={640} y={452} r={20} eyes="closed" cry={a.hold === "babycry" ? 1 : 0} t={t} /> : undefined}
@@ -780,7 +790,7 @@ const deriveScene = (sc: Scene, tl: Timeline, startOf: (b: Beat) => number): Sce
   return { ...sc, actors: sc.actors.map((a) => ({ ...a, at: a.walk ? a.at : place(a.at), __acts: (acts[a.id] ?? []).sort((x, y) => x.s - y.s), __walks: a.walk ? [] : route(a) })) };
 };
 /** Plays a list of scenes against the timeline. Each beat runs from its line start to the next beat's start. */
-export const SceneReel: React.FC<{ scenes: Scene[]; timeline: string; fromLine?: number; toLine?: number }> = ({ scenes, timeline, fromLine = 0, toLine = 1e9 }) => {
+export const SceneReel: React.FC<{ scenes: Scene[]; timeline: string; fromLine?: number; toLine?: number; minShot?: number; noSplit?: boolean }> = ({ scenes, timeline, fromLine = 0, toLine = 1e9, minShot = 2.0, noSplit = false }) => {
   const tl = useTimeline(timeline);
   const { fps } = useVideoConfig();
   if (!tl) return null;
@@ -792,14 +802,14 @@ export const SceneReel: React.FC<{ scenes: Scene[]; timeline: string; fromLine?:
   flat[0].s = 0;
   const from = fromLine > 0 ? Math.max(0, tl.lines[fromLine].s - 0.12) : 0, to = toLine < tl.lines.length ? tl.lines[toLine].s - 0.12 : tl.duration;
   const items00 = flat.map((f, k) => ({ ...f, e: k + 1 < flat.length ? flat[k + 1].s : tl.duration, off: 0 as number | undefined, part: 0, full: undefined as number | undefined }));
-  const MIN_SHOT = 2.0, items0: typeof items00 = [];
+  const MIN_SHOT = minShot, items0: typeof items00 = [];
   for (const f of items00) { if (items0.length && f.e - f.s < MIN_SHOT) { items0[items0.length - 1].e = f.e; continue; } items0.push(f); }
   // split beats longer than 4.2 s into two framings (Miko cuts every ~2.5 s)
   const items: typeof items0 = [];
   for (const f of items0) {
     const d = f.e - f.s;
     const fb = f.sc.beats[f.bi].frame, camMove = fb.kind === "cam" && !!fb.cam1;
-    if (d > 7.5 && f.sc.set !== "black" && !camMove) {
+    if (!noSplit && d > 7.5 && f.sc.set !== "black" && !camMove) {
       // long holds get a second / third angle (most cuts now come from real new shots, so this stays rare)
       const n = 2, w0 = d / n + 0.25 * (n - 1) / n * 1, cuts = [f.s, f.s + w0];
       for (let i = 2; i <= n; i++) cuts.push(f.s + w0 + ((d - w0) * (i - 1)) / (n - 1));
@@ -808,7 +818,7 @@ export const SceneReel: React.FC<{ scenes: Scene[]; timeline: string; fromLine?:
   }
   // ---- the motion-camera crew: decide each shot's move from its neighbours (Miko: ~25-30 % fast arrivals / orbits / cranes,
   // an arrival move on the first shot of every new place, whip-pans between places, the camera trucks with whoever walks)
-  const EXT = new Set(["garden", "park", "hever", "rochford", "calais", "tower", "harbor", "street", "manor", "tiltyard"]);
+  const EXT = new Set(["garden", "park", "hever", "rochford", "calais", "tower", "harbor", "street", "manor", "tiltyard", "cemetery", "town", "marrow"]);
   const cuts: Cut[] = items.map(() => ({}));
   items.forEach((f, k) => {
     const b = f.sc.beats[f.bi], fr = b.frame, prev = k > 0 ? items[k - 1] : null, c = cuts[k];

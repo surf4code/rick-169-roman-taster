@@ -1,0 +1,257 @@
+import React from "react";
+import { CAST, CastDef, DrawArgs } from "./engine";
+import { Beard } from "./chars";
+
+/**
+ * ZERO cast, redrawn in the Miko 2D character style (same TudorFigure rig / MikoHead as King's Mistress).
+ * Outfits follow the locked Blender designs (world/previews/cast_child_outfits_v81.png):
+ *  - Akira 10: patched brown tunic, rope belt, red "dad" scarf, round glasses, messy black hair, dark shorts
+ *  - Akira 20: long black coat with red lining, grey waistcoat, orange tie, glasses
+ *  - Garrick 10: crimson + gold Vane jacket, black waistcoat, polished boots, orange bob
+ *  - Tobin (cream shirt, apron), Lyra (navy dress, silver cloak), Pell (green jacket), Dace (beige shirt), Sable (dark vest, red hair)
+ * Skeletons, the skeleton ox + the mayor's cart, skeleton hounds and the dead mouse are custom 2D figures (CastDef.draw), drawn in
+ * the TudorFigure space: head centre (640, 340), r = 42, feet on y = 556, 258 units = the cast height.
+ */
+const I = "#151230", BONE = "#ECE6D6", BONE2 = "#CFC8B6", HOLE = "#241c30";
+const SKIN = { fill: ["#FFF2E8", "#E6D6D6"] as [string, string] };
+const LADY = { fill: ["#FFF4EE", "#EEDCE0"] as [string, string] };
+const DARK = { fill: ["#A87A58", "#8A6044"] as [string, string] };
+
+// ------------------------------------------------------------------ face extras (unit space, r = 1, face centre)
+const Glasses = <g><circle cx={-0.34} cy={-0.01} r={0.22} fill="#FFFFFF" opacity={0.14} /><circle cx={0.34} cy={-0.01} r={0.22} fill="#FFFFFF" opacity={0.14} />
+  <g fill="none" stroke="#2a2440" strokeWidth={0.055}><circle cx={-0.34} cy={-0.01} r={0.22} /><circle cx={0.34} cy={-0.01} r={0.22} /><path d="M -0.12 -0.04 Q 0 -0.1 0.12 -0.04" /><path d="M -0.56 -0.04 L -0.86 -0.1 M 0.56 -0.04 L 0.86 -0.1" /></g></g>;
+const MessyTufts = (c: string) => <g fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round">
+  <path d="M -0.55 -0.86 L -0.42 -1.24 L -0.22 -0.98 L -0.05 -1.3 L 0.14 -1.0 L 0.36 -1.22 L 0.48 -0.9 Z" />
+  <path d="M -0.9 -0.42 Q -0.7 -0.62 -0.5 -0.5 Q -0.42 -0.36 -0.26 -0.5 Q -0.1 -0.32 0.06 -0.5 Q 0.2 -0.34 0.36 -0.52 Q 0.5 -0.38 0.62 -0.5 Q 0.8 -0.6 0.92 -0.4 L 0.9 -0.7 Q 0 -1.05 -0.9 -0.7 Z" /></g>;
+const BobFringe = (c: string) => <path d="M -1.04 0.25 L -1.06 -0.4 Q -0.9 -1.12 0 -1.14 Q 0.9 -1.12 1.06 -0.4 L 1.04 0.25 L 0.86 0.25 L 0.84 -0.36 Q 0.4 -0.46 0.1 -0.36 Q -0.3 -0.5 -0.84 -0.36 L -0.86 0.25 Z" fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />;
+const Scarf = (c: string) => <g><path d="M -0.62 0.96 Q 0 1.2 0.62 0.96 L 0.6 1.18 Q 0 1.4 -0.6 1.18 Z" fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+  <path d="M 0.18 1.22 L 0.34 1.85 L 0.1 1.8 L 0.02 1.28 Z" fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" /></g>;
+const Tie = <path d="M -0.08 1.08 L 0.08 1.08 L 0.12 1.7 L 0 1.84 L -0.12 1.7 Z" fill="#E08A2A" stroke={I} strokeWidth={0.045} strokeLinejoin="round" />;
+
+const fig = (o: Partial<CastDef["fig"]> & Pick<CastDef["fig"], "outfit" | "color" | "head">): CastDef["fig"] => o as CastDef["fig"];
+export const ZCAST: Record<string, CastDef> = {
+  AKIRA10: { h: 1.18, fig: fig({ outfit: "doublet", build: 0.88, color: ["#8E7656", "#7A644A"], accent: "#C8A878", legs: "#2E2A34", shoes: "#1e1a1a", hair: "short", hairColor: "#16141c",
+    head: { eyes: "open", brows: "flat", mouth: "flat", curl: false, shape: "round", light: SKIN, hair: MessyTufts("#16141c"), extra: <g>{Glasses}{Scarf("#C8303C")}</g> } }) },
+  AKIRA4: { h: 0.86, fig: fig({ outfit: "doublet", build: 0.8, color: ["#8E7656", "#7A644A"], accent: "#C8A878", legs: "#2E2A34", shoes: "#1e1a1a", hair: "short", hairColor: "#16141c",
+    head: { eyes: "open", brows: "raised", mouth: "smile", curl: false, shape: "round", light: SKIN, hair: MessyTufts("#16141c"), extra: Glasses } }) },
+  AKIRA20: { h: 1.8, fig: fig({ outfit: "robe", build: 1.0, color: ["#1E1C26", "#16141C"], accent: "#A8202C", under: "#9A9AA4", legs: "#16141c", shoes: "#141014", hair: "short", hairColor: "#16141c",
+    head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, hair: MessyTufts("#16141c"), extra: <g>{Glasses}{Tie}</g> } }) },
+  GARRICK10: { h: 1.2, fig: fig({ outfit: "doublet", build: 0.92, color: ["#B42030", "#961A28"], accent: "#E0B040", legs: "#16141c", shoes: "#0e0c10", hair: "short", hairColor: "#E0662A",
+    head: { eyes: "sly", brows: "raised", mouth: "smirk", curl: false, shape: "round", light: SKIN, hair: BobFringe("#E0662A") } }) },
+  BERTRAM: { h: 1.82, fig: fig({ outfit: "robe", build: 1.25, color: ["#7A1E2A", "#5E1620"], accent: "#D8AC3C", royal: { gown: "#2A1E24", fur: "#C9A27A" }, legs: "#1e1a22", hair: "short", hairColor: "#C8602A",
+    head: { eyes: "half", brows: "angry", mouth: "smirk", curl: false, shape: "box", light: SKIN, under: <Beard color="#B85A2A" seed={4} /> } }) },
+  NELL: { h: 1.6, fig: fig({ outfit: "gown", build: 1.2, color: ["#C8805A", "#B06E4C"], accent: "#F4EEE2", under: "#F4EEE2", hair: "coif", hairColor: "#6A3A2A",
+    head: { eyes: "happy", brows: "flat", mouth: "smile", curl: false, shape: "egg", light: LADY } }) },
+  MAYOR: { h: 1.72, fig: fig({ outfit: "robe", build: 1.35, color: ["#3A4A7A", "#2E3C66"], accent: "#D8AC3C", royal: { gown: "#2A2A44", fur: "#E8E0D0" }, legs: "#1e1a22", hair: "flatcap", hairColor: "#8A8A90",
+    head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, under: <Beard color="#C8C4BC" seed={6} /> } }) },
+  TOBIN10: { h: 1.08, fig: fig({ outfit: "doublet", build: 1.0, color: ["#F0E8D8", "#DCD2C0"], accent: "#8A5A3A", legs: "#3a2a20", shoes: "#2a1e1a", skin: "#A87A58", hair: "short", hairColor: "#1e1612",
+    head: { eyes: "open", brows: "raised", mouth: "smile", curl: false, shape: "round", light: DARK } }) },
+  LYRA10: { h: 1.12, fig: fig({ outfit: "gown", build: 0.82, color: ["#2A3A6A", "#22305A"], accent: "#D8DCE6", under: "#F2F2F6", hair: "parted", hairColor: "#16141c", backHair: "#16141c",
+    head: { eyes: "lash", brows: "flat", mouth: "flat", curl: false, shape: "egg", light: LADY } }) },
+  PELL10: { h: 1.26, fig: fig({ outfit: "doublet", build: 0.8, color: ["#6E7E4E", "#5E6E42"], accent: "#C8B070", legs: "#3a3428", shoes: "#2a1e1a", hair: "short", hairColor: "#D8C080",
+    head: { eyes: "half", brows: "flat", mouth: "grin", curl: false, shape: "round", light: SKIN } }) },
+  DACE10: { h: 1.1, fig: fig({ outfit: "doublet", build: 0.9, color: ["#C8B08A", "#B49C78"], accent: "#8A6A44", legs: "#2a2630", shoes: "#2a1e1a", hair: "short", hairColor: "#6A4A30",
+    head: { eyes: "open", brows: "raised", mouth: "grin", curl: false, shape: "round", light: SKIN } }) },
+  SABLE10: { h: 1.08, fig: fig({ outfit: "gown", build: 0.84, color: ["#24243A", "#1C1C30"], accent: "#D8AC3C", under: "#E8E0D0", hair: "girl", hairColor: "#B42A2A",
+    head: { eyes: "sly", brows: "angry", mouth: "smirk", curl: false, shape: "egg", light: LADY } }) },
+};
+const KIDC: [string, string][] = [["#5A7A9A", "#4A6A8A"], ["#9A6A4A", "#8A5A3A"], ["#6A8A5A", "#5A7A4A"], ["#8A5A7A", "#7A4A6A"], ["#B89A5A", "#A08848"], ["#5A5A7A", "#4A4A6A"]];
+const KHAIR = ["#2a1a14", "#6a4a30", "#C8A060", "#1a1218", "#8a4a2a", "#3a2a20"];
+KIDC.forEach((c, k) => { ZCAST["KID" + k] = { h: 1.0 + (k % 3) * 0.07, fig: fig({ outfit: k % 2 ? "gown" : "doublet", build: 0.85, color: c, accent: "#E8DCCC", under: "#E8DCCC", legs: "#3a3040", hair: k % 2 ? "girl" : "short", hairColor: KHAIR[k],
+  head: { eyes: (["open", "half", "open"] as const)[k % 3], brows: k % 2 ? "sad" : "flat", mouth: "flat", curl: false, shape: k % 2 ? "egg" : "round", light: k === 4 ? DARK : k % 2 ? LADY : SKIN } }) }; });
+
+// ------------------------------------------------------------------ skeletons
+const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+/** a bone: ink stroke under a bone-coloured stroke (Miko's thick tube limbs) */
+const Bone: React.FC<{ d: string; w?: number; c?: string }> = ({ d, w = 9, c = BONE }) => <><path d={d} fill="none" stroke={I} strokeWidth={w + 5} strokeLinecap="round" strokeLinejoin="round" /><path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" /></>;
+const Skull: React.FC<{ x: number; y: number; back?: boolean; tilt?: number; turn?: number; jaw?: number; hat?: "cap" | "toque" }> = ({ x, y, back = false, tilt = 0, turn = 0, jaw = 0, hat }) => {
+  const fx = turn * 12;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${tilt})`}>
+      <path d="M -38 -2 C -40 -34 -20 -46 0 -46 C 20 -46 40 -34 38 -2 C 37 12 30 20 22 22 L -22 22 C -30 20 -37 12 -38 -2 Z" fill={BONE} stroke={I} strokeWidth={4.5} strokeLinejoin="round" />
+      <path d="M -30 -14 C -26 -36 26 -36 30 -14" fill="none" stroke="#FFFFFF" strokeWidth={4} opacity={0.5} strokeLinecap="round" />
+      {back ? <path d="M -4 -40 L 2 -26 L -3 -16" fill="none" stroke={BONE2} strokeWidth={2.5} /> : <g transform={`translate(${fx} 0)`}>
+        <ellipse cx={-14} cy={-2} rx={10} ry={11} fill={HOLE} /><ellipse cx={14} cy={-2} rx={10} ry={11} fill={HOLE} />
+        <circle cx={-12} cy={-4} r={2.6} fill="#BFE4FF" /><circle cx={16} cy={-4} r={2.6} fill="#BFE4FF" />
+        <path d="M 0 8 L -4 15 L 4 15 Z" fill={HOLE} /></g>}
+      {/* jaw (opens a little when it "talks" or works) */}
+      <g transform={`translate(0 ${jaw * 6})`}><path d="M -20 21 L 20 21 C 20 33 12 38 0 38 C -12 38 -20 33 -20 21 Z" fill={BONE} stroke={I} strokeWidth={4} strokeLinejoin="round" />
+        {!back && [-10, -3.5, 3.5, 10].map((tx) => <path key={tx} d={`M ${tx + fx * 0.6} 22 L ${tx + fx * 0.6} 29`} stroke={I} strokeWidth={2} />)}</g>
+      {hat === "cap" && <path d="M -40 -14 C -40 -46 40 -46 40 -14 L 52 -10 C 40 -6 -40 -8 -40 -14 Z" fill="#6A5A44" stroke={I} strokeWidth={4} strokeLinejoin="round" />}
+      {hat === "toque" && <g><path d="M -30 -30 C -50 -60 -30 -86 -10 -76 C 0 -96 26 -90 26 -72 C 48 -78 54 -50 32 -30 Z" fill="#F8F6F0" stroke={I} strokeWidth={4} strokeLinejoin="round" /><rect x={-33} y={-38} width={66} height={14} rx={4} fill="#F8F6F0" stroke={I} strokeWidth={4} /></g>}
+    </g>
+  );
+};
+const Ribs: React.FC<{ x: number; y: number; back?: boolean; w?: number }> = ({ x, y, back = false, w = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${w} 1)`}>
+    <path d="M -34 2 C -38 26 -30 50 -14 54 L 14 54 C 30 50 38 26 34 2 C 24 -6 -24 -6 -34 2 Z" fill={BONE} stroke={I} strokeWidth={4.5} strokeLinejoin="round" />
+    {[14, 26, 38].map((yy) => <path key={yy} d={`M -28 ${yy} C -16 ${yy + 7} -6 ${yy + 5} -3 ${yy + 1} M 3 ${yy + 1} C 6 ${yy + 5} 16 ${yy + 7} 28 ${yy}`} fill="none" stroke={HOLE} strokeWidth={4} strokeLinecap="round" />)}
+    <path d="M 0 -2 L 0 54" stroke={back ? I : BONE2} strokeWidth={back ? 5 : 3} />
+  </g>
+);
+const Pelvis: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+  <path transform={`translate(${x} ${y})`} d="M -26 -6 C -30 8 -18 18 -6 14 L 0 8 L 6 14 C 18 18 30 8 26 -6 C 14 0 -14 0 -26 -6 Z" fill={BONE} stroke={I} strokeWidth={4} strokeLinejoin="round" />
+);
+const Hand: React.FC<{ x: number; y: number }> = ({ x, y }) => <circle cx={x} cy={y} r={7.5} fill={BONE} stroke={I} strokeWidth={4} />;
+type SkelPose = "stand" | "kneel" | "sweep" | "knead" | "walk" | "carry" | "cheer";
+/** a Miko-style working skeleton; turn -1..1 squeezes it toward a 3/4 view, back = seen from behind */
+export const SkelFig: React.FC<{ o: DrawArgs; pose: SkelPose; back?: boolean; hat?: "cap" | "toque"; apron?: boolean }> = ({ o, pose, back = false, hat, apron }) => {
+  const { t, seed } = o, tw = Math.max(-1, Math.min(1, o.turn * 1.6)), sx = 1 - 0.28 * Math.abs(tw), sway = Math.sin(t * 1.3 + seed) * 1.5;
+  const kneel = pose === "kneel", dy = kneel ? 44 : 0, bow = kneel ? 8 : 0;
+  const breath = Math.sin(t * 2 + seed) * 1.2;
+  const st = pose === "walk" || pose === "carry" ? Math.sin(t * 8 + seed) : o.stride;
+  // shoulders / hips
+  const sh: [number, number][] = [[602, 400 + dy], [678, 400 + dy]], hip: [number, number][] = [[627, 490 + dy], [653, 490 + dy]];
+  let aL: string, aR: string, hL: [number, number], hR: [number, number], extra: React.ReactNode = null, extraFront: React.ReactNode = null;
+  if (pose === "sweep") {
+    const k = Math.sin(t * 5 + seed);
+    hR = [668 + k * 10, 470]; hL = [646 + k * 12, 430];
+    aR = `M ${sh[1][0]} ${sh[1][1]} L ${688 + k * 4} 442 L ${hR[0]} ${hR[1]}`; aL = `M ${sh[0][0]} ${sh[0][1]} L ${612 + k * 4} 440 L ${hL[0]} ${hL[1]}`;
+    const bx = 600 + k * 26;
+    extraFront = <g><path d={`M ${hL[0]} ${hL[1] - 30} L ${bx} 540`} stroke={I} strokeWidth={10} strokeLinecap="round" /><path d={`M ${hL[0]} ${hL[1] - 30} L ${bx} 540`} stroke="#8A6A44" strokeWidth={6} strokeLinecap="round" />
+      <path d={`M ${bx - 26} 560 L ${bx + 22} 560 L ${bx + 12} 534 L ${bx - 12} 534 Z`} fill="#D8B868" stroke={I} strokeWidth={4} strokeLinejoin="round" />
+      {[0, 1, 2].map((i) => { const u = (t * 1.6 + i / 3) % 1; return <circle key={i} cx={bx - 30 - u * 40 * Math.sign(k || 1)} cy={556 - u * 30} r={6 + u * 10} fill="#D8CCB4" opacity={0.5 * (1 - u)} />; })}</g>;
+  } else if (pose === "knead") {
+    const k = Math.max(0, Math.sin(t * 6 + seed));
+    hL = [612 + k * 6, 470 + k * 6]; hR = [668 - k * 6, 470 + k * 6];
+    aL = `M ${sh[0][0]} ${sh[0][1]} L 596 444 L ${hL[0]} ${hL[1]}`; aR = `M ${sh[1][0]} ${sh[1][1]} L 684 444 L ${hR[0]} ${hR[1]}`;
+    extraFront = <g>{/* the dough + the table front (hides the legs) */}
+      <ellipse cx={640} cy={482 + k * 2} rx={34 + k * 6} ry={13 - k * 3} fill="#F2E2C0" stroke={I} strokeWidth={4} />
+      <rect x={548} y={490} width={184} height={14} rx={3} fill="#A07A50" stroke={I} strokeWidth={4} />
+      <rect x={556} y={502} width={168} height={54} fill="#8A6440" stroke={I} strokeWidth={4} /><path d="M 556 520 L 724 520" stroke="#6A4A30" strokeWidth={3} />
+      {[0, 1].map((i) => { const u = (t * 0.9 + i * 0.5) % 1; return <circle key={i} cx={600 + i * 70} cy={470 - u * 40} r={3 + u * 4} fill="#FFFFFF" opacity={0.6 * (1 - u)} />; })}</g>;
+  } else if (pose === "kneel") {
+    hL = back ? [612, 486] : [628, 490 + 6]; hR = back ? [668, 486] : [652, 490 + 6];
+    aL = `M ${sh[0][0]} ${sh[0][1]} L 596 ${452 + dy - 10} L ${hL[0]} ${hL[1]}`; aR = `M ${sh[1][0]} ${sh[1][1]} L 684 ${452 + dy - 10} L ${hR[0]} ${hR[1]}`;
+  } else if (pose === "carry") {   // a plank on the shoulder
+    hL = [616, 380]; hR = [664, 382];
+    aL = `M ${sh[0][0]} ${sh[0][1]} L 592 420 L ${hL[0]} ${hL[1]}`; aR = `M ${sh[1][0]} ${sh[1][1]} L 690 420 L ${hR[0]} ${hR[1]}`;
+    extra = <rect x={520} y={360} width={240} height={14} rx={3} fill="#A07A50" stroke={I} strokeWidth={4} transform={`rotate(${Math.sin(t * 8 + seed) * 1.5} 640 367)`} />;
+  } else if (pose === "cheer") {
+    const k = Math.sin(t * 9 + seed) * 6;
+    hL = [600, 320 + k]; hR = [680, 320 - k];
+    aL = `M ${sh[0][0]} ${sh[0][1]} L 590 360 L ${hL[0]} ${hL[1]}`; aR = `M ${sh[1][0]} ${sh[1][1]} L 690 360 L ${hR[0]} ${hR[1]}`;
+  } else {
+    const a = (pose === "walk" ? st * 14 : 0) + sway;
+    hL = [604 - a, 492]; hR = [676 + a, 492];
+    aL = `M ${sh[0][0]} ${sh[0][1]} L ${598 - a * 0.5} 448 L ${hL[0]} ${hL[1]}`; aR = `M ${sh[1][0]} ${sh[1][1]} L ${682 + a * 0.5} 448 L ${hR[0]} ${hR[1]}`;
+  }
+  const legs = kneel
+    ? (back ? <g><Bone d={`M ${hip[0][0]} ${hip[0][1]} L 620 548 L 600 554`} /><Bone d={`M ${hip[1][0]} ${hip[1][1]} L 660 548 L 680 554`} /><ellipse cx={596} cy={552} rx={12} ry={6} fill={BONE} stroke={I} strokeWidth={4} /><ellipse cx={684} cy={552} rx={12} ry={6} fill={BONE} stroke={I} strokeWidth={4} /></g>
+      : <g><Bone d={`M ${hip[0][0]} ${hip[0][1]} L 618 548`} /><Bone d={`M ${hip[1][0]} ${hip[1][1]} L 662 548`} /><circle cx={618} cy={548} r={9} fill={BONE} stroke={I} strokeWidth={4} /><circle cx={662} cy={548} r={9} fill={BONE} stroke={I} strokeWidth={4} /></g>)
+    : <g><Bone d={`M ${hip[0][0]} ${hip[0][1]} L ${624 - st * 10} 524 L ${620 - st * 16} 552`} /><Bone d={`M ${hip[1][0]} ${hip[1][1]} L ${656 + st * 10} 524 L ${660 + st * 16} 552`} />
+      <ellipse cx={614 - st * 16} cy={554} rx={13} ry={6} fill={BONE} stroke={I} strokeWidth={4} /><ellipse cx={666 + st * 16} cy={554} rx={13} ry={6} fill={BONE} stroke={I} strokeWidth={4} /></g>;
+  return (
+    <g transform={`translate(640 556) scale(${sx} 1) translate(-640 -556)`}>
+      {legs}
+      {pose !== "knead" && <Bone d={`M 640 ${452 + dy} L 640 ${486 + dy}`} w={8} />}
+      <Pelvis x={640} y={490 + dy} />
+      {back && <><Bone d={aL} /><Bone d={aR} /></>}
+      <g transform={`translate(0 ${breath * 0.5})`}><Ribs x={640} y={402 + dy} back={back} /></g>
+      {apron && !back && <path d={`M 612 ${420 + dy} L 668 ${420 + dy} L 676 ${500 + dy} L 604 ${500 + dy} Z`} fill="#F8F6F0" stroke={I} strokeWidth={4} strokeLinejoin="round" />}
+      <path d={`M ${sh[0][0]} ${sh[0][1]} Q 640 ${394 + dy} ${sh[1][0]} ${sh[1][1]}`} fill="none" stroke={I} strokeWidth={12} strokeLinecap="round" /><path d={`M ${sh[0][0]} ${sh[0][1]} Q 640 ${394 + dy} ${sh[1][0]} ${sh[1][1]}`} fill="none" stroke={BONE} strokeWidth={7} strokeLinecap="round" />
+      <Bone d={`M 640 ${386 + dy} L 640 ${400 + dy}`} w={8} />
+      <Skull x={640 + (back ? 0 : tw * 3)} y={340 + dy + bow * 0.6} back={back} tilt={bow * (back ? 0 : 1) + sway * 0.6} turn={tw} jaw={pose === "knead" || pose === "cheer" ? Math.abs(Math.sin(t * 7)) : 0} hat={hat} />
+      {extra}
+      {!back && <><Bone d={aL} /><Bone d={aR} /><Hand x={hL[0]} y={hL[1]} /><Hand x={hR[0]} y={hR[1]} /></>}
+      {back && <><Hand x={hL[0]} y={hL[1]} /><Hand x={hR[0]} y={hR[1]} /></>}
+      {extraFront}
+    </g>
+  );
+};
+
+// ------------------------------------------------------------------ the skeleton ox pulling the mayor's cart (side view)
+/** cart seat offset behind the ox in metres (the mayor actor rides here) */
+export const OX_SEAT = 1.42;
+const OxCart: React.FC<{ o: DrawArgs }> = ({ o }) => {
+  const { t, walk } = o, sd = o.turn < -0.05 ? -1 : 1, ph = t * 7.5 * (walk > 0.05 ? 1 : 0), lg = (k: number) => Math.sin(ph + k) * 12 * Math.min(1, walk * 1.5);
+  const leg = (x: number, k: number) => <Bone d={`M ${x} 438 L ${x + lg(k) * 0.4 - 4} 500 L ${x + lg(k)} 552`} w={10} />;
+  const wheelA = (t * 3 * walk) % (Math.PI * 2);
+  return (
+    <g transform={`translate(640 0) scale(${sd} 1) translate(-640 0)`}>
+      {/* cart behind the ox */}
+      <g>
+        <path d="M 520 446 L 690 424" stroke={I} strokeWidth={10} strokeLinecap="round" /><path d="M 520 446 L 690 424" stroke="#8A6440" strokeWidth={6} strokeLinecap="round" />
+        <rect x={330} y={404} width={200} height={70} rx={6} fill="#8A6440" stroke={I} strokeWidth={4.5} />
+        <path d="M 330 426 L 530 426 M 330 450 L 530 450" stroke="#6A4A30" strokeWidth={3} />
+        <rect x={322} y={398} width={216} height={12} rx={4} fill="#D8AC3C" stroke={I} strokeWidth={4} />
+        <g transform={`translate(430 500) rotate(${(wheelA * 180) / Math.PI})`}><circle r={54} fill="none" stroke={I} strokeWidth={14} /><circle r={54} fill="none" stroke="#6A4A30" strokeWidth={9} />
+          {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M 0 0 L ${Math.cos(i * 1.047) * 50} ${Math.sin(i * 1.047) * 50}`} stroke="#6A4A30" strokeWidth={5} />)}<circle r={9} fill="#D8AC3C" stroke={I} strokeWidth={3.5} /></g>
+      </g>
+      {/* the ox: back legs, ribcage, spine, front legs, neck + long horned skull, yoke */}
+      {leg(600, 0)}{leg(624, Math.PI)}
+      <path d="M 560 412 C 600 388 700 384 760 398" fill="none" stroke={I} strokeWidth={14} strokeLinecap="round" /><path d="M 560 412 C 600 388 700 384 760 398" fill="none" stroke={BONE} strokeWidth={9} strokeLinecap="round" />
+      <path d="M 562 414 Q 544 440 548 470" fill="none" stroke={I} strokeWidth={7} strokeLinecap="round" /><path d="M 562 414 Q 544 440 548 470" fill="none" stroke={BONE} strokeWidth={4} strokeLinecap="round" />
+      <ellipse cx={584} cy={428} rx={28} ry={20} fill={BONE} stroke={I} strokeWidth={4} />
+      <g><ellipse cx={680} cy={436} rx={70} ry={44} fill={BONE} stroke={I} strokeWidth={4.5} />
+        {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M ${628 + i * 24} 404 Q ${622 + i * 24} 436 ${630 + i * 24} 470`} fill="none" stroke={HOLE} strokeWidth={6} strokeLinecap="round" />)}</g>
+      {leg(712, Math.PI)}{leg(738, 0)}
+      <path d="M 750 400 L 800 410" stroke={I} strokeWidth={16} strokeLinecap="round" /><path d="M 750 400 L 800 410" stroke={BONE} strokeWidth={11} strokeLinecap="round" />
+      <g transform={`translate(808 418) rotate(${Math.sin(ph * 0.5) * 3})`}>
+        <path d="M -16 -20 C 10 -26 46 -14 56 6 C 58 18 48 24 36 22 L -6 18 C -18 14 -22 -10 -16 -20 Z" fill={BONE} stroke={I} strokeWidth={4.5} strokeLinejoin="round" />
+        <ellipse cx={8} cy={-6} rx={8} ry={7} fill={HOLE} /><circle cx={10} cy={-7} r={2.4} fill="#BFE4FF" /><ellipse cx={48} cy={10} rx={4} ry={3} fill={HOLE} />
+        <path d="M -10 -18 C -24 -40 -6 -56 10 -50 C -4 -44 -6 -32 2 -20" fill="#F4EEDC" stroke={I} strokeWidth={4} strokeLinejoin="round" />
+        <path d="M 4 -20 C 6 -44 30 -50 40 -40 C 26 -40 20 -32 16 -20" fill="#F4EEDC" stroke={I} strokeWidth={4} strokeLinejoin="round" /></g>
+      <path d="M 770 380 L 778 440" stroke={I} strokeWidth={12} strokeLinecap="round" /><path d="M 770 380 L 778 440" stroke="#7A5A3A" strokeWidth={7} strokeLinecap="round" />
+    </g>
+  );
+};
+// ------------------------------------------------------------------ skeleton hound (side view, running / climbing out of the floor)
+const Hound: React.FC<{ o: DrawArgs; rise?: number }> = ({ o, rise }) => {
+  const { t, seed } = o, sd = o.turn < -0.05 ? -1 : 1, ph = t * 11 + seed, run = rise === undefined ? 1 : 0.4;
+  const up = rise === undefined ? 0 : (1 - ss((o.T - rise) / 0.7)) * 150;
+  if (rise !== undefined && o.T < rise) return null;
+  const lg = (k: number) => Math.sin(ph + k) * 16 * run;
+  const leg = (x: number, k: number) => <Bone d={`M ${x} 470 L ${x + lg(k) * 0.5 - 6} 512 L ${x + lg(k)} 552`} w={8} />;
+  const id = `hc${seed}`;
+  return (
+    <g transform={`translate(640 0) scale(${sd} 1) translate(-640 0)`}>
+      {rise !== undefined && <defs><clipPath id={id}><rect x={400} y={0} width={480} height={558} /></clipPath></defs>}
+      <g clipPath={rise !== undefined ? `url(#${id})` : undefined}><g transform={`translate(0 ${up}) rotate(${rise !== undefined ? -14 * (up / 150) : 0} 640 500)`}>
+        {leg(582, 0)}{leg(600, Math.PI)}
+        <path d="M 566 452 C 540 430 548 410 534 400" fill="none" stroke={I} strokeWidth={7} strokeLinecap="round" /><path d="M 566 452 C 540 430 548 410 534 400" fill="none" stroke={BONE} strokeWidth={4} strokeLinecap="round" />
+        <path d="M 570 456 C 610 440 660 438 700 446" fill="none" stroke={I} strokeWidth={12} strokeLinecap="round" /><path d="M 570 456 C 610 440 660 438 700 446" fill="none" stroke={BONE} strokeWidth={8} strokeLinecap="round" />
+        <ellipse cx={644} cy={466} rx={44} ry={26} fill={BONE} stroke={I} strokeWidth={4} />
+        {[0, 1, 2, 3].map((i) => <path key={i} d={`M ${614 + i * 20} 446 Q ${610 + i * 20} 466 ${616 + i * 20} 488`} fill="none" stroke={HOLE} strokeWidth={5} strokeLinecap="round" />)}
+        {leg(672, Math.PI)}{leg(690, 0)}
+        <path d="M 694 448 L 722 428" stroke={I} strokeWidth={12} strokeLinecap="round" /><path d="M 694 448 L 722 428" stroke={BONE} strokeWidth={8} strokeLinecap="round" />
+        <g transform={`translate(732 420) rotate(${Math.sin(ph) * 4})`}>
+          <path d="M -18 -14 C 0 -22 30 -14 42 0 C 44 10 34 14 24 12 L -8 10 C -20 6 -24 -6 -18 -14 Z" fill={BONE} stroke={I} strokeWidth={4} strokeLinejoin="round" />
+          <path d="M -14 -14 L -20 -30 L -4 -18 Z M -2 -18 L 2 -32 L 10 -17 Z" fill={BONE} stroke={I} strokeWidth={3.5} strokeLinejoin="round" />
+          <ellipse cx={6} cy={-4} rx={6} ry={5} fill={HOLE} /><circle cx={7} cy={-4} r={3} fill="#D46A22" /><circle cx={7} cy={-4} r={7} fill="#D46A22" opacity={0.3} />
+          <path d="M 6 12 L 34 12" stroke={I} strokeWidth={3} />{[12, 20, 28].map((x) => <path key={x} d={`M ${x} 9 L ${x} 15`} stroke={I} strokeWidth={2} />)}</g>
+      </g></g>
+      {rise !== undefined && up > 4 && <g>{[0, 1, 2, 3, 4].map((i) => { const u = ((o.T - rise) * 1.4 + i * 0.2) % 1; return <circle key={i} cx={600 + i * 22 + u * (i - 2) * 20} cy={552 - u * 50} r={6 + u * 12} fill="#B8B0C0" opacity={0.5 * (1 - u)} />; })}</g>}
+    </g>
+  );
+};
+// ------------------------------------------------------------------ the dead mouse Akira can't raise (lying on its side, eyes shut)
+const Mouse: React.FC<{ o: DrawArgs }> = ({ o }) => (
+  <g>
+    <ellipse cx={640} cy={556} rx={120} ry={14} fill="#1a1020" opacity={0.25} />
+    <path d="M 742 536 C 800 530 820 500 790 486 C 770 478 762 500 780 506" fill="none" stroke={I} strokeWidth={9} strokeLinecap="round" /><path d="M 742 536 C 800 530 820 500 790 486 C 770 478 762 500 780 506" fill="none" stroke="#E8B0B0" strokeWidth={5} strokeLinecap="round" />
+    <path d="M 540 540 C 530 480 600 440 680 450 C 740 456 760 500 750 540 Z" fill="#9A94A2" stroke={I} strokeWidth={6} strokeLinejoin="round" />
+    <path d="M 560 520 C 600 500 680 498 740 520" fill="none" stroke="#B8B2C0" strokeWidth={8} strokeLinecap="round" opacity={0.6} />
+    <path d="M 552 520 C 520 520 500 532 506 544 L 556 548 Z" fill="#9A94A2" stroke={I} strokeWidth={6} strokeLinejoin="round" />
+    <circle cx={504} cy={540} r={7} fill="#E89AA0" stroke={I} strokeWidth={3} />
+    <circle cx={574} cy={466} r={30} fill="#9A94A2" stroke={I} strokeWidth={6} /><circle cx={574} cy={466} r={16} fill="#E8B0B0" />
+    <path d="M 528 516 Q 538 524 548 516" fill="none" stroke={I} strokeWidth={4} strokeLinecap="round" />
+    {[0, 1].map((i) => <path key={i} d={`M 600 ${548 - i * 4} L 610 ${556}`} stroke={I} strokeWidth={5} strokeLinecap="round" />)}
+    <path d="M 690 548 L 700 556 M 712 546 L 722 556" stroke={I} strokeWidth={5} strokeLinecap="round" />
+    {/* a fly circling (comic beat) */}
+    <g transform={`translate(${600 + Math.cos(o.t * 5) * 50} ${400 + Math.sin(o.t * 7) * 18})`}><ellipse rx={6} ry={4} fill={I} /><ellipse cx={-2} cy={-6} rx={5} ry={3} fill="#FFFFFF" opacity={0.7} /></g>
+  </g>
+);
+
+const NOFIG = { outfit: "doublet", color: ["#000", "#000"], head: { light: SKIN, eyes: "none", mouth: "none" } } as CastDef["fig"];
+const SK = (pose: SkelPose, extra: { back?: boolean; hat?: "cap" | "toque"; apron?: boolean } = {}, h = 1.7): CastDef => ({ h, fig: NOFIG, draw: (o) => <SkelFig o={o} pose={pose} {...extra} /> });
+Object.assign(ZCAST, {
+  SKEL_KB: SK("kneel", { back: true }), SKEL_KF: SK("kneel"), SKEL_STAND: SK("stand"), SKEL_WALK: SK("walk"), SKEL_CARRY: SK("carry"),
+  SKEL_SWEEP: SK("sweep", { hat: "cap" }), SKEL_BAKER: SK("knead", { hat: "toque", apron: true }), SKEL_CHEER: SK("cheer"),
+  OXCART: { h: 1.75, headK: 0.62, fig: NOFIG, draw: (o: DrawArgs) => <OxCart o={o} /> },
+  HOUND: { h: 0.9, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Hound o={o} /> },
+  MOUSE: { h: 0.11, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Mouse o={o} /> },
+});
+/** hounds that climb out of the floor at absolute time `at` */
+export const houndRise = (at: number) => { const id = "HOUND_R" + Math.round(at * 100); if (!CAST[id]) CAST[id] = { h: 0.9, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Hound o={o} rise={at} /> }; return id; };
+Object.assign(CAST, ZCAST);

@@ -225,7 +225,7 @@ export const HarborSet: React.FC<{ cam: SetCam; kind?: "dover" | "calais"; time?
 );
 
 // ------------------------------------------------------------------------------------------------ London street
-const House: React.FC<{ p: V3; w: number; side: 1 | -1; k: number; plague?: boolean }> = ({ p, w, side, k, plague }) => {
+export const House: React.FC<{ p: V3; w: number; side: 1 | -1; k: number; plague?: boolean }> = ({ p, w, side, k, plague }) => {
   const plaster = ["#efe4cc", "#e8dcc0", "#f2e8d4", "#e4d6b8"][k % 4], beam = "#3a2418", roof = ["#7a4a3a", "#6a3e30", "#8a5a44"][k % 3];
   const fx = -side;   // facade faces the street centre
   return (
