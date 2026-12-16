@@ -167,7 +167,7 @@ const SQUARE: Scene = {
     { id: "mayor", cast: "MAYOR", at: [-5.0 - OX_SEAT, 0.82, -21.26], turn: 0.4, expr: "flat", walk: [[-5.0 - OX_SEAT, 0.82, -21.26], [0.2 - OX_SEAT, 0.82, -21.26], 30.2, 32.6] },
   ],
   beats: [
-    { line: 13, act: { mayor: "sit", ox: "nod" }, frame: { kind: "cam", cam: cam([1.6, 1.35, -14.6], [-1.2, 5.0, -24.5], 56), cam1: cam([1.4, 1.35, -15.3], [-1.2, 5.2, -24.5], 55) },
+    { line: 13, act: { mayor: "sit", ox: "nod" }, frame: { kind: "cam", cam: cam([1.8, 1.6, -14.2], [-1.4, 3.3, -23], 54), cam1: cam([1.6, 1.6, -14.8], [-1.4, 3.4, -23], 53) },
       overlay: (t, _c, ctx) => <Gold text="40 YEARS" x={1000} y={170} t={t} at={rel(ctx, t, 31.0)} size={78} /> },
     { line: 13, atWord: "never", act: { mayor: { do: "nod", at: 1.0 } }, frame: { kind: "cam", cam: cam([0.6, 11.4, -18.4], [0, 11.6, -24.6], 28), cam1: cam([0.4, 11.5, -19.4], [0, 11.6, -24.6], 26) },
       overlay: (t, _c, ctx) => <Gold text="NEVER LATE" x={1030} y={600} t={t} at={rel(ctx, t, 33.5)} size={66} /> },
@@ -241,7 +241,7 @@ const HALL2: Scene = {
     { line: 23, act: { garrick: "swing" }, frame: { kind: "cam", cam: cam([0.35, 0.95, 5.9], [0, 1.05, 2.9], 36), cam1: cam([0.3, 0.9, 5.4], [0, 1.05, 2.9], 35) } },
     { line: 23, atWord: "floor", act: { garrick: "chin_up", akira10: "cheeks", tobin: "cheeks" }, expr: { akira10: "shock", tobin: "shock", lyra: "shock", pell: "shock", dace: "shock", sable: "shock" },
       frame: { kind: "cam", cam: cam([0, 1.3, 8.8], [0, 0.1, 2.8], 42), cam1: cam([0.15, 1.15, 8.3], [0, 0.1, 2.8], 41) } },
-    { line: 24, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0, 0.42, 10.4], [0, 0.6, 3.2], 48), cam1: cam([0, 1.5, 9.8], [0, 0.9, 3.2], 46) },
+    { line: 24, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0, 0.6, 10.4], [0, 0.62, 3.2], 46), cam1: cam([0, 0.9, 10.25], [0, 0.72, 3.2], 46) },
       overlay: (t, _c, ctx) => Counter(t, rel(ctx, t, 54.0)) },
     { line: 24, atWord: "climb", act: { garrick: "hips", pell: "cheer", dace: { do: "cheer", at: 0.3 } }, expr: { garrick: "smug" },
       frame: { kind: "cam", cam: cam([1.4, 1.45, 11.2], [0, 0.8, 3.6], 46), cam1: cam([1.3, 1.43, 10.85], [0, 0.8, 3.6], 46) } },
