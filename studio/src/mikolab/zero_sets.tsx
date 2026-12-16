@@ -41,7 +41,7 @@ const skelTex = (front: boolean) => {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
 /** height of the cemetery ground (gentle waves, rising into hills far back) */
-const hillY = (x: number, z: number) => 0.18 * Math.sin(x * 0.35 + 1.3) * Math.cos(z * 0.28) + (z < -16 ? Math.pow((-z - 16) * 0.16, 1.6) : 0) + (Math.abs(x) > 26 ? (Math.abs(x) - 26) * 0.35 : 0);
+const hillY = (x: number, z: number) => 0.18 * Math.sin(x * 0.35 + 1.3) * Math.cos(z * 0.28) + (z < -16 ? Math.min(6, Math.pow((-z - 16) * 0.12, 1.5)) : 0) + (Math.abs(x) > 26 ? (Math.abs(x) - 26) * 0.35 : 0);
 const moundY = (x: number, z: number) => { const d = Math.hypot(x, (z + 1) * 1.1); return d < 2.4 ? 0.5 * (1 - (d / 2.4) ** 2) : 0; };
 export const cemY = (x: number, z: number) => hillY(x, z) + moundY(x, z);
 
@@ -106,8 +106,8 @@ export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean }>
       <SetLights><ambientLight intensity={Math.PI * 0.55} color="#aebcff" /></SetLights>
       <color attach="background" args={["#0e1430"]} />
       {/* the moon: cold silver-blue, never red */}
-      <mesh position={[-14, 17, -60]}><circleGeometry args={[3.2, 48]} /><meshBasicMaterial color="#E8EEFF" toneMapped={false} fog={false} /></mesh>
-      <mesh position={[-14, 17, -60.2]}><circleGeometry args={[6.5, 48]} /><meshBasicMaterial color="#6E84C8" transparent opacity={0.25} toneMapped={false} fog={false} /></mesh>
+      <mesh position={[-10, 16, -95]}><circleGeometry args={[4.6, 48]} /><meshBasicMaterial color="#E8EEFF" toneMapped={false} fog={false} /></mesh>
+      <mesh position={[-10, 16, -95.3]}><circleGeometry args={[9.5, 48]} /><meshBasicMaterial color="#6E84C8" transparent opacity={0.25} toneMapped={false} fog={false} /></mesh>
       <mesh geometry={geo}><meshLambertMaterial color="#2E3C4E" /></mesh>
       {/* the mound the boy stands on: worn earth + a few stones */}
       <mesh position={[0, 0.02, -1]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[2.3, 40]} /><meshLambertMaterial color="#3E4656" transparent opacity={0.6} /></mesh>

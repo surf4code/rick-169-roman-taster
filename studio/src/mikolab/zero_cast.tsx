@@ -97,7 +97,7 @@ type SkelPose = "stand" | "kneel" | "sweep" | "knead" | "walk" | "carry" | "chee
 /** a Miko-style working skeleton; turn -1..1 squeezes it toward a 3/4 view, back = seen from behind */
 export const SkelFig: React.FC<{ o: DrawArgs; pose: SkelPose; back?: boolean; hat?: "cap" | "toque"; apron?: boolean }> = ({ o, pose, back = false, hat, apron }) => {
   const { t, seed } = o, tw = Math.max(-1, Math.min(1, o.turn * 1.6)), sx = 1 - 0.28 * Math.abs(tw), sway = Math.sin(t * 1.3 + seed) * 1.5;
-  const kneel = pose === "kneel", dy = kneel ? 44 : 0, bow = kneel ? 8 : 0;
+  const kneel = pose === "kneel", dy = kneel ? 62 : 0, bow = kneel ? 14 : 0;
   const breath = Math.sin(t * 2 + seed) * 1.2;
   const st = pose === "walk" || pose === "carry" ? Math.sin(t * 8 + seed) : o.stride;
   // shoulders / hips
@@ -124,9 +124,9 @@ export const SkelFig: React.FC<{ o: DrawArgs; pose: SkelPose; back?: boolean; ha
     hL = back ? [612, 486] : [628, 490 + 6]; hR = back ? [668, 486] : [652, 490 + 6];
     aL = `M ${sh[0][0]} ${sh[0][1]} L 596 ${452 + dy - 10} L ${hL[0]} ${hL[1]}`; aR = `M ${sh[1][0]} ${sh[1][1]} L 684 ${452 + dy - 10} L ${hR[0]} ${hR[1]}`;
   } else if (pose === "carry") {   // a plank on the shoulder
-    hL = [616, 380]; hR = [664, 382];
-    aL = `M ${sh[0][0]} ${sh[0][1]} L 592 420 L ${hL[0]} ${hL[1]}`; aR = `M ${sh[1][0]} ${sh[1][1]} L 690 420 L ${hR[0]} ${hR[1]}`;
-    extra = <rect x={520} y={360} width={240} height={14} rx={3} fill="#A07A50" stroke={I} strokeWidth={4} transform={`rotate(${Math.sin(t * 8 + seed) * 1.5} 640 367)`} />;
+    hL = [612, 392]; hR = [668, 394];
+    aL = `M ${sh[0][0]} ${sh[0][1]} L 588 424 L ${hL[0]} ${hL[1]}`; aR = `M ${sh[1][0]} ${sh[1][1]} L 692 424 L ${hR[0]} ${hR[1]}`;
+    extra = <rect x={520} y={384} width={240} height={14} rx={3} fill="#A07A50" stroke={I} strokeWidth={4} transform={`rotate(${Math.sin(t * 8 + seed) * 1.5} 640 391)`} />;
   } else if (pose === "cheer") {
     const k = Math.sin(t * 9 + seed) * 6;
     hL = [600, 320 + k]; hR = [680, 320 - k];
@@ -138,7 +138,7 @@ export const SkelFig: React.FC<{ o: DrawArgs; pose: SkelPose; back?: boolean; ha
   }
   const legs = kneel
     ? (back ? <g><Bone d={`M ${hip[0][0]} ${hip[0][1]} L 620 548 L 600 554`} /><Bone d={`M ${hip[1][0]} ${hip[1][1]} L 660 548 L 680 554`} /><ellipse cx={596} cy={552} rx={12} ry={6} fill={BONE} stroke={I} strokeWidth={4} /><ellipse cx={684} cy={552} rx={12} ry={6} fill={BONE} stroke={I} strokeWidth={4} /></g>
-      : <g><Bone d={`M ${hip[0][0]} ${hip[0][1]} L 618 548`} /><Bone d={`M ${hip[1][0]} ${hip[1][1]} L 662 548`} /><circle cx={618} cy={548} r={9} fill={BONE} stroke={I} strokeWidth={4} /><circle cx={662} cy={548} r={9} fill={BONE} stroke={I} strokeWidth={4} /></g>)
+      : <g><Bone d="M 612 552 L 586 556" w={8} /><Bone d="M 668 552 L 694 556" w={8} /><Bone d={`M ${hip[0][0]} ${hip[0][1]} L 614 550`} /><Bone d={`M ${hip[1][0]} ${hip[1][1]} L 666 550`} /><circle cx={614} cy={550} r={10} fill={BONE} stroke={I} strokeWidth={4} /><circle cx={666} cy={550} r={10} fill={BONE} stroke={I} strokeWidth={4} /></g>)
     : <g><Bone d={`M ${hip[0][0]} ${hip[0][1]} L ${624 - st * 10} 524 L ${620 - st * 16} 552`} /><Bone d={`M ${hip[1][0]} ${hip[1][1]} L ${656 + st * 10} 524 L ${660 + st * 16} 552`} />
       <ellipse cx={614 - st * 16} cy={554} rx={13} ry={6} fill={BONE} stroke={I} strokeWidth={4} /><ellipse cx={666 + st * 16} cy={554} rx={13} ry={6} fill={BONE} stroke={I} strokeWidth={4} /></g>;
   return (
@@ -249,9 +249,9 @@ Object.assign(ZCAST, {
   SKEL_KB: SK("kneel", { back: true }), SKEL_KF: SK("kneel"), SKEL_STAND: SK("stand"), SKEL_WALK: SK("walk"), SKEL_CARRY: SK("carry"),
   SKEL_SWEEP: SK("sweep", { hat: "cap" }), SKEL_BAKER: SK("knead", { hat: "toque", apron: true }), SKEL_CHEER: SK("cheer"),
   OXCART: { h: 1.75, headK: 0.62, fig: NOFIG, draw: (o: DrawArgs) => <OxCart o={o} /> },
-  HOUND: { h: 0.9, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Hound o={o} /> },
-  MOUSE: { h: 0.11, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Mouse o={o} /> },
+  HOUND: { h: 1.45, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Hound o={o} /> },
+  MOUSE: { h: 0.17, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Mouse o={o} /> },
 });
 /** hounds that climb out of the floor at absolute time `at` */
-export const houndRise = (at: number) => { const id = "HOUND_R" + Math.round(at * 100); if (!CAST[id]) CAST[id] = { h: 0.9, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Hound o={o} rise={at} /> }; return id; };
+export const houndRise = (at: number) => { const id = "HOUND_R" + Math.round(at * 100); if (!CAST[id]) CAST[id] = { h: 1.45, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Hound o={o} rise={at} /> }; return id; };
 Object.assign(CAST, ZCAST);

@@ -20,7 +20,7 @@ const cam = (pos: V3, look: V3, fov = 38): SetCam => ({ pos, look, fov });
 
 // ------------------------------------------------------------------ gold floating label (Miko: heavy round type, warm gold, soft glow, no box)
 let gid = 0;
-export const Gold: React.FC<{ text: string; x: number; y: number; t: number; at: number; size?: number; strike?: boolean; until?: number; anchor?: "middle" | "start" | "end"; sub?: string }> = ({ text, x, y, t, at, size = 64, strike, until, anchor = "middle", sub }) => {
+export const Gold: React.FC<{ text: string; x: number; y: number; t: number; at: number; size?: number; strike?: boolean; until?: number; anchor?: "middle" | "start" | "end"; sub?: string; white?: boolean }> = ({ text, x, y, t, at, size = 64, strike, until, anchor = "middle", sub, white }) => {
   const id = React.useMemo(() => `zg${gid++}`, []);
   const a = ss((t - at) / 0.14) * (until !== undefined ? 1 - ss((t - until) / 0.2) : 1); if (a <= 0) return null;
   const pop = 0.82 + 0.18 * backOut((t - at) / 0.3), w = text.length * size * 0.62;
@@ -30,7 +30,7 @@ export const Gold: React.FC<{ text: string; x: number; y: number; t: number; at:
     <g opacity={a} transform={`translate(${x} ${y}) scale(${pop}) translate(${-x} ${-y})`}>
       <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF2B8" /><stop offset="0.5" stopColor="#F2C450" /><stop offset="1" stopColor="#C88A1E" /></linearGradient>
         <filter id={id + "f"} x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation={size * 0.09} result="b" /><feFlood floodColor="#FFB030" floodOpacity={0.65} /><feComposite in2="b" operator="in" result="g" /><feMerge><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
-      <text x={x} y={y} textAnchor={anchor} fontFamily="Poppins, sans-serif" fontWeight={800} fontSize={size} fill={`url(#${id})`} stroke="#3a2208" strokeWidth={size * 0.05} paintOrder="stroke" filter={`url(#${id}f)`} letterSpacing={size * 0.02}>{text}</text>
+      <text x={x} y={y} textAnchor={anchor} fontFamily="Poppins, sans-serif" fontWeight={800} fontSize={size} fill={white ? "#FFF8EA" : `url(#${id})`} stroke={white ? "#1a1208" : "#3a2208"} strokeWidth={size * (white ? 0.09 : 0.05)} paintOrder="stroke" filter={`url(#${id}f)`} letterSpacing={size * 0.02}>{text}</text>
       {sub && <text x={x} y={y + size * 0.62} textAnchor={anchor} fontFamily="Poppins, sans-serif" fontWeight={700} fontSize={size * 0.34} fill="#FFF4D8" stroke="#2a1a08" strokeWidth={size * 0.02} paintOrder="stroke">{sub}</text>}
       {strike && k > 0 && <path d={`M ${sx - 10} ${y - size * 0.3} L ${sx - 10 + (w + 20) * k} ${y - size * 0.36}`} stroke="#FFFFFF" strokeWidth={size * 0.09} strokeLinecap="round" />}
     </g>
@@ -46,7 +46,9 @@ const ShovelECU = (t: number, _c: SetCam, ctx: OverlayCtx) => {
   const s = 1 + 0.05 * ss(t / ctx.dur), crackAt = rel(ctx, t, 11.44), glow = ss((t - crackAt + 0.2) / 0.4);
   return (
     <g transform={`translate(640 360) scale(${s}) translate(-640 -360)`}>
-      <rect x={0} y={0} width={1280} height={720} fill="#0c1228" opacity={0.35} />
+      <defs><radialGradient id="zecuBg" cx="0.35" cy="0.3" r="0.9"><stop offset="0" stopColor="#3A4A7A" /><stop offset="0.55" stopColor="#1A2246" /><stop offset="1" stopColor="#0A0E22" /></radialGradient></defs>
+      <rect x={-40} y={-40} width={1360} height={800} fill="url(#zecuBg)" />
+      {Array.from({ length: 14 }, (_, i) => <circle key={i} cx={(i * 337) % 1280} cy={120 + ((i * 211) % 420)} r={18 + (i % 4) * 10} fill="#9AB0E8" opacity={0.08 + (i % 3) * 0.03} />)}
       {/* shaft */}
       <g transform="rotate(-62 640 360)">
         <rect x={-200} y={318} width={1700} height={84} rx={20} fill="#151230" />
@@ -60,9 +62,13 @@ const ShovelECU = (t: number, _c: SetCam, ctx: OverlayCtx) => {
       {/* the hand + black coat sleeve with red lining */}
       <path d="M 60 760 L 300 520 C 340 480 400 470 430 500 L 470 560 L 260 790 Z" fill="#1E1C26" stroke="#151230" strokeWidth={8} strokeLinejoin="round" />
       <path d="M 300 520 C 340 480 400 470 430 500 L 420 516 C 392 494 346 500 316 534 Z" fill="#A8202C" />
-      <g transform="translate(470 470)"><ellipse rx={92} ry={78} fill="#FFF0E6" stroke="#151230" strokeWidth={8} />
-        {[-42, -14, 14, 42].map((x) => <path key={x} d={`M ${x} -64 q 22 -10 26 18`} fill="none" stroke="#151230" strokeWidth={6} strokeLinecap="round" />)}
-        <path d="M -60 -30 q 40 -30 90 -10" fill="none" stroke="#E6D6D6" strokeWidth={10} /></g>
+      {/* fist wrapped round the shaft: palm behind, four finger pads across the wood, thumb over the top */}
+      <g transform="translate(468 452) rotate(-62)">
+        <ellipse cx={0} cy={-62} rx={70} ry={34} fill="#F2E2DA" stroke="#151230" strokeWidth={8} />
+        {[-54, -18, 18, 54].map((x, k) => <rect key={x} x={x - 17} y={-28 - (k % 2) * 3} width={34} height={64} rx={16} fill="#FFF0E6" stroke="#151230" strokeWidth={7} />)}
+        <path d="M 66 -40 C 104 -30 108 6 82 18 C 70 22 62 10 66 -2 Z" fill="#FFF0E6" stroke="#151230" strokeWidth={7} strokeLinejoin="round" />
+        {[-54, -18, 18, 54].map((x) => <path key={"n" + x} d={`M ${x - 9} 20 q 9 8 18 0`} fill="none" stroke="#E2C8C0" strokeWidth={4} />)}
+      </g>
       <Gold text="CRACKED" x={980} y={250} t={t} at={crackAt - 0.05} size={70} />
     </g>
   );
@@ -77,7 +83,7 @@ const Counter = (t: number, at: number) => { const v = Math.round(200 * ss((t - 
 const yC = (x: number, z: number) => cemY(x, z);
 const kneelers = (): Actor[] => {
   const out: Actor[] = []; let n = 0;
-  for (const z of [1.7, 2.7, 3.8, 5.0, 6.3]) for (let x = -4.6; x <= 4.6; x += 1.05) {
+  for (const z of [1.7, 2.7, 3.8]) for (let x = -4.6; x <= 4.6; x += 1.05) {
     const jx = x + ((n * 37) % 10) / 30 - 0.15, jz = z + ((n * 53) % 10) / 40;
     if (Math.abs(jx) < 0.75) { n++; continue; }
     out.push({ id: `xk${n++}`, cast: "SKEL_KB", at: [jx, yC(jx, jz), jz], turn: 0 });
@@ -90,7 +96,7 @@ const AK20: V3 = [0, yC(0, -1) - 0.02, -1];
 
 // ------------------------------------------------------------------ scenes
 const FLASH: Scene = {
-  id: "z_flash", set: "cemetery", wide: cam([0, 3.2, 12], [0, 1.2, -1], 40), light: [-14, 17, -60],
+  id: "z_flash", set: "cemetery", wide: cam([0, 3.2, 12], [0, 1.2, -1], 40), light: [-10, 16, -95],
   actors: [{ id: "akira", cast: "AKIRA20", at: AK20, turn: 0, expr: "flat", gaze: [0, 0.02] }, ...kneelers()],
   beats: [
     { line: 0, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 10, 24], [0, 0.4, -8], 46), cam1: cam([0, 5.2, 14.5], [0, 1.0, -2], 40) },
@@ -98,18 +104,18 @@ const FLASH: Scene = {
     { line: 1, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-2.8, 0.95, 7.6], [-1.0, 0.95, 0], 36), cam1: cam([2.6, 0.95, 7.4], [1.0, 0.95, 0], 36) } },
     { line: 2, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 1.45, 10.5], [0, 1.6, -1], 32), cam1: cam([0, 1.55, 5.6], [0, 1.7, -1], 30) } },
     { line: 3, act: { akira: "shovel" }, frame: { kind: "close", a: "akira", side: 0.25 }, move: "push",
-      overlay: (t, _c, ctx) => { const h = headR(ctx, "akira"); return h ? <Gold text="STAFF" x={Math.min(1080, h.x + h.r * 3.4)} y={h.y + h.r * 2.2} t={t} at={rel(ctx, t, 7.36) - 0.05} size={66} strike /> : null; } },
+      overlay: (t, _c, ctx) => { const h = headR(ctx, "akira"); return h ? <Gold text="STAFF" x={Math.min(1080, h.x + h.r * 3.6)} y={Math.max(150, h.y - h.r * 0.6)} t={t} at={rel(ctx, t, 7.36) - 0.05} size={66} strike /> : null; } },
     { line: 4, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-1.25, 2.05, 2.2], [0.1, 1.95, -1], 34), cam1: cam([-1.1, 2.0, 1.75], [0.1, 1.95, -1], 33) },
-      overlay: (t, _c, ctx) => { const h = headR(ctx, "akira"); return h ? <Gold text="SWORD" x={Math.max(200, h.x - h.r * 3.4)} y={h.y + h.r * 2.4} t={t} at={rel(ctx, t, 9.14) - 0.05} size={66} strike /> : null; } },
+      overlay: (t, _c, ctx) => { const h = headR(ctx, "akira"); return h ? <Gold text="SWORD" x={Math.max(220, h.x - h.r * 3.6)} y={Math.max(150, h.y - h.r * 0.6)} t={t} at={rel(ctx, t, 9.14) - 0.05} size={66} strike /> : null; } },
     { line: 5, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0.7, 0.75, 1.4], [0.3, 0.75, -1], 32), cam1: cam([0.65, 0.75, 1.0], [0.3, 0.75, -1], 32) }, blur: 9, overlay: ShovelECU },
   ],
 };
 const GARDEN: Scene = {
-  id: "z_garden", set: "marrow", wide: cam([0.9, 1.5, 7.6], [-0.3, 0.75, 2.6], 36),
-  actors: [{ id: "akira10", cast: "AKIRA10", at: [-0.55, 0, 2.35], turn: 0.15, expr: "worried" }, { id: "xmouse", cast: "MOUSE", at: [-0.05, 0, 3.25], turn: 0 }],
+  id: "z_garden", set: "marrow", wide: cam([0.7, 1.35, 5.1], [-0.45, 0.62, 2.45], 38),
+  actors: [{ id: "akira10", cast: "AKIRA10", at: [-0.55, 0, 2.35], turn: 0.15, expr: "worried" }, { id: "xmouse", cast: "MOUSE", at: [-0.42, 0, 2.95], turn: 0 }],
   beats: [
     { line: 6, act: { akira10: "strain" }, frame: { kind: "wide" }, move: "push", label: "10 YEARS AGO" },
-    { line: 6, atWord: "raise", act: { akira10: "strain" }, frame: { kind: "cam", cam: cam([0.55, 0.32, 4.7], [-0.15, 0.42, 2.9], 34), cam1: cam([0.45, 0.3, 4.4], [-0.15, 0.4, 2.9], 33) },
+    { line: 6, atWord: "raise", act: { akira10: "strain" }, frame: { kind: "cam", cam: cam([-0.15, 0.3, 4.15], [-0.45, 0.32, 2.9], 36), cam1: cam([-0.2, 0.28, 3.9], [-0.45, 0.32, 2.9], 35) },
       overlay: (t, _c, ctx) => <Gold text="0" x={1060} y={200} t={t} at={rel(ctx, t, 14.88)} size={110} sub="MICE RAISED" /> },
     { line: 7, act: { akira10: "look_down" }, expr: { akira10: "sad" }, frame: { kind: "close", a: "akira10", side: 0 }, move: "push" },
   ],
@@ -121,15 +127,14 @@ const HOLLOW: Scene = {
   beats: [
     { line: 8, act: { sk1: "nod" }, frame: { kind: "cam", cam: cam([0, 0.75, 19.5], [0, 1.0, 8], 44), cam1: cam([0, 9.5, 23], [0, 3.2, -12], 46) },
       overlay: (t, _c, ctx) => <><Gold text="HOLLOWMERE" x={640} y={250} t={t} at={rel(ctx, t, 18.12) - 0.05} size={104} />
-        <Gold text="a town built on its own graveyard" x={640} y={318} t={t} at={rel(ctx, t, 19.26)} size={40} /></> },
+        <Gold text="a town built on its own graveyard" x={640} y={322} t={t} at={rel(ctx, t, 19.26)} size={46} white /></> },
   ],
 };
 const STREET: Scene = {
   id: "z_street", set: "town", wide: cam([2.9, 1.6, 4.5], [-4, 1.5, 4.5], 40), extras: [{ n: 6, area: [-2.8, 2.6, -8, 6], kind: "town", face: [0, 0], seed: 11 }],
   actors: [
-    { id: "carrier", cast: "SKEL_CARRY", at: [-2.4, 0, 7.5], walk: [[-2.4, 0, 7.5], [-2.4, 0, 1.6], 21.2, 25.0], turn: 0.5 },
-    { id: "walker", cast: "SKEL_WALK", at: [-1.2, 0, 0.0], walk: [[-1.2, 0, 0.0], [-1.2, 0, 5.0], 21.2, 25.6], turn: -0.5 },
-    { id: "sweeper", cast: "SKEL_SWEEP", at: [-2.2, 0, -0.9], turn: 0.4 },
+    { id: "carrier", cast: "SKEL_CARRY", at: [-1.4, 0, 6.6], walk: [[-1.4, 0, 6.6], [-1.4, 0, -9], 21.2, 25.2], turn: 0.5 },
+    { id: "sweeper", cast: "SKEL_SWEEP", at: [-2.0, 0, -2.4], turn: 0.4 },
     { id: "baker", cast: "SKEL_BAKER", at: [-2.75, 0, 1.6], turn: 0.25 },
     { id: "nell", cast: "NELL", at: [-3.25, 0, -0.55], turn: 0.45, expr: "happy" },
   ],
@@ -146,23 +151,23 @@ const OXZ0 = 4.5, OXZ1 = -6.5;
 const OXRIDE: Scene = {
   id: "z_ox", set: "town", wide: cam([3.6, 1.5, 0], [-1.2, 1.1, 0], 42), extras: [{ n: 4, area: [1.8, 3.0, -8, 6], kind: "town", face: [-1, 0], seed: 21 }],
   actors: [
-    { id: "ox", cast: "OXCART", at: [-1.3, 0, OXZ0], turn: 0.5, walk: [[-1.3, 0, OXZ0], [-1.3, 0, OXZ1], 27.7, 31.0] },
-    { id: "mayor", cast: "MAYOR", at: [-1.36, 0.82, OXZ0 + OX_SEAT], turn: 0.4, expr: "flat", walk: [[-1.36, 0.82, OXZ0 + OX_SEAT], [-1.36, 0.82, OXZ1 + OX_SEAT], 27.7, 31.0] },
+    { id: "ox", cast: "OXCART", at: [-1.3, 0, OXZ0], turn: 0.5, walk: [[-1.3, 0, OXZ0], [-1.3, 0, OXZ1], 27.7, 32.0] },
+    { id: "mayor", cast: "MAYOR", at: [-1.36, 0.82, OXZ0 + OX_SEAT], turn: 0.4, expr: "flat", walk: [[-1.36, 0.82, OXZ0 + OX_SEAT], [-1.36, 0.82, OXZ1 + OX_SEAT], 27.7, 32.0] },
   ],
   beats: [
-    { line: 12, act: { mayor: "sit", ox: "nod" }, frame: { kind: "cam", cam: cam([3.8, 1.45, 3.6], [-1.3, 1.1, 2.6], 40), cam1: cam([3.8, 1.45, -0.6], [-1.3, 1.1, -1.6], 40) },
+    { line: 12, act: { mayor: "sit", ox: "nod" }, frame: { kind: "cam", cam: cam([3.8, 1.45, 5.4], [-1.3, 1.1, 4.4], 40), cam1: cam([3.8, 1.45, 0.6], [-1.3, 1.1, -0.4], 40) },
       overlay: (t, _c, ctx) => <Gold text="THE MAYOR'S CART" x={640} y={150} t={t} at={rel(ctx, t, 29.68) - 0.1} size={56} /> },
   ],
 };
 const SQUARE: Scene = {
-  id: "z_square", set: "town", setProps: { clockAt: [11.93, 12.0, 30.4, 33.5] }, wide: cam([7.5, 2.4, -11], [-0.5, 4.5, -23], 46),
-  extras: [{ n: 7, area: [-6, 6, -20, -13], kind: "town", face: [-1, -21], seed: 31 }],
+  id: "z_square", set: "town", setProps: { clockAt: [11.93, 12.0, 30.4, 33.5] }, wide: cam([2.6, 2.0, -11.8], [-1.2, 5.6, -24.5], 52),
+  extras: [{ n: 4, area: [-7.5, -4.2, -20, -15], kind: "town", face: [-1, -21], seed: 31 }, { n: 4, area: [3.4, 7.5, -20, -15], kind: "town", face: [-1, -21], seed: 33 }],
   actors: [
-    { id: "ox", cast: "OXCART", at: [-1.2, 0, -13], turn: 0.5, walk: [[-1.2, 0, -13], [-1.2, 0, -20.6], 30.3, 32.6] },
-    { id: "mayor", cast: "MAYOR", at: [-1.26, 0.82, -13 + OX_SEAT], turn: 0.4, expr: "flat", walk: [[-1.26, 0.82, -13 + OX_SEAT], [-1.26, 0.82, -20.6 + OX_SEAT], 30.3, 32.6] },
+    { id: "ox", cast: "OXCART", at: [-6.5, 0, -21.2], turn: 0.5, walk: [[-6.5, 0, -21.2], [-0.4, 0, -21.2], 30.2, 32.6] },
+    { id: "mayor", cast: "MAYOR", at: [-6.5 - OX_SEAT, 0.82, -21.26], turn: 0.4, expr: "flat", walk: [[-6.5 - OX_SEAT, 0.82, -21.26], [-0.4 - OX_SEAT, 0.82, -21.26], 30.2, 32.6] },
   ],
   beats: [
-    { line: 13, act: { mayor: "sit", ox: "nod" }, frame: { kind: "cam", cam: cam([7.8, 2.2, -10.5], [-1.0, 3.8, -22], 48), cam1: cam([7.4, 2.3, -11.4], [-1.0, 4.0, -22], 47) },
+    { line: 13, act: { mayor: "sit", ox: "nod" }, frame: { kind: "cam", cam: cam([2.8, 2.0, -11.4], [-1.4, 5.4, -24.5], 52), cam1: cam([2.5, 2.0, -12.2], [-1.4, 5.6, -24.5], 51) },
       overlay: (t, _c, ctx) => <Gold text="40 YEARS" x={1000} y={170} t={t} at={rel(ctx, t, 31.0)} size={78} /> },
     { line: 13, atWord: "never", act: { mayor: { do: "nod", at: 1.0 } }, frame: { kind: "cam", cam: cam([0.6, 11.4, -18.4], [0, 11.6, -24.6], 28), cam1: cam([0.4, 11.5, -19.4], [0, 11.6, -24.6], 26) },
       overlay: (t, _c, ctx) => <Gold text="NEVER LATE" x={1030} y={600} t={t} at={rel(ctx, t, 33.5)} size={66} /> },
@@ -176,13 +181,13 @@ const QUEUE_KIDS: Actor[] = [
   { id: "q6", cast: "KID3", at: [0.3, 0, -16.5], turn: -0.1 }, { id: "q7", cast: "KID4", at: [0.2, 0, -15.6], turn: -0.1 },
 ];
 const HALLFRONT: Scene = {
-  id: "z_hallfront", set: "town", setProps: { doors: [37.1, 0.75], clock: 12.02 }, wide: cam([6.5, 5.0, -11.5], [0, 1.2, -20.5], 42),
-  extras: [{ n: 9, area: [-5, -1.6, -22, -14], kind: "town", face: [0.3, -19], seed: 41 }, { n: 7, area: [1.6, 5, -22, -14], kind: "town", face: [0.3, -19], seed: 43 }],
+  id: "z_hallfront", set: "town", setProps: { doors: [37.1, 0.75], clock: 12.02 }, wide: cam([3.0, 4.6, -13.2], [0, 1.0, -20], 44),
+  extras: [{ n: 8, area: [-5, -1.6, -23, -16.5], kind: "town", face: [0.3, -19], seed: 41 }, { n: 6, area: [1.6, 5, -23, -16.5], kind: "town", face: [0.3, -19], seed: 43 }],
   actors: QUEUE_KIDS,
   beats: [
-    { line: 14, act: { qa: "clasp", q1: "hips" }, frame: { kind: "cam", cam: cam([6.8, 5.2, -11.0], [0, 1.0, -19.5], 42), cam1: cam([6.0, 4.6, -12.2], [0, 1.1, -19.5], 40) },
+    { line: 14, act: { qa: "clasp", q1: "hips" }, frame: { kind: "cam", cam: cam([3.1, 4.8, -13.0], [0, 1.0, -19.8], 44), cam1: cam([2.7, 4.3, -13.8], [0, 1.1, -19.8], 42) },
       overlay: (t, _c, ctx) => <Gold text="ONE DAY" x={1040} y={160} t={t} at={rel(ctx, t, 35.06)} size={72} sub="TO PROVE YOU BELONG" /> },
-    { line: 15, act: { qa: "look_down" }, frame: { kind: "cam", cam: cam([1.4, 0.75, -20.6], [0, 2.6, -25], 44), cam1: cam([1.2, 0.7, -21.0], [0, 2.7, -25], 42) },
+    { line: 15, act: { qa: "look_down" }, hide: ["qa", "q1", "q2", "q3", "q4", "q5", "q6", "q7"], frame: { kind: "cam", cam: cam([1.4, 0.75, -20.6], [0, 2.6, -25], 44), cam1: cam([1.2, 0.7, -21.0], [0, 2.7, -25], 42) },
       overlay: (t, _c, ctx) => <Gold text="THE BONE RITE" x={640} y={170} t={t} at={rel(ctx, t, 37.46) - 0.05} size={92} /> },
   ],
 };
@@ -195,8 +200,10 @@ const HALL_CROWD = [
   { n: 6, area: [5.0, 5.3, 5, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 59, y: 1.2 },
   { n: 6, area: [-5.3, -5.0, 5, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 61, y: 1.2 },
 ];
-const HOUNDS: Actor[] = [[-0.3, 3.0, 54.0], [0.6, 3.4, 54.25], [-1.1, 3.6, 54.45], [1.3, 3.1, 54.6], [0.1, 4.1, 54.85], [-1.8, 3.2, 55.05], [1.9, 3.8, 55.2], [-0.8, 4.4, 55.45], [0.9, 4.6, 55.7], [-2.2, 4.2, 55.9], [2.3, 4.5, 56.1], [0, 5.0, 56.3]]
-  .map(([x, z, at], k) => ({ id: `xh${k}`, cast: houndRise(at), at: [x, 0, z] as V3, turn: k % 2 ? 0.5 : -0.5 }));
+const HR = (i: number) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
+const HOUNDS: Actor[] = Array.from({ length: 30 }, (_, k) => { let x = (HR(k * 3) - 0.5) * 6.4, z = 2.5 + HR(k * 7 + 1) * 4.6;
+    if (z > 4.4 && z < 5.6 && Math.abs(Math.abs(x) - 2.0) < 1.0) z = z < 5 ? 4.2 : 6.0;   // keep clear of the kids' row
+    return { id: `xh${k}`, cast: houndRise(54.0 + (k / 30) * 2.6 + HR(k) * 0.2), at: [x, 0, z] as V3, turn: HR(k * 5) < 0.5 ? 0.5 : -0.5 }; });
 const KIDS_ROW: Actor[] = [
   { id: "akira10", cast: "AKIRA10", at: [1.25, 0, 5.0], turn: -0.15, expr: "worried" },
   { id: "tobin", cast: "TOBIN10", at: [1.95, 0, 5.15], turn: -0.2 }, { id: "lyra", cast: "LYRA10", at: [2.6, 0, 5.05], turn: -0.25, expr: "flat" },
@@ -217,7 +224,7 @@ const HALL: Scene = {
   ],
 };
 const GARDEN4: Scene = {
-  id: "z_garden4", set: "marrow", wide: cam([1.6, 1.3, 7.2], [0.2, 0.7, 2.6], 36),
+  id: "z_garden4", set: "marrow", wide: cam([1.2, 1.1, 5.0], [0.3, 0.65, 2.6], 36),
   actors: [{ id: "akira4", cast: "AKIRA4", at: [0.4, 0, 2.6], turn: 0.3, expr: "grin" }],
   beats: [{ line: 19, act: { akira4: "swing4" }, frame: { kind: "wide" }, move: "push", label: "AGE 4",
     overlay: (t, _c, ctx) => <Gold text="EVERY DAY" x={300} y={170} t={t} at={rel(ctx, t, 45.68)} size={60} sub="SINCE YOU WERE 4" /> }],
@@ -225,9 +232,9 @@ const GARDEN4: Scene = {
 const HALL2: Scene = {
   ...HALL, id: "z_hall2", actors: HALL.actors.map((a) => ({ ...a })),
   beats: [
-    { line: 20, act: { garrick: { do: "walk", to: GARRICK_ALTAR, walk: 1.5 } }, frame: { kind: "cam", cam: cam([-0.3, 0.55, 7.6], [-0.3, 1.25, 3.0], 40), cam1: cam([-0.15, 0.6, 6.9], [-0.1, 1.25, 2.9], 38) },
+    { line: 20, act: { garrick: { do: "walk", to: GARRICK_ALTAR, walk: 1.5 } }, hide: ["akira10", "tobin", "lyra", "pell", "dace", "sable", "bertram"], frame: { kind: "cam", cam: cam([-0.3, 0.55, 7.6], [-0.3, 1.25, 3.0], 40), cam1: cam([-0.15, 0.6, 6.9], [-0.1, 1.25, 2.9], 38) },
       overlay: (t, _c, ctx) => <Gold text="GARRICK VANE" x={960} y={170} t={t} at={rel(ctx, t, 46.84)} size={64} /> },
-    { line: 21, act: { bertram: "chin_up", garrick: "hips" }, frame: { kind: "cam", cam: cam([-4.6, 1.75, 9.6], [-1.6, 1.35, 4.0], 38), cam1: cam([-4.3, 1.75, 9.2], [-1.6, 1.35, 4.0], 37) },
+    { line: 21, act: { bertram: "chin_up", garrick: "hips" }, frame: { kind: "cam", cam: cam([-4.0, 1.75, 10.4], [-1.8, 1.35, 4.2], 38), cam1: cam([-3.8, 1.75, 10.0], [-1.8, 1.35, 4.2], 37) },
       overlay: (t, _c, ctx) => <Gold text="THE COUNCILOR'S SON" x={760} y={150} t={t} at={rel(ctx, t, 49.1)} size={52} /> },
     { line: 22, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0.3, 0.2, 4.05], [0, 0.14, 2.95], 30), cam1: cam([0.26, 0.2, 3.85], [0, 0.14, 2.95], 29) },
       overlay: (t, _c, ctx) => <><BootShineG t={t} /><Gold text="NEW BOOTS" x={980} y={170} t={t} at={rel(ctx, t, 50.34)} size={62} /></> },
@@ -237,7 +244,7 @@ const HALL2: Scene = {
     { line: 24, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0, 0.42, 9.2], [0, 0.55, 3.2], 46), cam1: cam([0, 1.5, 8.6], [0, 0.85, 3.2], 44) },
       overlay: (t, _c, ctx) => Counter(t, rel(ctx, t, 54.0)) },
     { line: 24, atWord: "climb", act: { garrick: "hips", pell: "cheer", dace: { do: "cheer", at: 0.3 } }, expr: { garrick: "smug" },
-      frame: { kind: "cam", cam: cam([5.2, 1.7, 8.2], [0, 0.9, 3.6], 42), cam1: cam([4.8, 1.65, 7.6], [0, 0.9, 3.6], 41) } },
+      frame: { kind: "cam", cam: cam([1.8, 1.5, 10.8], [0, 0.8, 3.6], 44), cam1: cam([1.6, 1.45, 10.2], [0, 0.8, 3.6], 43) } },
   ],
 };
 const BootShineG: React.FC<{ t: number }> = ({ t }) => BootShine(t);

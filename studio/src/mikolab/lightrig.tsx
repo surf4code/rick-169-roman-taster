@@ -150,7 +150,7 @@ export const rigFor = (set: string, props: Record<string, unknown> = {}): Rig | 
     case "tiltyard": return exterior("tiltyard", "day", [0, 0, 0]);
     // ZERO (Hollowmere): moonlit cemetery (cold blue, NO red before 13:30), the town by day, Akira's garden, the Bone Rite hall (torches)
     case "cemetery": return { ...exterior("cemetery", "night", [0, 0, -4]), sky: ["#0e1430", "#172048", "#22305e", "#34477a"], fog: ["#2a3a66", 14, 90],
-      key: { dir: nrm([-0.45, 0.55, -0.5]), color: "#B8CCFF", k: 0.42 }, rim: { color: "#C8DCFF", k: 0.75 }, tint: [0.7, 0.76, 0.96], glows: [{ p: [-14, 17, -60], s: 9, color: "#DCE8FF", o: 0.22 }] };
+      key: { dir: nrm([-0.45, 0.55, -0.5]), color: "#B8CCFF", k: 0.42 }, rim: { color: "#C8DCFF", k: 0.75 }, tint: [0.7, 0.76, 0.96], glows: [{ p: [-10, 16, -94], s: 14, color: "#DCE8FF", o: 0.22 }] };
     case "town": return exterior("town", time, [0, 0, -6]);
     case "marrow": return exterior("marrow", time, [0, 0, 1]);
     case "bonehall": {
