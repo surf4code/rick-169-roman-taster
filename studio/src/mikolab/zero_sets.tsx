@@ -415,10 +415,9 @@ export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockA
       {[0, 1, 2, 3].map((i) => <mesh key={i} position={[-3.78, 0.96, 1.05 + i * 0.3]} scale={[0.14, 0.085, 0.12]}><sphereGeometry args={[1, 12, 8]} /><meshLambertMaterial color="#C8904A" /></mesh>)}
       <B p={[-3.82, 0.86, 1.5]} s={[0.3, 0.07, 1.6]} c="#6a4a30" />
       <group position={[-3.5, 0, 3.15]}><B p={[0, 0.55, 0]} s={[0.45, 1.1, 0.8]} c="#7A5A3A" />{[0.35, 0.75].map((y) => [-0.2, 0.2].map((zz) => <mesh key={y + "_" + zz} position={[0.25, y + 0.1, zz]} scale={[0.1, 0.07, 0.16]}><sphereGeometry args={[1, 10, 8]} /><meshLambertMaterial color="#D8A050" /></mesh>))}</group>
-      {[0, 1].map((i) => <mesh key={"fs" + i} position={[-3.7, 0.28, -1.2 - i * 0.45]} scale={[0.22, 0.3, 0.2]}><sphereGeometry args={[1, 12, 10]} /><meshLambertMaterial color="#E8DCC4" /></mesh>)}
     </group>
     {/* lantern posts along the street, string lines across it */}
-    {[[-3.6, 6.0], [3.6, 3.4], [-3.6, -3.6], [3.6, -6.2], [-3.6, -11.0], [3.6, -12.6]].map(([x, z], k) => <Lantern key={"ln" + k} p={[x, 0, z]} rotY={x < 0 ? Math.PI / 2 : -Math.PI / 2} />)}
+    {[[-3.6, 7.4], [3.6, 3.4], [-3.6, -11.6], [3.6, -6.2], [3.6, -12.6]].map(([x, z], k) => <Lantern key={"ln" + k} p={[x, 0, z]} rotY={x < 0 ? Math.PI / 2 : -Math.PI / 2} />)}
     {[2.6, -2.4, -7.4].map((z, k) => <StringLine key={"sl" + k} a={[-3.9, 5.6, z]} b={[3.9, 5.6, z - 0.6]} t={t} k={k} kind={k === 1 ? "lamps" : "flags"} />)}
     {[[-3.6, 4.0], [3.7, -1.6], [-3.6, -9.2], [3.6, -10.4]].map(([x, z], k) => <group key={"ba" + k}><C p={[x, 0.4, z]} r={0.32} r2={0.28} h={0.8} c="#7A5434" seg={14} /><C p={[x, 0.55, z]} r={0.335} h={0.05} c="#3A3030" seg={14} e={false} /></group>)}
     {/* the square: houses round it, the bone obelisk, then the Bone Rite hall + clock tower */}
@@ -438,8 +437,8 @@ export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockA
 // ------------------------------------------------------------------ the Bone Rite hall (inside; set2 sheet)
 const Flame: React.FC<{ p: V3; t: number; k: number; s?: number }> = ({ p, t, k, s = 1 }) => {
   const f = 1 + 0.12 * Math.sin(t * 11 + k * 2) + 0.07 * Math.sin(t * 23 + k);
-  return <group position={p} scale={s}><mesh position={[0, 0.12, 0]} scale={[0.16 * f, 0.3 * f, 0.16]}><sphereGeometry args={[1, 12, 10]} /><meshBasicMaterial color="#FFB050" toneMapped={false} /></mesh>
-    <mesh position={[0, 0.1, 0.02]} scale={[0.08 * f, 0.16 * f, 0.08]}><sphereGeometry args={[1, 10, 8]} /><meshBasicMaterial color="#FFF2C0" toneMapped={false} /></mesh></group>;
+  return <group position={p} scale={s}><mesh position={[0, 0.14, 0]} scale={[0.15 * f, 0.32 * f, 0.15]}><coneGeometry args={[1, 1.6, 12]} /><meshBasicMaterial color="#FF8A28" toneMapped={false} /></mesh>
+    <mesh position={[0, 0.1, 0.03]} scale={[0.08 * f, 0.18 * f, 0.08]}><sphereGeometry args={[1, 10, 8]} /><meshBasicMaterial color="#FFE08A" toneMapped={false} /></mesh></group>;
 };
 const Candle: React.FC<{ p: V3; h?: number; t: number; k: number }> = ({ p, h = 0.3, t, k }) => (
   <group position={p}><mesh position={[0, h / 2, 0]}><cylinderGeometry args={[0.035, 0.035, h, 8]} /><meshLambertMaterial color="#F6F0E2" /></mesh><Flame p={[0, h, 0]} t={t} k={k} s={0.28} /></group>
@@ -448,8 +447,8 @@ const Brazier: React.FC<{ p: V3; t: number; k: number }> = ({ p, t, k }) => (
   <group position={p}>
     <C p={[0, 0.5, 0]} r={0.12} r2={0.1} h={1.0} c="#1E1C22" />
     <C p={[0, 1.12, 0]} r={0.22} r2={0.42} h={0.28} c="#26242A" seg={8} />
-    <mesh position={[0, 1.3, 0]} scale={[0.36, 0.3 + 0.03 * Math.sin(t * 9 + k), 0.36]}><sphereGeometry args={[1, 14, 10]} /><meshBasicMaterial color="#FFE6B8" toneMapped={false} /></mesh>
-    <Flame p={[0, 1.35, 0]} t={t} k={k} s={1.6} />
+    <mesh position={[0, 1.27, 0]} scale={[0.3, 0.08, 0.3]}><sphereGeometry args={[1, 14, 8]} /><meshBasicMaterial color="#5A2A14" /></mesh>
+    {[[-0.12, 0], [0.12, 0.05], [0, -0.1], [0.02, 0.1]].map(([dx, dz], i) => <Flame key={i} p={[dx, 1.26, dz]} t={t} k={k * 5 + i} s={i === 0 ? 1.5 : 1.1} />)}
   </group>
 );
 const Chandelier: React.FC<{ p: V3; t: number; k: number }> = ({ p, t, k }) => (
@@ -496,7 +495,8 @@ const BoneShelf: React.FC<{ p: V3; sd: number; k: number }> = ({ p, sd, k }) => 
           : <mesh key={i} position={[x, y + 0.06, 0.12]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.03, 0.03, 0.3, 8]} /><meshLambertMaterial color="#EEE8DA" /></mesh>; })}</group>)}
   </group>
 );
-export const BoneHallSet: React.FC<{ cam: SetCam; t?: number; crack?: [number, number]; staff?: boolean; count?: [number, number] }> = ({ cam, t = 0, crack, staff = true, count }) => {
+export const BoneHallSet: React.FC<{ cam: SetCam; t?: number; crack?: [number, number]; staff?: boolean; count?: [number, number]; staffOff?: [number, number] }> = ({ cam, t = 0, crack, staff: staff0 = true, count, staffOff }) => {
+  const staff = staff0 && !(staffOff && t > staffOff[0] && t < staffOff[1]);
   const dk = decalK(useRig());
   const ck = crack ? Math.min(1, Math.max(0, (t - crack[0]) / crack[1])) : 0;
   const n = count ? Math.round(200 * Math.min(1, Math.max(0, (t - count[0]) / (count[1] - count[0])))) : 0;
@@ -602,7 +602,7 @@ export const MarrowGardenSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t 
     <Win p={[-4.6, 1.75, 0.04]} w={0.9} h={0.8} shut="#3E5A7A" glow="#EAF0F2" />
     {[0.6, -4.6].map((x) => <group key={"fb" + x}><B p={[x, 1.18, 0.2]} s={[1.2, 0.2, 0.26]} c="#6A4A30" />{[0, 1, 2, 3, 4].map((i) => <mesh key={i} position={[x - 0.48 + i * 0.24, 1.34, 0.22]}><sphereGeometry args={[0.08, 8, 6]} /><meshLambertMaterial color={["#E85A7A", "#F2D24A", "#F4F0EC", "#D84A4A", "#9A6AD0"][i]} /></mesh>)}</group>)}
     {/* garden: stepping stones, vegetable rows, flower beds, bushes, picket fence, apple tree, wheelbarrow */}
-    {[0.6, 1.4, 2.2, 3.0, 3.8, 4.6].map((z, k) => <mesh key={"ss" + k} rotation={[-Math.PI / 2, 0, (k % 2) * 0.4]} position={[-0.4 + (k % 2) * 0.12, 0.012, z]}><circleGeometry args={[0.36, 7]} /><meshLambertMaterial color={k % 2 ? "#B8B0A2" : "#C8C0B0"} /></mesh>)}
+    {[0.6, 1.4, 2.2, 3.0, 3.8, 4.6].map((z, k) => <mesh key={"ss" + k} rotation={[-Math.PI / 2, 0, (k % 2) * 0.4]} position={[-0.4 + (k % 2) * 0.12, 0.012, z]}><circleGeometry args={[0.36, 7]} /><meshLambertMaterial color={k % 2 ? "#8E887E" : "#9C968A"} /></mesh>)}
     {[1.8, 2.6, 3.4, 4.2].map((z, k) => <group key={"vr" + k}><B p={[2.9, 0.08, z]} s={[3.2, 0.16, 0.5]} c="#6a4e36" e={false} />
       {Array.from({ length: 6 }, (_, i) => <Puff key={i} p={[1.6 + i * 0.52, 0.28, z]} s={[0.2, 0.16, 0.2]} c={k % 2 ? "#4E7A3E" : "#5E8A44"} />)}</group>)}
     {[[-3.2, 0.7], [-2.0, 0.6], [-5.6, 0.8], [1.6, 0.6]].map(([x, z], k) => <group key={"fl" + k}>{Array.from({ length: 9 }, (_, i) => <mesh key={i} position={[x + (rnd(k * 9 + i) - 0.5) * 0.9, 0.18 + rnd(i) * 0.08, z + (rnd(k * 13 + i) - 0.5) * 0.4]}><sphereGeometry args={[0.06, 8, 6]} /><meshLambertMaterial color={["#E85A7A", "#F2D24A", "#F4F0EC", "#9A6AD0", "#E88A3A"][(i + k) % 5]} /></mesh>)}

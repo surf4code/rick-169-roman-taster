@@ -165,7 +165,6 @@ export const SkelFig: React.FC<{ o: DrawArgs; pose: SkelPose; back?: boolean; ha
 export const OX_SEAT = 1.42;
 const OxCart: React.FC<{ o: DrawArgs }> = ({ o }) => {
   const { t, walk } = o, sd = o.turn < -0.05 ? -1 : 1, ph = t * 7.5 * (walk > 0.05 ? 1 : 0), lg = (k: number) => Math.sin(ph + k) * 12 * Math.min(1, walk * 1.5);
-  const leg = (x: number, k: number) => <Bone d={`M ${x} 438 L ${x + lg(k) * 0.4 - 4} 500 L ${x + lg(k)} 552`} w={10} />;
   const wheelA = (t * 3 * walk) % (Math.PI * 2);
   return (
     <g transform={`translate(640 0) scale(${sd} 1) translate(-640 0)`}>
@@ -178,21 +177,42 @@ const OxCart: React.FC<{ o: DrawArgs }> = ({ o }) => {
         <g transform={`translate(430 500) rotate(${(wheelA * 180) / Math.PI})`}><circle r={54} fill="none" stroke={I} strokeWidth={14} /><circle r={54} fill="none" stroke="#6A4A30" strokeWidth={9} />
           {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M 0 0 L ${Math.cos(i * 1.047) * 50} ${Math.sin(i * 1.047) * 50}`} stroke="#6A4A30" strokeWidth={5} />)}<circle r={9} fill="#D8AC3C" stroke={I} strokeWidth={3.5} /></g>
       </g>
-      {/* the ox: back legs, ribcage, spine, front legs, neck + long horned skull, yoke */}
-      {leg(600, 0)}{leg(624, Math.PI)}
-      <path d="M 560 412 C 600 388 700 384 760 398" fill="none" stroke={I} strokeWidth={14} strokeLinecap="round" /><path d="M 560 412 C 600 388 700 384 760 398" fill="none" stroke={BONE} strokeWidth={9} strokeLinecap="round" />
-      <path d="M 562 414 Q 544 440 548 470" fill="none" stroke={I} strokeWidth={7} strokeLinecap="round" /><path d="M 562 414 Q 544 440 548 470" fill="none" stroke={BONE} strokeWidth={4} strokeLinecap="round" />
-      <ellipse cx={584} cy={428} rx={28} ry={20} fill={BONE} stroke={I} strokeWidth={4} />
-      <g><ellipse cx={680} cy={436} rx={70} ry={44} fill={BONE} stroke={I} strokeWidth={4.5} />
-        {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M ${628 + i * 24} 404 Q ${622 + i * 24} 436 ${630 + i * 24} 470`} fill="none" stroke={HOLE} strokeWidth={6} strokeLinecap="round" />)}</g>
-      {leg(712, Math.PI)}{leg(738, 0)}
-      <path d="M 750 400 L 800 410" stroke={I} strokeWidth={16} strokeLinecap="round" /><path d="M 750 400 L 800 410" stroke={BONE} strokeWidth={11} strokeLinecap="round" />
-      <g transform={`translate(808 418) rotate(${Math.sin(ph * 0.5) * 3})`}>
-        <path d="M -16 -20 C 10 -26 46 -14 56 6 C 58 18 48 24 36 22 L -6 18 C -18 14 -22 -10 -16 -20 Z" fill={BONE} stroke={I} strokeWidth={4.5} strokeLinejoin="round" />
-        <ellipse cx={8} cy={-6} rx={8} ry={7} fill={HOLE} /><circle cx={10} cy={-7} r={2.4} fill="#BFE4FF" /><ellipse cx={48} cy={10} rx={4} ry={3} fill={HOLE} />
-        <path d="M -10 -18 C -24 -40 -6 -56 10 -50 C -4 -44 -6 -32 2 -20" fill="#F4EEDC" stroke={I} strokeWidth={4} strokeLinejoin="round" />
-        <path d="M 4 -20 C 6 -44 30 -50 40 -40 C 26 -40 20 -32 16 -20" fill="#F4EEDC" stroke={I} strokeWidth={4} strokeLinejoin="round" /></g>
-      <path d="M 770 380 L 778 440" stroke={I} strokeWidth={12} strokeLinecap="round" /><path d="M 770 380 L 778 440" stroke="#7A5A3A" strokeWidth={7} strokeLinecap="round" />
+      {/* the ox: a heavy skeleton bull - jointed legs with hooves, deep ribcage, knobbly spine, hips + tail, broad horned skull, yoke */}
+      {(() => { const bob = Math.abs(Math.sin(ph)) * 4 * Math.min(1, walk * 1.5);
+        const oxLeg = (x: number, k: number, back: boolean) => { const sw = lg(k), kx = x + sw * 0.35 + (back ? -8 : 6), ky = back ? 496 : 492;
+          return <g key={x}><Bone d={`M ${x} ${back ? 432 : 440} L ${kx} ${ky} L ${x + sw} 546`} w={11} /><path d={`M ${x + sw - 11} 546 L ${x + sw + 13} 546 L ${x + sw + 9} 556 L ${x + sw - 9} 556 Z`} fill="#3A3036" stroke={I} strokeWidth={3.5} strokeLinejoin="round" /><circle cx={kx} cy={ky} r={7} fill={BONE} stroke={I} strokeWidth={3.5} /></g>; };
+        return <g transform={`translate(0 ${-bob})`}>
+          {oxLeg(596, Math.PI, true)}{oxLeg(726, 0, false)}
+          {/* tail */}
+          <path d={`M 560 414 Q 538 440 ${544 + Math.sin(ph * 0.7) * 6} 482`} fill="none" stroke={I} strokeWidth={8} strokeLinecap="round" /><path d={`M 560 414 Q 538 440 ${544 + Math.sin(ph * 0.7) * 6} 482`} fill="none" stroke={BONE} strokeWidth={4.5} strokeLinecap="round" strokeDasharray="7 3" />
+          {/* hips */}
+          <path d="M 556 420 C 556 396 610 392 618 414 C 620 434 600 446 580 444 C 566 442 556 434 556 420 Z" fill={BONE} stroke={I} strokeWidth={4.5} strokeLinejoin="round" />
+          <circle cx={586} cy={420} r={7} fill={HOLE} />
+          {/* spine with vertebra knobs */}
+          <path d="M 566 404 C 610 380 700 378 770 394" fill="none" stroke={I} strokeWidth={15} strokeLinecap="round" /><path d="M 566 404 C 610 380 700 378 770 394" fill="none" stroke={BONE} strokeWidth={10} strokeLinecap="round" />
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const x = 580 + i * 24, y = 396 - Math.sin((i / 7) * Math.PI) * 14; return <circle key={i} cx={x} cy={y - 6} r={5.5} fill={BONE} stroke={I} strokeWidth={3} />; })}
+          {/* deep ribcage */}
+          <path d="M 630 398 C 626 440 640 480 690 486 C 740 482 760 440 752 400 Z" fill={BONE} stroke={I} strokeWidth={4.5} strokeLinejoin="round" />
+          {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M ${642 + i * 22} 402 Q ${636 + i * 22} ${444} ${650 + i * 20} ${474 - Math.abs(i - 2) * 4}`} fill="none" stroke={HOLE} strokeWidth={6} strokeLinecap="round" />)}
+          <path d="M 650 482 L 736 480" stroke={BONE2} strokeWidth={4} />
+          {oxLeg(620, 0, true)}{oxLeg(744, Math.PI, false)}
+          {/* neck vertebrae */}
+          {[0, 1, 2].map((i) => <circle key={"nv" + i} cx={772 + i * 14} cy={398 + i * 6} r={9} fill={BONE} stroke={I} strokeWidth={3.5} />)}
+          {/* broad bull skull with wide horns, nodding as it walks */}
+          <g transform={`translate(822 420) rotate(${Math.sin(ph) * 4 * Math.min(1, walk * 1.5) + 8})`}>
+            <path d="M -22 -26 C 0 -34 30 -26 40 -6 L 58 26 C 62 38 52 46 40 44 L 6 40 C -14 36 -30 16 -30 -2 C -30 -14 -28 -22 -22 -26 Z" fill={BONE} stroke={I} strokeWidth={4.5} strokeLinejoin="round" />
+            <path d="M -10 -24 C 10 -30 28 -22 34 -8" fill="none" stroke="#FFFFFF" strokeWidth={4} opacity={0.6} strokeLinecap="round" />
+            <ellipse cx={2} cy={-4} rx={11} ry={10} fill={HOLE} /><circle cx={4} cy={-5} r={3} fill="#BFE4FF" />
+            <ellipse cx={46} cy={30} rx={6} ry={4} fill={HOLE} /><ellipse cx={34} cy={34} rx={5} ry={3.5} fill={HOLE} />
+            <path d="M 6 40 L 44 44" stroke={I} strokeWidth={3} />{[16, 26, 36].map((x) => <path key={x} d={`M ${x} 38 L ${x} 46`} stroke={I} strokeWidth={2.5} />)}
+            {/* horns: thick at the root, sweeping out and up */}
+            <path d="M -18 -26 C -40 -30 -62 -40 -66 -66 C -54 -52 -38 -46 -10 -38 Z" fill="#F4EEDC" stroke={I} strokeWidth={4} strokeLinejoin="round" />
+            <path d="M 10 -32 C 30 -46 52 -50 62 -74 C 64 -52 48 -36 26 -24 Z" fill="#F4EEDC" stroke={I} strokeWidth={4} strokeLinejoin="round" />
+          </g>
+          {/* wooden yoke over the neck with a strap */}
+          <path d="M 776 378 L 790 448" stroke={I} strokeWidth={13} strokeLinecap="round" /><path d="M 776 378 L 790 448" stroke="#7A5A3A" strokeWidth={8} strokeLinecap="round" />
+          <path d="M 762 386 L 806 380" stroke={I} strokeWidth={10} strokeLinecap="round" /><path d="M 762 386 L 806 380" stroke="#8A6A44" strokeWidth={6} strokeLinecap="round" />
+        </g>; })()}
     </g>
   );
 };
@@ -201,25 +221,35 @@ const Hound: React.FC<{ o: DrawArgs; rise?: number }> = ({ o, rise }) => {
   const { t, seed } = o, sd = o.turn < -0.05 ? -1 : 1, ph = t * 11 + seed, run = rise === undefined ? 1 : 0.4;
   const up = rise === undefined ? 0 : (1 - ss((o.T - rise) / 0.7)) * 150;
   if (rise !== undefined && o.T < rise) return null;
-  const lg = (k: number) => Math.sin(ph + k) * 16 * run;
-  const leg = (x: number, k: number) => <Bone d={`M ${x} 470 L ${x + lg(k) * 0.5 - 6} 512 L ${x + lg(k)} 552`} w={8} />;
+  const lg = (k: number) => Math.sin(ph + k) * 18 * run, bob = Math.abs(Math.sin(ph)) * 6 * run, jaw = Math.max(0, Math.sin(ph * 0.5 + seed)) * 7;
+  const leg = (x: number, k: number, back: boolean) => { const sw = lg(k), kx = x + sw * 0.45 + (back ? -9 : 7);
+    return <g key={x}><Bone d={`M ${x} 468 L ${kx} 510 L ${x + sw} 550`} w={8} /><ellipse cx={x + sw + 5} cy={552} rx={9} ry={4} fill={BONE} stroke={I} strokeWidth={3} /></g>; };
   const id = `hc${seed}`;
   return (
     <g transform={`translate(640 0) scale(${sd} 1) translate(-640 0)`}>
       {rise !== undefined && <defs><clipPath id={id}><rect x={400} y={0} width={480} height={558} /></clipPath></defs>}
-      <g clipPath={rise !== undefined ? `url(#${id})` : undefined}><g transform={`translate(0 ${up}) rotate(${rise !== undefined ? -14 * (up / 150) : 0} 640 500)`}>
-        {leg(582, 0)}{leg(600, Math.PI)}
-        <path d="M 566 452 C 540 430 548 410 534 400" fill="none" stroke={I} strokeWidth={7} strokeLinecap="round" /><path d="M 566 452 C 540 430 548 410 534 400" fill="none" stroke={BONE} strokeWidth={4} strokeLinecap="round" />
-        <path d="M 570 456 C 610 440 660 438 700 446" fill="none" stroke={I} strokeWidth={12} strokeLinecap="round" /><path d="M 570 456 C 610 440 660 438 700 446" fill="none" stroke={BONE} strokeWidth={8} strokeLinecap="round" />
-        <ellipse cx={644} cy={466} rx={44} ry={26} fill={BONE} stroke={I} strokeWidth={4} />
-        {[0, 1, 2, 3].map((i) => <path key={i} d={`M ${614 + i * 20} 446 Q ${610 + i * 20} 466 ${616 + i * 20} 488`} fill="none" stroke={HOLE} strokeWidth={5} strokeLinecap="round" />)}
-        {leg(672, Math.PI)}{leg(690, 0)}
-        <path d="M 694 448 L 722 428" stroke={I} strokeWidth={12} strokeLinecap="round" /><path d="M 694 448 L 722 428" stroke={BONE} strokeWidth={8} strokeLinecap="round" />
-        <g transform={`translate(732 420) rotate(${Math.sin(ph) * 4})`}>
-          <path d="M -18 -14 C 0 -22 30 -14 42 0 C 44 10 34 14 24 12 L -8 10 C -20 6 -24 -6 -18 -14 Z" fill={BONE} stroke={I} strokeWidth={4} strokeLinejoin="round" />
-          <path d="M -14 -14 L -20 -30 L -4 -18 Z M -2 -18 L 2 -32 L 10 -17 Z" fill={BONE} stroke={I} strokeWidth={3.5} strokeLinejoin="round" />
-          <ellipse cx={6} cy={-4} rx={6} ry={5} fill={HOLE} /><circle cx={7} cy={-4} r={3} fill="#D46A22" /><circle cx={7} cy={-4} r={7} fill="#D46A22" opacity={0.3} />
-          <path d="M 6 12 L 34 12" stroke={I} strokeWidth={3} />{[12, 20, 28].map((x) => <path key={x} d={`M ${x} 9 L ${x} 15`} stroke={I} strokeWidth={2} />)}</g>
+      <g clipPath={rise !== undefined ? `url(#${id})` : undefined}><g transform={`translate(0 ${up - bob}) rotate(${rise !== undefined ? -14 * (up / 150) : Math.sin(ph) * 2} 640 500)`}>
+        {leg(586, 0, true)}{leg(676, 0.6, false)}
+        {/* tail curling up */}
+        <path d={`M 568 452 C 540 440 536 414 ${552 + Math.sin(ph * 1.3) * 8} 396`} fill="none" stroke={I} strokeWidth={7} strokeLinecap="round" /><path d={`M 568 452 C 540 440 536 414 ${552 + Math.sin(ph * 1.3) * 8} 396`} fill="none" stroke={BONE} strokeWidth={4} strokeLinecap="round" strokeDasharray="6 3" />
+        <path d="M 562 456 C 562 440 596 438 600 452 C 600 466 584 470 572 468 Z" fill={BONE} stroke={I} strokeWidth={4} strokeLinejoin="round" />
+        <path d="M 572 452 C 610 436 660 434 706 442" fill="none" stroke={I} strokeWidth={12} strokeLinecap="round" /><path d="M 572 452 C 610 436 660 434 706 442" fill="none" stroke={BONE} strokeWidth={8} strokeLinecap="round" />
+        {[0, 1, 2, 3, 4, 5].map((i) => <circle key={i} cx={588 + i * 21} cy={441 - Math.sin((i / 5) * Math.PI) * 6} r={4.5} fill={BONE} stroke={I} strokeWidth={2.5} />)}
+        <path d="M 622 446 C 618 476 640 494 666 492 C 690 488 700 466 694 446 Z" fill={BONE} stroke={I} strokeWidth={4} strokeLinejoin="round" />
+        {[0, 1, 2, 3].map((i) => <path key={i} d={`M ${630 + i * 17} 450 Q ${626 + i * 17} 470 ${636 + i * 16} 486`} fill="none" stroke={HOLE} strokeWidth={5} strokeLinecap="round" />)}
+        {leg(606, Math.PI, true)}{leg(694, Math.PI + 0.6, false)}
+        {[0, 1].map((i) => <circle key={"nv" + i} cx={712 + i * 11} cy={438 - i * 8} r={7} fill={BONE} stroke={I} strokeWidth={3} />)}
+        {/* wolf skull: long snout, swept-back ears, ember eye, snapping jaw */}
+        <g transform={`translate(736 418) rotate(${Math.sin(ph) * 5 - 4})`}>
+          <path d="M -8 -10 C -20 -26 -12 -40 -2 -44 L 2 -22 Z M 8 -14 C 6 -32 16 -44 26 -44 L 18 -16 Z" fill={BONE} stroke={I} strokeWidth={3.5} strokeLinejoin="round" />
+          <path d="M -18 -8 C -14 -24 10 -24 24 -16 L 62 -6 C 68 -4 68 4 62 6 L 20 8 C 4 10 -16 8 -18 -8 Z" fill={BONE} stroke={I} strokeWidth={4} strokeLinejoin="round" />
+          <path d="M -6 -18 C 6 -22 18 -18 26 -12" fill="none" stroke="#FFFFFF" strokeWidth={3} opacity={0.6} strokeLinecap="round" />
+          <ellipse cx={8} cy={-8} rx={7} ry={5.5} fill={HOLE} /><circle cx={9} cy={-8} r={3.2} fill="#D46A22" /><circle cx={9} cy={-8} r={8} fill="#D46A22" opacity={0.28} />
+          <ellipse cx={60} cy={-2} rx={3} ry={2.4} fill={HOLE} />
+          {[24, 34, 44, 54].map((x) => <path key={x} d={`M ${x} 6 L ${x + 2} 12 L ${x + 4} 6`} fill="#FFFFFF" stroke={I} strokeWidth={1.8} strokeLinejoin="round" />)}
+          <g transform={`rotate(${jaw} 0 6)`}><path d="M -10 8 L 56 8 C 58 16 52 20 44 20 L 4 18 C -6 16 -10 12 -10 8 Z" fill={BONE2} stroke={I} strokeWidth={3.5} strokeLinejoin="round" />
+            {[26, 36, 46].map((x) => <path key={x} d={`M ${x} 8 L ${x + 2} 3 L ${x + 4} 8`} fill="#FFFFFF" stroke={I} strokeWidth={1.6} strokeLinejoin="round" />)}</g>
+        </g>
       </g></g>
       {rise !== undefined && up > 4 && <g>{[0, 1, 2, 3, 4].map((i) => { const u = ((o.T - rise) * 1.4 + i * 0.2) % 1; return <circle key={i} cx={600 + i * 22 + u * (i - 2) * 20} cy={552 - u * 50} r={6 + u * 12} fill="#B8B0C0" opacity={0.5 * (1 - u)} />; })}</g>}
     </g>

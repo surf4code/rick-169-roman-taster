@@ -29,9 +29,10 @@ export const Gold: React.FC<{ text: string; x: number; y: number; t: number; at:
   return (
     <g opacity={a} transform={`translate(${x} ${y}) scale(${pop}) translate(${-x} ${-y})`}>
       <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFF2B8" /><stop offset="0.5" stopColor="#F2C450" /><stop offset="1" stopColor="#C88A1E" /></linearGradient>
-        <filter id={id + "f"} x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation={size * 0.09} result="b" /><feFlood floodColor="#FFB030" floodOpacity={0.65} /><feComposite in2="b" operator="in" result="g" /><feMerge><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
-      <text x={x} y={y} textAnchor={anchor} fontFamily="Poppins, sans-serif" fontWeight={800} fontSize={size} fill={white ? "#FFF8EA" : `url(#${id})`} stroke={white ? "#1a1208" : "#3a2208"} strokeWidth={size * (white ? 0.09 : 0.05)} paintOrder="stroke" filter={`url(#${id}f)`} letterSpacing={size * 0.02}>{text}</text>
-      {sub && <text x={x} y={y + size * 0.62} textAnchor={anchor} fontFamily="Poppins, sans-serif" fontWeight={700} fontSize={size * 0.34} fill="#FFF4D8" stroke="#2a1a08" strokeWidth={size * 0.02} paintOrder="stroke">{sub}</text>}
+        <filter id={id + "f"} x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation={size * 0.09} result="b" /><feFlood floodColor="#FFB030" floodOpacity={0.5} /><feComposite in2="b" operator="in" result="g" /><feMerge><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
+      <text x={x + size * 0.03} y={y + size * 0.05} textAnchor={anchor} fontFamily="Poppins, sans-serif" fontWeight={800} fontSize={size} fill="#1a0e04" stroke="#1a0e04" strokeWidth={size * 0.12} strokeLinejoin="round" opacity={0.55} letterSpacing={size * 0.02}>{text}</text>
+      <text x={x} y={y} textAnchor={anchor} fontFamily="Poppins, sans-serif" fontWeight={800} fontSize={size} fill={white ? "#FFF8EA" : `url(#${id})`} stroke={white ? "#1a1208" : "#2a1404"} strokeWidth={size * (white ? 0.09 : 0.085)} strokeLinejoin="round" paintOrder="stroke" filter={`url(#${id}f)`} letterSpacing={size * 0.02}>{text}</text>
+      {sub && <text x={x} y={y + size * 0.62} textAnchor={anchor} fontFamily="Poppins, sans-serif" fontWeight={800} fontSize={size * 0.36} fill="#FFF8E8" stroke="#1a0e04" strokeWidth={size * 0.07} strokeLinejoin="round" paintOrder="stroke">{sub}</text>}
       {strike && k > 0 && <path d={`M ${sx - 10} ${y - size * 0.3} L ${sx - 10 + (w + 20) * k} ${y - size * 0.36}`} stroke="#FFFFFF" strokeWidth={size * 0.09} strokeLinecap="round" />}
     </g>
   );
@@ -138,7 +139,7 @@ const GARDEN: Scene = {
   actors: [{ id: "akira10", cast: "AKIRA10", at: [-0.55, 0, 2.35], turn: 0.15, expr: "worried" }, { id: "xmouse", cast: "MOUSE", at: [-0.42, 0, 2.95], turn: 0 }],
   beats: [
     { line: 6, act: { akira10: "strain" }, frame: { kind: "wide" }, move: "push", label: "10 YEARS AGO" },
-    { line: 6, atWord: "raise", act: { akira10: "strain" }, hide: ["akira10"], frame: { kind: "cam", cam: cam([-0.25, 1.05, 4.05], [-0.42, 0.04, 2.95], 34), cam1: cam([-0.28, 0.98, 3.85], [-0.42, 0.04, 2.95], 33) },
+    { line: 6, atWord: "raise", act: { akira10: "strain" }, hide: ["akira10"], frame: { kind: "cam", cam: cam([-0.3, 0.72, 3.72], [-0.42, 0.04, 2.95], 34), cam1: cam([-0.32, 0.66, 3.58], [-0.42, 0.04, 2.95], 33) },
       overlay: (t, _c, ctx) => <Gold text="0" x={1060} y={200} t={t} at={rel(ctx, t, 14.88)} size={110} sub="MICE RAISED" /> },
     { line: 7, act: { akira10: "look_down" }, expr: { akira10: "sad" }, frame: { kind: "close", a: "akira10", side: 0 }, move: "push" },
   ],
@@ -236,16 +237,17 @@ const KIDS_ROW: Actor[] = [
   { id: "sable", cast: "SABLE10", at: [-2.75, 0, 5.1], turn: 0.25, expr: "smug" },
   { id: "bertram", cast: "BERTRAM", at: [-3.1, 0, 6.3], turn: 0.3, expr: "smug" },
 ];
+const HOUND_IDS = HOUNDS.map((h) => h.id);
 const GARRICK_START: V3 = [-0.85, 0, 5.0], GARRICK_ALTAR: V3 = [0, 0, 2.95];
 const HALL: Scene = {
-  id: "z_hall", set: "bonehall", setProps: { crack: [52.3, 1.1], count: [54.0, 55.3] }, wide: cam([0, 2.6, 13.4], [0, 1.4, 3], 44), extras: HALL_CROWD,
+  id: "z_hall", set: "bonehall", setProps: { crack: [52.3, 1.1], count: [54.0, 55.3], staffOff: [41.0, 43.7] }, wide: cam([0, 2.6, 13.4], [0, 1.4, 3], 44), extras: HALL_CROWD,
   actors: [{ id: "garrick", cast: "GARRICK10", at: GARRICK_START, turn: 0.1, expr: "smug" }, ...KIDS_ROW, ...HOUNDS],
   beats: [
-    { line: 16, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0, 8.3, 13.4], [0, 0.2, 4], 50), cam1: cam([0, 4.4, 13.5], [0, 1.3, 3], 46) },
+    { line: 16, act: { garrick: "hips" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0, 8.3, 13.4], [0, 0.2, 4], 50), cam1: cam([0, 4.4, 13.5], [0, 1.3, 3], 46) },
       overlay: (t, _c, ctx) => <Gold text="300" x={1060} y={180} t={t} at={rel(ctx, t, 38.26)} size={110} sub="PEOPLE" /> },
-    { line: 17, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0.6, 1.9, 4.2], [0, 1.4, 0.8], 40), cam1: cam([0.45, 1.85, 3.8], [0, 1.4, 0.8], 38) }, blur: 6,
+    { line: 17, act: { garrick: "hips" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0.6, 1.9, 4.2], [0, 1.4, 0.8], 40), cam1: cam([0.45, 1.85, 3.8], [0, 1.4, 0.8], 38) }, blur: 6,
       overlay: (t, _c, ctx) => <><StaffInsert t={t} dur={ctx.dur} /><Gold text="ONE STAFF" x={330} y={170} t={t} at={rel(ctx, t, 41.64) - 0.05} size={64} /><Gold text="ONE SWING" x={950} y={170} t={t} at={rel(ctx, t, 42.88) - 0.05} size={64} /></> },
-    { line: 18, act: { akira10: "clasp" }, frame: { kind: "close", a: "akira10", side: -0.2 }, move: "push", label: "AGE 10" },
+    { line: 18, act: { akira10: "clasp" }, hide: HOUND_IDS, frame: { kind: "close", a: "akira10", side: -0.2 }, move: "push", label: "AGE 10" },
   ],
 };
 const GARDEN4: Scene = {
@@ -257,19 +259,19 @@ const GARDEN4: Scene = {
 const HALL2: Scene = {
   ...HALL, id: "z_hall2", actors: HALL.actors.map((a) => ({ ...a })),
   beats: [
-    { line: 20, act: { garrick: { do: "walk", to: GARRICK_ALTAR, walk: 1.5 } }, hide: ["akira10", "tobin", "lyra", "pell", "dace", "sable", "bertram"], frame: { kind: "cam", cam: cam([-0.3, 0.55, 7.6], [-0.3, 1.25, 3.0], 40), cam1: cam([-0.15, 0.6, 6.9], [-0.1, 1.25, 2.9], 38) },
+    { line: 20, act: { garrick: { do: "walk", to: GARRICK_ALTAR, walk: 1.5 } }, hide: ["akira10", "tobin", "lyra", "pell", "dace", "sable", "bertram", ...HOUND_IDS], frame: { kind: "cam", cam: cam([-0.3, 0.55, 7.6], [-0.3, 1.25, 3.0], 40), cam1: cam([-0.15, 0.6, 6.9], [-0.1, 1.25, 2.9], 38) },
       overlay: (t, _c, ctx) => <Gold text="GARRICK VANE" x={960} y={170} t={t} at={rel(ctx, t, 46.84)} size={64} /> },
-    { line: 21, act: { bertram: "chin_up", garrick: "hips" }, expr: { bertram: "smug" }, frame: { kind: "cam", cam: cam([-4.0, 1.75, 10.4], [-1.8, 1.35, 4.2], 38), cam1: cam([-3.8, 1.75, 10.0], [-1.8, 1.35, 4.2], 37) },
+    { line: 21, act: { bertram: "chin_up", garrick: "hips" }, expr: { bertram: "smug" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([-4.0, 1.75, 10.4], [-1.8, 1.35, 4.2], 38), cam1: cam([-3.8, 1.75, 10.0], [-1.8, 1.35, 4.2], 37) },
       overlay: (t, _c, ctx) => <Gold text="THE COUNCILOR'S SON" x={760} y={150} t={t} at={rel(ctx, t, 49.1)} size={52} /> },
-    { line: 22, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0.3, 0.2, 4.05], [0, 0.14, 2.95], 30), cam1: cam([0.26, 0.2, 3.85], [0, 0.14, 2.95], 29) },
+    { line: 22, act: { garrick: "hips" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0.3, 0.2, 4.05], [0, 0.14, 2.95], 30), cam1: cam([0.26, 0.2, 3.85], [0, 0.14, 2.95], 29) },
       overlay: (t, _c, ctx) => <><BootShineG t={t} /><Gold text="NEW BOOTS" x={980} y={170} t={t} at={rel(ctx, t, 50.34)} size={62} /></> },
-    { line: 23, act: { garrick: "swing" }, frame: { kind: "cam", cam: cam([0.35, 0.95, 5.9], [0, 1.05, 2.9], 36), cam1: cam([0.3, 0.9, 5.4], [0, 1.05, 2.9], 35) } },
-    { line: 23, atWord: "floor", act: { garrick: "chin_up", akira10: "cheeks", tobin: "cheeks" }, expr: { akira10: "shock", tobin: "shock", lyra: "shock", pell: "shock", dace: "shock", sable: "shock" },
+    { line: 23, act: { garrick: "swing" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0.35, 0.95, 5.9], [0, 1.05, 2.9], 36), cam1: cam([0.3, 0.9, 5.4], [0, 1.05, 2.9], 35) } },
+    { line: 23, atWord: "floor", act: { garrick: "chin_up", akira10: "cheeks", tobin: "cheeks" }, expr: { akira10: "shock", tobin: "shock", lyra: "shock", pell: "shock", dace: "shock", sable: "shock" }, hide: HOUND_IDS,
       frame: { kind: "cam", cam: cam([0, 1.3, 8.8], [0, 0.1, 2.8], 42), cam1: cam([0.15, 1.15, 8.3], [0, 0.1, 2.8], 41) } },
-    { line: 24, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0, 0.6, 10.4], [0, 0.62, 3.2], 46), cam1: cam([0, 0.9, 10.25], [0, 0.72, 3.2], 46) },
+    { line: 24, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0, 2.5, 10.6], [0, 0.55, 3.6], 46), cam1: cam([0, 2.3, 10.0], [0, 0.6, 3.6], 45) },
       overlay: (t, _c, ctx) => Counter(t, rel(ctx, t, 54.0)) },
     { line: 24, atWord: "climb", act: { garrick: "hips", pell: "cheer", dace: { do: "cheer", at: 0.3 } }, expr: { garrick: "smug" },
-      frame: { kind: "cam", cam: cam([1.4, 1.45, 11.2], [0, 0.8, 3.6], 46), cam1: cam([1.3, 1.43, 10.85], [0, 0.8, 3.6], 46) } },
+      frame: { kind: "cam", cam: cam([0.6, 2.2, 9.4], [0, 0.75, 3.8], 44), cam1: cam([0.5, 2.15, 9.1], [0, 0.75, 3.8], 44) } },
   ],
 };
 const BootShineG: React.FC<{ t: number }> = ({ t }) => BootShine(t);
