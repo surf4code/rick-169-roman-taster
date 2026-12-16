@@ -227,7 +227,7 @@ const HALL_CROWD = [
   { n: 1, area: [4.9, 4.9, 2.2, 2.2] as [number, number, number, number], kind: "zguard", face: [0, 6] as [number, number], seed: 64 },
 ];
 const HR = (i: number) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
-const HOUNDS: Actor[] = Array.from({ length: 30 }, (_, k) => { let x = (HR(k * 3) - 0.5) * 6.4, z = 2.5 + HR(k * 7 + 1) * 4.6;
+const HOUNDS: Actor[] = Array.from({ length: 30 }, (_, k) => { let x = (HR(k * 3) - 0.5) * 6.4, z = 2.4 + HR(k * 7 + 1) * 3.8;
     if (z > 4.4 && z < 5.6 && Math.abs(Math.abs(x) - 2.0) < 1.0) z = z < 5 ? 4.2 : 6.0;   // keep clear of the kids' row
     return { id: `xh${k}`, cast: houndRise(54.0 + (k / 30) * 2.6 + HR(k) * 0.2), at: [x, 0, z] as V3, turn: HR(k * 5) < 0.5 ? 0.5 : -0.5 }; });
 const KIDS_ROW: Actor[] = [

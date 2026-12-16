@@ -79,7 +79,9 @@ const LADY = { fill: ["#FFF4EE", "#EEDCE0"] as [string, string] };
 export type DrawArgs = { t: number; T: number; turn: number; seed: number; expr: string; stride: number; walk: number; lid: number };
 export type CastDef = { h: number; speaker?: string; fig: Omit<TudorFigureProps, "cx" | "cy" | "r" | "head"> & { head: Omit<HeadProps, "cx" | "cy" | "r"> }; baby?: boolean;
   /** custom 2D figure (skeletons, animals): drawn in the TudorFigure space (head centre 640,340, r 42, feet at y 556) instead of a TudorFigure */
-  draw?: (o: DrawArgs) => React.ReactNode; headK?: number };
+  draw?: (o: DrawArgs) => React.ReactNode; headK?: number;
+  /** not drawn at all (no shadow either) before this absolute time */
+  hideUntil?: number };
 const beard = (c: string, seed: number) => <Beard color={c} seed={seed} />;
 export const CAST: Record<string, CastDef> = {
   MARY_CHILD: { h: 1.12, speaker: "MARY", fig: { outfit: "gown", build: 0.85, color: ["#6E8FB8", "#5C7AA6"], accent: "#E8DCCC", under: "#C8D6EA", hair: "girl", hairColor: "#8A4A2A", head: { eyes: "open", brows: "flat", mouth: "smile", curl: false, shape: "egg", light: LADY } } },
@@ -343,7 +345,7 @@ const DEFAULT_LIGHT: Partial<Record<SetId, V3>> = { room: [2.6, 1.0, 0.6], hall_
 const DEFAULT_REST: Record<string, string> = { HENRY: "hips", MARY: "clasp", MARY_TEEN: "clasp", MARY_WIDOW: "clasp", ANNE: "hand_hip", ANNE_TEEN: "hand_hip", ANNE_QUEEN: "hand_hip",
   THOMAS: "hand_hip", CATHERINE: "pray", ELIZABETH: "clasp", FRANCIS: "hand_hip", CAREY: "clasp", STAFFORD: "hips", MIDWIFE: "clasp", ELIZABETH_I: "clasp", CROMWELL: "clasp", JANE: "clasp", LOUIS: "clasp", MARY_TUDOR: "clasp", BRANDON: "hips" };
 const ActorView: React.FC<{ a: Actor; cam: SetCam; t: number; T: number; expr: string; talking: number; focusZ: number | null; seed: number; narr: boolean; listening: boolean; turnAuto?: number; turnFace?: number; lineW?: number; sadLine?: boolean; lineAge?: number; gazeAuto?: [number, number]; obs?: Obstacle[]; clearShot?: boolean; isExtra?: boolean; light?: V3; rig?: Rig | null }> = ({ a, cam, t, T, expr: expr0, talking, focusZ, seed, narr, listening, turnAuto, turnFace, lineW = 1, sadLine = false, lineAge = 9, gazeAuto, isExtra, light, obs, clearShot, rig = null }) => {
-  const c = CAST[a.cast]; if (!c || a.hide) return null;
+  const c = CAST[a.cast]; if (!c || a.hide || (c.hideUntil !== undefined && T < c.hideUntil)) return null;
   // MOOD GUARD (the scene monitor, live): on a sad / angry line the lead is never smiling, laughing or blushing
   const guard = sadLine && LEAD_CAST.test(a.cast);
   const expr = guard && ["happy", "laugh", "grin", "love", "smug"].includes(expr0) ? "sad" : expr0;

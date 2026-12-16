@@ -283,7 +283,7 @@ Object.assign(ZCAST, {
   MOUSE: { h: 0.17, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Mouse o={o} /> },
 });
 /** hounds that climb out of the floor at absolute time `at` */
-export const houndRise = (at: number) => { const id = "HOUND_R" + Math.round(at * 100); if (!CAST[id]) CAST[id] = { h: 1.45, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Hound o={o} rise={at} /> }; return id; };
+export const houndRise = (at: number) => { const id = "HOUND_R" + Math.round(at * 100); if (!CAST[id]) CAST[id] = { h: 1.45, headK: 0.6, hideUntil: at, fig: NOFIG, draw: (o: DrawArgs) => <Hound o={o} rise={at} /> }; return id; };
 // ------------------------------------------------------------------ ZERO crowd (world/previews/crowd_pack_v81.png): plain tunics + white
 // work aprons, long simple dresses, curly / braided / bowl-cut hair, bald elders with white tufts, white-capped grannies, every skin tone;
 // Vane (crimson) and Thorne (navy) guards in steel kettle helmets + breastplates. No Tudor ruffs, puffs or hoods.
