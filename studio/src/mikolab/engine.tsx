@@ -165,15 +165,20 @@ export type Scene = {
   sleepers?: Sleeper[]; door?: (T: number) => number;
   /** key light position (world) for face shading; defaults per set */
   light?: V3;
+  /** set blur in px [wide, close] (default [1.2, 6]); ZERO keeps sets crisp */
+  soft?: [number, number];
   /** background people: n figures scattered in area [x0,x1,z0,z1] (y = floor or `y`), turned toward `face` */
-  extras?: { n: number; area: [number, number, number, number]; kind: "court" | "town" | "guards"; face?: [number, number]; seed?: number; expr?: string[]; y?: number }[];
+  extras?: { n: number; area: [number, number, number, number]; kind: "court" | "town" | "guards" | string; face?: [number, number]; seed?: number; expr?: string[]; y?: number }[];
 };
+/** extra crowd styles registered by a film (ZERO villagers, guards): kind -> cast maker */
+export const EXTRA_KINDS: Record<string, (k: number, seed: number) => CastDef> = {};
 // ---- crowd palette: every extra is a real Tudor figure (varied clothes, hats, hoods, builds)
 const PAL_COURT: [string, string][] = [["#3A5A4A", "#2E4A3C"], ["#7A2A3A", "#622030"], ["#2A4A7A", "#223C66"], ["#6A4A7A", "#563C64"], ["#8A6A2A", "#725622"], ["#4A4A5A", "#3C3C4A"], ["#A04A3A", "#863C2E"], ["#2E5E6A", "#244E58"]];
 const PAL_TOWN: [string, string][] = [["#7A6A4A", "#62553a"], ["#5A6A4A", "#4A583C"], ["#8A5A3A", "#724A2E"], ["#5A5A6A", "#4A4A58"], ["#9A8A6A", "#807256"], ["#6A4A3A", "#563C2E"], ["#4A5A6A", "#3C4A58"]];
 const HAIR_M = ["flatcap", "feathercap", "soldiercap", "short", "flatcap"] as const, HAIR_F = ["frenchhood", "gable", "coif", "coif", "parted"] as const;
 const HAIRC = ["#2a1a14", "#5a3a2a", "#8a5a2a", "#1a1218", "#c8a060", "#6a4a3a"];
-const extraCast = (kind: "court" | "town" | "guards", k: number, seed: number): CastDef => {
+const extraCast = (kind: string, k: number, seed: number): CastDef => {
+  if (EXTRA_KINDS[kind]) return EXTRA_KINDS[kind](k, seed);
   const r = (i: number) => hash(seed * 31 + k * 7 + i);
   if (kind === "guards") return { h: 1.8, fig: { outfit: "doublet", build: 1.1, color: ["#B01E2A", "#901822"], accent: "#E8C860", legs: "#B01E2A", shoes: "#1a1214", hair: "flatcap", hairColor: "#15121C", head: { eyes: "half", brows: "angry", mouth: "flat", curl: false, shape: "box", under: <Beard color={HAIRC[k % HAIRC.length]} seed={k} />, light: SKIN } } };
   const fem = r(1) < 0.5, pal = kind === "court" ? PAL_COURT : PAL_TOWN, col = pal[Math.floor(r(2) * pal.length)];
@@ -630,7 +635,7 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   return (
     <AbsoluteFill style={{ background: "#000", ...(whip > 0.001 ? { transform: `translateX(${(-wDir * (wOut > 0 ? wOut : -wIn) * 0.14 * W).toFixed(1)}px) scale(${1 + 0.34 * whip})`, filter: `blur(${(whip * 16 * W / 1280).toFixed(2)}px)` } : {}) }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: rig ? rig.grade.filter : OLD_GRADE }}>
       {sc.set !== "black" && (
-        <div style={{ position: "absolute", inset: 0, filter: `blur(${(b.blur ?? (close ? 6 : 1.2)) * (W / 1280)}px) saturate(0.94)` }}>
+        <div style={{ position: "absolute", inset: 0, filter: `blur(${(b.blur ?? (close ? sc.soft?.[1] ?? 6 : sc.soft?.[0] ?? 1.2)) * (W / 1280)}px) saturate(0.94)` }}>
           <ThreeCanvas width={W} height={H} gl={{ antialias: true, stencil: true, depth: true, logarithmicDepthBuffer: true }} camera={{ fov: 40, near: 0.3, far: 400 }} shadows={rig?.key?.shadow ? SHADOWS : undefined}>
             <RigCtx.Provider value={rig}>
               <SetView sc={sc} cam={cam} t={t} T={T} />

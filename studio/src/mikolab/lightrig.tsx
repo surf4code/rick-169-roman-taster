@@ -154,12 +154,15 @@ export const rigFor = (set: string, props: Record<string, unknown> = {}): Rig | 
     case "town": return exterior("town", time, [0, 0, -6]);
     case "marrow": return exterior("marrow", time, [0, 0, 1]);
     case "bonehall": {
-      const glows: GlowSpec[] = []; for (const x of [-5.6, 5.6]) for (const z of [1.5, 5, 8.5]) glows.push(...candleGlow([x, 3.1, z], 1.6));
-      glows.push({ p: [0, 2.2, 1.2], s: 1.6, color: "#BEE6FF", o: 0.35 });
-      return interior({ id: "bonehall", hemi: ["#8A90C8", "#4A3E48", 0.85], key: { dir: nrm([0.2, 0.9, 0.35]), color: "#FFD8A8", k: 0.35 },
-        points: [-5.6, 5.6].flatMap((x) => [1.5, 5, 8.5].map((z) => ({ p: [x, 3.1, z] as V3, color: "#FFB060", k: 1.0, dist: 7, fire: true }))), room: [-6.5, 6.5, 0, 0, 9],
-        ao: [0.3, 0.28, 0.2], fog: ["#2e2a3a", 14, 60], tint: [0.86, 0.8, 0.82], rim: { color: "#FFC080", k: 0.6 }, glows,
-        shafts: [{ c: [0, 7.4, 0.06], w: 2.2, h: 3.2, d: nrm([0, -0.75, 0.66]), color: "#C8D8FF", k: 0.09, motes: 30 }], face: [-5.6, 3.1, 4] }, true);
+      // ZERO set2: a bright timber-and-plaster hall - daylight through stained glass, two braziers by the altar, candle chandeliers
+      const glows: GlowSpec[] = []; for (const x of [-2.2, 2.2]) glows.push(...candleGlow([x, 1.35, 2.3], 2.2));
+      for (const z of [4.2, 9.6]) glows.push(...candleGlow([0, 6.95, z], 1.8));
+      glows.push({ p: [0, 2.2, 1.2], s: 1.4, color: "#BEE6FF", o: 0.3 });
+      return interior({ id: "bonehall", hemi: ["#FFF2E0", "#8A6E58", 1.15], key: { dir: nrm([0.45, 0.8, 0.3]), color: "#FFF0D8", k: 0.55 },
+        points: [{ p: [-2.2, 1.4, 2.3] as V3, color: "#FFB060", k: 1.1, dist: 6, fire: true }, { p: [2.2, 1.4, 2.3] as V3, color: "#FFB060", k: 1.1, dist: 6, fire: true },
+          { p: [0, 6.8, 4.2] as V3, color: "#FFD8A0", k: 0.7, dist: 8, fire: true }, { p: [0, 6.8, 9.6] as V3, color: "#FFD8A0", k: 0.7, dist: 8, fire: true }], room: [-6.5, 6.5, 0, 0, 11],
+        ao: [0.22, 0.2, 0.14], fog: ["#6a5a50", 18, 70], tint: [1.0, 0.97, 0.93], rim: { color: "#FFE0B0", k: 0.5 }, glows,
+        shafts: [{ c: [-6.3, 5.0, 5.0], w: 1.4, h: 2.6, d: nrm([0.8, -0.55, 0.1]), color: "#FFE8C8", k: 0.1, motes: 30 }, { c: [6.3, 5.0, 8.6], w: 1.4, h: 2.6, d: nrm([-0.8, -0.55, 0.1]), color: "#FFE8C8", k: 0.08, motes: 0 }], face: [2.2, 1.4, 2.3] }, false);
     }
     default: return null;
   }

@@ -12,7 +12,7 @@ import { RomanHair, HairKind } from "./roman";
  */
 const I = MK.ink;
 type Pt = [number, number];
-export type TudorOutfit = "doublet" | "gown" | "robe";
+export type TudorOutfit = "doublet" | "gown" | "robe" | "tunic" | "dress";
 export type TudorFigureProps = {
   cx: number; cy: number; r: number; turn?: number;
   outfit: TudorOutfit; color: [string, string]; accent?: string; under?: string; legs?: string; shoes?: string; skin?: string;
@@ -26,6 +26,8 @@ export type TudorFigureProps = {
   ink?: string;
   /** king: open overgown with fur collar over the doublet */
   royal?: { gown: string; fur: string };
+  /** ZERO villagers: a work apron (colour) over the tunic / dress */
+  apron?: string;
   /** long hair falling behind the shoulders (colour) for grown-up beauties */
   backHair?: string;
   /** pendant on a pearl necklace (e.g. Anne's famous "B") */
@@ -154,7 +156,7 @@ const Arm: React.FC<{ pts: Pt[]; r: number; sleeve: string; sleeve2: string; cuf
   );
 };
 
-export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#C9A24A", under = "#E8DCCC", legs = "#3a3040", shoes = "#2a1e1a", skin = "#FFF0E6", head, hair = "none", hairColor, build = 1, armL, armR, holding, stride = 0, ink = I, royal, backHair, pendant, lean = 0, pitch = 0, headTilt = 0, headDx = 0, headDy = 0, legL, legR, lowerSq = 1, handL, handR, propL, propR, propAngle = 0, preg = 0, bodySq = 1 }) => {
+export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, outfit, color, accent = "#C9A24A", under = "#E8DCCC", legs = "#3a3040", shoes = "#2a1e1a", skin = "#FFF0E6", head, hair = "none", hairColor, build = 1, armL, armR, holding, stride = 0, ink = I, royal, backHair, pendant, lean = 0, pitch = 0, headTilt = 0, headDx = 0, headDy = 0, legL, legR, lowerSq = 1, handL, handR, propL, propR, propAngle = 0, preg = 0, bodySq = 1, apron }) => {
   const k = build, lw = 0.075 * r, bx = cx + turn * r * 0.1;
   const sW = 0.78 * r * (0.86 + 0.14 * k);                 // half shoulder width
   const wW = 0.58 * r * k;                                  // half waist width
@@ -184,10 +186,10 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
     );
   };
   const aL = armL ?? tudorArm(-1, cx, cy, r, k, turn), aR = armR ?? tudorArm(1, cx, cy, r, k, turn);
-  const wide = outfit !== "doublet";
+  const wide = outfit !== "doublet" && outfit !== "tunic";
   const sleeve = fill1, sleeve2 = outfit === "gown" ? fill0 : fill1;
-  const cuff = outfit === "robe" ? accent : "#F2ECE2";
-  const armProps = { r, sleeve, sleeve2, cuff, skin, puff: outfit !== "robe", wide, ink, propAngle };
+  const cuff = outfit === "robe" ? accent : outfit === "tunic" || outfit === "dress" ? fill1 : "#F2ECE2";
+  const armProps = { r, sleeve, sleeve2, cuff, skin, puff: outfit === "doublet" || outfit === "gown", wide, ink, propAngle };
   const far = Math.abs(turn) > 0.3 ? (turn > 0 ? -1 : 1) : 0;   // far arm goes behind the torso in 3/4 view
   // a hand raised to the face (drinking, cheeks, giggling) goes IN FRONT of the head so the cup / hand reads
   const atFace = (sd: -1 | 1) => { const h = (sd < 0 ? aL : aR)[2]; return h[1] < cy + 0.95 * r && Math.abs(h[0] - cx) < 1.3 * r; };
@@ -247,6 +249,35 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
         {[...Array(5)].map((_, i) => <circle key={"ch" + i} cx={bx + 0.02 * r} cy={waist + 0.12 * r + i * 0.2 * r} r={0.045 * r} fill={accent} />)}
       </g>
     );
+  } else if (outfit === "tunic") {
+    // ZERO villager: plain hip-length tunic over trousers + boots, rope/leather belt, no Tudor trim
+    const hemW = wW + 0.22 * r + belly * 0.4, hem = waist + 0.78 * r;
+    lower = (
+      <g>
+        {leg(-1)}{leg(1)}
+        <path d={`M ${bx - wW} ${waist - 0.05 * r} L ${bx - hemW} ${hem} Q ${bx} ${hem + 0.08 * r} ${bx + hemW} ${hem} L ${bx + wW} ${waist - 0.05 * r} Z`} fill={fill0} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+        <path d={`M ${bx + hemW * 0.55} ${waist + 0.1 * r} L ${bx + hemW * 0.8} ${hem - 0.04 * r}`} stroke={fill1} strokeWidth={0.14 * r} strokeLinecap="round" opacity={0.8} />
+      </g>
+    );
+    torsoDetail = (
+      <g>
+        <path d={`M ${bx - 0.24 * r} ${top + 0.02 * r} Q ${bx} ${top + 0.3 * r} ${bx + 0.24 * r} ${top + 0.02 * r}`} fill="none" stroke={fill1} strokeWidth={0.09 * r} strokeLinecap="round" />
+        <rect x={bx - wW - belly * 0.15} y={waist - 0.15 * r} width={2 * (wW + belly * 0.15)} height={0.15 * r} fill={accent} stroke={ink} strokeWidth={lw * 0.55} />
+      </g>
+    );
+  } else if (outfit === "dress") {
+    // ZERO villager woman / girl: plain long A-line dress, round neck, soft fold
+    const hemW = wW + 0.55 * r * Math.sqrt(k) + belly * 0.4, hem = foot - 0.06 * r;
+    lower = (
+      <g>
+        {[-1, 1].map((sd) => <ellipse key={sd} cx={bx + sd * 0.2 * r} cy={foot - 0.04 * r} rx={0.16 * r} ry={0.09 * r} fill={shoes} stroke={ink} strokeWidth={lw * 0.8} />)}
+        <path d={`M ${bx - wW} ${waist - 0.05 * r} L ${bx - hemW} ${hem} Q ${bx} ${hem + 0.12 * r} ${bx + hemW} ${hem} L ${bx + wW} ${waist - 0.05 * r} Z`} fill={fill0} stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+        <path d={`M ${bx + wW * 0.7} ${waist + 0.3 * r} L ${bx + hemW * 0.62} ${hem - 0.1 * r}`} stroke={fill1} strokeWidth={0.16 * r} strokeLinecap="round" opacity={0.75} />
+        <path d={`M ${bx - wW * 0.3} ${waist + 0.6 * r} L ${bx - hemW * 0.35} ${hem - 0.2 * r}`} stroke={ink} strokeWidth={lw * 0.45} strokeLinecap="round" opacity={0.35} />
+      </g>
+    );
+    torsoDetail = <g><path d={`M ${bx - 0.26 * r} ${top + 0.02 * r} Q ${bx} ${top + 0.32 * r} ${bx + 0.26 * r} ${top + 0.02 * r}`} fill={head.light.fill[0]} stroke={ink} strokeWidth={lw * 0.6} />
+      <path d={`M ${bx - wW} ${waist - 0.06 * r} L ${bx + wW} ${waist - 0.06 * r}`} stroke={accent} strokeWidth={0.1 * r} strokeLinecap="round" /></g>;
   } else {
     // robe (scholar / tutor): long gown to the shins, contrasting facings
     const hemW = wW + 0.4 * r, hem = foot - 0.55 * r;
@@ -273,6 +304,12 @@ export const TudorFigure: React.FC<TudorFigureProps> = ({ cx, cy, r, turn = 0, o
       {/* side shading of the torso (Miko: darker flank) */}
       <path d={`M ${bx + sW - 0.12 * r} ${top + 0.35 * r} C ${bx + sW - 0.1 * r + belly * 0.1} ${top + 0.9 * r} ${bx + wW + belly * 0.8 - 0.1 * r} ${waist - 0.5 * r} ${bx + wW - 0.06 * r} ${waist - 0.05 * r}`} fill="none" stroke={fill1} strokeWidth={0.16 * r} strokeLinecap="round" opacity={0.8} />
       {torsoDetail}
+      {apron && (() => { const ah = outfit === "dress" ? foot - 1.1 * r : waist + 1.05 * r, aw = wW * 0.78;
+        return <g><path d={`M ${bx - aw * 0.62} ${top + 0.55 * r} L ${bx + aw * 0.62} ${top + 0.55 * r} L ${bx + aw * 0.7} ${waist - 0.1 * r} L ${bx + aw * 1.05} ${ah} L ${bx - aw * 1.05} ${ah} L ${bx - aw * 0.7} ${waist - 0.1 * r} Z`} fill={apron} stroke={ink} strokeWidth={lw * 0.8} strokeLinejoin="round" />
+          <path d={`M ${bx - aw * 0.62} ${top + 0.55 * r} L ${bx - sW * 0.6} ${top + 0.05 * r} M ${bx + aw * 0.62} ${top + 0.55 * r} L ${bx + sW * 0.6} ${top + 0.05 * r}`} stroke={apron} strokeWidth={0.08 * r} />
+          <path d={`M ${bx - aw * 0.75} ${waist - 0.08 * r} L ${bx + aw * 0.75} ${waist - 0.08 * r}`} stroke="#C8BCA4" strokeWidth={0.07 * r} />
+          <path d={`M ${bx + aw * 0.4} ${waist + 0.2 * r} L ${bx + aw * 0.55} ${ah - 0.1 * r}`} stroke="#D8CCB4" strokeWidth={0.06 * r} opacity={0.8} />
+          <rect x={bx - 0.13 * r} y={waist + 0.15 * r} width={0.26 * r} height={0.24 * r} rx={0.03 * r} fill="#B89A70" stroke={ink} strokeWidth={lw * 0.5} /></g>; })()}
       {preg > 0 && (() => {
         // a pregnant belly is part of the dress: it bulges out past the torso on the side she faces (3/4 view), a little on
         // both sides from the front; only the outer curve gets an ink line, the front gets a soft highlight (no disc)

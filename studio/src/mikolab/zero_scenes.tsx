@@ -76,6 +76,29 @@ const ShovelECU = (t: number, _c: SetCam, ctx: OverlayCtx) => {
 /** sparkle stars on Garrick's polished boots */
 const BootShine = (t: number) => <g>{[[560, 470, 0], [700, 500, 0.15], [760, 430, 0.3], [610, 400, 0.45]].map(([x, y, d], k) => { const u = ss((t - d) / 0.15) * (1 - ss((t - d - 0.45) / 0.2)), sc = 0.4 + u;
   return u > 0 ? <path key={k} transform={`translate(${x} ${y}) scale(${sc})`} d="M 0 -26 Q 4 -4 26 0 Q 4 4 0 26 Q -4 4 -26 0 Q -4 -4 0 -26 Z" fill="#FFF6D0" stroke="#3a2208" strokeWidth={2} opacity={u} /> : null; })}</g>;
+/** the frost staff, crisp, lying across frame (Miko insert: hero sharp, set behind it soft) */
+const StaffInsert: React.FC<{ t: number; dur: number }> = ({ t, dur }) => {
+  const s = 1 + 0.06 * ss(t / dur), I = "#151230";
+  return (
+    <g transform={`translate(640 420) scale(${s}) rotate(-8) translate(-640 -420)`}>
+      <ellipse cx={640} cy={520} rx={560} ry={36} fill="#000" opacity={0.18} />
+      <rect x={150} y={398} width={980} height={44} rx={22} fill={I} />
+      <rect x={156} y={404} width={968} height={32} rx={16} fill="#F4EEE0" />
+      <rect x={170} y={408} width={940} height={8} rx={4} fill="#FFFFFF" opacity={0.7} />
+      <rect x={170} y={426} width={940} height={7} rx={3} fill="#D8CEBC" />
+      {[330, 560, 790, 1000].map((x) => <g key={x}><ellipse cx={x} cy={420} rx={26} ry={34} fill={I} /><ellipse cx={x} cy={420} rx={20} ry={28} fill="#FAF6EA" /><path d={`M ${x - 10} 398 Q ${x} 392 ${x + 10} 398`} stroke="#FFFFFF" strokeWidth={4} fill="none" /></g>)}
+      <ellipse cx={1135} cy={420} rx={22} ry={26} fill={I} /><ellipse cx={1135} cy={420} rx={16} ry={20} fill="#EAE2D0" />
+      {/* frost crystal at the tip */}
+      <g transform="translate(150 420)">
+        <circle r={110 + 8 * Math.sin(t * 3)} fill="#BEE8FF" opacity={0.16} />
+        <path d="M -60 0 L 0 -78 L 44 0 L 0 78 Z" fill="#9AD4F2" stroke={I} strokeWidth={7} strokeLinejoin="round" />
+        <path d="M -60 0 L 0 -78 L 0 78 Z" fill="#D8F2FF" />
+        <path d="M -30 -10 L 0 -60" stroke="#FFFFFF" strokeWidth={6} strokeLinecap="round" />
+      </g>
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => { const a = t * 1.6 + i * 0.9, r = 90 + (i % 3) * 30; return <path key={i} transform={`translate(${150 + Math.cos(a) * r} ${420 + Math.sin(a * 1.2) * r * 0.7}) scale(${0.5 + 0.3 * Math.sin(t * 4 + i)})`} d="M 0 -14 Q 2 -2 14 0 Q 2 2 0 14 Q -2 2 -14 0 Q -2 -2 0 -14 Z" fill="#FFFFFF" />; })}
+    </g>
+  );
+};
 /** the hound counter: 0 -> 200 */
 const Counter = (t: number, at: number) => { const v = Math.round(200 * ss((t - at) / 1.3)); return t < at ? null : <Gold text={String(v)} x={640} y={150} t={t} at={at} size={92} sub="SKELETON HOUNDS" />; };
 
@@ -120,7 +143,7 @@ const GARDEN: Scene = {
     { line: 7, act: { akira10: "look_down" }, expr: { akira10: "sad" }, frame: { kind: "close", a: "akira10", side: 0 }, move: "push" },
   ],
 };
-const TOWN_FOLK = [{ n: 9, area: [-3.0, 3.0, -9, 4] as [number, number, number, number], kind: "town" as const, face: [0, -6] as [number, number], seed: 7 }];
+const TOWN_FOLK = [{ n: 9, area: [-3.0, 3.0, -9, 4] as [number, number, number, number], kind: "zero", face: [0, -6] as [number, number], seed: 7 }];
 const HOLLOW: Scene = {
   id: "z_hollow", set: "town", wide: cam([0, 1.7, 12], [0, 2.0, -6], 44), extras: TOWN_FOLK,
   actors: [{ id: "sk1", cast: "SKEL_CARRY", at: [-1.6, 0, 6], walk: [[-1.6, 0, 6], [-1.6, 0, -2], 17.0, 26.0] }, { id: "sk2", cast: "SKEL_WALK", at: [1.4, 0, -1], walk: [[1.4, 0, -1], [1.4, 0, 6], 17.0, 25.0] }],
@@ -131,7 +154,7 @@ const HOLLOW: Scene = {
   ],
 };
 const STREET: Scene = {
-  id: "z_street", set: "town", wide: cam([2.9, 1.6, 4.5], [-4, 1.5, 4.5], 40), extras: [{ n: 3, area: [-3.3, -2.6, -9, -4], kind: "town", face: [0, 0], seed: 11 }],
+  id: "z_street", set: "town", wide: cam([2.9, 1.6, 4.5], [-4, 1.5, 4.5], 40), extras: [{ n: 3, area: [-3.3, -2.6, -9, -4], kind: "zero", face: [0, 0], seed: 11 }],
   actors: [
     { id: "carrier", cast: "SKEL_CARRY", at: [-1.4, 0, 6.6], walk: [[-1.4, 0, 6.6], [-1.4, 0, -9], 21.2, 25.2], turn: 0.5 },
     { id: "sweeper", cast: "SKEL_SWEEP", at: [-2.0, 0, -2.4], turn: 0.4 },
@@ -149,7 +172,7 @@ const STREET: Scene = {
 };
 const OXZ0 = 4.5, OXZ1 = -6.5;
 const OXRIDE: Scene = {
-  id: "z_ox", set: "town", wide: cam([3.6, 1.5, 0], [-1.2, 1.1, 0], 42), extras: [{ n: 4, area: [1.8, 3.0, -8, 6], kind: "town", face: [-1, 0], seed: 21 }],
+  id: "z_ox", set: "town", wide: cam([3.6, 1.5, 0], [-1.2, 1.1, 0], 42), extras: [{ n: 4, area: [1.8, 3.0, -8, 6], kind: "zero", face: [-1, 0], seed: 21 }],
   actors: [
     { id: "ox", cast: "OXCART", at: [-1.3, 0, OXZ0], turn: 0.5, walk: [[-1.3, 0, OXZ0], [-1.3, 0, OXZ1], 27.7, 32.0] },
     { id: "mayor", cast: "MAYOR", at: [-1.36, 0.82, OXZ0 + OX_SEAT], turn: 0.4, expr: "flat", walk: [[-1.36, 0.82, OXZ0 + OX_SEAT], [-1.36, 0.82, OXZ1 + OX_SEAT], 27.7, 32.0] },
@@ -161,7 +184,7 @@ const OXRIDE: Scene = {
 };
 const SQUARE: Scene = {
   id: "z_square", set: "town", setProps: { clockAt: [11.93, 12.0, 30.4, 33.5] }, wide: cam([2.6, 2.0, -11.8], [-1.2, 5.6, -24.5], 52),
-  extras: [{ n: 4, area: [-7.5, -4.2, -20, -15], kind: "town", face: [-1, -21], seed: 31 }, { n: 4, area: [3.4, 7.5, -20, -15], kind: "town", face: [-1, -21], seed: 33 }],
+  extras: [{ n: 4, area: [-4.4, -2.6, -21, -15], kind: "zero", face: [-1, -21], seed: 31 }, { n: 4, area: [3.4, 7.5, -20, -15], kind: "zero", face: [-1, -21], seed: 33 }],
   actors: [
     { id: "ox", cast: "OXCART", at: [-5.0, 0, -21.2], turn: 0.5, walk: [[-5.0, 0, -21.2], [0.2, 0, -21.2], 30.2, 32.6] },
     { id: "mayor", cast: "MAYOR", at: [-5.0 - OX_SEAT, 0.82, -21.26], turn: 0.4, expr: "flat", walk: [[-5.0 - OX_SEAT, 0.82, -21.26], [0.2 - OX_SEAT, 0.82, -21.26], 30.2, 32.6] },
@@ -182,7 +205,7 @@ const QUEUE_KIDS: Actor[] = [
 ];
 const HALLFRONT: Scene = {
   id: "z_hallfront", set: "town", setProps: { doors: [37.1, 0.75], clock: 12.02 }, wide: cam([3.0, 4.6, -13.2], [0, 1.0, -20], 44),
-  extras: [{ n: 8, area: [-5, -1.6, -23, -16.5], kind: "town", face: [0.3, -19], seed: 41 }, { n: 6, area: [1.6, 5, -23, -16.5], kind: "town", face: [0.3, -19], seed: 43 }],
+  extras: [{ n: 8, area: [-4.4, -1.6, -23, -16.5], kind: "zero", face: [0.3, -19], seed: 41 }, { n: 1, area: [-2.95, -2.95, -24.3, -24.3], kind: "zguard", face: [0, -10], seed: 45 }, { n: 1, area: [2.95, 2.95, -24.3, -24.3], kind: "zguard", face: [0, -10], seed: 46 }, { n: 6, area: [1.6, 5, -23, -16.5], kind: "zero", face: [0.3, -19], seed: 43 }],
   actors: QUEUE_KIDS,
   beats: [
     { line: 14, act: { qa: "clasp", q1: "hips" }, frame: { kind: "cam", cam: cam([3.1, 4.8, -13.0], [0, 1.0, -19.8], 44), cam1: cam([2.7, 4.3, -13.8], [0, 1.1, -19.8], 42) },
@@ -193,12 +216,14 @@ const HALLFRONT: Scene = {
 };
 // ---- inside the hall
 const HALL_CROWD = [
-  { n: 13, area: [-4.0, -2.3, 5.4, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 51 },
-  { n: 13, area: [2.3, 4.0, 5.4, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 53 },
-  { n: 7, area: [4.3, 4.6, 4.5, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 55, y: 0.4 },
-  { n: 7, area: [-4.6, -4.3, 4.5, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 57, y: 0.4 },
-  { n: 6, area: [5.0, 5.3, 5, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 59, y: 1.2 },
-  { n: 6, area: [-5.3, -5.0, 5, 12] as [number, number, number, number], kind: "town" as const, face: [0, 2] as [number, number], seed: 61, y: 1.2 },
+  { n: 13, area: [-4.0, -2.3, 5.4, 12] as [number, number, number, number], kind: "zero", face: [0, 2] as [number, number], seed: 51 },
+  { n: 13, area: [2.3, 4.0, 5.4, 12] as [number, number, number, number], kind: "zero", face: [0, 2] as [number, number], seed: 53 },
+  { n: 7, area: [4.3, 4.6, 4.5, 12] as [number, number, number, number], kind: "zero", face: [0, 2] as [number, number], seed: 55, y: 0.4 },
+  { n: 7, area: [-4.6, -4.3, 4.5, 12] as [number, number, number, number], kind: "zero", face: [0, 2] as [number, number], seed: 57, y: 0.4 },
+  { n: 6, area: [5.0, 5.3, 5, 12] as [number, number, number, number], kind: "zero", face: [0, 2] as [number, number], seed: 59, y: 1.2 },
+  { n: 6, area: [-5.3, -5.0, 5, 12] as [number, number, number, number], kind: "zero", face: [0, 2] as [number, number], seed: 61, y: 1.2 },
+  { n: 1, area: [-4.9, -4.9, 2.2, 2.2] as [number, number, number, number], kind: "zguard", face: [0, 6] as [number, number], seed: 63 },
+  { n: 1, area: [4.9, 4.9, 2.2, 2.2] as [number, number, number, number], kind: "zguard", face: [0, 6] as [number, number], seed: 64 },
 ];
 const HR = (i: number) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
 const HOUNDS: Actor[] = Array.from({ length: 30 }, (_, k) => { let x = (HR(k * 3) - 0.5) * 6.4, z = 2.5 + HR(k * 7 + 1) * 4.6;
@@ -213,13 +238,13 @@ const KIDS_ROW: Actor[] = [
 ];
 const GARRICK_START: V3 = [-0.85, 0, 5.0], GARRICK_ALTAR: V3 = [0, 0, 2.95];
 const HALL: Scene = {
-  id: "z_hall", set: "bonehall", setProps: { crack: [52.3, 1.1] }, wide: cam([0, 2.6, 13.4], [0, 1.4, 3], 44), extras: HALL_CROWD,
+  id: "z_hall", set: "bonehall", setProps: { crack: [52.3, 1.1], count: [54.0, 55.3] }, wide: cam([0, 2.6, 13.4], [0, 1.4, 3], 44), extras: HALL_CROWD,
   actors: [{ id: "garrick", cast: "GARRICK10", at: GARRICK_START, turn: 0.1, expr: "smug" }, ...KIDS_ROW, ...HOUNDS],
   beats: [
     { line: 16, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0, 8.3, 13.4], [0, 0.2, 4], 50), cam1: cam([0, 4.4, 13.5], [0, 1.3, 3], 46) },
       overlay: (t, _c, ctx) => <Gold text="300" x={1060} y={180} t={t} at={rel(ctx, t, 38.26)} size={110} sub="PEOPLE" /> },
-    { line: 17, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0.6, 1.62, 3.05], [0, 1.22, 1.25], 32), cam1: cam([0.42, 1.52, 2.55], [0, 1.22, 1.25], 30) }, blur: 5,
-      overlay: (t, _c, ctx) => <><Gold text="ONE STAFF" x={330} y={170} t={t} at={rel(ctx, t, 41.64) - 0.05} size={64} /><Gold text="ONE SWING" x={950} y={170} t={t} at={rel(ctx, t, 42.88) - 0.05} size={64} /></> },
+    { line: 17, act: { garrick: "hips" }, frame: { kind: "cam", cam: cam([0.6, 1.9, 4.2], [0, 1.4, 0.8], 40), cam1: cam([0.45, 1.85, 3.8], [0, 1.4, 0.8], 38) }, blur: 6,
+      overlay: (t, _c, ctx) => <><StaffInsert t={t} dur={ctx.dur} /><Gold text="ONE STAFF" x={330} y={170} t={t} at={rel(ctx, t, 41.64) - 0.05} size={64} /><Gold text="ONE SWING" x={950} y={170} t={t} at={rel(ctx, t, 42.88) - 0.05} size={64} /></> },
     { line: 18, act: { akira10: "clasp" }, frame: { kind: "close", a: "akira10", side: -0.2 }, move: "push", label: "AGE 10" },
   ],
 };
@@ -250,4 +275,5 @@ const HALL2: Scene = {
 const BootShineG: React.FC<{ t: number }> = ({ t }) => BootShine(t);
 void (null as unknown as Beat);
 
-export const ZERO_SCENES: Scene[] = [FLASH, GARDEN, HOLLOW, STREET, OXRIDE, SQUARE, HALLFRONT, HALL, GARDEN4, HALL2];
+// ZERO keeps its sets crisp: no blur on wide shots, only a soft background blur on close shots (the hero stays sharp)
+export const ZERO_SCENES: Scene[] = [FLASH, GARDEN, HOLLOW, STREET, OXRIDE, SQUARE, HALLFRONT, HALL, GARDEN4, HALL2].map((sc) => ({ ...sc, soft: sc.soft ?? [0, 3] }));

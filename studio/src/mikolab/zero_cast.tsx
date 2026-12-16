@@ -1,5 +1,5 @@
 import React from "react";
-import { CAST, CastDef, DrawArgs } from "./engine";
+import { CAST, CastDef, DrawArgs, EXTRA_KINDS } from "./engine";
 import { Beard } from "./chars";
 
 /**
@@ -30,9 +30,9 @@ const Tie = <path d="M -0.08 1.08 L 0.08 1.08 L 0.12 1.7 L 0 1.84 L -0.12 1.7 Z"
 
 const fig = (o: Partial<CastDef["fig"]> & Pick<CastDef["fig"], "outfit" | "color" | "head">): CastDef["fig"] => o as CastDef["fig"];
 export const ZCAST: Record<string, CastDef> = {
-  AKIRA10: { h: 1.18, fig: fig({ outfit: "doublet", build: 0.88, color: ["#8E7656", "#7A644A"], accent: "#C8A878", legs: "#2E2A34", shoes: "#1e1a1a", hair: "short", hairColor: "#16141c",
+  AKIRA10: { h: 1.18, fig: fig({ outfit: "tunic", build: 0.88, color: ["#8E7656", "#7A644A"], accent: "#B89A6A", legs: "#2E2A34", shoes: "#1e1a1a", hair: "short", hairColor: "#16141c",
     head: { eyes: "open", brows: "flat", mouth: "flat", curl: false, shape: "round", light: SKIN, hair: MessyTufts("#16141c"), extra: <g>{Glasses}{Scarf("#C8303C")}</g> } }) },
-  AKIRA4: { h: 0.86, fig: fig({ outfit: "doublet", build: 0.8, color: ["#8E7656", "#7A644A"], accent: "#C8A878", legs: "#2E2A34", shoes: "#1e1a1a", hair: "short", hairColor: "#16141c",
+  AKIRA4: { h: 0.86, fig: fig({ outfit: "tunic", build: 0.8, color: ["#8E7656", "#7A644A"], accent: "#C8A878", legs: "#2E2A34", shoes: "#1e1a1a", hair: "short", hairColor: "#16141c",
     head: { eyes: "open", brows: "raised", mouth: "smile", curl: false, shape: "round", light: SKIN, hair: MessyTufts("#16141c"), extra: Glasses } }) },
   AKIRA20: { h: 1.8, fig: fig({ outfit: "robe", build: 1.0, color: ["#1E1C26", "#16141C"], accent: "#A8202C", under: "#9A9AA4", legs: "#16141c", shoes: "#141014", hair: "short", hairColor: "#16141c",
     head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, hair: MessyTufts("#16141c"), extra: <g>{Glasses}{Tie}</g> } }) },
@@ -44,20 +44,20 @@ export const ZCAST: Record<string, CastDef> = {
     head: { eyes: "happy", brows: "flat", mouth: "smile", curl: false, shape: "egg", light: LADY } }) },
   MAYOR: { h: 1.72, fig: fig({ outfit: "robe", build: 1.35, color: ["#3A4A7A", "#2E3C66"], accent: "#D8AC3C", royal: { gown: "#2A2A44", fur: "#E8E0D0" }, legs: "#1e1a22", hair: "flatcap", hairColor: "#8A8A90",
     head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, under: <Beard color="#C8C4BC" seed={6} /> } }) },
-  TOBIN10: { h: 1.08, fig: fig({ outfit: "doublet", build: 1.0, color: ["#F0E8D8", "#DCD2C0"], accent: "#8A5A3A", legs: "#3a2a20", shoes: "#2a1e1a", skin: "#A87A58", hair: "short", hairColor: "#1e1612",
+  TOBIN10: { h: 1.08, fig: fig({ outfit: "tunic", build: 1.0, color: ["#F0E8D8", "#DCD2C0"], accent: "#8A5A3A", apron: "#C8B08A", legs: "#3a2a20", shoes: "#2a1e1a", skin: "#A87A58", hair: "short", hairColor: "#1e1612",
     head: { eyes: "open", brows: "raised", mouth: "smile", curl: false, shape: "round", light: DARK } }) },
-  LYRA10: { h: 1.12, fig: fig({ outfit: "gown", build: 0.82, color: ["#2A3A6A", "#22305A"], accent: "#D8DCE6", under: "#F2F2F6", hair: "parted", hairColor: "#16141c", backHair: "#16141c",
+  LYRA10: { h: 1.12, fig: fig({ outfit: "dress", build: 0.82, color: ["#2A3A6A", "#22305A"], accent: "#D8DCE6", under: "#F2F2F6", hair: "parted", hairColor: "#16141c", backHair: "#16141c",
     head: { eyes: "lash", brows: "flat", mouth: "flat", curl: false, shape: "egg", light: LADY } }) },
-  PELL10: { h: 1.26, fig: fig({ outfit: "doublet", build: 0.8, color: ["#6E7E4E", "#5E6E42"], accent: "#C8B070", legs: "#3a3428", shoes: "#2a1e1a", hair: "short", hairColor: "#D8C080",
+  PELL10: { h: 1.26, fig: fig({ outfit: "tunic", build: 0.8, color: ["#6E7E4E", "#5E6E42"], accent: "#C8B070", legs: "#3a3428", shoes: "#2a1e1a", hair: "short", hairColor: "#D8C080",
     head: { eyes: "half", brows: "flat", mouth: "grin", curl: false, shape: "round", light: SKIN } }) },
-  DACE10: { h: 1.1, fig: fig({ outfit: "doublet", build: 0.9, color: ["#C8B08A", "#B49C78"], accent: "#8A6A44", legs: "#2a2630", shoes: "#2a1e1a", hair: "short", hairColor: "#6A4A30",
+  DACE10: { h: 1.1, fig: fig({ outfit: "tunic", build: 0.9, color: ["#C8B08A", "#B49C78"], accent: "#8A6A44", legs: "#2a2630", shoes: "#2a1e1a", hair: "short", hairColor: "#6A4A30",
     head: { eyes: "open", brows: "raised", mouth: "grin", curl: false, shape: "round", light: SKIN } }) },
-  SABLE10: { h: 1.08, fig: fig({ outfit: "gown", build: 0.84, color: ["#24243A", "#1C1C30"], accent: "#D8AC3C", under: "#E8E0D0", hair: "girl", hairColor: "#B42A2A",
+  SABLE10: { h: 1.08, fig: fig({ outfit: "dress", build: 0.84, color: ["#24243A", "#1C1C30"], accent: "#D8AC3C", under: "#E8E0D0", hair: "girl", hairColor: "#B42A2A",
     head: { eyes: "sly", brows: "angry", mouth: "smirk", curl: false, shape: "egg", light: LADY } }) },
 };
 const KIDC: [string, string][] = [["#5A7A9A", "#4A6A8A"], ["#9A6A4A", "#8A5A3A"], ["#6A8A5A", "#5A7A4A"], ["#8A5A7A", "#7A4A6A"], ["#B89A5A", "#A08848"], ["#5A5A7A", "#4A4A6A"]];
 const KHAIR = ["#2a1a14", "#6a4a30", "#C8A060", "#1a1218", "#8a4a2a", "#3a2a20"];
-KIDC.forEach((c, k) => { ZCAST["KID" + k] = { h: 1.0 + (k % 3) * 0.07, fig: fig({ outfit: k % 2 ? "gown" : "doublet", build: 0.85, color: c, accent: "#E8DCCC", under: "#E8DCCC", legs: "#3a3040", hair: k % 2 ? "girl" : "short", hairColor: KHAIR[k],
+KIDC.forEach((c, k) => { ZCAST["KID" + k] = { h: 1.0 + (k % 3) * 0.07, fig: fig({ outfit: k % 2 ? "dress" : "tunic", build: 0.85, color: c, accent: "#E8DCCC", under: "#E8DCCC", legs: "#3a3040", hair: k % 2 ? "girl" : "short", hairColor: KHAIR[k],
   head: { eyes: (["open", "half", "open"] as const)[k % 3], brows: k % 2 ? "sad" : "flat", mouth: "flat", curl: false, shape: k % 2 ? "egg" : "round", light: k === 4 ? DARK : k % 2 ? LADY : SKIN } }) }; });
 
 // ------------------------------------------------------------------ skeletons
@@ -254,4 +254,44 @@ Object.assign(ZCAST, {
 });
 /** hounds that climb out of the floor at absolute time `at` */
 export const houndRise = (at: number) => { const id = "HOUND_R" + Math.round(at * 100); if (!CAST[id]) CAST[id] = { h: 1.45, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Hound o={o} rise={at} /> }; return id; };
+// ------------------------------------------------------------------ ZERO crowd (world/previews/crowd_pack_v81.png): plain tunics + white
+// work aprons, long simple dresses, curly / braided / bowl-cut hair, bald elders with white tufts, white-capped grannies, every skin tone;
+// Vane (crimson) and Thorne (navy) guards in steel kettle helmets + breastplates. No Tudor ruffs, puffs or hoods.
+const H = (d: string, c: string) => <path d={d} fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />;
+const ZH = {
+  curly: (c: string) => <g fill={c} stroke={I} strokeWidth={0.05}>{[[-0.86, -0.3], [-0.7, -0.72], [-0.32, -0.98], [0.1, -1.04], [0.5, -0.9], [0.82, -0.58], [0.95, -0.15], [-0.98, 0.1], [0.98, 0.25], [-0.9, 0.45]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={0.3} />)}</g>,
+  braids: (c: string) => <g>{H("M -1.0 0.1 C -1.06 -0.78 -0.5 -1.14 0 -1.14 C 0.5 -1.14 1.06 -0.78 1.0 0.1 C 0.86 -0.4 0.5 -0.62 0 -0.62 C -0.5 -0.62 -0.86 -0.4 -1.0 0.1 Z", c)}
+    {[-1, 1].map((sd) => <g key={sd} fill={c} stroke={I} strokeWidth={0.05}>{[0.2, 0.52, 0.84, 1.16].map((y) => <ellipse key={y} cx={sd * 0.98} cy={y} rx={0.17} ry={0.2} />)}</g>)}</g>,
+  bowl: (c: string) => H("M -1.04 0.05 C -1.1 -0.86 -0.5 -1.16 0 -1.16 C 0.5 -1.16 1.1 -0.86 1.04 0.05 L 0.9 0.05 L 0.88 -0.38 L -0.88 -0.38 L -0.9 0.05 Z", c),
+  part: (c: string) => H("M -1.03 -0.02 C -1.08 -0.82 -0.5 -1.16 0.04 -1.16 C 0.62 -1.14 1.08 -0.8 1.03 -0.02 C 0.92 -0.42 0.5 -0.64 0.2 -0.66 L 0.12 -0.86 C -0.2 -0.62 -0.7 -0.56 -1.03 -0.02 Z", c),
+  bald: (c: string) => <g>{[-1, 1].map((sd) => <path key={sd} d={`M ${sd * 0.86} -0.3 Q ${sd * 1.16} -0.05 ${sd * 0.98} 0.32 Q ${sd * 1.06} 0.04 ${sd * 0.9} -0.02 Z`} fill={c} stroke={I} strokeWidth={0.045} />)}
+    <path d="M -0.36 -0.72 Q 0 -0.78 0.36 -0.72" fill="none" stroke="#E8C8B0" strokeWidth={0.05} opacity={0.7} /></g>,
+  granny: (c: string) => <g fill={c} stroke={I} strokeWidth={0.05}>{[-0.9, -0.62, -0.3, 0, 0.3, 0.62, 0.9].map((x, i) => <circle key={i} cx={x} cy={-0.62 - Math.cos(x * 1.4) * 0.38} r={0.27} />)}{[-1, 1].map((sd) => <circle key={sd} cx={sd * 1.0} cy={-0.1} r={0.24} />)}</g>,
+  bun: (c: string) => <g>{H("M -1.02 0.0 C -1.08 -0.8 -0.5 -1.14 0 -1.14 C 0.5 -1.14 1.08 -0.8 1.02 0.0 C 0.9 -0.36 0.5 -0.56 0 -0.56 C -0.5 -0.56 -0.9 -0.36 -1.02 0.0 Z", c)}<circle cx={0} cy={-1.24} r={0.3} fill={c} stroke={I} strokeWidth={0.05} /></g>,
+  helmet: (c: string) => <g><path d="M -1.12 -0.28 C -1.1 -1.12 1.1 -1.12 1.12 -0.28 Z" fill="#B8BEC8" stroke={I} strokeWidth={0.06} strokeLinejoin="round" />
+    <path d="M -1.34 -0.26 L 1.34 -0.26 L 1.22 -0.12 L -1.22 -0.12 Z" fill="#9AA0AC" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+    <path d="M -0.6 -0.88 Q -0.2 -1.0 0.1 -0.92" fill="none" stroke="#FFFFFF" strokeWidth={0.08} opacity={0.6} strokeLinecap="round" />
+    {[-1, 1].map((sd) => <path key={sd} d={`M ${sd * 1.02} -0.14 L ${sd * 1.06} 0.42 L ${sd * 0.86} 0.42 L ${sd * 0.84} -0.14 Z`} fill="#A8AEB8" stroke={I} strokeWidth={0.05} />)}
+    <circle cx={0} cy={-1.0} r={0.08} fill={c} stroke={I} strokeWidth={0.04} /></g>,
+};
+const ZSKIN: { fill: [string, string] }[] = [SKIN, SKIN, LADY, { fill: ["#F2D2B8", "#DEBCA0"] }, { fill: ["#C89670", "#B07E5A"] }, DARK, { fill: ["#7A5038", "#634030"] }];
+const ZTUNIC: [string, string][] = [["#6A4630", "#573826"], ["#3E6A48", "#32583A"], ["#2E566E", "#24465C"], ["#8A3A2E", "#722E24"], ["#5E4A6E", "#4C3C5A"], ["#4A4A54", "#3C3C46"], ["#7A6A4A", "#66583C"], ["#9A5A3A", "#824A2E"]];
+const ZHAIRC = ["#2a1a14", "#5a3a22", "#8a5a2a", "#1a1218", "#C8A060", "#D86A2A", "#6a4a3a", "#3a2a20"];
+EXTRA_KINDS.zero = (k, seed) => {
+  const r = (i: number) => { const x = Math.sin((seed * 31 + k * 7 + i) * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const age = r(1), fem = r(2) < 0.5, old = age < 0.16, kid = age > 0.86, sk = ZSKIN[Math.floor(r(3) * ZSKIN.length)], col = ZTUNIC[Math.floor(r(4) * ZTUNIC.length)];
+  const hc = old ? "#EEEAE2" : ZHAIRC[Math.floor(r(5) * ZHAIRC.length)], apron = r(6) < 0.45 ? "#EEE8DA" : undefined;
+  const hair = old ? (fem ? ZH.granny(hc) : ZH.bald(hc)) : fem ? [ZH.braids, ZH.curly, ZH.bun, ZH.part][Math.floor(r(7) * 4)](hc) : [ZH.bowl, ZH.curly, ZH.part, ZH.bowl][Math.floor(r(7) * 4)](hc);
+  const head = { eyes: (["open", "half", "open", "happy"] as const)[Math.floor(r(8) * 4)], brows: old ? "flat" as const : (["flat", "raised", "flat"] as const)[Math.floor(r(9) * 3)], mouth: (["flat", "smile", "flat"] as const)[Math.floor(r(10) * 3)],
+    curl: false as const, shape: (fem ? "egg" : r(11) < 0.5 ? "box" : "round") as "egg" | "box" | "round", light: sk, hair,
+    ...(!fem && !kid && r(12) < 0.35 ? { under: <Beard color={hc} seed={k + seed} /> } : {}) };
+  const h = kid ? 1.02 + r(13) * 0.16 : old ? 1.5 + r(13) * 0.12 : fem ? 1.52 + r(13) * 0.14 : 1.64 + r(13) * 0.2;
+  return { h, fig: fig({ outfit: fem ? "dress" : "tunic", build: kid ? 0.84 : 0.88 + r(14) * 0.45, color: col, accent: r(15) < 0.5 ? "#C8A878" : "#5A3E2A", apron, legs: r(16) < 0.5 ? "#2a2a34" : "#4a3a2e", shoes: "#2a1e1a", hair: "none", head,
+    ...(old ? { lean: fem ? 4 : -4, pitch: 0.12 } : {}) }) };
+};
+EXTRA_KINDS.zguard = (k, seed) => {
+  const vane = (k + seed) % 2 === 0, sk = ZSKIN[(k * 3 + seed) % ZSKIN.length];
+  return { h: 1.82, fig: fig({ outfit: "tunic", build: 1.12, color: vane ? ["#A8202C", "#8A1A24"] : ["#22305A", "#1A2648"], accent: vane ? "#D8AC3C" : "#C8D0E0", apron: "#B8BEC8", legs: "#16141c", shoes: "#0e0c10", hair: "none",
+    head: { eyes: "half", brows: "angry", mouth: "flat", curl: false, shape: "box", light: sk, hair: ZH.helmet(vane ? "#D8AC3C" : "#C8D0E0") } }) };
+};
 Object.assign(CAST, ZCAST);
