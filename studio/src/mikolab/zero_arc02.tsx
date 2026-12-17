@@ -15,7 +15,7 @@ import "./zero_cast";
 void GARRICK_START;
 const ALT: V3 = [0, 0, 2.95];                 // where a child stands to swing (in front of the altar)
 const QZ = 7.0;                                // the waiting row, south of the soldiers' ground, both sides of the carpet
-const Q = { garrick: -1.3, pell: -1.95, dace: -2.55, sable: -3.15, akira: 1.3, tobin: 1.95, lyra: 2.6 } as const;
+const Q = { garrick: -1.2, pell: -2.15, dace: -3.1, sable: -4.05, akira: 1.2, tobin: 2.15, lyra: 3.1 } as const;
 const q = (k: keyof typeof Q): V3 => [Q[k], 0, QZ];
 
 // Lyra's 50: five rows of ten between the altar and the waiting row; each row climbs out 0.4 s after the one in front, all sink at 35.0
@@ -39,14 +39,15 @@ const CrackRat: React.FC<{ t: number }> = ({ t }) => {
     <rect x={-40} y={-40} width={1360} height={360} fill="#2a2430" opacity={0.85} />
     <rect x={-40} y={240} width={1360} height={120} fill="url(#craFog)" />
     <defs><linearGradient id="craFog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a2430" stopOpacity={0.85} /><stop offset="1" stopColor="#2a2430" stopOpacity={0} /></linearGradient>
-      <clipPath id="craClip"><rect x={-40} y={-40} width={1360} height={512} /></clipPath></defs>
+      <clipPath id="craClip"><rect x={-40} y={-40} width={1360} height={535} /></clipPath></defs>
     {/* the crack with a cold glow */}
     <path d="M 160 520 L 330 488 L 420 506 L 560 470 L 700 492 L 820 466 L 980 500 L 1140 478" fill="none" stroke="#8FD8FF" strokeWidth={22} opacity={0.25} />
     <path d="M 160 520 L 330 488 L 420 506 L 560 470 L 700 492 L 820 466 L 980 500 L 1140 478" fill="none" stroke="#151230" strokeWidth={9} strokeLinejoin="round" />
     <path d="M 420 506 L 400 560 M 700 492 L 730 560 M 820 466 L 860 420" fill="none" stroke="#151230" strokeWidth={5} />
     {[0, 1, 2, 3, 4].map((i) => { const u = (t * 0.8 + i * 0.2) % 1; return <circle key={i} cx={600 + i * 30 + u * (i - 2) * 30} cy={480 - u * 60} r={4 + u * 10} fill="#D8D0C4" opacity={0.6 * (1 - u) * (t > 0.3 ? 1 : 0)} />; })}
-    <g clipPath="url(#craClip)"><g transform={`translate(${-250 + walk} ${-90 + (1 - up) * 220}) scale(1.6) translate(0 0)`}>
-      <g transform="translate(-180 -60)"><SquiekProxy o={o} /></g></g></g>
+    {/* phase 1: clipped at the crack line (y 495) and rising out of it; phase 2: unclipped, trotting toward the lens */}
+    {walk <= 0 ? <g clipPath="url(#craClip)"><g transform={`translate(-384 ${-394.6 + (1 - up) * 150}) scale(1.6)`}><SquiekProxy o={o} /></g></g>
+      : <g transform={`translate(${-384 - walk * 0.3} ${-394.6 + walk * 0.55}) scale(${1.6 + walk * 0.004})`}><SquiekProxy o={o} /></g>}
   </g>;
 };
 // draws Squeak through the cast's draw function (registered in zero_cast) so the insert and the 3D shots match
@@ -108,7 +109,7 @@ const KIDS: Actor[] = [
   { id: "lyra", cast: "LYRA10", at: q("lyra"), turn: -0.35, expr: "flat" },
   { id: "osric", cast: "OSRIC", at: [-1.5, 0, 3.35], turn: 0.25, expr: "flat" },
 ];
-const SQ: Actor[] = [{ id: "squeak", cast: "SQUEAK", at: [0.5, 0, 3.4], turn: -1 }, { id: "squeakH", cast: "SQUEAK_HELD", at: [0.06, 0.56, 3.06], turn: 1 }];
+const SQ: Actor[] = [{ id: "squeak", cast: "SQUEAK", at: [0.5, 0, 3.4], turn: -1 }, { id: "squeakH", cast: "SQUEAK_HELD", at: [0.05, 0.4, 3.08], turn: 1 }];
 const HALLP = { crack: [-20, 1.1], counts: [[-1, 200], [18.95, 1], [29.6, 50], [50.3, 0]] as [number, number][], laugh: [52.4, 63.5] as [number, number],
   staffOff: [[-1, 4.0], [14.2, 16.2], [27.8, 29.6], [37.4, 99]] as [number, number][] };
 const WIDE = cam([0, 4.2, 10.8], [0, 1.4, 2], 46);
@@ -118,23 +119,23 @@ const CREW: Scene = {
   beats: [
     // Garrick finishes his line at the altar, then walks back to the row; the camera pans to the whooping crew
     { line: 0, act: { garrick: [{ do: "staffhold" }, { do: "walk", to: q("garrick"), walk: 2.6, at: 0.6 }], pell: "cheer", dace: { do: "cheer", at: 0.15 }, sable: "clap" }, hide: ["squeak", "squeakH"],
-      frame: { kind: "cam", cam: cam([-0.6, 1.2, 9.4], [-0.2, 0.9, 3.4], 40), cam1: cam([-1.2, 1.05, 9.6], [-2.3, 0.85, QZ], 38) } },
-    { line: 1, act: { pell: "proud" }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([-1.55, 0.62, 8.7], [-1.95, 1.0, QZ], 32), cam1: cam([-1.6, 0.6, 8.55], [-1.95, 1.0, QZ], 31) },
+      frame: { kind: "cam", cam: cam([-0.6, 1.2, 9.4], [-0.2, 0.9, 3.4], 40), cam1: cam([-1.6, 1.05, 10.2], [-2.9, 0.85, QZ], 40) } },
+    { line: 1, act: { pell: "proud" }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([-2.0, 0.72, 9.0], [-2.15, 1.0, QZ], 30), cam1: cam([-2.02, 0.7, 8.85], [-2.15, 1.0, QZ], 29) },
       overlay: (t, _c, ctx) => <NameCard t={t} at={rel(ctx, t, 3.22)} name="PELL" jab="tall as a broom" x={880} /> },
-    { line: 2, act: { dace: "laugh" }, expr: { dace: "laugh" }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([-2.2, 0.85, 8.5], [-2.55, 0.85, QZ], 32), cam1: cam([-2.25, 0.85, 8.4], [-2.55, 0.85, QZ], 31) },
+    { line: 2, act: { dace: "laugh" }, expr: { dace: "laugh" }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([-2.95, 0.85, 8.9], [-3.1, 0.85, QZ], 30), cam1: cam([-2.97, 0.85, 8.78], [-3.1, 0.85, QZ], 29) },
       overlay: (t, _c, ctx) => <NameCard t={t} at={rel(ctx, t, 5.0)} name="DACE" jab="laughs like a goose" x={880} /> },
-    { line: 3, act: { sable: "arms_crossed" }, expr: { sable: "smug" }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([-2.6, 0.95, 8.7], [-3.15, 0.86, QZ], 32), cam1: cam([-2.85, 0.93, 7.95], [-3.15, 0.88, QZ], 30) },
+    { line: 3, act: { sable: "arms_crossed" }, expr: { sable: "smug" }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([-3.6, 0.95, 9.0], [-4.05, 0.86, QZ], 30), cam1: cam([-3.75, 0.93, 8.5], [-4.05, 0.88, QZ], 29) },
       overlay: (t, _c, ctx) => <NameCard t={t} at={rel(ctx, t, 7.44)} name="SABLE WICK" jab="never said a nice thing in her life" x={420} /> },
     // Tobin walks up; Akira watches his only friend go; the swing, the fall
-    { line: 4, act: { tobin: { do: "walk", to: ALT, walk: 3.2, at: 0.1 } }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([3.4, 1.1, 9.4], [1.9, 0.8, QZ], 38), cam1: cam([2.9, 1.1, 8.0], [1.3, 0.8, 5.4], 38) },
+    { line: 4, act: { tobin: { do: "walk", to: ALT, walk: 3.2, at: 0.1 } }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([3.6, 1.1, 9.6], [2.15, 0.8, QZ], 38), cam1: cam([3.0, 1.1, 8.0], [1.4, 0.8, 5.4], 38) },
       overlay: (t, _c, ctx) => <Gold text="TOBIN FENN" x={900} y={160} t={t} at={rel(ctx, t, 10.82)} size={64} /> },
-    { line: 5, expr: { akira10: "happy" }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([2.15, 1.0, 8.7], [0.7, 0.9, 4.8], 40), cam1: cam([2.05, 1.0, 8.45], [0.6, 0.9, 4.6], 39) },
+    { line: 5, expr: { akira10: "happy" }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([2.0, 1.0, 8.7], [0.6, 0.9, 4.8], 40), cam1: cam([1.92, 1.0, 8.45], [0.5, 0.9, 4.6], 39) },
       overlay: (t, _c, ctx) => <><Gold text="your best friend" x={420} y={160} t={t} at={rel(ctx, t, 12.3)} size={50} white until={rel(ctx, t, 13.2)} /><Gold text="your ONLY friend" x={420} y={160} t={t} at={rel(ctx, t, 13.34)} size={50} white /></> },
     { line: 7, act: { tobin: "swing" }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([0.5, 1.25, 7.0], [0, 0.75, 2.95], 38), cam1: cam([0.45, 1.2, 6.6], [0, 0.7, 2.95], 37) } },
-    { line: 7, atWord: "falls", act: { tobin: "sit" }, expr: { tobin: "shock" }, shake: [[15.9, 0.6]], hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([-1.2, 0.5, 5.2], [0, 0.4, 2.95], 34), cam1: cam([-1.1, 0.48, 5.0], [0, 0.4, 2.95], 34) } },
+    { line: 7, atWord: "falls", act: { tobin: "fall" }, expr: { tobin: "shock" }, shake: [[15.9, 0.6]], hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([-1.2, 0.5, 5.2], [0, 0.4, 2.95], 34), cam1: cam([-1.1, 0.48, 5.0], [0, 0.4, 2.95], 34) } },
     // Squeak: out of the crack, on the floor ("1"), then in Tobin's hands
-    { line: 8, act: { tobin: "sit" }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <CrackRat t={t - rel(ctx, t, 16.6)} /> },
-    { line: 9, act: { tobin: "sit" }, expr: { tobin: "love" }, hide: ["squeakH"], frame: { kind: "cam", cam: cam([1.05, 0.2, 4.25], [0.45, 0.12, 3.4], 30), cam1: cam([0.95, 0.19, 4.05], [0.45, 0.12, 3.4], 29) },
+    { line: 8, act: { tobin: "fall" }, hide: ["squeak", "squeakH"], frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <CrackRat t={t - rel(ctx, t, 16.6)} /> },
+    { line: 9, act: { tobin: "fall" }, expr: { tobin: "love" }, hide: ["squeakH"], frame: { kind: "cam", cam: cam([1.05, 0.2, 4.25], [0.45, 0.12, 3.4], 30), cam1: cam([0.95, 0.19, 4.05], [0.45, 0.12, 3.4], 29) },
       overlay: (t, _c, ctx) => <Gold text="1" x={900} y={190} t={t} at={rel(ctx, t, 18.86)} size={110} sub="SKELETON RAT" /> },
     { line: 10, act: { tobin: "cradle" }, expr: { tobin: "happy" }, hide: ["squeak"], frame: { kind: "cam", cam: cam([0.3, 0.85, 4.7], [0, 0.72, 2.95], 32), cam1: cam([0.28, 0.84, 4.45], [0, 0.72, 2.95], 31) },
       overlay: (t, _c, ctx) => <Gold text="SQUEAK" x={900} y={170} t={t} at={rel(ctx, t, 21.3)} size={70} /> },
@@ -144,14 +145,14 @@ const LYRA_S: Scene = {
   id: "a2_lyra", set: "bonehall", setProps: HALLP, wide: WIDE, actors: [...KIDS.map((a) => a.id === "garrick" ? { ...a, at: q("garrick") } : a.id === "tobin" ? { ...a, at: ALT } : a), ...SOLDIERS],
   beats: [
     { line: 13, act: { lyra: { do: "walk", to: [0.0, 0, 2.95], walk: 2.2, at: -0.15 }, tobin: { do: "walk", to: q("tobin"), walk: 2.8, at: -0.3 } }, expr: { lyra: "flat" }, hide: SOLDIER_IDS,
-      frame: { kind: "cam", cam: cam([3.6, 1.0, 8.4], [2.6, 0.85, QZ], 34), cam1: cam([2.6, 1.0, 6.4], [1.4, 0.85, 4.9], 34) },
+      frame: { kind: "cam", cam: cam([4.1, 1.0, 8.4], [3.1, 0.85, QZ], 34), cam1: cam([2.9, 1.0, 6.3], [1.6, 0.85, 4.9], 34) },
       overlay: (t, _c, ctx) => <Gold text="LYRA THORNE" x={420} y={160} t={t} at={rel(ctx, t, 25.1)} size={64} /> },
     { line: 14, hide: [...SOLDIER_IDS, "tobin"], frame: { kind: "cam", cam: cam([0.35, 0.95, 5.2], [0, 0.85, 2.95], 32), cam1: cam([0.3, 0.92, 4.7], [0, 0.85, 2.95], 30) } },
     { line: 15, act: { lyra: "swing" }, hide: [...SOLDIER_IDS, "tobin"], frame: { kind: "cam", cam: cam([1.4, 0.9, 5.6], [0, 0.8, 2.95], 36) }, shake: [[28.3, 0.5]] },
     // the 50: rows climb out while the camera cranes up and back to the full parade
     { line: 16, act: { lyra: "staffhold" }, expr: { lyra: "flat" }, hide: ["tobin"], frame: { kind: "cam", cam: cam([0, 1.5, 8.6], [0, 0.9, 4.6], 44), cam1: cam([0, 5.5, 12.8], [0, 0.4, 4.8], 48), cam2: cam([0, 10.5, 16.5], [0, 0, 4.6], 50), mid: 0.45 },
       overlay: (t, _c, ctx) => <Gold text="50" x={640} y={170} t={t} at={rel(ctx, t, 29.4)} size={120} sub="SKELETON SOLDIERS" /> },
-    { line: 17, act: { osric: { do: "walk", to: [-1.95, 0, 2.7], walk: 1.0, at: 0.6 } }, expr: { osric: "shock" }, hide: ["tobin"],
+    { line: 17, act: { osric: { do: "walk", to: [-1.95, 0, 2.7], walk: 1.0, at: 0.6 } }, expr: { osric: "shock" }, hide: ["tobin", ...SOLDIER_IDS],
       frame: { kind: "cam", cam: cam([-0.4, 1.25, 5.8], [-1.6, 1.15, 3.1], 34), cam1: cam([-0.5, 1.2, 5.5], [-1.75, 1.15, 2.9], 33) },
       overlay: (t, _c, ctx) => <Gold text="THE BONE WARDEN" x={880} y={160} t={t} at={rel(ctx, t, 34.12)} size={56} /> },
   ],
@@ -175,16 +176,16 @@ const AKIRA_S: Scene = {
     { line: 25, expr: { akira10: "sad" }, frame: { kind: "cam", cam: cam([0.42, 0.94, 4.55], [0, 0.88, 2.95], 31), cam1: cam([0.4, 0.94, 4.5], [0, 0.88, 2.95], 31) },
       overlay: (t, _c, ctx) => <Gold text="nothing." x={640} y={600} t={t} at={rel(ctx, t, 46.8)} size={48} white /> },
     // the counter over the council box: 0
-    { line: 26, expr: { akira10: "sad" }, frame: { kind: "cam", cam: cam([0, 4.2, 1.5], [0, 8.6, -11.7], 30), cam1: cam([0, 4.6, 0.0], [0, 8.7, -11.7], 26) },
+    { line: 26, expr: { akira10: "sad" }, frame: { kind: "cam", cam: cam([0, 8.3, -1.5], [0, 8.8, -11.7], 30), cam1: cam([0, 8.5, -3.2], [0, 8.8, -11.7], 26) },
       overlay: (t, _c, ctx) => <Gold text="ZERO" x={640} y={640} t={t} at={rel(ctx, t, 50.54)} size={70} /> },
-    { line: 28, act: { dace: "laugh", pell: { do: "laugh", at: 0.4 } }, expr: { dace: "laugh" }, frame: { kind: "cam", cam: cam([-2.3, 0.9, 8.6], [-2.4, 0.85, QZ], 34) } },
+    { line: 28, act: { dace: "laugh", pell: { do: "laugh", at: 0.4 } }, expr: { dace: "laugh" }, frame: { kind: "cam", cam: cam([-3.0, 0.9, 8.8], [-3.1, 0.85, QZ], 32) } },
     // the whole hall laughs: Akira alone at the altar, the camera pulls back and up and leaves him there
     { line: 29, act: { akira10: "look_down", pell: "laugh", dace: "laugh", sable: { do: "laugh", at: 0.3 }, garrick: { do: "laugh", at: 0.1 } }, expr: { akira10: "sad" },
       frame: { kind: "cam", cam: cam([0, 1.25, 5.4], [0, 0.85, 2.95], 34), cam1: cam([0, 9.5, 15.5], [0, 0.4, 3.4], 50) },
       overlay: (t, _c, ctx) => <Gold text="300 PEOPLE" x={640} y={160} t={t} at={rel(ctx, t, 54.56)} size={60} sub="LAUGHING" /> },
-    { line: 31, act: { garrick: "point" }, expr: { garrick: "smug" }, frame: { kind: "cam", cam: cam([-0.95, 0.42, 8.55], [-1.3, 1.02, QZ], 34), cam1: cam([-1.0, 0.44, 8.35], [-1.3, 1.02, QZ], 33) } },
-    { line: 32, act: { garrick: "point" }, expr: { garrick: "smug" }, frame: { kind: "cam", cam: cam([-1.15, 0.5, 8.4], [-1.3, 1.05, QZ], 31) } },
-    { line: 33, act: { pell: "chant", dace: { do: "chant", at: 0.12 } }, frame: { kind: "cam", cam: cam([-2.25, 0.9, 9.3], [-2.25, 0.85, QZ], 38), cam1: cam([-2.25, 0.88, 9.0], [-2.25, 0.85, QZ], 37) },
+    { line: 31, act: { garrick: "point" }, expr: { garrick: "smug" }, frame: { kind: "cam", cam: cam([-0.95, 0.42, 8.6], [-1.2, 1.02, QZ], 34), cam1: cam([-1.0, 0.44, 8.4], [-1.2, 1.02, QZ], 33) } },
+    { line: 32, act: { garrick: "point" }, expr: { garrick: "smug" }, frame: { kind: "cam", cam: cam([-1.1, 0.5, 8.45], [-1.2, 1.05, QZ], 31) } },
+    { line: 33, act: { pell: "chant", dace: { do: "chant", at: 0.12 } }, frame: { kind: "cam", cam: cam([-2.62, 0.9, 9.4], [-2.62, 0.85, QZ], 36), cam1: cam([-2.62, 0.88, 9.1], [-2.62, 0.85, QZ], 35) },
       overlay: (t, _c, ctx) => <ZeroCard t={t} at={rel(ctx, t, 62.0)} /> },
   ],
 };
