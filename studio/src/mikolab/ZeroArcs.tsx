@@ -5,6 +5,7 @@ import { ZERO_A02 } from "./zero_arc02";
 import { ZERO_A03 } from "./zero_arc03";
 import { ZERO_A04 } from "./zero_arc04";
 import { ZERO_A05 } from "./zero_arc05";
+import { ZERO_A06 } from "./zero_arc06";
 
 /** ZERO arcs 2..19: one composition per arc (times relative to the arc start), same engine + rules as ZERO-60 (arc 1).
  *  Audio lives in the composition: the arc's slice of the v8_2 voice, its auto foley layer (scripts/zero_auto_sfx.py),
@@ -87,7 +88,21 @@ const A05: Cue[] = [
   C("creak", 36.7, 38.6, 0.3), C("bgm:sad_tragic_grief", 57.2, 68.75, 0.5, { from: 130, fin: 1.4, fout: 0.8 }),
 ];
 
-const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, ...AG_ARCS };
+const A06: Cue[] = [
+  C("vo", 0, 39.19, 1), C("auto", 0, 39.19, 1),
+  // grief tail under Grandpa -> Egypt: torch crackle + a low drone, dry hits on the chisel -> wind on the match cut -> soft grief at the grave,
+  // thinning under "Agnes Mott" -> night: tension drone, thuds on the hammer + "rise" -> the roof: grief returns, rings out into SEQ 3
+  C("bgm:sad_tragic_grief", 0, 1.4, 0.45, { from: 141, fout: 0.8 }), C("wind", 0, 1.6, 0.12, { fout: 0.6 }),
+  C("fire", 1.2, 11.0, 0.3, { fin: 0.4, fout: 0.5 }), C("bgm:tension_suspense", 1.2, 11.0, 0.45, { from: 40, fin: 0.6, fout: 0.5 }),
+  C("crack", 8.95, 9.5, 0.5, { rate: 1.6 }), C("crack", 9.75, 10.3, 0.55, { rate: 1.5 }), C("hollow", 10.2, 11.0, 0.15, { rate: 1.4 }),
+  C("wind", 11.0, 22.4, 0.16, { fin: 0.4, fout: 0.8 }), C("bgm:sad_tragic_grief", 12.6, 22.6, 0.4, { from: 20, fin: 1.4, fout: 1.0 }),
+  C("footstep", 12.9, 14.9, 0.2, { rate: 0.9 }), C("thud", 14.75, 15.3, 0.18, { rate: 0.7 }), C("broom", 16.3, 18.9, 0.28, { rate: 1.4 }),
+  C("tick", 22.4, 39.19, 0.05, { fin: 1.0 }), C("bgm:tension_suspense", 22.4, 31.6, 0.55, { from: 90, fin: 0.8, fout: 0.8 }),
+  C("thud", 24.55, 25.2, 0.55, { rate: 1.3 }), C("thud", 25.5, 26.1, 0.6, { rate: 1.3 }), C("boom", 30.6, 32.5, 0.3, { rate: 0.8 }),
+  C("creak", 31.7, 33.6, 0.3), C("wind", 31.6, 39.19, 0.16, { fin: 0.6 }), C("bgm:sad_tragic_grief", 32.0, 39.19, 0.5, { from: 60, fin: 1.6 }),
+];
+
+const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, 6: { scenes: ZERO_A06, cues: A06 }, ...AG_ARCS };
 export const zeroArcHas = (arc: number) => !!ARC[arc];
 export const ZeroArc: React.FC<{ arc: number }> = ({ arc }) => {
   const a = ARC[arc], id = String(arc).padStart(2, "0");

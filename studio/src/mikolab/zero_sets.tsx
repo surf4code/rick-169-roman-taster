@@ -224,7 +224,9 @@ const Chapel: React.FC<{ p: V3; night?: boolean }> = ({ p, night }) => {
   );
 };
 
-export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; rain?: boolean; fresh?: boolean; dusk?: boolean; chapelNear?: V3; blank?: boolean }> = ({ cam, t = 0, field = true, rain, fresh, dusk, chapelNear, blank }) => {
+/** grave 1 of row one (Agnes Mott, seamstress) */
+export const AGNES: V3 = [3.8, 0, 2.6];
+export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; rain?: boolean; fresh?: boolean; dusk?: boolean; chapelNear?: V3; blank?: boolean; agnes?: boolean; ladder?: boolean }> = ({ cam, t = 0, field = true, rain, fresh, dusk, chapelNear, blank, agnes, ladder }) => {
   const geo = React.useMemo(() => { const g = new THREE.PlaneGeometry(140, 120, 120, 100); g.rotateX(-Math.PI / 2); g.translate(0, 0, -30);
     const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, cemY(p.getX(i), p.getZ(i))); g.computeVertexNormals(); return g; }, []);
   const graves = React.useMemo(() => Array.from({ length: 230 }, (_, k) => { const x = (rnd(k * 3 + 7) - 0.5) * 54, z = 10 - rnd(k * 5 + 3) * 46; return [x, z] as [number, number]; })
@@ -238,7 +240,13 @@ export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; r
       {dusk && <>{/* golden dusk: warm bands, a low sun on the horizon (gold, never red) */}{["#5A5E9A", "#9A88A8", "#D8A888", "#F0B870", "#FFD89A"].map((c, k) => <mesh key={"ds" + k} position={[0, 34 - k * 8, -100]}><planeGeometry args={[400, 8.4]} /><meshBasicMaterial color={c} fog={false} /></mesh>)}
         <mesh position={[-40, 5, -99]}><circleGeometry args={[5, 40]} /><meshBasicMaterial color="#FFF0C0" toneMapped={false} fog={false} /></mesh></>}
       {chapelNear && <group position={[chapelNear[0], cemY(chapelNear[0], chapelNear[2]), chapelNear[2]]}><Chapel p={[0, 0, 0]} night={!dusk} />
-        {[0, 1, 2].map((i) => <TB key={"cs" + i} p={[0, 0.1 + i * 0.2 - 0.1, 3.95 - i * 0.32]} s={[2.4 - i * 0.2, 0.2 + i * 0.2, 0.34 + i * 0.0]} t="stone" k={1} c="#9A9AA6" />)}</group>}
+        {[0, 1, 2].map((i) => <TB key={"cs" + i} p={[0, 0.1 + i * 0.2 - 0.1, 3.95 - i * 0.32]} s={[2.4 - i * 0.2, 0.2 + i * 0.2, 0.34 + i * 0.0]} t="stone" k={1} c="#9A9AA6" />)}
+        {ladder && <group position={[-2.45, 0, -1.2]} rotation={[0, 0, -0.16]}>{/* a wooden ladder leaning on the side wall up to the eaves */}
+          {[-0.28, 0.28].map((z) => <B key={"lr" + z} p={[0, 1.95, z]} s={[0.08, 3.9, 0.08]} c="#6A4A30" />)}
+          {Array.from({ length: 10 }, (_, i) => <B key={"lg" + i} p={[0, 0.3 + i * 0.37, 0]} s={[0.06, 0.06, 0.56]} c="#7A5A3A" />)}</group>}</group>}
+      {agnes && <group position={[AGNES[0], cemY(AGNES[0], AGNES[2]), AGNES[2]]} rotation={[0.1, 0.25, -0.12]}>{/* grave 1, row one: small, leaning, mossy */}
+        <TB p={[0, 0.42, 0]} s={[0.62, 0.84, 0.16]} t="stone" k={1} c="#8E968A" />
+        {[[-0.15, 0.6], [0.12, 0.3], [0.2, 0.72], [-0.2, 0.25]].map(([x, y], i) => <mesh key={"am" + i} position={[x, y, 0.085]}><circleGeometry args={[0.1 + (i % 2) * 0.05, 12]} /><meshLambertMaterial color="#4E6A34" /></mesh>)}</group>}
       {fresh && <group>{/* Mara + Rowan: two fresh mounds of dark earth with new pale headstones */}
         {[["MARA", -0.75], ["ROWAN", 0.75], ...(blank ? [["", 2.25]] : [])].map(([nm, x]) => <group key={nm as string} position={[x as number, cemY(x as number, 0.3), 0.3]}>
           {nm !== "" && <mesh position={[0, 0.02, -1.15]} scale={[0.55, 0.22, 1.0]}><sphereGeometry args={[1, 20, 12]} /><meshLambertMaterial color="#3A2E28" /></mesh>}
