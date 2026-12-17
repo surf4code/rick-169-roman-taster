@@ -10,9 +10,14 @@ sys.path.insert(0, os.path.dirname(__file__))
 import lemo_sfx as S
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-src = open(os.path.join(ROOT, "src/mikolab/zero_scenes.tsx"), encoding="utf-8").read()
-tl = json.load(open(os.path.join(ROOT, "public/zero/timeline.json"), encoding="utf-8"))
-MIN_SHOT, DUR = 0.45, 59.0
+ARC = int(sys.argv[1]) if len(sys.argv) > 1 else 1          # 1 = ZERO-60 (zero_scenes.tsx), n = zero_arcNN.tsx
+if ARC == 1:
+    src = open(os.path.join(ROOT, "src/mikolab/zero_scenes.tsx"), encoding="utf-8").read()
+    tl = json.load(open(os.path.join(ROOT, "public/zero/timeline.json"), encoding="utf-8")); DUR = 59.0
+else:
+    src = open(os.path.join(ROOT, f"src/mikolab/zero_arc{ARC:02d}.tsx"), encoding="utf-8").read()
+    tl = json.load(open(os.path.join(ROOT, f"public/zero/a{ARC:02d}/timeline.json"), encoding="utf-8")); DUR = tl["duration"]
+MIN_SHOT = 0.45
 norm = lambda w: re.sub(r"[^a-z0-9']", "", w.lower())
 
 def word_time(line, word):
@@ -40,12 +45,12 @@ for i, s0 in enumerate(starts):
     if items and e - s0 < MIN_SHOT: items[-1][1] = e; continue
     items.append([s0, e])
 cuts = [s for s, _ in items][1:]
-labels = sorted(set(float(x) for x in re.findall(r"rel\(ctx, t, ([\d.]+)\)", src)))
+labels = sorted(set(float(x) for x in re.findall(r"(?<!t - )rel\(ctx, t, ([\d.]+)\)", src)))
 shakes = [(float(a), float(b)) for blk in re.findall(r"shake: \[((?:\[[\d.]+, [\d.]+\](?:, )?)+)\]", src) for a, b in re.findall(r"\[([\d.]+), ([\d.]+)\]", blk)]
 print(f"{len(cuts)} cuts, {len(labels)} labels, {len(shakes)} shakes")
 
 buf = np.zeros((int(DUR * S.SR), 2), np.float32)
-skip = [12.1, 16.9, 37.05]                         # cuts that already carry their own designed whoosh / door
+skip = [12.1, 16.9, 37.05] if ARC == 1 else []                         # cuts that already carry their own designed whoosh / door
 def air_whoosh(d=0.55, seed=0):
     """a pass-by of air (not a broom sweep): low-passed noise whose cutoff and level swell late and fall away fast,
     a soft low 'whump' under it, and a left-to-right pan done by the caller"""
@@ -80,15 +85,21 @@ for i, l in enumerate(labels):
     S.add(buf, text_hit(i % 4), l - 0.01, 0.06, pan=float(np.sin(l * 2.3)) * 0.15)
 for at, k in shakes:
     S.add(buf, S.thump(1.0, 60), at - 0.01, 0.28 * k)
+titles = [(float(a), txt) for a, txt in re.findall(r'<(?:ZeroCard|StoneTitle)[^>]*?rel\(ctx, t, ([\d.]+)\)[^>]*?(?:text="([A-Z]+)")?', src)]
+if ARC != 1:
+    for at, txt in titles:   # carved title cards: one stone clack per letter + a low boom under the slam
+        for i in range(len(txt or "ZERO")): S.add(buf, S.clack(0.55, 1.0), at + i * 0.07 + 0.22, 0.14)
+        S.add(buf, S.thump(1.0, 48), at + 0.25, 0.3)
 # 1,000,000: odometer ticks while it rolls (beat 0, label at 0.25 s), then a boom + shimmer on the slam
-for i in range(26):
+for i in (range(26) if ARC == 1 else []):
     tt = 0.25 + 0.85 * (1 - (1 - i / 26) ** 0.6)
     S.add(buf, S.click(1.4 + i * 0.02, 1.0), tt, 0.05)
-S.add(buf, S.ignite(1.0), 1.1, 0.22); S.add(buf, S.ding(1.0), 1.12, 0.05)
+if ARC == 1: S.add(buf, S.ignite(1.0), 1.1, 0.22); S.add(buf, S.ding(1.0), 1.12, 0.05)
 # HOLLOWMERE: one stone clack per letter (StoneTitle: at = 18.12 - 0.35, letters every 0.07 s, land after 0.22 s)
-for i in range(10):
-    S.add(buf, S.clack(0.55, 1.0), 18.12 - 0.35 + i * 0.07 + 0.22, 0.12)
-S.add(buf, S.ding(1.0), 18.12 - 0.35 + 0.07 * 10 + 0.35, 0.04)
+if ARC == 1:
+    for i in range(10):
+        S.add(buf, S.clack(0.55, 1.0), 18.12 - 0.35 + i * 0.07 + 0.22, 0.12)
+    S.add(buf, S.ding(1.0), 18.12 - 0.35 + 0.07 * 10 + 0.35, 0.04)
 buf = np.stack([S.limit(buf[:, 0], 0.8), S.limit(buf[:, 1], 0.8)], 1)
-out = os.path.join(ROOT, "public/zero/sfx/auto.wav")
+out = os.path.join(ROOT, "public/zero/sfx/auto.wav" if ARC == 1 else f"public/zero/a{ARC:02d}/auto.wav")
 wavfile.write(out, S.SR, (buf * 32767).astype(np.int16)); print("wrote", out, "peak", float(np.abs(buf).max()))

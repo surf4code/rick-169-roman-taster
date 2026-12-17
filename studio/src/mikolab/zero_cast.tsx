@@ -30,13 +30,13 @@ const Tie = <path d="M -0.08 1.08 L 0.08 1.08 L 0.12 1.7 L 0 1.84 L -0.12 1.7 Z"
 
 const fig = (o: Partial<CastDef["fig"]> & Pick<CastDef["fig"], "outfit" | "color" | "head">): CastDef["fig"] => o as CastDef["fig"];
 export const ZCAST: Record<string, CastDef> = {
-  AKIRA10: { h: 1.18, fig: fig({ outfit: "tunic", build: 0.88, color: ["#8E7656", "#7A644A"], accent: "#B89A6A", legs: "#2E2A34", shoes: "#1e1a1a", hair: "short", hairColor: "#16141c",
+  AKIRA10: { h: 1.18, speaker: "AKIRA", fig: fig({ outfit: "tunic", build: 0.88, color: ["#8E7656", "#7A644A"], accent: "#B89A6A", legs: "#2E2A34", shoes: "#1e1a1a", hair: "short", hairColor: "#16141c",
     head: { eyes: "open", brows: "flat", mouth: "flat", curl: false, shape: "round", light: SKIN, hair: MessyTufts("#16141c"), extra: <g>{Glasses}{Scarf("#C8303C")}</g> } }) },
   AKIRA4: { h: 0.86, fig: fig({ outfit: "tunic", build: 0.8, color: ["#8E7656", "#7A644A"], accent: "#C8A878", legs: "#2E2A34", shoes: "#1e1a1a", hair: "short", hairColor: "#16141c",
     head: { eyes: "open", brows: "raised", mouth: "smile", curl: false, shape: "round", light: SKIN, hair: MessyTufts("#16141c"), extra: Glasses } }) },
   AKIRA20: { h: 1.8, fig: fig({ outfit: "robe", build: 1.0, color: ["#1E1C26", "#16141C"], accent: "#A8202C", under: "#9A9AA4", legs: "#16141c", shoes: "#141014", hair: "short", hairColor: "#16141c",
     head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, hair: MessyTufts("#16141c"), extra: <g>{Glasses}{Tie}</g> } }) },
-  GARRICK10: { h: 1.2, fig: fig({ outfit: "doublet", build: 0.92, color: ["#B42030", "#961A28"], accent: "#E0B040", legs: "#16141c", shoes: "#0e0c10", hair: "short", hairColor: "#E0662A",
+  GARRICK10: { h: 1.2, speaker: "GARRICK", fig: fig({ outfit: "doublet", build: 0.92, color: ["#B42030", "#961A28"], accent: "#E0B040", legs: "#16141c", shoes: "#0e0c10", hair: "short", hairColor: "#E0662A",
     head: { eyes: "sly", brows: "raised", mouth: "smirk", curl: false, shape: "round", light: SKIN, hair: BobFringe("#E0662A") } }) },
   BERTRAM: { h: 1.82, fig: fig({ outfit: "robe", build: 1.25, color: ["#7A1E2A", "#5E1620"], accent: "#D8AC3C", royal: { gown: "#2A1E24", fur: "#C9A27A" }, legs: "#1e1a22", hair: "short", hairColor: "#C8602A",
     head: { eyes: "half", brows: "angry", mouth: "smirk", curl: false, shape: "box", light: SKIN, under: <Beard color="#B85A2A" seed={4} /> } }) },
@@ -44,15 +44,15 @@ export const ZCAST: Record<string, CastDef> = {
     head: { eyes: "happy", brows: "flat", mouth: "smile", curl: false, shape: "egg", light: LADY } }) },
   MAYOR: { h: 1.72, fig: fig({ outfit: "robe", build: 1.35, color: ["#3A4A7A", "#2E3C66"], accent: "#D8AC3C", royal: { gown: "#2A2A44", fur: "#E8E0D0" }, legs: "#1e1a22", hair: "flatcap", hairColor: "#8A8A90",
     head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, under: <Beard color="#C8C4BC" seed={6} /> } }) },
-  TOBIN10: { h: 1.08, fig: fig({ outfit: "tunic", build: 1.0, color: ["#F0E8D8", "#DCD2C0"], accent: "#8A5A3A", apron: "#C8B08A", legs: "#3a2a20", shoes: "#2a1e1a", skin: "#A87A58", hair: "short", hairColor: "#1e1612",
+  TOBIN10: { h: 1.08, speaker: "TOBIN", fig: fig({ outfit: "tunic", build: 1.0, color: ["#F0E8D8", "#DCD2C0"], accent: "#8A5A3A", apron: "#C8B08A", legs: "#3a2a20", shoes: "#2a1e1a", skin: "#A87A58", hair: "short", hairColor: "#1e1612",
     head: { eyes: "open", brows: "raised", mouth: "smile", curl: false, shape: "round", light: DARK } }) },
-  LYRA10: { h: 1.12, fig: fig({ outfit: "dress", build: 0.82, color: ["#2A3A6A", "#22305A"], accent: "#D8DCE6", under: "#F2F2F6", hair: "parted", hairColor: "#16141c", backHair: "#16141c",
+  LYRA10: { h: 1.12, speaker: "LYRA", fig: fig({ outfit: "dress", build: 0.82, color: ["#2A3A6A", "#22305A"], accent: "#D8DCE6", under: "#F2F2F6", hair: "parted", hairColor: "#16141c", backHair: "#16141c",
     head: { eyes: "lash", brows: "flat", mouth: "flat", curl: false, shape: "egg", light: LADY } }) },
-  PELL10: { h: 1.26, fig: fig({ outfit: "tunic", build: 0.8, color: ["#6E7E4E", "#5E6E42"], accent: "#C8B070", legs: "#3a3428", shoes: "#2a1e1a", hair: "short", hairColor: "#D8C080",
+  PELL10: { h: 1.26, speaker: "PELL & DACE", fig: fig({ outfit: "tunic", build: 0.8, color: ["#6E7E4E", "#5E6E42"], accent: "#C8B070", legs: "#3a3428", shoes: "#2a1e1a", hair: "short", hairColor: "#D8C080",
     head: { eyes: "half", brows: "flat", mouth: "grin", curl: false, shape: "round", light: SKIN } }) },
-  DACE10: { h: 1.1, fig: fig({ outfit: "tunic", build: 0.9, color: ["#C8B08A", "#B49C78"], accent: "#8A6A44", legs: "#2a2630", shoes: "#2a1e1a", hair: "short", hairColor: "#6A4A30",
+  DACE10: { h: 1.1, speaker: "PELL & DACE", fig: fig({ outfit: "tunic", build: 0.9, color: ["#C8B08A", "#B49C78"], accent: "#8A6A44", legs: "#2a2630", shoes: "#2a1e1a", hair: "short", hairColor: "#6A4A30",
     head: { eyes: "open", brows: "raised", mouth: "grin", curl: false, shape: "round", light: SKIN } }) },
-  SABLE10: { h: 1.08, fig: fig({ outfit: "dress", build: 0.84, color: ["#24243A", "#1C1C30"], accent: "#D8AC3C", under: "#E8E0D0", hair: "girl", hairColor: "#B42A2A",
+  SABLE10: { h: 1.08, speaker: "SABLE", fig: fig({ outfit: "dress", build: 0.84, color: ["#24243A", "#1C1C30"], accent: "#D8AC3C", under: "#E8E0D0", hair: "girl", hairColor: "#B42A2A",
     head: { eyes: "sly", brows: "angry", mouth: "smirk", curl: false, shape: "egg", light: LADY } }) },
 };
 const KIDC: [string, string][] = [["#5A7A9A", "#4A6A8A"], ["#9A6A4A", "#8A5A3A"], ["#6A8A5A", "#5A7A4A"], ["#8A5A7A", "#7A4A6A"], ["#B89A5A", "#A08848"], ["#5A5A7A", "#4A4A6A"]];
@@ -95,7 +95,7 @@ const Pelvis: React.FC<{ x: number; y: number }> = ({ x, y }) => (
 const Hand: React.FC<{ x: number; y: number }> = ({ x, y }) => <circle cx={x} cy={y} r={7.5} fill={BONE} stroke={I} strokeWidth={4} />;
 type SkelPose = "stand" | "kneel" | "sweep" | "knead" | "walk" | "carry" | "cheer";
 /** a Miko-style working skeleton; turn -1..1 squeezes it toward a 3/4 view, back = seen from behind */
-export const SkelFig: React.FC<{ o: DrawArgs; pose: SkelPose; back?: boolean; hat?: "cap" | "toque"; apron?: boolean }> = ({ o, pose, back = false, hat, apron }) => {
+export const SkelFig: React.FC<{ o: DrawArgs; pose: SkelPose; back?: boolean; hat?: "cap" | "toque"; apron?: boolean; soldier?: boolean }> = ({ o, pose, back = false, hat, apron, soldier }) => {
   const { t, seed } = o, tw = Math.max(-1, Math.min(1, o.turn * 1.6)), sx = 1 - 0.28 * Math.abs(tw), sway = Math.sin(t * 1.3 + seed) * 1.5;
   const kneel = pose === "kneel", dy = kneel ? 62 : 0, bow = kneel ? 14 : 0;
   const breath = Math.sin(t * 2 + seed) * 1.2;
@@ -155,6 +155,15 @@ export const SkelFig: React.FC<{ o: DrawArgs; pose: SkelPose; back?: boolean; ha
       {extra}
       {!back && <><Bone d={aL} /><Bone d={aR} /><Hand x={hL[0]} y={hL[1]} /><Hand x={hR[0]} y={hR[1]} /></>}
       {back && <><Hand x={hL[0]} y={hL[1]} /><Hand x={hR[0]} y={hR[1]} /></>}
+      {soldier && <g>{/* kettle helm, round bone shield on the left arm, spear in the right hand */}
+        <path d={`M 596 ${322 + dy} C 598 ${276 + dy} 682 ${276 + dy} 684 ${322 + dy} Z`} fill="#9AA2AE" stroke={I} strokeWidth={5} strokeLinejoin="round" />
+        <path d={`M 580 ${322 + dy} L 700 ${322 + dy} L 692 ${332 + dy} L 588 ${332 + dy} Z`} fill="#7E8694" stroke={I} strokeWidth={4} strokeLinejoin="round" />
+        <path d={`M 612 ${296 + dy} Q 630 ${288 + dy} 648 ${292 + dy}`} fill="none" stroke="#FFFFFF" strokeWidth={4} opacity={0.6} strokeLinecap="round" />
+        {!back && <g><ellipse cx={hL[0] - 4} cy={hL[1] - 30} rx={30} ry={34} fill="#D8CCB0" stroke={I} strokeWidth={5} /><circle cx={hL[0] - 4} cy={hL[1] - 30} r={9} fill="#9AA2AE" stroke={I} strokeWidth={3} />
+          <path d={`M ${hL[0] - 4} ${hL[1] - 60} L ${hL[0] - 4} ${hL[1]}`} stroke="#B8AC90" strokeWidth={3} /></g>}
+        <path d={`M ${hR[0] + 6} ${hR[1] + 50} L ${hR[0] + 6} ${hR[1] - 190}`} stroke={I} strokeWidth={10} strokeLinecap="round" /><path d={`M ${hR[0] + 6} ${hR[1] + 50} L ${hR[0] + 6} ${hR[1] - 190}`} stroke="#8A6A44" strokeWidth={5} strokeLinecap="round" />
+        <path d={`M ${hR[0] + 6} ${hR[1] - 230} L ${hR[0] + 18} ${hR[1] - 190} L ${hR[0] - 6} ${hR[1] - 190} Z`} fill="#C8D0DA" stroke={I} strokeWidth={4} strokeLinejoin="round" />
+        <Hand x={hR[0]} y={hR[1]} /></g>}
       {extraFront}
     </g>
   );
@@ -273,6 +282,27 @@ const Mouse: React.FC<{ o: DrawArgs }> = ({ o }) => (
   </g>
 );
 
+// ------------------------------------------------------------------ Squeak, Tobin's skeleton rat (side view, ~14 cm). sniffs, tail flicks
+const Squeak: React.FC<{ o: DrawArgs; held?: boolean }> = ({ o, held }) => {
+  const { t } = o, sd = o.turn < -0.05 ? -1 : 1, sn = Math.sin(t * 9) * 3, tl = Math.sin(t * 4) * 10;
+  return <g transform={`translate(640 0) scale(${sd} 1) translate(-640 0)`}>
+    {!held && <ellipse cx={640} cy={556} rx={150} ry={12} fill="#1a1020" opacity={0.25} />}
+    <path d={`M 520 520 C 470 510 440 ${480 + tl} 410 ${470 + tl * 1.4}`} fill="none" stroke={I} strokeWidth={11} strokeLinecap="round" /><path d={`M 520 520 C 470 510 440 ${480 + tl} 410 ${470 + tl * 1.4}`} fill="none" stroke={BONE} strokeWidth={5} strokeLinecap="round" />
+    {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M ${545 + i * 24} 470 Q ${552 + i * 24} 500 ${545 + i * 24} 528`} fill="none" stroke={I} strokeWidth={10} strokeLinecap="round" />)}
+    {[0, 1, 2, 3, 4, 5].map((i) => <path key={"b" + i} d={`M ${545 + i * 24} 470 Q ${552 + i * 24} 500 ${545 + i * 24} 528`} fill="none" stroke={BONE} strokeWidth={5} strokeLinecap="round" />)}
+    <path d="M 520 470 Q 600 440 690 466" fill="none" stroke={I} strokeWidth={12} strokeLinecap="round" /><path d="M 520 470 Q 600 440 690 466" fill="none" stroke={BONE} strokeWidth={6} strokeLinecap="round" />
+    {[[560, 0], [600, 1], [660, 0.5], [700, 1.5]].map(([x, ph], i) => <path key={"l" + i} d={`M ${x} 520 L ${x + 6 + Math.sin(t * 8 + ph) * 4} 552`} stroke={I} strokeWidth={9} strokeLinecap="round" />)}
+    {[[560, 0], [600, 1], [660, 0.5], [700, 1.5]].map(([x, ph], i) => <path key={"m" + i} d={`M ${x} 520 L ${x + 6 + Math.sin(t * 8 + ph) * 4} 552`} stroke={BONE} strokeWidth={4} strokeLinecap="round" />)}
+    <g transform={`rotate(${sn} 700 460)`}>
+      <path d="M 690 430 C 740 420 800 440 830 470 C 800 490 740 494 700 486 C 680 476 676 444 690 430 Z" fill={BONE} stroke={I} strokeWidth={6} strokeLinejoin="round" />
+      <circle cx={712} cy={428} r={22} fill={BONE} stroke={I} strokeWidth={6} /><circle cx={712} cy={428} r={10} fill={HOLE} />
+      <circle cx={760} cy={452} r={12} fill={HOLE} /><circle cx={757} cy={449} r={3.5} fill="#FFFFFF" />
+      <circle cx={828} cy={470} r={6} fill={HOLE} />
+      {[0, 1, 2].map((i) => <path key={i} d={`M 800 ${470 + i * 4} L ${850 + Math.sin(t * 9 + i) * 3} ${460 + i * 10}`} stroke={I} strokeWidth={2.5} opacity={0.7} />)}
+      <path d="M 790 484 L 794 494 L 800 484" fill="#FFFFFF" stroke={I} strokeWidth={2} /></g>
+  </g>;
+};
+
 const NOFIG = { outfit: "doublet", color: ["#000", "#000"], head: { light: SKIN, eyes: "none", mouth: "none" } } as CastDef["fig"];
 const SK = (pose: SkelPose, extra: { back?: boolean; hat?: "cap" | "toque"; apron?: boolean } = {}, h = 1.7): CastDef => ({ h, fig: NOFIG, draw: (o) => <SkelFig o={o} pose={pose} {...extra} /> });
 Object.assign(ZCAST, {
@@ -281,7 +311,19 @@ Object.assign(ZCAST, {
   OXCART: { h: 1.75, headK: 0.62, fig: NOFIG, draw: (o: DrawArgs) => <OxCart o={o} /> },
   HOUND: { h: 1.45, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Hound o={o} /> },
   MOUSE: { h: 0.17, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Mouse o={o} /> },
+  SQUEAK: { h: 0.16, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Squeak o={o} /> },
+  SQUEAK_HELD: { h: 0.16, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Squeak o={o} held /> },
+  OSRIC: { h: 1.7, speaker: "OSRIC", fig: fig({ outfit: "robe", build: 1.05, color: ["#4A4652", "#3A3644"], accent: "#E8E0CC", under: "#D8D0C0", legs: "#1e1a22", hair: "short", hairColor: "#EEEAE2",
+    lean: -5, pitch: 0.1, head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, hair: <g>{[-1, 1].map((sd) => <path key={sd} d={`M ${sd * 0.86} -0.3 Q ${sd * 1.18} -0.05 ${sd * 0.98} 0.36 Q ${sd * 1.06} 0.04 ${sd * 0.9} -0.02 Z`} fill="#EEEAE2" stroke={I} strokeWidth={0.045} />)}</g>,
+      under: <Beard color="#EEEAE2" seed={9} /> } }) },
 });
+/** skeleton soldiers that climb out of the floor at `at` (Lyra's 50) and sink back at `sink` */
+export const soldierRise = (at: number, sink = 1e9) => { const id = `SOLDIER_${Math.round(at * 100)}_${Math.round(Math.min(sink, 9999) * 100)}`; if (!CAST[id]) CAST[id] = { h: 1.62, headK: 0.6, hideUntil: at, fig: NOFIG, draw: (o: DrawArgs) => {
+  if (o.T < at || o.T > sink + 0.8) return null;
+  const up = (1 - ss((o.T - at) / 0.6)) * 240 + ss((o.T - sink) / 0.7) * 240, cid = `sclip${id}`;
+  return <g><defs><clipPath id={cid}><rect x={380} y={0} width={520} height={558} /></clipPath></defs>
+    <g clipPath={`url(#${cid})`}><g transform={`translate(0 ${up})`}><SkelFig o={o} pose="stand" soldier /></g></g>
+    {up > 6 && <g>{[0, 1, 2, 3].map((i) => { const u = ((o.T - at) * 1.6 + i * 0.25) % 1; return <circle key={i} cx={590 + i * 34 + u * (i - 1.5) * 24} cy={552 - u * 44} r={6 + u * 12} fill="#B8B0C0" opacity={0.55 * (1 - u)} />; })}</g>}</g>; } }; return id; };
 /** hounds that climb out of the floor at absolute time `at` */
 export const houndRise = (at: number) => { const id = "HOUND_R" + Math.round(at * 100); if (!CAST[id]) CAST[id] = { h: 1.45, headK: 0.6, hideUntil: at, fig: NOFIG, draw: (o: DrawArgs) => <Hound o={o} rise={at} /> }; return id; };
 // ------------------------------------------------------------------ ZERO crowd (world/previews/crowd_pack_v81.png): plain tunics + white

@@ -700,14 +700,15 @@ const ArenaTiers: React.FC = () => {
 };
 const ring = (r: number, a: number, y: number): V3 => [Math.sin(a) * r, y, AZ + Math.cos(a) * r];   // a = 0 points south (+z, toward the camera side)
 /** spectators: instanced seated figures (tunic body, big round head, hair cap) on the tiers, ~300 of them */
-const ArenaCrowd: React.FC = () => {
+const ArenaCrowd: React.FC<{ t?: number; laugh?: [number, number] }> = ({ t = 0, laugh }) => {
   const d = React.useMemo(() => {
-    const bod: InstItem[] = [], head: InstItem[] = [], hair: InstItem[] = [], eyes: InstItem[] = [];
+    const G = [0, 1, 2].map(() => ({ bod: [] as InstItem[], head: [] as InstItem[], hair: [] as InstItem[], eyes: [] as InstItem[] }));
+    let bod = G[0].bod, head = G[0].head, hair = G[0].hair, eyes = G[0].eyes;
     const TUN = ["#3E6A4A", "#8A5A3A", "#3E5A8A", "#A8442E", "#6A4A7A", "#C8A060", "#4A7A8A", "#7A3A3A", "#5A6A3A", "#B8784A"];
     const SKIN = ["#FFE8D6", "#F6D2B8", "#E8B890", "#C88E62", "#A86A44", "#7A4A30", "#FFF0E6"], HAIRC = ["#2A1C14", "#5A3A22", "#8A5A2A", "#C89A4A", "#1A1418", "#9A8A80", "#E8E0D4", "#A8442A"];
     let n = 0;
     for (let i = 0; i < ATIERS; i++) { const r = tierR(i) + AD * 0.42, y = tierY(i), step = 0.62 / r;
-      for (let a = 0; a < Math.PI * 2; a += step) { n++; const h = (k: number) => rnd(n * 3.71 + k);
+      for (let a = 0; a < Math.PI * 2; a += step) { n++; const h = (k: number) => rnd(n * 3.71 + k); ({ bod, head, hair, eyes } = G[n % 3]);
         if (Math.abs(a - Math.PI) < 0.42 && i < 5) continue;                                         // the council box
         if (h(1) < 0.46 + (i > 5 ? 0.15 : 0)) continue;                                              // gaps: ~300 people, not a full house
         const aa = a + (h(2) - 0.5) * step * 0.5, [x, , z] = ring(r, aa, y), s = 0.9 + h(3) * 0.25, face = aa + Math.PI;
@@ -717,9 +718,12 @@ const ArenaCrowd: React.FC = () => {
           for (const sd of [-1, 1]) eyes.push({ p: [hx - dz * sd * 0.075 * s, hy, hz + dx * sd * 0.075 * s], s: [0.06 * s, 0.075 * s, 0.06 * s], c: "#1a1420" }); }
         if (h(6) < 0.85) hair.push({ p: [x - Math.sin(face) * 0.04, y + 0.62 * s + 0.29 * s, z - Math.cos(face) * 0.04], s: [0.47 * s, 0.3 * s, 0.47 * s], c: HAIRC[Math.floor(h(7) * HAIRC.length)] });
       } }
-    return { bod, head, hair, eyes };
+    return G;
   }, []);
-  return <><IM geo={geoOf("body")} items={d.bod} ink={0.035} /><IM geo={geoOf("ball")} items={d.head} ink={0.03} /><IM geo={geoOf("ball")} items={d.hair} ink={0} /><IM geo={geoOf("ball")} items={d.eyes} ink={0} basic /></>;
+  // laughing: three groups bounce out of phase (shoulders shaking), strongest in the middle of the window
+  const lk = laugh ? Math.min(1, Math.max(0, (t - laugh[0]) / 0.5)) * Math.min(1, Math.max(0, (laugh[1] - t) / 0.6)) : 0;
+  return <>{d.map((g, i) => <group key={i} position={[0, lk * Math.abs(Math.sin(t * 15 + i * 2.1)) * 0.07, 0]}>
+    <IM geo={geoOf("body")} items={g.bod} ink={0.035} /><IM geo={geoOf("ball")} items={g.head} ink={0.03} /><IM geo={geoOf("ball")} items={g.hair} ink={0} /><IM geo={geoOf("ball")} items={g.eyes} ink={0} basic /></group>)}</>;
 };
 /** the colossal skull over the hound gate, framed by two giant ribs */
 const SkullGate: React.FC<{ a: number; big?: boolean }> = ({ a, big }) => {
@@ -747,11 +751,14 @@ const Velarium: React.FC<{ t: number }> = ({ t }) => {
       return <mesh key={i} rotation={[-Math.PI / 2 + sag * 0.2, 0, 0]}><ringGeometry args={[AR + 5.8, AOUT + 0.3, 6, 1, a0, da]} /><meshLambertMaterial color={C3[i % 4]} side={THREE.DoubleSide} /></mesh>; })}
   </group>;
 };
-export const BoneHallSet: React.FC<{ cam: SetCam; t?: number; crack?: [number, number]; staff?: boolean; count?: [number, number]; staffOff?: [number, number] }> = ({ cam, t = 0, crack, staff: staff0 = true, count, staffOff }) => {
-  const staff = staff0 && !(staffOff && t > staffOff[0] && t < staffOff[1]);
+export const BoneHallSet: React.FC<{ cam: SetCam; t?: number; crack?: [number, number]; staff?: boolean; count?: [number, number]; staffOff?: [number, number] | [number, number][]; counts?: [number, number][]; laugh?: [number, number] }> = ({ cam, t = 0, crack, staff: staff0 = true, count, staffOff, counts, laugh }) => {
+  const offs: [number, number][] = !staffOff ? [] : (Array.isArray(staffOff[0]) ? staffOff as [number, number][] : [staffOff as [number, number]]);
+  const staff = staff0 && !offs.some(([a, b]) => t > a && t < b);
   const dk = decalK(useRig());
   const ck = crack ? Math.min(1, Math.max(0, (t - crack[0]) / crack[1])) : 0;
-  const n = count ? Math.round(200 * Math.min(1, Math.max(0, (t - count[0]) / (count[1] - count[0])))) : 0;
+  // counts: [time, value] steps, each rolled in over 0.6 s from the previous value (Tobin 1, Lyra 50, Akira 0)
+  let n = count ? Math.round(200 * Math.min(1, Math.max(0, (t - count[0]) / (count[1] - count[0])))) : 0;
+  if (counts) { let prev = counts[0][1]; n = prev; for (const [ct, cv] of counts) { if (t < ct) break; const k = Math.min(1, (t - ct) / 0.6); n = Math.round(prev + (cv - prev) * k); prev = cv; } }
   const cracks = React.useMemo(() => { const out: [number, number, number, number][] = []; for (let b = 0; b < 5; b++) { let x = 0, z = 2.2; const a = Math.PI / 2 + (b - 2) * 0.6;
     for (let i = 0; i < 7; i++) { const L = 0.45 + rnd(b * 17 + i) * 0.4, na = a + (rnd(b * 31 + i) - 0.5) * 0.9, x2 = x + Math.cos(na) * L, z2 = z + Math.sin(na) * L; out.push([x, z, x2, z2]); x = x2; z = z2; } } return out; }, []);
   const arches = React.useMemo(() => { const o: InstItem[] = [], pil: InstItem[] = [];
@@ -801,7 +808,7 @@ export const BoneHallSet: React.FC<{ cam: SetCam; t?: number; crack?: [number, n
         <B p={[x, ATOP + 1.2, z]} s={[0.12, 2.6, 0.12]} c="#5A4030" e={false} />
         <mesh position={[x, ATOP + 2.25, z]} rotation={[0, a + Math.PI / 2 + 0.3 * Math.sin(t * 2 + i), 0]}><planeGeometry args={[0.9, 0.36]} /><meshLambertMaterial color={i % 2 ? "#A8262E" : "#2E3E72"} side={2} /></mesh></group>; })}
       <Velarium t={t} />
-      <ArenaCrowd />
+      <ArenaCrowd t={t} laugh={laugh} />
       {/* braziers on the podium rim + two by the altar */}
       {Array.from({ length: 10 }, (_, i) => { const a = ((i + 0.5) / 10) * Math.PI * 2; if (Math.abs(a - Math.PI) < 0.5) return null; const [x, , z] = ring(AR + 0.45, a, 0); return <Brazier key={"rb" + i} p={[x, APH, z]} t={t} k={i + 3} />; })}
       {/* the altar dais: white stone on steps, candles round it, the frost staff on top */}

@@ -37,6 +37,8 @@ import { FaceGrid } from "./mikolab/FaceGrid";
 import { CtaEnd } from "./mikolab/CtaEnd";
 import { KingsMistress, kmMetadata } from "./mikolab/KingsMistress";
 import { Zero60 } from "./mikolab/Zero";
+import { ZeroArc, zeroArcHas } from "./mikolab/ZeroArcs";
+import { ZERO_ARCS } from "./mikolab/zero_arcs_meta";
 import { TudorCastAdults } from "./mikolab/TudorCastAdults";
 import { Preview30Miko } from "./mikolab/Preview30Miko";
 import { SetTest } from "./compositions/SetTest";
@@ -130,6 +132,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="KM-8min" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 0, toLine: 99 }} calculateMetadata={kmMetadata} />
     <Composition id="KM-Demo" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 145, toLine: 151 }} calculateMetadata={kmMetadata} />
     <Composition id="ZERO-60" component={Zero60} durationInFrames={3540} fps={60} width={1920} height={1080} />
+    {ZERO_ARCS.filter((z) => zeroArcHas(z.arc)).map((z) => <Composition key={z.arc} id={`ZERO-A${String(z.arc).padStart(2, "0")}`} component={ZeroArc} durationInFrames={z.frames} fps={60} width={1920} height={1080} defaultProps={{ arc: z.arc }} />)}
     <Composition id="KM-Full" component={KingsMistress} durationInFrames={600} fps={60} width={1920} height={1080} defaultProps={{ fromLine: 0, toLine: 211 }} calculateMetadata={kmMetadata} />
     <Composition id="GTA-Test25" component={Test25} durationInFrames={TEST25_FRAMES} fps={60} width={1920} height={1080} />
     <Composition id="GTA-Test10" component={Test10} durationInFrames={TEST10_FRAMES} fps={60} width={1920} height={1080} />

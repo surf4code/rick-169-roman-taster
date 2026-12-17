@@ -14,9 +14,9 @@ import "./zero_cast";
  * 21 counselor's son | 22 new boots | 23 he swings, floor splits | 24 200 skeleton hounds.
  * No red sky / red moon anywhere (rule: none before 13:30). Hound eyes are dull ember-orange (locked pre-Red-Moon look).
  */
-const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
-const backOut = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t <= 0 ? 0 : 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2); };
-const cam = (pos: V3, look: V3, fov = 38): SetCam => ({ pos, look, fov });
+export const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+export const backOut = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t <= 0 ? 0 : 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2); };
+export const cam = (pos: V3, look: V3, fov = 38): SetCam => ({ pos, look, fov });
 
 // ------------------------------------------------------------------ gold floating label (Miko: heavy round type, warm gold, soft glow, no box)
 let gid = 0;
@@ -41,7 +41,7 @@ export const Gold: React.FC<{ text: string; x: number; y: number; t: number; at:
 };
 // ------------------------------------------------------------------ hero titles (text-effect pass: odometer slam, carved-stone drop-in, shine sweeps)
 /** "1,000,000": a frost-bone odometer that rolls up and slams, with a ring burst, sparkles and a shine sweep (moonlit palette, no red) */
-const Odometer: React.FC<{ t: number; at: number; x: number; y: number; size: number; target: number; sub?: string }> = ({ t, at, x, y, size, target, sub }) => {
+export const Odometer: React.FC<{ t: number; at: number; x: number; y: number; size: number; target: number; sub?: string }> = ({ t, at, x, y, size, target, sub }) => {
   const id = React.useMemo(() => `odo${gid++}`, []);
   const u = t - at; if (u < 0) return null;
   const roll = 1 - Math.pow(1 - Math.min(1, u / 0.85), 3), value = target * roll, done = u > 0.85;
@@ -75,7 +75,7 @@ const Odometer: React.FC<{ t: number; at: number; x: number; y: number; size: nu
   );
 };
 /** "HOLLOWMERE": carved bone-stone letters that drop in one by one, land with a squash + dust puff, stand on a 3D extrusion, then a gold shine sweeps across */
-const StoneTitle: React.FC<{ t: number; at: number; text: string; x: number; y: number; size: number }> = ({ t, at, text, x, y, size }) => {
+export const StoneTitle: React.FC<{ t: number; at: number; text: string; x: number; y: number; size: number }> = ({ t, at, text, x, y, size }) => {
   const id = React.useMemo(() => `stn${gid++}`, []);
   const u = t - at; if (u < 0) return null;
   const ADV: Record<string, number> = { W: 1.02, M: 0.94, O: 0.84, H: 0.8, E: 0.64, R: 0.7, L: 0.6 }, adv = text.split("").map((c) => (ADV[c] ?? 0.74) * size + size * 0.04);
@@ -104,7 +104,7 @@ const StoneTitle: React.FC<{ t: number; at: number; text: string; x: number; y: 
   );
 };
 /** time (shot-relative) a word is spoken: absolute word time minus the shot start (ctx.T - t) */
-const rel = (ctx: OverlayCtx, t: number, abs: number) => abs - (ctx.T - t);
+export const rel = (ctx: OverlayCtx, t: number, abs: number) => abs - (ctx.T - t);
 const headR = (ctx: OverlayCtx, id: string) => ctx.head(id); void headR;
 
 // ------------------------------------------------------------------ inserts
@@ -341,7 +341,7 @@ const KIDS_ROW: Actor[] = [
 ];
 const HOUND_IDS = HOUNDS.map((h) => h.id);
 const CROWD_IDS: string[] = [];
-const GARRICK_START: V3 = [-0.85, 0, 5.0], GARRICK_ALTAR: V3 = [0, 0, 2.95];
+export const GARRICK_START: V3 = [-0.85, 0, 5.0], GARRICK_ALTAR: V3 = [0, 0, 2.95];
 const HALL: Scene = {
   id: "z_hall", set: "bonehall", setProps: { crack: [52.3, 1.1], count: [54.0, 55.3], staffOff: [41.0, 43.7] }, wide: cam([0, 4.2, 10.8], [0, 1.4, 2], 46), extras: HALL_CROWD,
   actors: [{ id: "garrick", cast: "GARRICK10", at: GARRICK_START, turn: 0.1, expr: "smug" }, ...KIDS_ROW, ...HOUNDS],
