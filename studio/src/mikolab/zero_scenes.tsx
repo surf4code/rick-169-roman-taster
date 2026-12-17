@@ -217,7 +217,7 @@ const FLASH: Scene = {
     { line: 0, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 10, 24], [0, 0.4, -8], 46), cam1: cam([0, 5.2, 14.5], [0, 1.0, -2], 40) },
       overlay: (t) => <Odometer t={t} at={0.25} x={640} y={190} size={104} target={1000000} sub="SKELETONS" /> },
     { line: 1, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-2.8, 1.7, 7.6], [-1.0, 0.9, 0], 36), cam1: cam([1.2, 1.7, 7.5], [0.4, 0.9, 0], 36) } },
-    { line: 1, atWord: "kneeling", act: { akira: "shovel" }, kick: 0.08, frame: { kind: "cam", cam: cam([-2.4, 3.4, 5.6], [-2.4, 0.3, 2.5], 40), cam1: cam([-2.1, 3.0, 5.2], [-2.2, 0.3, 2.5], 38) },
+    { line: 1, atWord: "kneeling", act: { akira: "shovel" }, kick: 0.08, frame: { kind: "cam", cam: cam([-2.0, 0.6, 6.4], [-2.4, 0.5, 2.6], 36), cam1: cam([-1.7, 0.58, 5.9], [-2.3, 0.5, 2.6], 34) },
       overlay: (t, _c, ctx) => <Gold text="KNEELING" x={980} y={170} t={t} at={rel(ctx, t, 3.3)} size={64} /> },
     { line: 2, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 1.45, 10.5], [0, 1.6, -1], 32), cam1: cam([0, 1.5, 7.6], [0, 1.65, -1], 31) } },
     { line: 2, atWord: "boy.", act: { akira: "shovel" }, kick: 0.07, frame: { kind: "close", a: "akira", side: 0 }, move: "push",

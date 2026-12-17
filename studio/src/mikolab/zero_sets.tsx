@@ -169,6 +169,7 @@ const SkelField: React.FC<{ t: number; n?: number }> = ({ t, n = 2600 }) => {
       const x = Math.cos(a) * rr * 1.15, z = -1 + Math.sin(a) * rr * 0.9;
       if (z > 3 && Math.abs(x) < 1.4) continue;
       if (z > 16) continue;
+      if (z > 1.0 && z < 8.0 && Math.abs(x) < 6.2) continue;   // the near rows are the crisp 2D kneelers (no low-res cards near the lens)
       const s = 0.95 + rnd(i * 11) * 0.2;
       (z > -1 ? back : front).push([x, cemY(x, z), z, s, rnd(i * 13)]);
     }
