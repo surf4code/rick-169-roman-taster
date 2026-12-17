@@ -9,6 +9,7 @@ import { ZERO_A06 } from "./zero_arc06";
 import { ZERO_A12 } from "./zero_arc12";
 import { ZERO_A13 } from "./zero_arc13";
 import { ZERO_A14 } from "./zero_arc14";
+import { ZERO_A15 } from "./zero_arc15";
 
 /** ZERO arcs 2..19: one composition per arc (times relative to the arc start), same engine + rules as ZERO-60 (arc 1).
  *  Audio lives in the composition: the arc's slice of the v8_2 voice, its auto foley layer (scripts/zero_auto_sfx.py),
@@ -152,7 +153,15 @@ const A14: Cue[] = [
   C("bgm:sad_tragic_grief", 73.9, 77.82, 0.3, { from: 5, fin: 1.0 }),
 ];
 
-const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, 6: { scenes: ZERO_A06, cues: A06 }, 12: { scenes: ZERO_A12, cues: A12 }, 13: { scenes: ZERO_A13, cues: A13 }, 14: { scenes: ZERO_A14, cues: A14 }, ...AG_ARCS };
+const A15: Cue[] = [
+  C("vo", 0, 25.9, 1), C("auto", 0, 25.9, 1),
+  // arousal transfer: one noisy shot (running, torches) then stillness; a soft grief line for Lyra; paper on the letter; wind into the moon
+  C("footstep", 0.4, 2.2, 0.35, { rate: 1.5, fout: 0.6 }), C("crowd", 0.4, 2.2, 0.2, { fout: 0.6 }), C("fire", 0, 2.4, 0.15, { fout: 0.8 }),
+  C("wind", 1.8, 25.9, 0.12, { fin: 0.8 }), C("bgm:sad_tragic_grief", 2.2, 25.9, 0.42, { from: 200, fin: 2.0 }),
+  C("footstep", 3.2, 8.4, 0.12, { rate: 0.8 }), C("squeak", 11.0, 11.7, 0.2), C("broom", 13.2, 14.2, 0.12, { rate: 1.8 }),
+];
+
+const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, 6: { scenes: ZERO_A06, cues: A06 }, 12: { scenes: ZERO_A12, cues: A12 }, 13: { scenes: ZERO_A13, cues: A13 }, 14: { scenes: ZERO_A14, cues: A14 }, 15: { scenes: ZERO_A15, cues: A15 }, ...AG_ARCS };
 export const zeroArcHas = (arc: number) => !!ARC[arc];
 export const ZeroArc: React.FC<{ arc: number }> = ({ arc }) => {
   const a = ARC[arc], id = String(arc).padStart(2, "0");
