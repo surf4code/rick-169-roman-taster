@@ -686,7 +686,8 @@ const SkullGate: React.FC<{ a: number; big?: boolean }> = ({ a, big }) => {
 const Velarium: React.FC<{ t: number }> = ({ t }) => {
   const N = 24, C3 = ["#F2E8D4", "#A8262E", "#F2E8D4", "#2E3E72"];
   return <group position={[0, ATOP + 0.6, AZ]}>
-    {Array.from({ length: N }, (_, i) => { const a0 = (i / N) * Math.PI * 2 + 0.02, da = (Math.PI * 2) / N - 0.04, sag = 0.06 * Math.sin(t * 0.8 + i);
+    {Array.from({ length: N }, (_, i) => { const a0 = (i / N) * Math.PI * 2 + 0.02, da = (Math.PI * 2) / N - 0.04, sag = 0.06 * Math.sin(t * 0.8 + i), mid = a0 + da / 2;
+      if (mid > Math.PI + 0.35 && mid < Math.PI * 2 - 0.35) return null;   // no sails over the south stands: the crane comes in from there
       return <mesh key={i} rotation={[-Math.PI / 2 + sag * 0.2, 0, 0]}><ringGeometry args={[AR + 5.8, AOUT + 0.3, 6, 1, a0, da]} /><meshLambertMaterial color={C3[i % 4]} side={THREE.DoubleSide} /></mesh>; })}
   </group>;
 };

@@ -28,7 +28,7 @@ const Track: React.FC<{ c: Cue }> = ({ c }) => {
 };
 export const Zero60: React.FC = () => (
   <AbsoluteFill>
-    <SceneReel scenes={ZERO_SCENES} timeline="zero/timeline.json" minShot={0.6} noSplit />
+    <SceneReel scenes={ZERO_SCENES} timeline="zero/timeline.json" minShot={0.45} noSplit />
     {CUES.map((c, i) => <Track key={i} c={c} />)}
   </AbsoluteFill>
 );

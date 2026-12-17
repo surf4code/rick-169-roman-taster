@@ -186,7 +186,7 @@ const HOLLOW: Scene = {
       overlay: (t, _c, ctx) => <Gold text="HOLLOWMERE" x={640} y={250} t={t} at={rel(ctx, t, 18.12) - 0.05} size={104} /> },
     { line: 8, atWord: "town", act: { sk1: "nod" }, frame: { kind: "cam", cam: cam([-52, 30, 8], [-4, 2, -30], 46), cam1: cam([-44, 29, 16], [0, 2, -28], 46) },
       overlay: (t, _c, ctx) => <Gold text="a whole town..." x={640} y={170} t={t} at={rel(ctx, t, 18.96)} size={54} white /> },
-    { line: 8, atWord: "graveyard", act: { sk1: "nod" }, frame: { kind: "cam", cam: cam([2.8, 0.5, 17.8], [-0.6, 2.6, 2], 40), cam1: cam([2.1, 0.48, 17.2], [-0.6, 2.7, 2], 39) },
+    { line: 8, atWord: "graveyard", act: { sk1: "nod" }, frame: { kind: "cam", cam: cam([3.6, 1.15, 19.2], [-0.4, 2.4, 2], 42), cam1: cam([3.0, 1.1, 18.6], [-0.4, 2.5, 2], 41) },
       overlay: (t, _c, ctx) => <Gold text="...built on its own graveyard" x={640} y={170} t={t} at={rel(ctx, t, 20.64)} size={52} white /> },
   ],
 };
@@ -263,8 +263,8 @@ const HALLFRONT: Scene = {
 const HALL_CROWD = [
   ...[1.75, 2.05, 2.35, 2.62, 3.66, 3.93, 4.23, 4.53, 1.45, 4.83].map((a, k) => { const x = Math.sin(a) * (AR + 0.45), z = AZ + Math.cos(a) * (AR + 0.45);
     return { n: 2, area: [x - 0.35, x + 0.35, z - 0.35, z + 0.35] as [number, number, number, number], kind: "zero", face: [0, AZ] as [number, number], seed: 51 + k * 2, y: APH }; }),
-  { n: 1, area: [-1.5, -1.5, -3.2, -3.2] as [number, number, number, number], kind: "zguard", face: [0, 6] as [number, number], seed: 63 },
-  { n: 1, area: [1.5, 1.5, -3.2, -3.2] as [number, number, number, number], kind: "zguard", face: [0, 6] as [number, number], seed: 64 },
+  { n: 1, area: [-3.0, -3.0, -2.8, -2.8] as [number, number, number, number], kind: "zguard", face: [0, 6] as [number, number], seed: 63 },
+  { n: 1, area: [3.0, 3.0, -2.8, -2.8] as [number, number, number, number], kind: "zguard", face: [0, 6] as [number, number], seed: 64 },
 ];
 const HR = (i: number) => { const x = Math.sin(i * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); };
 const HOUNDS: Actor[] = Array.from({ length: 30 }, (_, k) => { let x = (HR(k * 3) - 0.5) * 6.4, z = 2.4 + HR(k * 7 + 1) * 3.8;
@@ -278,6 +278,7 @@ const KIDS_ROW: Actor[] = [
   { id: "bertram", cast: "BERTRAM", at: [-3.1, 0, 6.3], turn: 0.3, expr: "smug" },
 ];
 const HOUND_IDS = HOUNDS.map((h) => h.id);
+const CROWD_IDS = [...Array.from({ length: 10 }, (_, g) => [`x${g}_0`, `x${g}_1`]).flat(), "x10_0", "x11_0"];
 const GARRICK_START: V3 = [-0.85, 0, 5.0], GARRICK_ALTAR: V3 = [0, 0, 2.95];
 const HALL: Scene = {
   id: "z_hall", set: "bonehall", setProps: { crack: [52.3, 1.1], count: [54.0, 55.3], staffOff: [41.0, 43.7] }, wide: cam([0, 4.2, 10.8], [0, 1.4, 2], 46), extras: HALL_CROWD,
@@ -287,7 +288,7 @@ const HALL: Scene = {
       overlay: (t, _c, ctx) => <Gold text="300" x={640} y={180} t={t} at={rel(ctx, t, 38.26)} size={110} sub="PEOPLE" /> },
     { line: 16, atWord: "one", act: { garrick: "hips" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0, 19, 22], [0, 0, 2.5], 50), cam1: cam([0, 10.5, 17.5], [0, 0.8, 2.5], 48) },
       overlay: (t, _c, ctx) => <Gold text="ONE STONE ARENA" x={640} y={160} t={t} at={rel(ctx, t, 40.2) - 0.05} size={62} /> },
-    { line: 17, act: { garrick: "hips" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0.6, 1.9, 4.2], [0, 1.4, 0.8], 40), cam1: cam([0.45, 1.85, 3.8], [0, 1.4, 0.8], 38) }, blur: 6,
+    { line: 17, act: { garrick: "hips" }, hide: [...HOUND_IDS, ...CROWD_IDS], frame: { kind: "cam", cam: cam([0.6, 1.9, 4.2], [0, 1.4, 0.8], 40), cam1: cam([0.45, 1.85, 3.8], [0, 1.4, 0.8], 38) }, blur: 6,
       overlay: (t, _c, ctx) => <><StaffInsert t={t} dur={ctx.dur} /><Gold text="ONE STAFF" x={330} y={170} t={t} at={rel(ctx, t, 41.64) - 0.05} size={64} /><Gold text="ONE SWING" x={950} y={170} t={t} at={rel(ctx, t, 42.88) - 0.05} size={64} /></> },
     { line: 18, act: { akira10: "clasp" }, hide: HOUND_IDS, frame: { kind: "close", a: "akira10", side: -0.2 }, move: "push", label: "AGE 10" },
   ],
