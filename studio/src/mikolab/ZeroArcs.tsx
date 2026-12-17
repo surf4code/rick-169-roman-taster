@@ -8,8 +8,8 @@ import { ZERO_A03 } from "./zero_arc03";
  *  Audio lives in the composition: the arc's slice of the v8_2 voice, its auto foley layer (scripts/zero_auto_sfx.py),
  *  Pixabay BGM beds pre-levelled to -29 LUFS (public/zero/bgm, licence in ZERO/audio/bgm/pixabay/LICENSE_NOTE.md) and
  *  Pixabay SFX for what is on screen. Music cuts out on the scripted silence beats. */
-type Cue = { f: string; s: number; e: number; v: number; fin?: number; fout?: number; from?: number; rate?: number; loop?: boolean };
-const C = (f: string, s: number, e: number, v: number, o: Partial<Cue> = {}): Cue => ({ f, s, e, v, ...o });
+import { Cue, C, crowdLaugh } from "./zero_audio";
+import { AG_ARCS } from "./zero_arcs_ag";
 const SRC = (arc: number, f: string) => f === "vo" ? `zero/a${String(arc).padStart(2, "0")}/vo.m4a` : f === "auto" ? `zero/a${String(arc).padStart(2, "0")}/auto.m4a`
   : f.startsWith("bgm:") ? `zero/bgm/${f.slice(4)}.m4a` : `zero/sfx/${f}.m4a`;
 
@@ -21,10 +21,6 @@ const Track: React.FC<{ arc: number; c: Cue }> = ({ arc, c }) => {
     <Audio src={staticFile(SRC(arc, c.f))} volume={vol} startFrom={Math.round((c.from ?? 0) * fps)} playbackRate={c.rate ?? 1} loop={c.loop} />
   </Sequence>;
 };
-
-// a crowd laughing = one laugh recording layered at different speeds / offsets
-const crowdLaugh = (s: number, e: number, v: number): Cue[] => [0, 0.35, 0.8, 1.2, 1.7, 2.1, 2.6, 3.3, 4.0, 4.6, 5.3, 6.1, 6.8, 7.5, 8.3].filter((o) => s + o < e - 0.5)
-  .map((o, i) => C("laugh", s + o, Math.min(e, s + o + 2.4 / (0.82 + (i % 5) * 0.09)), v * (0.55 + (i % 3) * 0.2), { rate: 0.82 + (i % 5) * 0.09, fout: 0.4 }));
 
 const A02: Cue[] = [
   C("vo", 0, 63.25, 1), C("auto", 0, 63.25, 1),
@@ -58,7 +54,7 @@ const A03: Cue[] = [
   C("drip", 41.3, 41.8, 0.18), C("drip", 44.9, 45.4, 0.14), C("drip", 47.6, 48.1, 0.16), C("drip", 53.4, 53.9, 0.12), C("footstep", 55.9, 58.99, 0.2, { fin: 0.3, fout: 0.8 }),
 ];
 
-const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 } };
+const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, ...AG_ARCS };
 export const zeroArcHas = (arc: number) => !!ARC[arc];
 export const ZeroArc: React.FC<{ arc: number }> = ({ arc }) => {
   const a = ARC[arc], id = String(arc).padStart(2, "0");

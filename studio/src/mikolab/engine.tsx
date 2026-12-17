@@ -180,6 +180,8 @@ export type Scene = {
 };
 /** extra crowd styles registered by a film (ZERO villagers, guards): kind -> cast maker */
 export const EXTRA_KINDS: Record<string, (k: number, seed: number) => CastDef> = {};
+/** sets registered from other files (e.g. zero_sets_ag.tsx): EXTRA_SETS["name"] = (props) => <MySet {...props} /> */
+export const EXTRA_SETS: Record<string, React.FC<{ cam: SetCam; t: number } & Record<string, unknown>>> = {};
 // ---- crowd palette: every extra is a real Tudor figure (varied clothes, hats, hoods, builds)
 const PAL_COURT: [string, string][] = [["#3A5A4A", "#2E4A3C"], ["#7A2A3A", "#622030"], ["#2A4A7A", "#223C66"], ["#6A4A7A", "#563C64"], ["#8A6A2A", "#725622"], ["#4A4A5A", "#3C3C4A"], ["#A04A3A", "#863C2E"], ["#2E5E6A", "#244E58"]];
 const PAL_TOWN: [string, string][] = [["#7A6A4A", "#62553a"], ["#5A6A4A", "#4A583C"], ["#8A5A3A", "#724A2E"], ["#5A5A6A", "#4A4A58"], ["#9A8A6A", "#807256"], ["#6A4A3A", "#563C2E"], ["#4A5A6A", "#3C4A58"]];
@@ -328,7 +330,7 @@ const SetView: React.FC<{ sc: Scene; cam: SetCam; t: number; T: number }> = ({ s
     case "town": return <TownSet cam={cam} t={T} {...p} />;
     case "bonehall": return <BoneHallSet cam={cam} t={T} {...p} />;
     case "marrow": return <MarrowGardenSet cam={cam} t={T} {...p} />;
-    default: return null;
+    default: { const X = EXTRA_SETS[sc.set]; return X ? <X cam={cam} t={T} {...p} /> : null; }
   }
 };
 const FX: React.FC<{ kind?: string; t: number }> = ({ kind, t }) => {
