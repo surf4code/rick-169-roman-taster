@@ -592,7 +592,10 @@ const StreetDressing: React.FC<{ t: number }> = ({ t }) => (
       <mesh position={[0, 2.12, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[1.05, 0.5, 4]} /><meshLambertMaterial map={tex("slate", 0.5, 0.5)} /></mesh></group>
   </group>
 );
-export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockAt?: [number, number, number, number]; doors?: [number, number]; graves?: boolean; wet?: boolean }> = ({ cam, t = 0, clock = 11.85, clockAt, doors, graves = true, wet }) => {
+const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+/** the council platform in the square (arc 12): top at y 0.9 */
+export const PODIUM: V3 = [2.4, 0.9, -21.6];
+export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockAt?: [number, number, number, number]; doors?: [number, number]; graves?: boolean; wet?: boolean; podium?: number }> = ({ cam, t = 0, clock = 11.85, clockAt, doors, graves = true, wet, podium }) => {
   // clock: a fixed time, or clockAt = [h0, h1, T0, T1] (absolute seconds): the minute hand sweeps to h1 and stops there (the ox is never late)
   const ck = clockAt ? clockAt[0] + (clockAt[1] - clockAt[0]) * Math.min(1, Math.max(0, (t - clockAt[2]) / (clockAt[3] - clockAt[2]))) : clock;
   const dr = doors ? Math.min(1, Math.max(0, (t - doors[0]) / doors[1])) : 0;
@@ -636,6 +639,16 @@ export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockA
     {[[-8.6, -14.2], [8.6, -14.2], [-8.6, -23.6], [8.6, -23.6]].map(([x, z], k) => <Lantern key={"sqln" + k} p={[x, 0, z]} rotY={x < 0 ? Math.PI / 2 : -Math.PI / 2} />)}
     <StringLine a={[-8.9, 5.4, -18.6]} b={[8.9, 5.4, -18.6]} t={t} k={4} kind="lamps" />
     <HallFront z={-26} clock={ck} doors={dr} t={t} />
+    {podium !== undefined && <group position={[PODIUM[0], 0, PODIUM[2]]}>{/* the council platform before the hall: steps, bunting, the VANE (red/gold) + THORNE (navy/silver) banners that unroll */}
+      <TB p={[0, 0.45, 0]} s={[5.2, 0.9, 2.4]} t="planks" k={1.2} c="#C8A080" />
+      {[0, 1, 2].map((i) => <B key={"ps" + i} p={[-1.6, 0.15 + i * 0.3 - 0.15, 1.45 + 0.9 - i * 0.3]} s={[1.2, 0.3 + i * 0.3, 0.3]} c="#7A5434" />)}
+      <B p={[0, 0.62, 1.22]} s={[5.2, 0.5, 0.06]} c="#A8262E" e={false} />
+      {[[-2.4, "#A8262E", "#E0B040"], [2.4, "#1E2C56", "#D8DCE8"]].map(([x, c1, c2], k) => { const u = ss((t - podium - k * 0.35) / 0.6);
+        return <group key={"bn" + k} position={[x as number, 0, -0.6]}><C p={[0, 2.6, 0]} r={0.07} h={5.2} c="#5A3A24" seg={8} /><B p={[0, 5.15, 0.0]} s={[1.5, 0.08, 0.08]} c="#C8A040" />
+          <group position={[0, 5.1, 0.06]} scale={[1, Math.max(0.02, u), 1]}><B p={[0, -1.3, 0]} s={[1.3, 2.6, 0.03]} c={c1 as string} e={false} />
+            <mesh position={[0, -1.2, 0.02]}><circleGeometry args={[0.34, 20]} /><meshBasicMaterial color={c2 as string} /></mesh>
+            <B p={[0, -2.45, 0.02]} s={[1.3, 0.12, 0.01]} c={c2 as string} e={false} /></group></group>; })}
+    </group>}
     <TownSprawl t={t} />
     <StreetDressing t={t} />
     <ColosseumOutside t={t} />

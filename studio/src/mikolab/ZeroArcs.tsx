@@ -6,6 +6,7 @@ import { ZERO_A03 } from "./zero_arc03";
 import { ZERO_A04 } from "./zero_arc04";
 import { ZERO_A05 } from "./zero_arc05";
 import { ZERO_A06 } from "./zero_arc06";
+import { ZERO_A12 } from "./zero_arc12";
 
 /** ZERO arcs 2..19: one composition per arc (times relative to the arc start), same engine + rules as ZERO-60 (arc 1).
  *  Audio lives in the composition: the arc's slice of the v8_2 voice, its auto foley layer (scripts/zero_auto_sfx.py),
@@ -102,7 +103,21 @@ const A06: Cue[] = [
   C("creak", 31.7, 33.6, 0.3), C("wind", 31.6, 39.19, 0.16, { fin: 0.6 }), C("bgm:sad_tragic_grief", 32.0, 39.19, 0.5, { from: 60, fin: 1.6 }),
 ];
 
-const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, 6: { scenes: ZERO_A06, cues: A06 }, ...AG_ARCS };
+const A12: Cue[] = [
+  C("vo", 0, 91.72, 1), C("auto", 0, 91.72, 1),
+  // chapter reset: a low tension bed + arena wind; a hit on "Disqualified"; quiet for Anselm; bell for the time jump; tension under Vane
+  // building to "By force"; music ducks for the lantern creak; the cheer; near silence for the whisper; grief from the betrayal; then only
+  // the laugh, footsteps and his voice, and a hard silence at the end
+  C("wind", 0, 24.4, 0.14, { fin: 0.5, fout: 0.5 }), C("bgm:tension_suspense", 0, 19.9, 0.5, { from: 120, fin: 0.8, fout: 0.6 }), C("hounds", 0, 3.5, 0.08, { rate: 0.7, fout: 1.0 }),
+  C("boom", 10.66, 12.2, 0.45), C("crowd", 11.0, 13.0, 0.18, { fout: 0.8 }), C("thud", 17.85, 18.4, 0.35, { rate: 1.2 }),
+  C("bell", 24.3, 29.5, 0.4, { fout: 1.5 }), C("thud", 24.7, 25.2, 0.4, { rate: 1.5 }), C("town", 26.5, 62.8, 0.18, { fin: 1.0 }),
+  C("bgm:tension_suspense", 29.0, 48.8, 0.6, { from: 30, fin: 1.0, fout: 0.8 }), C("boom", 44.7, 46.4, 0.4), C("whoosh", 46.3, 47.2, 0.3, { rate: 0.8 }), C("whoosh", 46.65, 47.5, 0.3, { rate: 0.75 }),
+  C("creak", 51.6, 53.0, 0.55), C("footstep", 53.4, 55.4, 0.25), C("bgm:choir_temple_dark_side", 55.4, 66.8, 0.38, { from: 40, fin: 1.0, fout: 0.6 }),
+  C("cheer", 62.9, 66.6, 0.5, { fout: 1.0 }), C("town", 66.6, 91.72, 0.08), C("bgm:sad_tragic_grief", 79.0, 83.4, 0.45, { from: 10, fin: 0.6, fout: 0.4 }),
+  C("laugh", 83.7, 86.0, 0.45, { fout: 0.8 }), C("footstep", 85.3, 86.65, 0.3),
+];
+
+const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, 6: { scenes: ZERO_A06, cues: A06 }, 12: { scenes: ZERO_A12, cues: A12 }, ...AG_ARCS };
 export const zeroArcHas = (arc: number) => !!ARC[arc];
 export const ZeroArc: React.FC<{ arc: number }> = ({ arc }) => {
   const a = ARC[arc], id = String(arc).padStart(2, "0");
