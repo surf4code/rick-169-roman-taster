@@ -517,6 +517,58 @@ const TownSprawl: React.FC<{ t: number }> = ({ t }) => {
     </group>
   </group>;
 };
+/** life in the street: hanging trade signs, a fruit + veg stall, crates and sacks, potted plants by the doors, washing lines, a parked hand cart, square market stalls */
+const Stall: React.FC<{ p: V3; rotY?: number; stripe: string; k: number }> = ({ p, rotY = 0, stripe, k }) => (
+  <group position={p} rotation={[0, rotY, 0]}>
+    {[[-0.85, -0.45], [0.85, -0.45], [-0.85, 0.45], [0.85, 0.45]].map(([x, z], i) => <B key={i} p={[x, 1.1, z]} s={[0.08, 2.2, 0.08]} c="#5A3E28" e={false} />)}
+    <mesh position={[0, 2.3, 0]} rotation={[0.18, 0, 0]}><boxGeometry args={[2.0, 0.05, 1.3]} /><meshLambertMaterial map={tex(stripe, 4, 1)} /></mesh>
+    <B p={[0, 0.85, 0.1]} s={[1.8, 0.1, 0.8]} c="#8A6040" /><B p={[0, 0.42, 0.45]} s={[1.8, 0.8, 0.06]} c="#6A4A30" />
+    {Array.from({ length: 14 }, (_, i) => { const kind = (i + k) % 3, x = -0.75 + (i % 7) * 0.25, z = i < 7 ? -0.1 : 0.25;
+      return <mesh key={i} position={[x, 0.98, z]} scale={kind === 1 ? [1.3, 1, 1.3] : 1}><sphereGeometry args={[kind === 2 ? 0.11 : 0.08, 10, 8]} /><meshLambertMaterial color={["#D8343A", "#6AAE4A", "#E8862E"][kind]} /></mesh>; })}
+    {[-0.55, 0.55].map((x) => <TB key={x} p={[x, 0.2, -0.75]} s={[0.5, 0.4, 0.4]} t="planks" k={0.6} />)}
+  </group>
+);
+const HangSign: React.FC<{ p: V3; side: 1 | -1; label: string }> = ({ p, side, label }) => (
+  <group position={p}>
+    <B p={[-side * 0.45, 0.4, 0]} s={[0.9, 0.05, 0.05]} c="#2a2224" e={false} />
+    <B p={[-side * 0.18, 0.2, 0]} s={[0.04, 0.4, 0.04]} c="#2a2224" e={false} rot={[0, 0, side * 0.8]} />
+    <Sign p={[-side * 0.62, -0.05, 0]} s={[1.0, 0.62]} lines={[label]} font={46} />
+    <Sign p={[-side * 0.62, -0.05, -0.02]} s={[1.0, 0.62]} lines={[label]} font={46} rotY={Math.PI} />
+  </group>
+);
+const Washing: React.FC<{ a: V3; b: V3; t: number; k: number }> = ({ a, b, t, k }) => {
+  const n = 7, C = ["#F2ECDE", "#6A8ACB", "#E8C24A", "#D86A5A", "#F2ECDE", "#7AAE6A", "#C8A0D8"];
+  return <group><StringLine a={a} b={b} t={t} k={k} kind="flags" />
+    {Array.from({ length: n }, (_, i) => { const u = (i + 1) / (n + 1), x = a[0] + (b[0] - a[0]) * u, z = a[2] + (b[2] - a[2]) * u, y = a[1] + (b[1] - a[1]) * u - Math.sin(Math.PI * u) * 0.5 - 0.42;
+      return <mesh key={i} position={[x, y, z]} rotation={[0, Math.atan2(b[0] - a[0], b[2] - a[2]) + Math.PI / 2, 0.04 * Math.sin(t * 2 + i)]}><planeGeometry args={[i % 3 === 1 ? 0.42 : 0.55, i % 3 === 1 ? 0.7 : 0.5]} /><meshLambertMaterial color={C[(i + k) % C.length]} side={THREE.DoubleSide} /></mesh>; })}
+  </group>;
+};
+const Pot: React.FC<{ p: V3; k: number }> = ({ p, k }) => (
+  <group position={p}><C p={[0, 0.22, 0]} r={0.2} r2={0.15} h={0.44} c="#B8643E" seg={12} />
+    <Puff p={[0, 0.6, 0]} s={[0.36, 0.34, 0.36]} c={k % 2 ? "#5A8A4A" : "#6A9A4E"} />
+    {[0, 1, 2].map((i) => <mesh key={i} position={[Math.cos(i * 2.1) * 0.16, 0.72, Math.sin(i * 2.1) * 0.16]}><sphereGeometry args={[0.06, 8, 6]} /><meshLambertMaterial color={["#E85A7A", "#F2D24A", "#F4F0EC"][(i + k) % 3]} /></mesh>)}</group>
+);
+const StreetDressing: React.FC<{ t: number }> = ({ t }) => (
+  <group>
+    <HangSign p={[4.0, 3.15, 4.3]} side={1} label="COBBLER" /><HangSign p={[4.0, 3.15, -4.6]} side={1} label="SMITH" />
+    <HangSign p={[-4.0, 3.15, -5.2]} side={-1} label="APOTHECARY" /><HangSign p={[-4.0, 3.15, -10.2]} side={-1} label="BONE & BARREL" />
+    <Stall p={[3.05, 0, -2.6]} rotY={-Math.PI / 2} stripe="stripeG" k={0} />
+    {[[-3.7, 2.2], [3.75, 5.6], [-3.7, -6.6], [3.75, -8.0], [-3.7, -12.2], [3.75, 1.0]].map(([x, z], k) => <Pot key={"pt" + k} p={[x, 0, z]} k={k} />)}
+    {[[3.6, -7.2], [-3.5, -3.3]].map(([x, z], k) => <group key={"cr" + k}><TB p={[x, 0.25, z]} s={[0.55, 0.5, 0.55]} t="planks" k={0.6} /><TB p={[x + 0.05, 0.72, z + 0.05]} s={[0.45, 0.44, 0.45]} t="planks" k={0.6} />
+      <mesh position={[x, 0.3, z + 0.6]} scale={[0.28, 0.32, 0.22]}><sphereGeometry args={[1, 10, 8]} /><meshLambertMaterial color="#C8B48A" /></mesh></group>)}
+    <Washing a={[-4.05, 5.0, 0.6]} b={[4.05, 5.0, 1.4]} t={t} k={1} /><Washing a={[-4.05, 4.9, -8.6]} b={[4.05, 4.9, -8.0]} t={t} k={3} />
+    {/* a parked hand cart with sacks */}
+    <group position={[3.25, 0, -11.4]} rotation={[0, 0.2, 0]}><B p={[0, 0.55, 0]} s={[0.9, 0.12, 1.4]} c="#8A6040" />
+      {[-1, 1].map((sd) => <mesh key={sd} position={[sd * 0.5, 0.32, 0.2]} rotation={[0, Math.PI / 2, 0]}><cylinderGeometry args={[0.32, 0.32, 0.06, 16]} /><meshLambertMaterial color="#6A4A30" /></mesh>)}
+      <B p={[0, 0.4, -0.95]} s={[0.06, 0.06, 0.8]} c="#5A3E28" e={false} />
+      {[-0.2, 0.2].map((x) => <mesh key={x} position={[x, 0.8, 0.1]} scale={[0.22, 0.2, 0.3]}><sphereGeometry args={[1, 10, 8]} /><meshLambertMaterial color="#D8C8A0" /></mesh>)}</group>
+    {/* square: two market stalls + a stone well */}
+    <Stall p={[8.0, 0, -18.6]} rotY={-Math.PI / 2} stripe="stripeB" k={1} /><Stall p={[-8.0, 0, -21.4]} rotY={Math.PI / 2} stripe="stripeR" k={2} />
+    <group position={[5.2, 0, -23.2]}><C p={[0, 0.4, 0]} r={0.75} h={0.8} c="#B4AEA4" seg={16} /><C p={[0, 0.79, 0]} r={0.6} h={0.03} c="#2a3a4a" seg={16} e={false} />
+      {[-1, 1].map((sd) => <B key={sd} p={[sd * 0.7, 1.3, 0]} s={[0.1, 1.2, 0.1]} c="#5A3E28" />)}<B p={[0, 1.9, 0]} s={[1.6, 0.1, 0.1]} c="#5A3E28" />
+      <mesh position={[0, 2.12, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[1.05, 0.5, 4]} /><meshLambertMaterial map={tex("slate", 0.5, 0.5)} /></mesh></group>
+  </group>
+);
 export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockAt?: [number, number, number, number]; doors?: [number, number]; graves?: boolean }> = ({ cam, t = 0, clock = 11.85, clockAt, doors, graves = true }) => {
   // clock: a fixed time, or clockAt = [h0, h1, T0, T1] (absolute seconds): the minute hand sweeps to h1 and stops there (the ox is never late)
   const ck = clockAt ? clockAt[0] + (clockAt[1] - clockAt[0]) * Math.min(1, Math.max(0, (t - clockAt[2]) / (clockAt[3] - clockAt[2]))) : clock;
@@ -562,6 +614,7 @@ export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockA
     <StringLine a={[-8.9, 5.4, -18.6]} b={[8.9, 5.4, -18.6]} t={t} k={4} kind="lamps" />
     <HallFront z={-26} clock={ck} doors={dr} t={t} />
     <TownSprawl t={t} />
+    <StreetDressing t={t} />
     <ColosseumOutside t={t} />
     {[-90, -60, -30, 0, 30, 60, 90].map((x, k) => <Puff key={"hl" + k} p={[x, 2, -98 - (k % 3) * 6]} s={[34, 22, 14]} c={k % 2 ? "#6E8A5E" : "#7A9468"} />)}
     <Chapel p={[-34, townY(-34, -40), -40]} />
@@ -648,7 +701,7 @@ const ring = (r: number, a: number, y: number): V3 => [Math.sin(a) * r, y, AZ + 
 /** spectators: instanced seated figures (tunic body, big round head, hair cap) on the tiers, ~300 of them */
 const ArenaCrowd: React.FC = () => {
   const d = React.useMemo(() => {
-    const bod: InstItem[] = [], head: InstItem[] = [], hair: InstItem[] = [];
+    const bod: InstItem[] = [], head: InstItem[] = [], hair: InstItem[] = [], eyes: InstItem[] = [];
     const TUN = ["#3E6A4A", "#8A5A3A", "#3E5A8A", "#A8442E", "#6A4A7A", "#C8A060", "#4A7A8A", "#7A3A3A", "#5A6A3A", "#B8784A"];
     const SKIN = ["#FFE8D6", "#F6D2B8", "#E8B890", "#C88E62", "#A86A44", "#7A4A30", "#FFF0E6"], HAIRC = ["#2A1C14", "#5A3A22", "#8A5A2A", "#C89A4A", "#1A1418", "#9A8A80", "#E8E0D4", "#A8442A"];
     let n = 0;
@@ -659,11 +712,13 @@ const ArenaCrowd: React.FC = () => {
         const aa = a + (h(2) - 0.5) * step * 0.5, [x, , z] = ring(r, aa, y), s = 0.9 + h(3) * 0.25, face = aa + Math.PI;
         bod.push({ p: [x, y, z], s: [0.5 * s, 0.62 * s, 0.42 * s], r: face, c: TUN[Math.floor(h(4) * TUN.length)] });
         head.push({ p: [x, y + 0.62 * s + 0.2 * s, z], s: [0.44 * s, 0.44 * s, 0.44 * s], c: SKIN[Math.floor(h(5) * SKIN.length)] });
+        { const dx = -Math.sin(aa), dz = -Math.cos(aa), hy = y + 0.62 * s + 0.22 * s, hx = x + dx * 0.19 * s, hz = z + dz * 0.19 * s;
+          for (const sd of [-1, 1]) eyes.push({ p: [hx - dz * sd * 0.075 * s, hy, hz + dx * sd * 0.075 * s], s: [0.06 * s, 0.075 * s, 0.06 * s], c: "#1a1420" }); }
         if (h(6) < 0.85) hair.push({ p: [x - Math.sin(face) * 0.04, y + 0.62 * s + 0.29 * s, z - Math.cos(face) * 0.04], s: [0.47 * s, 0.3 * s, 0.47 * s], c: HAIRC[Math.floor(h(7) * HAIRC.length)] });
       } }
-    return { bod, head, hair };
+    return { bod, head, hair, eyes };
   }, []);
-  return <><IM geo={geoOf("body")} items={d.bod} ink={0.035} /><IM geo={geoOf("ball")} items={d.head} ink={0.03} /><IM geo={geoOf("ball")} items={d.hair} ink={0} /></>;
+  return <><IM geo={geoOf("body")} items={d.bod} ink={0.035} /><IM geo={geoOf("ball")} items={d.head} ink={0.03} /><IM geo={geoOf("ball")} items={d.hair} ink={0} /><IM geo={geoOf("ball")} items={d.eyes} ink={0} basic /></>;
 };
 /** the colossal skull over the hound gate, framed by two giant ribs */
 const SkullGate: React.FC<{ a: number; big?: boolean }> = ({ a, big }) => {

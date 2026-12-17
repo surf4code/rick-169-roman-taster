@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remotion";
-import { SceneReel } from "./engine";
+import { SceneReel, DprCtx } from "./engine";
 import { ZERO_SCENES } from "./zero_scenes";
 
 /** ZERO - the first minute (0:00-0:59), King's Mistress pipeline: SceneReel + zero scenes + v8_2 word timeline.
@@ -9,6 +9,8 @@ import { ZERO_SCENES } from "./zero_scenes";
 type Cue = [file: string, s: number, e: number, vol: number, fin?: number, fout?: number];
 const CUES: Cue[] = [
   ["vo60", 0, 59, 1, 0, 0.3],
+  // auto foley cut to the picture (scripts/zero_auto_sfx.py, procedural, lemo_sfx MIT): cut whooshes, label pops, impact thumps, title sounds
+  ["auto", 0, 59, 1.0, 0, 0.3],
   // BGM bed: cemetery choir -> sad garden -> quirky town -> tension in the hall
   ["bgm_cemetery", 0, 12.35, 0.15, 0.6, 0.35], ["bgm_garden", 12.2, 17.15, 0.11, 0.3, 0.35], ["bgm_town", 17.0, 37.25, 0.072, 0.4, 0.4], ["bgm_hall", 37.1, 59, 0.14, 0.4, 0.6],
   // places
@@ -28,7 +30,7 @@ const Track: React.FC<{ c: Cue }> = ({ c }) => {
 };
 export const Zero60: React.FC = () => (
   <AbsoluteFill>
-    <SceneReel scenes={ZERO_SCENES} timeline="zero/timeline.json" minShot={0.45} noSplit />
+    <DprCtx.Provider value={1.5}><SceneReel scenes={ZERO_SCENES} timeline="zero/timeline.json" minShot={0.45} noSplit /></DprCtx.Provider>
     {CUES.map((c, i) => <Track key={i} c={c} />)}
   </AbsoluteFill>
 );

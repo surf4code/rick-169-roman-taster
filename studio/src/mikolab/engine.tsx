@@ -149,6 +149,8 @@ export type Actor = { id: string; cast: string; at: V3; turn?: number; expr?: st
   __acts?: Act[]; __walks?: { s: number; dur: number; to: V3 }[] };
 export type ActSpec = string | { do: string; at?: number; dur?: number; to?: V3; walk?: number; prop?: import("./tudorchars").PropKind };
 export type Frame = { kind: "wide" } | { kind: "two"; a: string; b: string } | { kind: "close"; a: string; side?: number } | { kind: "ots"; a: string; over: string } | { kind: "cam"; cam: SetCam; cam1?: SetCam };
+/** canvas pixel ratio for the 3D sets (1.5 = supersampled edges, the GL canvas is drawn bigger and scaled down) */
+export const DprCtx = React.createContext(1);
 export type Beat = {
   act?: Record<string, ActSpec | ActSpec[]>;  // actor id -> action(s) starting at this beat (at = seconds offset); {do:"walk", to, walk: seconds}
   line: number; at?: number;              // start at line `line` (+ `at` fraction of that line's duration)
@@ -159,6 +161,10 @@ export type Beat = {
   label?: string;                          // age / time label bottom-left
   overlay?: (t: number, cam: SetCam, ctx: OverlayCtx) => React.ReactNode;
   blur?: number;
+  /** impact punch-in at the cut: the frame starts this much bigger and settles in ~0.25 s */
+  kick?: number;
+  /** camera shakes at these absolute times (s), [time, strength 0..1] */
+  shake?: [number, number][];
   hide?: string[];                         // actor ids left out of this beat only (e.g. a stray arm in a close-up)
 };
 export type OverlayCtx = { head: (id: string) => { x: number; y: number; r: number } | null; foot: (id: string) => { x: number; y: number; ppu: number } | null; dur: number; T: number };
@@ -578,7 +584,12 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   if (rbox && b.frame.kind !== "cam") { const q: V3 = [Math.max(rbox[0], Math.min(rbox[1], cam.pos[0])), Math.max(0.4, Math.min(rbox[2], cam.pos[1])), Math.max(rbox[3], Math.min(rbox[4], cam.pos[2]))];
     if (q[0] !== cam.pos[0] || q[1] !== cam.pos[1] || q[2] !== cam.pos[2]) cam = { ...cam, pos: q }; }
   if (whip > 0.001) { const a = wDir * (wOut > 0 ? wOut : -wIn) * 0.42; cam = { ...cam, look: add(cam.pos, rotY(sub(cam.look, cam.pos), -a)) }; }
-  const punch = 1;
+  const bk = sc.beats[bi] as Beat, T0 = T - t;
+  const kickK = bk.kick ? bk.kick * Math.exp(-t * 11) : 0;
+  let shX = 0, shY = 0;
+  for (const [ta, k] of bk.shake ?? []) { const u = T - ta; if (u >= 0 && u < 0.6) { const e = k * Math.exp(-u * 7) * 14; shX += e * Math.sin(u * 83 + ta); shY += e * Math.cos(u * 71 + ta * 2); } }
+  void T0;
+  const punch = 1 + kickK;
   const L = lineAt(tl, T);
   const env = (envAt(tl, T - 1 / 30) + 2 * envAt(tl, T) + envAt(tl, T + 1 / 30)) / 4;
   const focusId = b.frame.kind === "close" || b.frame.kind === "ots" ? b.frame.a : b.frame.kind === "two" ? b.frame.a : null;
@@ -633,12 +644,13 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
     return vignetteFor(Lw ? project(cam0, Lw) : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sc, bi, alt, t0, rig]);
+  const dpr = React.useContext(DprCtx);
   const flick = 1 + 0.4 * (0.12 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23));   // practical lights: +-7 %, the flames keep their own wobble
   return (
-    <AbsoluteFill style={{ background: "#000", ...(whip > 0.001 ? { transform: `translateX(${(-wDir * (wOut > 0 ? wOut : -wIn) * 0.14 * W).toFixed(1)}px) scale(${1 + 0.34 * whip})`, filter: `blur(${(whip * 16 * W / 1280).toFixed(2)}px)` } : {}) }}><AbsoluteFill style={{ transform: `scale(${punch})`, filter: rig ? rig.grade.filter : OLD_GRADE }}>
+    <AbsoluteFill style={{ background: "#000", ...(whip > 0.001 ? { transform: `translateX(${(-wDir * (wOut > 0 ? wOut : -wIn) * 0.14 * W).toFixed(1)}px) scale(${1 + 0.34 * whip})`, filter: `blur(${(whip * 16 * W / 1280).toFixed(2)}px)` } : {}) }}><AbsoluteFill style={{ transform: `translate(${shX.toFixed(1)}px, ${shY.toFixed(1)}px) scale(${punch + (shX || shY ? 0.03 : 0)})`, filter: rig ? rig.grade.filter : OLD_GRADE }}>
       {sc.set !== "black" && (
         <div style={{ position: "absolute", inset: 0, filter: `blur(${(b.blur ?? (close ? sc.soft?.[1] ?? 6 : sc.soft?.[0] ?? 1.2)) * (W / 1280)}px) saturate(0.94)` }}>
-          <ThreeCanvas width={W} height={H} gl={{ antialias: true, stencil: true, depth: true, logarithmicDepthBuffer: true }} camera={{ fov: 40, near: 0.3, far: 400 }} shadows={rig?.key?.shadow ? SHADOWS : undefined}>
+          <ThreeCanvas width={W} height={H} dpr={dpr} gl={{ antialias: true, stencil: true, depth: true, logarithmicDepthBuffer: true }} camera={{ fov: 40, near: 0.3, far: 400 }} shadows={rig?.key?.shadow ? SHADOWS : undefined}>
             <RigCtx.Provider value={rig}>
               <SetView sc={sc} cam={cam} t={t} T={T} />
               {rig && <Look3D rig={rig} cam={cam} t={T} obs={sceneObs} flick={flick} />}
