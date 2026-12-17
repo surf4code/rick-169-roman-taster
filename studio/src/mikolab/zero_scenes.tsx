@@ -364,22 +364,31 @@ const GARDEN4: Scene = {
   beats: [{ line: 19, act: { akira4: "swing4" }, frame: { kind: "wide" }, move: "push", label: "AGE 4",
     overlay: (t, _c, ctx) => <Gold text="EVERY DAY" x={300} y={170} t={t} at={rel(ctx, t, 45.68)} size={60} sub="SINCE YOU WERE 4" /> }],
 };
+const KID_IDS = ["akira10", "tobin", "lyra", "pell", "dace", "sable"];
+// Garrick's Rite: only the boy taking the test is on the floor (the other children are not in this scene). The camera never rests:
+// low side tracks, a top-down crane over the crack, a ground-level shot across it, an orbit as the hounds rise, a crane-up, a hero push-in.
 const HALL2: Scene = {
-  ...HALL, id: "z_hall2", actors: HALL.actors.map((a) => ({ ...a })), setProps: { ...HALL.setProps, staffOff: [51.0, 99] },   // Garrick takes the staff off the altar when he swings
+  ...HALL, id: "z_hall2", actors: HALL.actors.filter((a) => !KID_IDS.includes(a.id)).map((a) => ({ ...a })), setProps: { ...HALL.setProps, staffOff: [51.0, 99] },   // Garrick takes the staff off the altar when he swings
   beats: [
-    { line: 20, act: { garrick: { do: "walk", to: GARRICK_ALTAR, walk: 1.5 } }, hide: ["akira10", "tobin", "lyra", "pell", "dace", "sable", "bertram", ...HOUND_IDS], frame: { kind: "cam", cam: cam([-0.3, 0.55, 7.6], [-0.3, 1.25, 3.0], 40), cam1: cam([-0.15, 0.6, 6.9], [-0.1, 1.25, 2.9], 38) },
+    { line: 20, act: { garrick: { do: "walk", to: GARRICK_ALTAR, walk: 1.5 } }, hide: ["bertram", ...HOUND_IDS], frame: { kind: "cam", cam: cam([-2.6, 0.6, 6.6], [-0.3, 1.2, 3.6], 40), cam1: cam([-1.2, 0.9, 5.2], [0, 1.2, 2.9], 38) },
       overlay: (t, _c, ctx) => <Gold text="GARRICK VANE" x={960} y={170} t={t} at={rel(ctx, t, 46.84)} size={64} /> },
-    { line: 21, act: { bertram: "proud", garrick: "hips" }, expr: { bertram: "smug" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([-0.9, 5.3, 0.6], [0.45, 4.55, -4.85], 34), cam1: cam([-0.75, 5.25, 0.2], [0.45, 4.6, -4.85], 32) },
+    { line: 21, act: { bertram: "proud", garrick: "hips" }, expr: { bertram: "smug" }, hide: HOUND_IDS, kick: 0.04, frame: { kind: "cam", cam: cam([-0.9, 5.3, 0.6], [0.45, 4.55, -4.85], 34), cam1: cam([-0.75, 5.25, 0.2], [0.45, 4.6, -4.85], 32) },
       overlay: (t, _c, ctx) => <Gold text="THE COUNCILOR'S SON" x={760} y={150} t={t} at={rel(ctx, t, 49.1)} size={52} /> },
-    { line: 22, act: { garrick: "hips" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0.3, 0.2, 4.05], [0, 0.14, 2.95], 30), cam1: cam([0.26, 0.2, 3.85], [0, 0.14, 2.95], 29) },
+    { line: 22, act: { garrick: "hips" }, hide: HOUND_IDS, kick: 0.05, frame: { kind: "cam", cam: cam([0.3, 0.2, 4.05], [0, 0.14, 2.95], 30), cam1: cam([0.26, 0.2, 3.85], [0, 0.14, 2.95], 29) },
       overlay: (t, _c, ctx) => <><BootShineG t={t} /><Gold text="NEW BOOTS" x={980} y={170} t={t} at={rel(ctx, t, 50.34)} size={62} /></> },
-    { line: 23, act: { garrick: "swing" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0.35, 0.95, 5.9], [0, 1.05, 2.9], 36), cam1: cam([0.3, 0.9, 5.4], [0, 1.05, 2.9], 35) } },
-    { line: 23, atWord: "floor", kick: 0.06, shake: [[52.3, 1.0], [52.75, 0.6]], act: { garrick: "staffhold", akira10: "cheeks", tobin: "cheeks" }, expr: { garrick: "smug", akira10: "shock", tobin: "shock", lyra: "shock", pell: "shock", dace: "shock", sable: "shock" }, hide: HOUND_IDS,
-      frame: { kind: "cam", cam: cam([0, 1.3, 8.8], [0, 0.1, 2.8], 42), cam1: cam([0.15, 1.15, 8.3], [0, 0.1, 2.8], 41) } },
-    { line: 24, act: { garrick: "staffhold" }, shake: [[54.1, 0.5], [54.9, 0.4]], expr: { garrick: "smug" }, frame: { kind: "cam", cam: cam([0, 2.5, 10.6], [0, 0.55, 3.6], 46), cam1: cam([0, 2.3, 10.0], [0, 0.6, 3.6], 45) },
+    { line: 23, act: { garrick: "swing" }, hide: HOUND_IDS, kick: 0.05, shake: [[51.6, 0.6]], frame: { kind: "cam", cam: cam([1.8, 0.4, 4.6], [0, 1.1, 2.9], 38), cam1: cam([1.4, 0.7, 4.2], [0, 1.1, 2.9], 36) } },
+    { line: 23, atWord: "floor", kick: 0.07, shake: [[52.3, 1.0], [52.75, 0.6]], act: { garrick: "staffhold" }, expr: { garrick: "smug" }, hide: HOUND_IDS,
+      frame: { kind: "cam", cam: cam([0.2, 7.5, 5.2], [0, 0, 2.9], 46), cam1: cam([0.1, 5.2, 4.6], [0, 0, 2.8], 44) } },
+    { line: 23, atWord: "open", kick: 0.05, shake: [[53.12, 0.8]], act: { garrick: "staffhold" }, expr: { garrick: "smug" }, hide: HOUND_IDS,
+      frame: { kind: "cam", cam: cam([2.4, 0.25, 5.0], [0, 0.5, 2.6], 40), cam1: cam([1.8, 0.25, 4.6], [0, 0.6, 2.6], 38) } },
+    { line: 24, act: { garrick: "staffhold" }, shake: [[54.1, 0.5], [54.9, 0.4]], expr: { garrick: "smug" }, frame: { kind: "cam", cam: cam([-5.0, 2.0, 7.6], [0, 0.5, 3.8], 46), cam1: cam([5.0, 2.0, 7.6], [0, 0.5, 3.8], 46) },
       overlay: (t, _c, ctx) => Counter(t, rel(ctx, t, 54.0)) },
-    { line: 24, atWord: "climb", act: { garrick: "staffhold", pell: "cheer", dace: { do: "cheer", at: 0.3 } }, expr: { garrick: "smug" },
-      frame: { kind: "cam", cam: cam([0.6, 2.2, 9.4], [0, 0.75, 3.8], 44), cam1: cam([0.5, 2.15, 9.1], [0, 0.75, 3.8], 44) } },
+    { line: 24, atWord: "hounds", act: { garrick: "staffhold" }, expr: { garrick: "smug" }, kick: 0.06, shake: [[55.3, 0.5]],
+      frame: { kind: "cam", cam: cam([1.9, 0.35, 4.6], [0.9, 0.45, 3.1], 36), cam1: cam([1.7, 0.38, 4.3], [0.9, 0.45, 3.1], 35) } },
+    { line: 24, atWord: "climb", act: { garrick: "staffhold" }, expr: { garrick: "smug" }, shake: [[55.8, 0.4]],
+      frame: { kind: "cam", cam: cam([0, 0.5, 9.0], [0, 0.8, 3.6], 44), cam1: cam([0, 7.8, 10.5], [0, 0, 3.4], 50) } },
+    { line: 24, atWord: "stone", act: { garrick: "staffhold" }, expr: { garrick: "smug" }, kick: 0.05, shake: [[56.62, 0.5]],
+      frame: { kind: "cam", cam: cam([0.4, 0.45, 6.4], [0, 1.3, 2.9], 40), cam1: cam([0.3, 0.6, 5.0], [0, 1.3, 2.9], 36) } },
   ],
 };
 const BootShineG: React.FC<{ t: number }> = ({ t }) => BootShine(t);
