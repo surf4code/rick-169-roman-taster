@@ -154,15 +154,10 @@ export const rigFor = (set: string, props: Record<string, unknown> = {}): Rig | 
     case "town": return exterior("town", time, [0, 0, -6]);
     case "marrow": return exterior("marrow", time, [0, 0, 1]);
     case "bonehall": {
-      // ZERO set2: a bright timber-and-plaster hall - daylight through stained glass, two braziers by the altar, candle chandeliers
-      const glows: GlowSpec[] = []; for (const x of [-2.2, 2.2]) glows.push(...candleGlow([x, 1.35, 2.3], 2.2));
-      for (const z of [4.2, 9.6]) glows.push(...candleGlow([0, 6.95, z], 1.8));
+      // ZERO: the Bone Rite ARENA - open stone colosseum by day (sun + sky), braziers on the rim and by the altar
+      const glows: GlowSpec[] = []; for (const x of [-2.2, 2.2]) glows.push(...candleGlow([x, 1.35, 2.3], 2.0));
       glows.push({ p: [0, 2.2, 1.2], s: 1.4, color: "#BEE6FF", o: 0.3 });
-      return interior({ id: "bonehall", hemi: ["#FFF2E0", "#8A6E58", 1.15], key: { dir: nrm([0.45, 0.8, 0.3]), color: "#FFF0D8", k: 0.55 },
-        points: [{ p: [-2.2, 1.4, 2.3] as V3, color: "#FFB060", k: 1.1, dist: 6, fire: true }, { p: [2.2, 1.4, 2.3] as V3, color: "#FFB060", k: 1.1, dist: 6, fire: true },
-          { p: [0, 6.8, 4.2] as V3, color: "#FFD8A0", k: 0.7, dist: 8, fire: true }, { p: [0, 6.8, 9.6] as V3, color: "#FFD8A0", k: 0.7, dist: 8, fire: true }], room: [-6.5, 6.5, 0, 0, 11],
-        ao: [0.22, 0.2, 0.14], fog: ["#6a5a50", 18, 70], tint: [1.0, 0.97, 0.93], rim: { color: "#FFE0B0", k: 0.5 }, glows,
-        shafts: [{ c: [-6.3, 5.0, 5.0], w: 1.4, h: 2.6, d: nrm([0.8, -0.55, 0.1]), color: "#FFE8C8", k: 0.1, motes: 30 }, { c: [6.3, 5.0, 8.6], w: 1.4, h: 2.6, d: nrm([-0.8, -0.55, 0.1]), color: "#FFE8C8", k: 0.08, motes: 0 }], face: [2.2, 1.4, 2.3] }, false);
+      return exterior("bonehall", "day", [0, 0, 3.8], { points: [{ p: [-2.2, 1.4, 2.3] as V3, color: "#FFB060", k: 0.8, dist: 5, fire: true }, { p: [2.2, 1.4, 2.3] as V3, color: "#FFB060", k: 0.8, dist: 5, fire: true }], glows });
     }
     default: return null;
   }

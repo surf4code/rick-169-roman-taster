@@ -43,7 +43,7 @@ export type TudorFigureProps = {
   bodySq?: number;
 };
 export type HandKind = "mitten" | "point" | "fist" | "open" | "palmUp";
-export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread" | "purse" | "trunk" | "luteup" | "luteN" | "shovel" | "staff" | "broom" | "stick";
+export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread" | "purse" | "trunk" | "luteup" | "luteN" | "shovel" | "staff" | "staffup" | "broom" | "stick";
 
 /** where the default arm joints are (exported so shots can animate arms consistently) */
 export const tudorArm = (sd: -1 | 1, cx: number, cy: number, r: number, build = 1, turn = 0): Pt[] => {
@@ -85,6 +85,7 @@ export const Prop: React.FC<{ kind: PropKind; r: number; ink?: string; sd?: numb
       {[-0.6, -1.4, -2.2].map((y) => <ellipse key={y} cx={0} cy={y * r} rx={0.13 * r} ry={0.08 * r} fill="#F6F0E2" stroke={ink} strokeWidth={lw * 0.8} />)}
       <path d={`M 0 ${-3.6 * r} L ${0.2 * r} ${-3.05 * r} L 0 ${-2.85 * r} L ${-0.2 * r} ${-3.05 * r} Z`} fill="#BEE8FF" stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
       <circle cx={0} cy={-3.2 * r} r={0.42 * r} fill="#BEE8FF" opacity={0.25} /></g>;
+    case "staffup": return <g transform="rotate(180)"><Prop kind="staff" r={r} ink={ink} sd={sd} /></g>;
     case "stick": return <g transform="rotate(90)"><rect x={-0.06 * r} y={-0.3 * r} width={0.12 * r} height={2.6 * r} rx={0.05 * r} fill="#9A7448" stroke={ink} strokeWidth={lw} /></g>;
     case "broom": return <g transform="rotate(90)"><rect x={-0.05 * r} y={-2.4 * r} width={0.1 * r} height={2.8 * r} fill="#8A6A44" stroke={ink} strokeWidth={lw} />
       <path d={`M ${-0.12 * r} ${-2.4 * r} L ${0.12 * r} ${-2.4 * r} L ${0.4 * r} ${-3.2 * r} L ${-0.4 * r} ${-3.2 * r} Z`} fill="#D8B868" stroke={ink} strokeWidth={lw} strokeLinejoin="round" /></g>;

@@ -103,6 +103,9 @@ export const ACTIONS: Record<string, ActionDef> = {
   swing: { inF: 6, holdF: 30, outF: 10, ease: "BO", ant: 4, pose: ({ lf }) => { const k = Math.min(1, Math.max(0, (lf - 8) / 5)); return { aR: arms([0.6 - 0.4 * k, -0.5 + 1.0 * k], [0.5 + 0.9 * k, -1.3 + 1.9 * k]), aL: arms([0.5 - 0.3 * k, -0.4 + 0.9 * k], [0.4 + 0.8 * k, -1.2 + 1.8 * k]), handR: "fist", handL: "fist", propR: "staff", lean: -4 + 10 * k, pitch: 0.15 * k, headTilt: -6 + 8 * k }; } },
   // ZERO: a small boy practising swings with a stick, over and over
   swing4: { inF: 6, holdF: INF, outF: 10, ease: "SS", pose: ({ lf }) => { const c = (lf % 34) / 34, k = c < 0.55 ? 0 : Math.min(1, (c - 0.55) / 0.15); return { aR: arms([0.6 - 0.4 * k, -0.5 + 1.0 * k], [0.5 + 0.9 * k, -1.3 + 1.9 * k]), aL: arms([0.5 - 0.3 * k, -0.4 + 0.9 * k], [0.4 + 0.8 * k, -1.2 + 1.8 * k]), handR: "fist", handL: "fist", propR: "stick", lean: -4 + 10 * k, pitch: 0.12 * k, headTilt: -6 + 8 * k, expr: "grin" }; } },
+  // ZERO: proud chin-up (no shock face), and Garrick holding the Bone Rite staff upright after his swing
+  proud: { inF: 4, holdF: INF, outF: 10, ease: "BO", pose: () => ({ headDy: -0.05, headTilt: -10, lean: -4, sq: 1.03, aL: arms([0.21, 0.75], [0.12, 1.55]), aR: arms([0.21, 0.75], [0.12, 1.55]), expr: "smug" }) },
+  staffhold: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ headDy: -0.04, headTilt: -8, lean: -3, aL: arms([0.21, 0.75], [0.12, 1.55]), aR: arms([0.42, 0.62], [0.56, 0.98 + 0.006 * Math.sin(lf * 0.12)]), handR: "fist", propR: "staffup", expr: "smug" }) },
   // ZERO: shovel held upright at the side, blade on the ground
   shovel: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.42, 0.66], [0.55, 1.05 + 0.006 * Math.sin(lf * 0.12)]), handR: "fist", propR: "shovel" }) },
   sparkle: { inF: 4, holdF: 30, outF: 6, ease: "BO", pose: () => ({ headTilt: 6, expr: "love", fx: "sparkle" }) },

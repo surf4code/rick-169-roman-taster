@@ -10,7 +10,7 @@ type Cue = [file: string, s: number, e: number, vol: number, fin?: number, fout?
 const CUES: Cue[] = [
   ["vo60", 0, 59, 1, 0, 0.3],
   // BGM bed: cemetery choir -> sad garden -> quirky town -> tension in the hall
-  ["bgm_cemetery", 0, 12.35, 0.15, 0.6, 0.35], ["bgm_garden", 12.2, 17.15, 0.11, 0.3, 0.35], ["bgm_town", 17.0, 37.25, 0.12, 0.4, 0.4], ["bgm_hall", 37.1, 59, 0.14, 0.4, 0.6],
+  ["bgm_cemetery", 0, 12.35, 0.15, 0.6, 0.35], ["bgm_garden", 12.2, 17.15, 0.11, 0.3, 0.35], ["bgm_town", 17.0, 37.25, 0.072, 0.4, 0.4], ["bgm_hall", 37.1, 59, 0.14, 0.4, 0.6],
   // places
   ["wind", 0, 12.3, 0.16, 0.5, 0.3], ["town", 17.0, 37.2, 0.17, 0.6, 0.4], ["crowd", 38.1, 52.4, 0.16, 0.5, 0.4],
   // what we see
@@ -28,7 +28,7 @@ const Track: React.FC<{ c: Cue }> = ({ c }) => {
 };
 export const Zero60: React.FC = () => (
   <AbsoluteFill>
-    <SceneReel scenes={ZERO_SCENES} timeline="zero/timeline.json" minShot={0.85} noSplit />
+    <SceneReel scenes={ZERO_SCENES} timeline="zero/timeline.json" minShot={0.6} noSplit />
     {CUES.map((c, i) => <Track key={i} c={c} />)}
   </AbsoluteFill>
 );

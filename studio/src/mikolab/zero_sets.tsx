@@ -383,6 +383,140 @@ const StringLine: React.FC<{ a: V3; b: V3; t: number; k: number; kind?: "lamps" 
       : <mesh key={i} position={[p[0], p[1] - 0.2, p[2]]} rotation={[0, 0, Math.PI]}><circleGeometry args={[0.24, 3]} /><meshLambertMaterial color={["#EAE4D2", "#3A5A9A", "#C8343E", "#E8C24A"][(i + k) % 4]} side={2} /></mesh>; })}
   </group>;
 };
+// ------------------------------------------------------------------ instanced kit (hundreds of far houses / crowd figures in a few draw calls)
+type InstItem = { p: V3; s: V3; r?: number; c: string };
+/** one instanced mesh (any geometry) with per-instance colour + an instanced ink hull behind it */
+const IM: React.FC<{ geo: THREE.BufferGeometry; items: InstItem[]; ink?: number; basic?: boolean }> = ({ geo, items, ink = 0.05, basic }) => {
+  const a = React.useRef<THREE.InstancedMesh>(null), b = React.useRef<THREE.InstancedMesh>(null);
+  React.useLayoutEffect(() => {
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
+    items.forEach((it, i) => { e.set(0, it.r ?? 0, 0); q.setFromEuler(e);
+      m.compose(new THREE.Vector3(...it.p), q, new THREE.Vector3(...it.s)); a.current!.setMatrixAt(i, m); a.current!.setColorAt(i, col.set(it.c));
+      if (b.current) { m.compose(new THREE.Vector3(it.p[0], it.p[1] - ink * 0.5, it.p[2]), q, new THREE.Vector3(it.s[0] + 2 * ink, it.s[1] + 2 * ink, it.s[2] + 2 * ink)); b.current.setMatrixAt(i, m); } });
+    a.current!.instanceMatrix.needsUpdate = true; if (a.current!.instanceColor) a.current!.instanceColor.needsUpdate = true; if (b.current) b.current.instanceMatrix.needsUpdate = true;
+  }, [items, ink]);
+  if (!items.length) return null;
+  return <>
+    <instancedMesh ref={a} args={[geo, undefined, items.length]} frustumCulled={false}>{basic ? <meshBasicMaterial /> : <meshLambertMaterial />}</instancedMesh>
+    {ink > 0 && <instancedMesh ref={b} args={[geo, undefined, items.length]} frustumCulled={false}><meshBasicMaterial color={INK} side={THREE.BackSide} /></instancedMesh>}
+  </>;
+};
+const GEO: Record<string, THREE.BufferGeometry> = {};
+const geoOf = (k: string): THREE.BufferGeometry => {
+  if (GEO[k]) return GEO[k];
+  let g: THREE.BufferGeometry;
+  if (k === "box") { g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, 0.5, 0); }
+  else if (k === "prism") { const s = new THREE.Shape(); s.moveTo(-0.5, 0); s.lineTo(0.5, 0); s.lineTo(0, 1); s.closePath(); g = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); g.translate(0, 0, -0.5); g.computeVertexNormals(); }
+  else if (k === "pyr") { g = new THREE.ConeGeometry(0.72, 1, 4, 1); g.rotateY(Math.PI / 4); g.translate(0, 0.5, 0); }
+  else if (k === "cone") { g = new THREE.ConeGeometry(0.5, 1, 14, 1); g.translate(0, 0.5, 0); }
+  else if (k === "cyl") { g = new THREE.CylinderGeometry(0.5, 0.5, 1, 14, 1); g.translate(0, 0.5, 0); }
+  else if (k === "body") { g = new THREE.CylinderGeometry(0.32, 0.5, 1, 10, 1); g.translate(0, 0.5, 0); }
+  else if (k === "ball") { g = new THREE.SphereGeometry(0.5, 12, 9); }
+  else { g = new THREE.PlaneGeometry(1, 1); }
+  GEO[k] = g; return g;
+};
+const WALLC = ["#F4ECDE", "#EFE4D2", "#E8DCC8", "#F6F0E4", "#E2D6C2", "#D8CCB8", "#C8BCA8", "#EADCC4"];
+const ROOFC = ["#4E5C78", "#5A6A86", "#46526C", "#64728E", "#B8643E", "#A85A3A", "#56627E", "#4A566E"];
+/** ground height of the town hills (far houses climb them, so the aerial shot reads as a whole town) */
+const townY = (x: number, z: number) => (Math.max(0, (-z - 30) * 0.16) + Math.max(0, (Math.abs(x) - 16) * 0.12) + Math.max(0, (z - 22) * 0.1)) * Math.min(1, Math.max(0, (Math.hypot(x, z + 45) - 19) / 7));   // flat where the arena stands
+/**
+ * Hollowmere beyond the main street: blocks of houses down side lanes, climbing the hills round the hall, a ring wall with
+ * round towers, two church towers, a windmill on the north hill. All instanced, so the aerial establishing shot is a real town.
+ */
+/** the Bone Rite arena seen from the town: a three-storey stone colosseum right behind the hall gatehouse */
+const COLZ = -45, COLR = 17;
+const ColosseumOutside: React.FC<{ t: number }> = ({ t }) => {
+  const d = React.useMemo(() => { const ar: InstItem[] = [], pil: InstItem[] = [];
+    for (let lv = 0; lv < 3; lv++) for (let i = 0; i < 44; i++) { const a = ((i + 0.5) / 44) * Math.PI * 2, x = Math.sin(a) * (COLR + 0.03), z = COLZ + Math.cos(a) * (COLR + 0.03);
+      if (lv === 0 && Math.cos(a) > 0.96) continue;   // behind the gatehouse
+      ar.push({ p: [x, 1.9 + lv * 4.1, z], s: [1.25, lv === 2 ? 1.6 : 2.6, 1], r: a, c: lv === 2 ? "#3A3036" : "#241c22" });
+      const b = (i / 44) * Math.PI * 2; pil.push({ p: [Math.sin(b) * (COLR + 0.12), lv * 4.1, COLZ + Math.cos(b) * (COLR + 0.12)], s: [0.5, 3.6, 0.3], r: b, c: "#E6DCCA" }); }
+    return { ar, pil }; }, []);
+  const tiers = React.useMemo(() => { const pts = [new THREE.Vector2(COLR - 0.5, 11), new THREE.Vector2(COLR - 4, 8), new THREE.Vector2(9, 2.2), new THREE.Vector2(8.8, 2.2), new THREE.Vector2(8.8, 0.1)]; return new THREE.LatheGeometry(pts, 96); }, []);
+  return <group>
+    <mesh position={[0, 6.4, COLZ]}><cylinderGeometry args={[COLR, COLR, 12.8, 128, 1, true]} /><meshLambertMaterial map={tex("stone", 70, 5)} color="#EEE4D2" side={THREE.DoubleSide} /></mesh>
+    {[0.05, 4.1, 8.2, 12.3].map((y, k) => <mesh key={"cn" + k} position={[0, y, COLZ]}><cylinderGeometry args={[COLR + 0.25, COLR + 0.25, k === 3 ? 0.6 : 0.35, 128, 1, true]} /><meshLambertMaterial color="#D8CCB6" side={THREE.DoubleSide} /></mesh>)}
+    <IM geo={geoOf("plane")} items={d.ar} ink={0} basic />
+    <IM geo={geoOf("box")} items={d.pil} ink={0.04} />
+    <mesh geometry={tiers} position={[0, 0, COLZ]}><meshLambertMaterial map={tex("stone", 40, 4)} color="#E2D8C4" side={THREE.DoubleSide} /><Edges color={EDGE} threshold={30} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.12, COLZ]}><circleGeometry args={[8.9, 64]} /><meshLambertMaterial color="#E8D8B8" /></mesh>
+    {Array.from({ length: 24 }, (_, i) => { const a0 = (i / 24) * Math.PI * 2 + 0.02; return i % 2 ? null : <mesh key={"vl" + i} rotation={[-Math.PI / 2, 0, 0]} position={[0, 13.2, COLZ]}><ringGeometry args={[11, COLR, 6, 1, a0, (Math.PI * 2) / 24 - 0.04]} /><meshLambertMaterial color={i % 4 ? "#A8262E" : "#F2E8D4"} side={2} /></mesh>; })}
+    {Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2, x = Math.sin(a) * (COLR - 0.3), z = COLZ + Math.cos(a) * (COLR - 0.3); return <group key={"cm" + i}>
+      <B p={[x, 14.2, z]} s={[0.14, 2.6, 0.14]} c="#5A4030" e={false} />
+      <mesh position={[x, 15.3, z]} rotation={[0, a + 0.3 * Math.sin(t * 2 + i), 0]}><planeGeometry args={[1.0, 0.4]} /><meshLambertMaterial color={i % 2 ? "#A8262E" : "#2E3E72"} side={2} /></mesh></group>; })}
+  </group>;
+};
+/** grass hills under the whole town (displaced by townY) */
+const TownHills: React.FC = () => {
+  const g = React.useMemo(() => { const q = new THREE.PlaneGeometry(300, 260, 150, 130); q.rotateX(-Math.PI / 2); q.translate(0, 0, -30);
+    const P = q.attributes.position as THREE.BufferAttribute; for (let i = 0; i < P.count; i++) P.setY(i, townY(P.getX(i), P.getZ(i)) - 0.02); q.computeVertexNormals(); return q; }, []);
+  return <mesh geometry={g}><meshLambertMaterial map={tex("grass", 300 / 3, 260 / 3)} /></mesh>;
+};
+const TownSprawl: React.FC<{ t: number }> = ({ t }) => {
+  const d = React.useMemo(() => {
+    const walls: InstItem[] = [], roofs: InstItem[] = [], pyr: InstItem[] = [], chim: InstItem[] = [], wins: InstItem[] = [], doors: InstItem[] = [];
+    const keepOut = (x: number, z: number, hw: number) => (Math.abs(x) < 8.6 + hw && z > -13 && z < 9.2)         // main street + its two house rows
+      || (Math.abs(x) < 13.4 + hw && z > -28.5 && z < -12) || (Math.abs(x) < 9 + hw && z > -31 && z < -24)    // the square + hall
+      || (z > 8.4 && z < 24 && Math.abs(x) < 17) || Math.hypot(x, z + 45) < 19.5 + hw;                       // the graveyard in front, the arena                                                             // the graveyard in front
+    let n = 0;
+    for (let gz = 20; gz > -78; gz -= 5.4) for (let gx = -58; gx <= 58; gx += 5.0) {
+      n++;
+      if (Math.abs(gx) % 20 < 2 || Math.abs(gz + 12) % 22 < 2.2) continue;                                     // lanes between blocks
+      const r = (i: number) => rnd(n * 7.13 + i);
+      if (r(1) < 0.14) continue;
+      const x = gx + (r(2) - 0.5) * 1.2, z = gz + (r(3) - 0.5) * 1.2, w = 3.2 + r(4) * 1.4, dd = 3.0 + r(5) * 1.2;
+      if (keepOut(x, z, w / 2)) continue;
+      const R2 = Math.hypot(x / 1.15, z + 24); if (R2 > 62) continue;                                          // inside the ring wall
+      const y = townY(x, z), h = 3.0 + Math.floor(r(6) * 3) * 1.25, rot = r(7) < 0.5 ? 0 : Math.PI / 2;
+      const wc = WALLC[Math.floor(r(8) * WALLC.length)], rc = ROOFC[Math.floor(r(9) * ROOFC.length)];
+      walls.push({ p: [x, y - 0.9, z], s: [w, h + 0.9, dd], r: rot, c: wc });
+      if (r(10) < 0.16) pyr.push({ p: [x, y + h, z], s: [Math.max(w, dd) * 0.98, 1.6 + r(11) * 0.8, Math.max(w, dd) * 0.98], r: rot, c: rc });
+      else roofs.push({ p: [x, y + h, z], s: [dd + 0.5, 1.5 + r(11) * 0.9, w + 0.3], r: rot + Math.PI / 2, c: rc });
+      if (r(12) < 0.7) chim.push({ p: [x + (r(13) - 0.5) * w * 0.6, y + h + 0.6, z + (r(14) - 0.5) * dd * 0.5], s: [0.45, 1.6, 0.45], r: rot, c: "#8A5A44" });
+      // windows on all four faces (dark panes by day, a few warm)
+      const cs = Math.cos(rot), sn = Math.sin(rot);
+      for (const [fx, fz, fw] of [[0, 1, w], [0, -1, w], [1, 0, dd], [-1, 0, dd]] as [number, number, number][]) {
+        const ox = (fx * cs + fz * sn), oz = (-fx * sn + fz * cs), half = fx ? w / 2 : dd / 2, ry = Math.atan2(ox, oz);
+        const cols = fw > 3.8 ? [-0.28, 0.28] : [0];
+        for (let fl = 0; fl < Math.floor(h / 1.3); fl++) for (const u of cols) {
+          const tx = (fz ? 1 : 0) * u * fw, tz = (fx ? 1 : 0) * u * fw;          // along the face, in house space
+          const wx = x + ox * (half + 0.02) + tx * cs + tz * sn, wz = z + oz * (half + 0.02) - tx * sn + tz * cs;
+          if (fl === 0 && u === cols[0] && r(20 + fx + fz * 2) < 0.6) { doors.push({ p: [wx, y + 0.02, wz], s: [0.7, 1.5, 1], r: ry, c: ["#5A3A24", "#4A5A6A", "#6A3A2A"][Math.floor(r(30) * 3)] }); continue; }
+          wins.push({ p: [wx, y + 0.75 + fl * 1.3, wz], s: [0.55, 0.7, 1], r: ry, c: r(40 + fl * 3 + u * 9) < 0.12 ? "#F2D890" : "#3A4A5E" });
+        }
+      }
+    }
+    // ring wall with round towers + gate towers on the road in
+    const wallSeg: InstItem[] = [], towers: InstItem[] = [], tCaps: InstItem[] = [];
+    for (let i = 0; i < 64; i++) { const a = (i / 64) * Math.PI * 2, x = Math.sin(a) * 66 * 1.15, z = -24 + Math.cos(a) * 66; if (z > 30 && Math.abs(x) < 8) continue;
+      wallSeg.push({ p: [x, townY(x, z) - 0.5, z], s: [7.4, 3.4, 1.0], r: a + Math.PI / 2, c: "#B8B0A2" });
+      if (i % 4 === 0) { towers.push({ p: [x, townY(x, z) - 0.5, z], s: [3.0, 6.4, 3.0], c: "#C2BAAC" }); tCaps.push({ p: [x, townY(x, z) + 5.9, z], s: [3.6, 2.6, 3.6], c: "#4E5C78" }); } }
+    return { walls, roofs, pyr, chim, wins, doors, wallSeg, towers, tCaps };
+  }, []);
+  const sail = t * 0.9;
+  return <group>
+    <IM geo={geoOf("box")} items={d.walls} ink={0.06} />
+    <IM geo={geoOf("prism")} items={d.roofs} ink={0.06} />
+    <IM geo={geoOf("pyr")} items={d.pyr} ink={0.06} />
+    <IM geo={geoOf("box")} items={d.chim} ink={0.04} />
+    <IM geo={geoOf("plane")} items={d.wins} ink={0} basic />
+    <IM geo={geoOf("plane")} items={d.doors.map((q) => ({ ...q, p: [q.p[0], q.p[1] + 0.75, q.p[2]] as V3 }))} ink={0} basic />
+    <IM geo={geoOf("box")} items={d.wallSeg} ink={0.06} />
+    <IM geo={geoOf("cyl")} items={d.towers} ink={0.06} />
+    <IM geo={geoOf("cone")} items={d.tCaps} ink={0.06} />
+    {/* two church towers + the windmill on the north hill */}
+    {([[-24, -44], [27, -38]] as [number, number][]).map(([x, z], k) => { const y = townY(x, z); return <group key={"ct" + k} position={[x, y, z]}>
+      <TB p={[0, 5, 0]} s={[3.2, 10, 3.2]} t="stone" k={1.6} /><Win p={[0, 7.6, 1.62]} w={0.9} h={1.6} glow="#3A4A5E" />
+      <mesh position={[0, 12.4, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[2.6, 4.8, 4]} /><meshLambertMaterial map={tex("slate", 1.5, 1.5)} /></mesh>
+      <mesh position={[0, 15.1, 0]}><sphereGeometry args={[0.28, 12, 10]} /><meshLambertMaterial color="#D8A832" /></mesh></group>; })}
+    <group position={[-8, townY(-8, -62), -62]}>
+      <C p={[0, 3.2, 0]} r={2.0} r2={2.6} h={6.4} c="#EDE4D4" seg={16} />
+      <mesh position={[0, 7.4, 0]}><coneGeometry args={[2.4, 2.2, 16]} /><meshLambertMaterial color="#6A4A3A" /></mesh>
+      <group position={[0, 6.6, 2.3]} rotation={[0, 0, sail]}>{[0, 1, 2, 3].map((i) => <group key={i} rotation={[0, 0, (i * Math.PI) / 2]}>
+        <B p={[0, 3.2, 0]} s={[0.16, 6.4, 0.12]} c="#5A4030" /><B p={[0.55, 3.6, 0.04]} s={[1.0, 4.6, 0.04]} c="#F2ECDE" /></group>)}</group>
+    </group>
+  </group>;
+};
 export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockAt?: [number, number, number, number]; doors?: [number, number]; graves?: boolean }> = ({ cam, t = 0, clock = 11.85, clockAt, doors, graves = true }) => {
   // clock: a fixed time, or clockAt = [h0, h1, T0, T1] (absolute seconds): the minute hand sweeps to h1 and stops there (the ox is never late)
   const ck = clockAt ? clockAt[0] + (clockAt[1] - clockAt[0]) * Math.min(1, Math.max(0, (t - clockAt[2]) / (clockAt[3] - clockAt[2]))) : clock;
@@ -393,7 +527,7 @@ export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockA
     <SetLights><ambientLight intensity={Math.PI * 0.9} color="#fff2e6" /></SetLights>
     <color attach="background" args={[SKY_DAY[0]]} />
     <Sky />
-    <Ground p={[0, 0, -20]} s={[260, 220]} t="grass" k={3} />
+    <TownHills />
     {/* cobbled main street + square */}
     <Ground p={[0, 0.01, -3]} s={[8, 24]} t="cobble" k={2.2} />
     <Ground p={[0, 0.012, -20]} s={[22, 13]} t="cobble" k={2.2} />
@@ -427,9 +561,11 @@ export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockA
     {[[-8.6, -14.2], [8.6, -14.2], [-8.6, -23.6], [8.6, -23.6]].map(([x, z], k) => <Lantern key={"sqln" + k} p={[x, 0, z]} rotY={x < 0 ? Math.PI / 2 : -Math.PI / 2} />)}
     <StringLine a={[-8.9, 5.4, -18.6]} b={[8.9, 5.4, -18.6]} t={t} k={4} kind="lamps" />
     <HallFront z={-26} clock={ck} doors={dr} t={t} />
-    {[-34, -20, 0, 20, 34].map((x, k) => <Puff key={"hl" + k} p={[x, -3, -64]} s={[18, 10, 8]} c={k % 2 ? "#6E8A5E" : "#7A9468"} />)}
-    <Chapel p={[-15, 0, -48]} />
-    {[[-9, -34], [9, -36], [-14, -30], [14, -31], [-12, 3], [12, -2], [-16, -8], [16, -12]].map(([x, z], k) => <Tree key={"tr" + k} p={[x, 0, z]} k={k} sc={1.25} />)}
+    <TownSprawl t={t} />
+    <ColosseumOutside t={t} />
+    {[-90, -60, -30, 0, 30, 60, 90].map((x, k) => <Puff key={"hl" + k} p={[x, 2, -98 - (k % 3) * 6]} s={[34, 22, 14]} c={k % 2 ? "#6E8A5E" : "#7A9468"} />)}
+    <Chapel p={[-34, townY(-34, -40), -40]} />
+    {[[-9, -34], [9, -36], [-14, -30], [14, -31], [-12, 3], [12, -2], [-16, -8], [16, -12]].map(([x, z], k) => <Tree key={"tr" + k} p={[x, townY(x, z), z]} k={k} sc={1.25} />)}
   </InkW.Provider>
   );
 };
@@ -495,6 +631,65 @@ const BoneShelf: React.FC<{ p: V3; sd: number; k: number }> = ({ p, sd, k }) => 
           : <mesh key={i} position={[x, y + 0.06, 0.12]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.03, 0.03, 0.3, 8]} /><meshLambertMaterial color="#EEE8DA" /></mesh>; })}</group>)}
   </group>
 );
+// ------------------------------------------------------------------ the Bone Rite ARENA (a small stone colosseum)
+/** arena layout: the round floor is centred at (0, 0, AZ); podium wall radius AR; 8 seat tiers rise behind it */
+export const AZ = 3.8, AR = 7.6, APH = 1.8, ARISE = 0.6, AD = 0.9, ATIERS = 8;
+const tierR = (i: number) => AR + 0.9 + i * AD, tierY = (i: number) => APH + (i + 1) * ARISE;
+const AOUT = tierR(ATIERS) + 0.6, ATOP = tierY(ATIERS - 1) + 4.6;
+/** stepped seating as ONE lathe (every step edge gets an ink line) */
+const ArenaTiers: React.FC = () => {
+  const g = React.useMemo(() => { const pts: THREE.Vector2[] = [new THREE.Vector2(AOUT + 0.2, 0), new THREE.Vector2(AR, 0), new THREE.Vector2(AR, APH), new THREE.Vector2(AR + 0.9, APH)];
+    for (let i = 0; i < ATIERS; i++) { const r = tierR(i), y0 = APH + i * ARISE; pts.push(new THREE.Vector2(r, y0), new THREE.Vector2(r, y0 + ARISE), new THREE.Vector2(r + AD, y0 + ARISE)); }
+    pts.push(new THREE.Vector2(AOUT, tierY(ATIERS - 1)), new THREE.Vector2(AOUT, 0));
+    const q = new THREE.LatheGeometry(pts.reverse(), 128); q.computeVertexNormals(); return q; }, []);
+  return <group position={[0, 0, AZ]}><mesh geometry={g}><meshLambertMaterial map={tex("stone", 40, 6)} color="#F2E8D8" side={THREE.DoubleSide} /><Edges color={EDGE} threshold={35} /></mesh></group>;
+};
+const ring = (r: number, a: number, y: number): V3 => [Math.sin(a) * r, y, AZ + Math.cos(a) * r];   // a = 0 points south (+z, toward the camera side)
+/** spectators: instanced seated figures (tunic body, big round head, hair cap) on the tiers, ~300 of them */
+const ArenaCrowd: React.FC = () => {
+  const d = React.useMemo(() => {
+    const bod: InstItem[] = [], head: InstItem[] = [], hair: InstItem[] = [];
+    const TUN = ["#3E6A4A", "#8A5A3A", "#3E5A8A", "#A8442E", "#6A4A7A", "#C8A060", "#4A7A8A", "#7A3A3A", "#5A6A3A", "#B8784A"];
+    const SKIN = ["#FFE8D6", "#F6D2B8", "#E8B890", "#C88E62", "#A86A44", "#7A4A30", "#FFF0E6"], HAIRC = ["#2A1C14", "#5A3A22", "#8A5A2A", "#C89A4A", "#1A1418", "#9A8A80", "#E8E0D4", "#A8442A"];
+    let n = 0;
+    for (let i = 0; i < ATIERS; i++) { const r = tierR(i) + AD * 0.42, y = tierY(i), step = 0.62 / r;
+      for (let a = 0; a < Math.PI * 2; a += step) { n++; const h = (k: number) => rnd(n * 3.71 + k);
+        if (Math.abs(a - Math.PI) < 0.42 && i < 5) continue;                                         // the council box
+        if (h(1) < 0.46 + (i > 5 ? 0.15 : 0)) continue;                                              // gaps: ~300 people, not a full house
+        const aa = a + (h(2) - 0.5) * step * 0.5, [x, , z] = ring(r, aa, y), s = 0.9 + h(3) * 0.25, face = aa + Math.PI;
+        bod.push({ p: [x, y, z], s: [0.5 * s, 0.62 * s, 0.42 * s], r: face, c: TUN[Math.floor(h(4) * TUN.length)] });
+        head.push({ p: [x, y + 0.62 * s + 0.2 * s, z], s: [0.44 * s, 0.44 * s, 0.44 * s], c: SKIN[Math.floor(h(5) * SKIN.length)] });
+        if (h(6) < 0.85) hair.push({ p: [x - Math.sin(face) * 0.04, y + 0.62 * s + 0.29 * s, z - Math.cos(face) * 0.04], s: [0.47 * s, 0.3 * s, 0.47 * s], c: HAIRC[Math.floor(h(7) * HAIRC.length)] });
+      } }
+    return { bod, head, hair };
+  }, []);
+  return <><IM geo={geoOf("body")} items={d.bod} ink={0.035} /><IM geo={geoOf("ball")} items={d.head} ink={0.03} /><IM geo={geoOf("ball")} items={d.hair} ink={0} /></>;
+};
+/** the colossal skull over the hound gate, framed by two giant ribs */
+const SkullGate: React.FC<{ a: number; big?: boolean }> = ({ a, big }) => {
+  const [x, , z] = ring(AR - 0.02, a, 0), s = big ? 0.86 : 0.62;
+  return <group position={[x, 0, z]} rotation={[0, a + Math.PI, 0]} scale={s}>
+    <mesh position={[0, 1.05, 0.02]}><planeGeometry args={[2.0, 2.1]} /><meshBasicMaterial color="#120e14" /></mesh>
+    <mesh position={[0, 2.1, 0.02]}><circleGeometry args={[1.0, 24, 0, Math.PI]} /><meshBasicMaterial color="#120e14" /></mesh>
+    {[-0.6, -0.2, 0.2, 0.6].map((xx) => <B key={xx} p={[xx, 1.1, 0.08]} s={[0.07, 2.2, 0.07]} c="#3A3438" e={false} />)}
+    {[-1, 1].map((sd) => <mesh key={sd} position={[sd * 1.25, 1.6, 0.18]} rotation={[0, 0, sd * 0.12]}><torusGeometry args={[1.5, 0.13, 8, 20, Math.PI * 0.62]} /><meshLambertMaterial color="#F2ECDE" /></mesh>)}
+    <group position={[0, 3.35, 0.25]}>
+      <mesh scale={[1, 0.92, 0.8]}><sphereGeometry args={[0.7, 20, 16]} /><meshLambertMaterial color="#F4EEE2" /></mesh>
+      <mesh scale={[1.06, 0.98, 0.86]}><sphereGeometry args={[0.7, 20, 16]} /><meshBasicMaterial color={INK} side={THREE.BackSide} /></mesh>
+      {[-0.26, 0.26].map((xx) => <mesh key={xx} position={[xx, 0.02, 0.55]} scale={[1, 1.15, 0.5]}><sphereGeometry args={[0.17, 14, 10]} /><meshBasicMaterial color="#1a1420" /></mesh>)}
+      <mesh position={[0, -0.22, 0.6]} rotation={[0, 0, Math.PI]}><circleGeometry args={[0.09, 3]} /><meshBasicMaterial color="#1a1420" /></mesh>
+      <B p={[0, -0.5, 0.42]} s={[0.62, 0.2, 0.3]} c="#ECE4D4" />{[-0.21, -0.07, 0.07, 0.21].map((xx) => <B key={xx} p={[xx, -0.5, 0.58]} s={[0.012, 0.18, 0.02]} c="#2a2228" e={false} />)}
+    </group>
+  </group>;
+};
+/** striped awning sails (velarium) from the top wall, the middle open to the sky */
+const Velarium: React.FC<{ t: number }> = ({ t }) => {
+  const N = 24, C3 = ["#F2E8D4", "#A8262E", "#F2E8D4", "#2E3E72"];
+  return <group position={[0, ATOP + 0.6, AZ]}>
+    {Array.from({ length: N }, (_, i) => { const a0 = (i / N) * Math.PI * 2 + 0.02, da = (Math.PI * 2) / N - 0.04, sag = 0.06 * Math.sin(t * 0.8 + i);
+      return <mesh key={i} rotation={[-Math.PI / 2 + sag * 0.2, 0, 0]}><ringGeometry args={[AR + 5.8, AOUT + 0.3, 6, 1, a0, da]} /><meshLambertMaterial color={C3[i % 4]} side={THREE.DoubleSide} /></mesh>; })}
+  </group>;
+};
 export const BoneHallSet: React.FC<{ cam: SetCam; t?: number; crack?: [number, number]; staff?: boolean; count?: [number, number]; staffOff?: [number, number] }> = ({ cam, t = 0, crack, staff: staff0 = true, count, staffOff }) => {
   const staff = staff0 && !(staffOff && t > staffOff[0] && t < staffOff[1]);
   const dk = decalK(useRig());
@@ -502,55 +697,58 @@ export const BoneHallSet: React.FC<{ cam: SetCam; t?: number; crack?: [number, n
   const n = count ? Math.round(200 * Math.min(1, Math.max(0, (t - count[0]) / (count[1] - count[0])))) : 0;
   const cracks = React.useMemo(() => { const out: [number, number, number, number][] = []; for (let b = 0; b < 5; b++) { let x = 0, z = 2.2; const a = Math.PI / 2 + (b - 2) * 0.6;
     for (let i = 0; i < 7; i++) { const L = 0.45 + rnd(b * 17 + i) * 0.4, na = a + (rnd(b * 31 + i) - 0.5) * 0.9, x2 = x + Math.cos(na) * L, z2 = z + Math.sin(na) * L; out.push([x, z, x2, z2]); x = x2; z = z2; } } return out; }, []);
-  const WALL = 7.2, RIDGE = 11.2, rafter = Math.hypot(6.5, RIDGE - WALL), rAng = Math.atan2(RIDGE - WALL, 6.5);
-  const gable = React.useMemo(() => gableShape(13, RIDGE - WALL), []);
+  const arches = React.useMemo(() => { const o: InstItem[] = [], pil: InstItem[] = [];
+    for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2, [x, , z] = ring(AOUT - 0.05, a, 0), yb = tierY(ATIERS - 1);
+      o.push({ p: [x, yb + 0.5, z], s: [1.1, 2.2, 1], r: a + Math.PI, c: "#2a2026" }); const [px, , pz] = ring(AOUT - 0.15, a + Math.PI / 40, 0); pil.push({ p: [px, yb, pz], s: [0.42, 4.6, 0.3], r: a, c: "#E2D8C6" }); }
+    return { o, pil }; }, []);
+  const banners = React.useMemo(() => { const o: InstItem[] = []; for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2 + 0.1; if ([0, Math.PI / 2, Math.PI, Math.PI * 1.5].some((g) => Math.abs(((a - g + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.3)) continue;
+    const [x, , z] = ring(AR - 0.03, a, 0); o.push({ p: [x, APH - 0.78, z], s: [0.62, 1.3, 1], r: a + Math.PI, c: i % 2 ? "#A8262E" : "#2E3E72" }); } return o; }, []);
   return (
     <>
       <Rig cam={cam} />
-      <SetLights><ambientLight intensity={Math.PI * 0.75} color="#f0e6dc" /></SetLights>
-      <color attach="background" args={["#5A4E48"]} />
-      <InkW.Provider value={0.02}>
-      {/* floor of pale stone tiles + red carpet aisle with gold edges */}
-      <Ground p={[0, 0, 7]} s={[13, 14]} t="tiles" k={1.6} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 8.0]}><planeGeometry args={[1.9, 12, 2, 16]} /><meshLambertMaterial color="#D8504E" /></mesh>
-      {[-1, 1].map((sd) => <mesh key={"cg" + sd} rotation={[-Math.PI / 2, 0, 0]} position={[sd * 0.98, 0.007, 8.0]}><planeGeometry args={[0.07, 12, 1, 16]} /><meshBasicMaterial color="#D8AC3C" /></mesh>)}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 1.9]}><planeGeometry args={[3.4, 0.6]} /><meshLambertMaterial color="#D8504E" /></mesh>
-      {/* walls: plank walls over a dark wainscot */}
-      <TP p={[0, WALL / 2, -0.05]} s={[13, WALL]} t="planks" k={2.0} />
-      {[-1, 1].map((sd) => <TP key={"sw" + sd} p={[sd * 6.5, WALL / 2, 7]} s={[14, WALL]} t="planks" k={2.0} rotY={-sd * Math.PI / 2} />)}
-      <TP p={[0, WALL / 2, 14]} s={[13, WALL]} t="planks" k={2.0} rotY={Math.PI} />
-      {[-1, 1].map((sd) => <B key={"wn" + sd} p={[sd * 6.44, 0.6, 7]} s={[0.1, 1.2, 14]} c="#8A5A3A" e={false} />)}
-      <B p={[0, 0.6, 0.0]} s={[13, 1.2, 0.1]} c="#8A5A3A" e={false} />
-      {/* gable end above the back wall + the roof slopes (dark boards) */}
-      <mesh position={[0, WALL, -0.04]}><shapeGeometry args={[gable]} /><meshLambertMaterial map={tex("planks", 0.25, 0.25)} /></mesh>
-      {[-1, 1].map((sd) => <mesh key={"rf" + sd} position={[sd * 3.25, (WALL + RIDGE) / 2, 7]} rotation={[0, 0, -sd * rAng]}><boxGeometry args={[rafter + 0.2, 0.08, 14.2, sg(rafter), 1, 18]} /><meshLambertMaterial color="#5E4A3C" /></mesh>)}
-      {/* timber trusses, cream-white like the sheet */}
-      {[1.0, 4.4, 7.8, 11.2].map((z) => <group key={"tr" + z}>
-        {[-1, 1].map((sd) => <B key={sd} p={[sd * 3.25, (WALL + RIDGE) / 2 - 0.25, z]} s={[rafter, 0.34, 0.3]} c="#E8E0D0" rot={[0, 0, -sd * rAng]} />)}
-        <B p={[0, WALL + 1.6, z]} s={[7.2, 0.3, 0.3]} c="#E8E0D0" />
-        {[-1, 1].map((sd) => <B key={"br" + sd} p={[sd * 4.6, WALL + 0.55, z]} s={[2.6, 0.26, 0.26]} c="#E8E0D0" rot={[0, 0, sd * 0.75]} />)}
-        <B p={[0, WALL + 2.5, z]} s={[0.26, 1.6, 0.26]} c="#E8E0D0" />
-      </group>)}
-      {/* white columns with base + capital and a moss ring */}
-      {[-1, 1].map((sd) => [3.2, 6.8, 10.4].map((z) => <group key={"pl" + sd + z}>
-        <C p={[sd * 5.6, WALL / 2, z]} r={0.32} h={WALL} c="#EEE8DC" seg={16} />
-        <B p={[sd * 5.6, 0.22, z]} s={[0.9, 0.44, 0.9]} c="#E2DACC" /><B p={[sd * 5.6, WALL - 0.2, z]} s={[0.86, 0.4, 0.86]} c="#E2DACC" />
-        <mesh position={[sd * 5.6, WALL - 0.55, z]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.34, 0.06, 6, 18]} /><meshLambertMaterial color="#7A9A5A" /></mesh>
-      </group>))}
-      {/* stained glass windows high on both walls */}
-      {[-1, 1].map((sd) => [1.4, 5.0, 8.6, 12.2].map((z) => <group key={"gw" + sd + z} position={[sd * 6.42, 5.0, z]} rotation={[0, -sd * Math.PI / 2, 0]}>
-        <mesh position={[0, 0, -0.01]}><planeGeometry args={[1.25, 2.55]} /><meshBasicMaterial color="#2A2430" /></mesh>
-        <mesh><planeGeometry args={[1.1, 2.4]} /><meshBasicMaterial map={tex("glass")} transparent alphaTest={0.5} toneMapped={false} /></mesh></group>))}
-      {[-1, 1].map((sd) => [5.0, 8.6].map((z, j) => <BoneShelf key={"bs" + sd + z} p={[sd * 6.3, 1.55, z]} sd={sd} k={j + (sd > 0 ? 2 : 0)} />))}
-      {/* back wall: banners (Vane crimson / Thorne navy), crest frames, the bone counter */}
-      {([[-4.6, "#B0262E", "#D8AC3C"], [4.6, "#24346A", "#C8D0E0"]] as [number, string, string][]).map(([x, c, a]) => <group key={x}><B p={[x, 4.4, 0.08]} s={[1.1, 3.2, 0.04]} c={c} e={false} />
-        <mesh position={[x, 4.9, 0.11]}><circleGeometry args={[0.3, 20]} /><meshBasicMaterial color={a} /></mesh><B p={[x, 6.05, 0.1]} s={[1.3, 0.08, 0.08]} c="#3A2A20" e={false} /></group>)}
-      {[-2.9, 2.9].map((x) => <group key={"cr" + x} position={[x, 4.7, 0.08]}><B p={[0, 0, 0]} s={[1.2, 1.45, 0.06]} c="#C8A040" /><B p={[0, 0, 0.035]} s={[0.98, 1.22, 0.02]} c="#A8262E" e={false} />
-        <mesh position={[0, 0.18, 0.05]}><circleGeometry args={[0.2, 16]} /><meshBasicMaterial color="#F2EEE4" /></mesh>{[-0.22, 0, 0.22].map((xx) => <mesh key={xx} position={[xx, -0.22, 0.05]}><planeGeometry args={[0.1, 0.4]} /><meshBasicMaterial color="#F2EEE4" /></mesh>)}</group>)}
-      <CounterBoard p={[0, 5.2, 0.1]} n={n} />
-      <B p={[-1.95, 3.0, 0.12]} s={[0.6, 3.2, 0.2]} c="#EEE8DC" /><B p={[1.95, 3.0, 0.12]} s={[0.6, 3.2, 0.2]} c="#EEE8DC" />
-      {/* the altar: white stone on two steps, candles round it, the frost staff on top */}
-      <B p={[0, 0.09, 1.2]} s={[3.8, 0.18, 2.0]} c="#E6E0D4" /><B p={[0, 0.27, 1.15]} s={[3.0, 0.18, 1.5]} c="#EEE8DC" />
+      <SetLights><ambientLight intensity={Math.PI * 0.85} color="#fff2e6" /></SetLights>
+      <color attach="background" args={[SKY_DAY[0]]} />
+      <Sky />
+      <InkW.Provider value={0.025}>
+      {/* the arena floor: warm stone tiles, the rite circles inlaid in bone, a frost ring round the altar, the carpet from the south gate */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, AZ]}><circleGeometry args={[AR + 0.05, 96]} /><meshLambertMaterial map={tex("tiles", 9, 9)} color="#F2E6D2" /></mesh>
+      {[[5.6, 0.12, "#F6F0E2"], [5.2, 0.05, "#C8A040"], [3.1, 0.08, "#F6F0E2"]].map(([r, w, c], k) => <mesh key={"rc" + k} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004 + k * 0.001, AZ]}><ringGeometry args={[(r as number) - (w as number), r as number, 96]} /><meshBasicMaterial color={c as string} /></mesh>)}
+      {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <mesh key={"rn" + i} rotation={[-Math.PI / 2, 0, -a]} position={[Math.sin(a) * 4.3, 0.005, AZ + Math.cos(a) * 4.3]}><planeGeometry args={[0.16, 1.0]} /><meshBasicMaterial color="#E8DCC4" /></mesh>; })}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.007, 1.2]}><ringGeometry args={[2.0, 2.08, 64]} /><meshBasicMaterial color="#9ED8FF" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 7.0]}><planeGeometry args={[1.9, 9.0, 2, 16]} /><meshLambertMaterial color="#D8504E" /></mesh>
+      {[-1, 1].map((sd) => <mesh key={"cg" + sd} rotation={[-Math.PI / 2, 0, 0]} position={[sd * 0.98, 0.009, 7.0]}><planeGeometry args={[0.07, 9.0, 1, 16]} /><meshBasicMaterial color="#D8AC3C" /></mesh>)}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 1.9]}><planeGeometry args={[3.4, 0.6]} /><meshLambertMaterial color="#D8504E" /></mesh>
+      {/* podium wall + bone rail, banners on it, four gates (the north one under a colossal skull) */}
+      <ArenaTiers />
+      <IM geo={geoOf("plane")} items={banners} ink={0} />
+      {Array.from({ length: 64 }, (_, i) => { const a = (i / 64) * Math.PI * 2, [x, , z] = ring(AR + 0.06, a, 0); return <B key={"rp" + i} p={[x, APH + 0.42, z]} s={[0.09, 0.84, 0.09]} c="#F2ECDE" e={false} />; })}
+      <mesh position={[0, APH + 0.86, AZ]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[AR + 0.06, 0.06, 6, 128]} /><meshLambertMaterial color="#F2ECDE" /></mesh>
+      <mesh position={[0, APH + 0.02, AZ]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[AR + 0.02, 0.09, 6, 128]} /><meshLambertMaterial color="#C8A040" /></mesh>
+      <SkullGate a={Math.PI} big /><SkullGate a={Math.PI / 2} /><SkullGate a={-Math.PI / 2} /><SkullGate a={0} />
+      {/* the council box over the north gate: platform, striped canopy, banners, empty carved chairs of the Seven */}
+      <group position={[0, 0, AZ - (AR + 1.9)]}>
+        <B p={[0, tierY(2), 0]} s={[5.6, 0.25, 2.6]} c="#D8CCB4" />
+        {[-2.6, 2.6].map((x) => <B key={x} p={[x, tierY(2) + 1.7, -0.2]} s={[0.22, 3.4, 0.22]} c="#C8A040" />)}
+        {Array.from({ length: 8 }, (_, i) => <B key={"cn" + i} p={[-2.45 + i * 0.7, tierY(2) + 3.45, 0.2]} s={[0.7, 0.12, 2.9]} c={i % 2 ? "#A8262E" : "#F2E8D4"} rot={[-0.18, 0, 0]} e={false} />)}
+        {[-2.1, -1.4, -0.7, 0, 0.7, 1.4, 2.1].map((x, k) => <group key={"ch" + k}><B p={[x, tierY(2) + 0.42, -0.6]} s={[0.46, 0.6, 0.42]} c="#6A3A24" /><B p={[x, tierY(2) + 0.95, -0.8]} s={[0.46, 1.1, 0.1]} c={k === 3 ? "#C8A040" : "#7A4228"} /></group>)}
+        <B p={[0, tierY(2) - 0.5, 1.32]} s={[5.6, 1.0, 0.12]} c="#A8262E" e={false} />
+        <mesh position={[0, tierY(2) - 0.5, 1.4]}><circleGeometry args={[0.34, 20]} /><meshBasicMaterial color="#EAE4D2" /></mesh>
+      </group>
+      {/* the bone counter board high over the council box */}
+      <group position={[0, tierY(ATIERS - 1) + 2.2, AZ - AOUT + 0.8]} scale={1.5}><CounterBoard p={[0, 0, 0]} n={n} /></group>
+      {/* top wall: arcade inside face, pilasters, masts with pennants, the striped velarium */}
+      <mesh position={[0, tierY(ATIERS - 1) + 2.3, AZ]}><cylinderGeometry args={[AOUT, AOUT, 4.6, 128, 1, true]} /><meshLambertMaterial map={tex("stone", 60, 3)} color="#EAE0CE" side={THREE.BackSide} /></mesh>
+      <IM geo={geoOf("plane")} items={arches.o} ink={0} basic />
+      <IM geo={geoOf("box")} items={arches.pil} ink={0.03} />
+      {Array.from({ length: 24 }, (_, i) => { const a = (i / 24) * Math.PI * 2, [x, , z] = ring(AOUT - 0.2, a, 0); return <group key={"ms" + i}>
+        <B p={[x, ATOP + 1.2, z]} s={[0.12, 2.6, 0.12]} c="#5A4030" e={false} />
+        <mesh position={[x, ATOP + 2.25, z]} rotation={[0, a + Math.PI / 2 + 0.3 * Math.sin(t * 2 + i), 0]}><planeGeometry args={[0.9, 0.36]} /><meshLambertMaterial color={i % 2 ? "#A8262E" : "#2E3E72"} side={2} /></mesh></group>; })}
+      <Velarium t={t} />
+      <ArenaCrowd />
+      {/* braziers on the podium rim + two by the altar */}
+      {Array.from({ length: 10 }, (_, i) => { const a = ((i + 0.5) / 10) * Math.PI * 2; if (Math.abs(a - Math.PI) < 0.5) return null; const [x, , z] = ring(AR + 0.45, a, 0); return <Brazier key={"rb" + i} p={[x, APH, z]} t={t} k={i + 3} />; })}
+      {/* the altar dais: white stone on steps, candles round it, the frost staff on top */}
+      <C p={[0, 0.09, 1.2]} r={2.2} h={0.18} c="#E6E0D4" seg={40} /><C p={[0, 0.27, 1.2]} r={1.75} h={0.18} c="#EEE8DC" seg={40} />
       <B p={[0, 0.75, 1.2]} s={[2.2, 0.8, 0.95]} c="#F2ECE0" /><B p={[0, 1.2, 1.2]} s={[2.45, 0.1, 1.1]} c="#FAF6EC" />
       {[[-1.55, 0.55], [-1.75, 1.0], [-1.45, 1.6], [1.55, 0.55], [1.75, 1.0], [1.45, 1.6], [-0.95, 0.5], [0.95, 0.5]].map(([x, z], k) => <Candle key={"cd" + k} p={[x, 0.36, z]} h={0.24 + (k % 3) * 0.1} t={t} k={k} />)}
       {staff && <group position={[0, 1.3, 1.25]} rotation={[0, 0, Math.PI / 2 - 0.08]}>
@@ -558,17 +756,9 @@ export const BoneHallSet: React.FC<{ cam: SetCam; t?: number; crack?: [number, n
         {[-0.5, 0, 0.5].map((y) => <mesh key={y} position={[0, y, 0]} scale={[1, 0.5, 1]}><sphereGeometry args={[0.07, 10, 8]} /><meshLambertMaterial color="#FAF6EA" /></mesh>)}
         <mesh position={[0, 1.08, 0]}><octahedronGeometry args={[0.13]} /><meshBasicMaterial color="#BEE8FF" toneMapped={false} /></mesh>
       </group>}
-      <Statue p={[-3.7, 0, 0.9]} sd={-1} /><Statue p={[3.7, 0, 0.9]} sd={1} />
+      <group scale={1.35} position={[-4.4, 0, -0.6]}><Statue p={[0, 0, 0]} sd={-1} /></group><group scale={1.35} position={[4.4, 0, -0.6]}><Statue p={[0, 0, 0]} sd={1} /></group>
       <Brazier p={[-2.2, 0, 2.3]} t={t} k={1} /><Brazier p={[2.2, 0, 2.3]} t={t} k={2} />
-      <Chandelier p={[0, 6.9, 4.2]} t={t} k={1} /><Chandelier p={[0, 6.9, 9.6]} t={t} k={2} />
-      {/* pews with a rail along the aisle (the crowd stands among them) */}
-      {[7.4, 8.6, 9.8, 11.0, 12.2].map((z) => [-1, 1].map((sd) => <group key={"pw" + z + sd}>
-        <B p={[sd * 2.85, 0.45, z]} s={[3.0, 0.08, 0.42]} c="#B8784A" /><B p={[sd * 2.85, 0.75, z + 0.22]} s={[3.0, 0.5, 0.06]} c="#A86A40" />
-        {[-1.3, 1.3].map((dx) => <B key={dx} p={[sd * 2.85 + dx, 0.22, z]} s={[0.08, 0.44, 0.4]} c="#8A5434" />)}</group>))}
-      {[-1, 1].map((sd) => <group key={"rl" + sd}><B p={[sd * 1.2, 0.9, 9.9]} s={[0.1, 0.1, 5.6]} c="#9A5E38" />{[7.2, 8.6, 10, 11.4, 12.6].map((z) => <B key={z} p={[sd * 1.2, 0.45, z]} s={[0.1, 0.9, 0.1]} c="#8A5434" />)}</group>)}
-      {/* raised standing tiers along the side walls (the back of the crowd stands on them) */}
-      {[-1, 1].map((sd) => [0, 1].map((i) => <B key={"tier" + sd + i} p={[sd * (4.45 + i * 0.7), 0.2 + i * 0.4, 8]} s={[0.7, 0.4 + i * 0.8, 9]} c="#9A6A44" />))}
-      {Array.from({ length: 40 }, (_, k) => { const u = (t * 0.02 + rnd(k)) % 1; return <mesh key={"dm" + k} position={[(rnd(k * 3) - 0.5) * 11, 1 + ((rnd(k * 5) + u) % 1) * 6, 1 + rnd(k * 7) * 12]}><sphereGeometry args={[0.018, 5, 4]} /><meshBasicMaterial color="#FFF6E0" toneMapped={false} transparent opacity={0.7} /></mesh>; })}
+      {Array.from({ length: 40 }, (_, k) => { const u = (t * 0.02 + rnd(k)) % 1; return <mesh key={"dm" + k} position={[(rnd(k * 3) - 0.5) * 12, 0.6 + ((rnd(k * 5) + u) % 1) * 5, AZ + (rnd(k * 7) - 0.5) * 12]}><sphereGeometry args={[0.02, 5, 4]} /><meshBasicMaterial color="#FFF6E0" toneMapped={false} transparent opacity={0.6} /></mesh>; })}
       {/* the crack */}
       {ck > 0 && cracks.map(([x1, z1, x2, z2], i) => { const lim = ck * 7, j = i % 7; if (j > lim) return null; const u = Math.min(1, lim - j); const ex = x1 + (x2 - x1) * u, ez = z1 + (z2 - z1) * u;
         const L = Math.hypot(ex - x1, ez - z1), a = Math.atan2(ez - z1, ex - x1);
