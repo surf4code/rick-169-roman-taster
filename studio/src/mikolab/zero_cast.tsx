@@ -313,7 +313,13 @@ Object.assign(ZCAST, {
   MOUSE: { h: 0.17, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Mouse o={o} /> },
   SQUEAK: { h: 0.16, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Squeak o={o} /> },
   SQUEAK_HELD: { h: 0.16, headK: 0.6, fig: NOFIG, draw: (o: DrawArgs) => <Squeak o={o} held /> },
-  OSRIC: { h: 1.7, speaker: "OSRIC", fig: fig({ outfit: "robe", build: 1.05, color: ["#4A4652", "#3A3644"], accent: "#E8E0CC", under: "#D8D0C0", legs: "#1e1a22", hair: "short", hairColor: "#EEEAE2",
+  // Akira's parents (cast_sheet_v8): Mara - long auburn hair, green dress with a white collar, a silver hairpin; Rowan - shaggy black hair,
+  // short black beard, brown leather coat with a white fleece collar, dark trousers. Both: the strongest necromancers in Hollowmere.
+  MARA: { h: 1.64, speaker: "MOM", fig: fig({ outfit: "dress", build: 0.92, color: ["#2E7A4A", "#24663C"], accent: "#F2EEE4", under: "#F2EEE4", hair: "parted", hairColor: "#B8542A", backHair: "#B8542A",
+    head: { eyes: "lash", brows: "flat", mouth: "smile", curl: false, shape: "egg", light: LADY, extra: <g><circle cx={0.62} cy={-0.78} r={0.09} fill="#D8DEE8" stroke={I} strokeWidth={0.04} /><path d="M 0.56 -0.84 L 0.9 -1.02" stroke="#C8D0DA" strokeWidth={0.06} strokeLinecap="round" /></g> } }) },
+  ROWAN: { h: 1.78, speaker: "DAD", fig: fig({ outfit: "tunic", build: 1.18, color: ["#5A3E2C", "#4A3222"], accent: "#EEE8DC", legs: "#1e1a1e", shoes: "#141014", hair: "short", hairColor: "#16141c",
+    head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, hair: MessyTufts("#16141c"), under: <Beard color="#16141c" seed={12} /> } }) },
+  OSRIC: { h: 1.7, speaker: "OSRIC", fig: fig({ outfit: "robe", build: 1.05, color: ["#24222C", "#1A1820"], accent: "#E8E0CC", under: "#2E2C36", legs: "#1e1a22", hair: "short", hairColor: "#EEEAE2",
     lean: -5, pitch: 0.1, head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, hair: <g>{[-1, 1].map((sd) => <path key={sd} d={`M ${sd * 0.86} -0.3 Q ${sd * 1.18} -0.05 ${sd * 0.98} 0.36 Q ${sd * 1.06} 0.04 ${sd * 0.9} -0.02 Z`} fill="#EEEAE2" stroke={I} strokeWidth={0.045} />)}</g>,
       under: <Beard color="#EEEAE2" seed={9} /> } }) },
 });

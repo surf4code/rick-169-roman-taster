@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remotion";
 import { SceneReel, DprCtx, Scene } from "./engine";
 import { ZERO_A02 } from "./zero_arc02";
+import { ZERO_A03 } from "./zero_arc03";
 
 /** ZERO arcs 2..19: one composition per arc (times relative to the arc start), same engine + rules as ZERO-60 (arc 1).
  *  Audio lives in the composition: the arc's slice of the v8_2 voice, its auto foley layer (scripts/zero_auto_sfx.py),
@@ -43,7 +44,21 @@ const A02: Cue[] = [
   C("boom", 62.0, 63.25, 0.7),
 ];
 
-const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 } };
+const A03: Cue[] = [
+  C("vo", 0, 58.99, 1), C("auto", 0, 58.99, 1),
+  // tension carries the walk out -> the whip into "nobody sees": the dark choir, low -> Osric's saying under it -> a quirky stab on Garrick ->
+  // outside: the warm, sad theme for Mara and Rowan, all the way home
+  C("bgm:tension_suspense", 0, 3.25, 0.9, { from: 134, fout: 0.25 }), C("bgm:choir_temple_dark_side", 3.1, 37.7, 0.75, { from: 40, fin: 0.4, fout: 0.5 }),
+  C("bgm:quirky_spooky_atmosphere", 37.6, 40.1, 0.8, { from: 30, fin: 0.05, fout: 0.5 }), C("bgm:sad_tragic_grief", 39.8, 58.99, 0.95, { from: 8, fin: 1.4, fout: 1.5 }),
+  ...crowdLaugh(0, 3.3, 0.42), C("whoosh", 2.95, 4.2, 0.35),
+  C("bones", 6.0, 10.0, 0.42, { fout: 0.2 }), C("bones", 7.2, 10.1, 0.3, { from: 1.2, fout: 0.15 }), C("frost", 11.2, 13.0, 0.25, { fout: 0.6 }), C("drip", 12.95, 13.4, 0.5),
+  ...crowdLaugh(14.1, 16.2, 0.2), C("footstep", 23.4, 25.7, 0.22, { fout: 0.3 }),
+  C("crowd", 25.0, 37.6, 0.16, { fin: 0.6, fout: 0.6 }), C("footstep", 29.4, 33.0, 0.25, { fout: 0.5 }), C("laugh", 37.8, 39.9, 0.4), C("laugh", 38.2, 40.0, 0.3, { rate: 1.12 }),
+  C("town", 39.9, 58.99, 0.13, { fin: 0.8, fout: 1.5 }), C("footstep", 40.0, 44.5, 0.2, { fout: 0.5 }),
+  C("drip", 41.3, 41.8, 0.18), C("drip", 44.9, 45.4, 0.14), C("drip", 47.6, 48.1, 0.16), C("drip", 53.4, 53.9, 0.12), C("footstep", 55.9, 58.99, 0.2, { fin: 0.3, fout: 0.8 }),
+];
+
+const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 } };
 export const zeroArcHas = (arc: number) => !!ARC[arc];
 export const ZeroArc: React.FC<{ arc: number }> = ({ arc }) => {
   const a = ARC[arc], id = String(arc).padStart(2, "0");

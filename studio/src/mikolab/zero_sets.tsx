@@ -570,7 +570,7 @@ const StreetDressing: React.FC<{ t: number }> = ({ t }) => (
       <mesh position={[0, 2.12, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[1.05, 0.5, 4]} /><meshLambertMaterial map={tex("slate", 0.5, 0.5)} /></mesh></group>
   </group>
 );
-export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockAt?: [number, number, number, number]; doors?: [number, number]; graves?: boolean }> = ({ cam, t = 0, clock = 11.85, clockAt, doors, graves = true }) => {
+export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockAt?: [number, number, number, number]; doors?: [number, number]; graves?: boolean; wet?: boolean }> = ({ cam, t = 0, clock = 11.85, clockAt, doors, graves = true, wet }) => {
   // clock: a fixed time, or clockAt = [h0, h1, T0, T1] (absolute seconds): the minute hand sweeps to h1 and stops there (the ox is never late)
   const ck = clockAt ? clockAt[0] + (clockAt[1] - clockAt[0]) * Math.min(1, Math.max(0, (t - clockAt[2]) / (clockAt[3] - clockAt[2]))) : clock;
   const dr = doors ? Math.min(1, Math.max(0, (t - doors[0]) / doors[1])) : 0;
@@ -620,6 +620,11 @@ export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockA
     {[-90, -60, -30, 0, 30, 60, 90].map((x, k) => <Puff key={"hl" + k} p={[x, 2, -98 - (k % 3) * 6]} s={[34, 22, 14]} c={k % 2 ? "#6E8A5E" : "#7A9468"} />)}
     <Chapel p={[-34, townY(-34, -40), -40]} />
     {[[-9, -34], [9, -36], [-14, -30], [14, -31], [-12, 3], [12, -2], [-16, -8], [16, -12]].map(([x, z], k) => <Tree key={"tr" + k} p={[x, townY(x, z), z]} k={k} sc={1.25} />)}
+    {/* after the rain: puddles on the forecourt and down the main street, catching the low sun, drips off the eaves */}
+    {wet && Array.from({ length: 34 }, (_, k) => { const r = (n: number) => rnd(k * 5.3 + n); const x = (r(1) - 0.5) * 6.4, z = -22 + r(2) * 26;
+      return <mesh key={"pd" + k} position={[x, 0.012, z]} rotation={[-Math.PI / 2, 0, r(3) * 3]} scale={[0.4 + r(4) * 0.9, 0.25 + r(5) * 0.5, 1]}><circleGeometry args={[1, 20]} /><meshBasicMaterial color={r(6) < 0.5 ? "#9AB6D4" : "#C8B48E"} transparent opacity={0.55} /></mesh>; })}
+    {wet && Array.from({ length: 22 }, (_, k) => { const r = (n: number) => rnd(k * 7.1 + n); const sd = r(1) < 0.5 ? -1 : 1, x = sd * 3.3, z = -18 + r(2) * 20, u = ((t * 0.8 + r(3)) % 1);
+      return <mesh key={"dr" + k} position={[x, 3.2 - u * 3.1, z]} scale={[0.02, 0.06, 0.02]}><sphereGeometry args={[1, 6, 6]} /><meshBasicMaterial color="#DDEBFF" /></mesh>; })}
   </InkW.Provider>
   );
 };

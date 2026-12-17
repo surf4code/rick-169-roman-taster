@@ -55,8 +55,8 @@ import { CAST } from "./engine";
 const SquiekProxy: React.FC<{ o: Parameters<typeof SkelFig>[0]["o"] }> = ({ o }) => <>{CAST.SQUEAK.draw!(o)}</>;
 
 /** Akira's hands closing on the frost staff: frost crawls over the grip, breath fog, a slow push */
-const FrostGrip: React.FC<{ t: number }> = ({ t }) => {
-  const g = ss((t - 0.2) / 0.5), fr = ss((t - 0.6) / 2.2), push = 1 + t * 0.035;
+export const FrostGrip: React.FC<{ t: number; melt?: boolean }> = ({ t, melt }) => {
+  const g = melt ? 1 : ss((t - 0.2) / 0.5), fr = melt ? 1 - ss((t - 0.3) / 1.6) : ss((t - 0.6) / 2.2), push = 1 + t * 0.035, wet = melt ? ss((t - 0.5) / 1.2) : 0;
   const spikes = Array.from({ length: 26 }, (_, i) => { const a = (i / 26) * Math.PI * 2 + Math.sin(i * 7.3) * 0.3, d = 40 + ((i * 37) % 60); return { a, d }; });
   return <g transform={`translate(640 380) scale(${push}) translate(-640 -380)`}>
     <defs><radialGradient id="fgBg" cx="0.5" cy="0.45" r="0.8"><stop offset="0" stopColor="#3A4A62" /><stop offset="1" stopColor="#0E1220" /></radialGradient>
@@ -76,6 +76,9 @@ const FrostGrip: React.FC<{ t: number }> = ({ t }) => {
         <path d="M -70 -10 L -110 -60 L -150 -70" fill="none" stroke="#151230" strokeWidth={34} strokeLinecap="round" /><path d="M -70 -10 L -110 -60 L -150 -70" fill="none" stroke="#8E7656" strokeWidth={24} strokeLinecap="round" />
         {fr > 0.3 && [-50, -10, 30].map((fx, j) => <path key={j} d={`M ${fx} -30 l 6 -10 l 6 10`} stroke="#E8F8FF" strokeWidth={3} fill="none" opacity={fr} />)}</g>)}
     </g>
+    {/* melting: beads of water on the grip, one drop gathers under the staff and falls */}
+    {wet > 0 && <g transform="rotate(-14 640 400)">{[[520, 430], [600, 438], [690, 436], [760, 430], [470, 426], [820, 428]].map(([x, y], i) => <g key={i} opacity={wet}><ellipse cx={x} cy={y + 4} rx={9} ry={11} fill="#BFE6FF" stroke="#151230" strokeWidth={3} /><circle cx={x - 3} cy={y} r={3} fill="#FFFFFF" /></g>)}
+      {(() => { const u = Math.max(0, t - 1.5), y = 446 + Math.min(u, 0.5) * 30 + Math.max(0, u - 0.5) ** 2 * 1400; return y < 900 ? <g><path d={`M 640 ${y - 22} Q 652 ${y} 640 ${y + 6} Q 628 ${y} 640 ${y - 22} Z`} fill="#BFE6FF" stroke="#151230" strokeWidth={3} /><circle cx={636} cy={y - 4} r={2.5} fill="#FFFFFF" /></g> : null; })()}</g>}
     {/* breath fog */}
     {[0, 1, 2].map((i) => { const u = ((t + i * 0.9) % 2.7) / 2.7; return <ellipse key={i} cx={980 - u * 160} cy={180 - u * 40} rx={60 + u * 120} ry={30 + u * 50} fill="#E8F0FF" opacity={0.18 * Math.sin(u * Math.PI)} />; })}
     {Array.from({ length: 14 }, (_, i) => { const u = ((t * 0.3 + i / 14) % 1); return <circle key={"s" + i} cx={(i * 97) % 1280} cy={720 - u * 760} r={2 + (i % 3)} fill="#E8F8FF" opacity={0.6} />; })}

@@ -107,6 +107,12 @@ export const ACTIONS: Record<string, ActionDef> = {
   proud: { inF: 4, holdF: INF, outF: 10, ease: "BO", pose: () => ({ headDy: -0.05, headTilt: -10, lean: -4, sq: 1.03, aL: arms([0.21, 0.75], [0.12, 1.55]), aR: arms([0.21, 0.75], [0.12, 1.55]), expr: "smug" }) },
   /** knocked flat on his bottom: sitting on the floor, legs splayed, hands planted out to the sides */
   fall: { inF: 5, holdF: INF, outF: 12, ease: "EI", pose: () => ({ aL: arms([0.45, 0.6], [0.95, 1.25]), aR: arms([0.45, 0.6], [0.95, 1.25]), handL: "open", handR: "open", dy: 1.75, lean: 5, headTilt: -10, lowerSq: 0.32, legL: [[-0.32, 0.16], [-0.6, 0.34]], legR: [[0.32, 0.16], [0.6, 0.34]] }) },
+  /** holding the staff low in both hands and looking down at the grip (Lyra) */
+  examine: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aL: arms([0.42, 0.62], [0.42, 0.86]), aR: arms([0.42, 0.62], [0.56, 0.98 + 0.006 * Math.sin(lf * 0.12)]), handR: "fist", handL: "fist", propR: "staffup", headDy: 0.07, headTilt: 8 }) },
+  /** a staff raised high in both hands, closing a ceremony (Osric) */
+  raise_staff: { inF: 10, holdF: INF, outF: 10, ease: "SS", pose: () => ({ aR: arms([0.69, -0.36], [1.0, -1.1]), aL: arms([0.6, -0.4], [0.7, -1.05]), handR: "fist", handL: "fist", propR: "staffup", headTilt: -6, lean: -2 }) },
+  /** a hand resting on the head of the child beside him (Rowan) */
+  handhead: { inF: 10, holdF: INF, outF: 10, ease: "SS", pose: ({ t }) => ({ aR: arms([0.38, 0.5], [0.98, 0.32 + 0.01 * Math.sin(t * 1.4)]), handR: "open", headTilt: 6, headDy: 0.03 }) },
   /** gripping the frost staff with both hands, ready to swing (no smugness: Akira) */
   ready: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aL: arms([0.42, 0.62], [0.42, 0.86]), aR: arms([0.42, 0.62], [0.56, 0.98 + 0.006 * Math.sin(lf * 0.12)]), handR: "fist", handL: "fist", propR: "staffup", lean: 2, headDy: 0.02 }) },
   /** a chant: fist pumped up on every beat (about 2 per second) */
