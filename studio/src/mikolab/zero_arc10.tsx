@@ -97,7 +97,7 @@ const ROOF_LAUGH: Scene = {
   actors: [
     { id: "akira", cast: "AKIRA14", at: [-0.75, 4.22, 0.9], turn: 0.3, expr: "happy" },
     { id: "lyra", cast: "LYRA14", at: [0.75, 4.22, 0.9], turn: -0.3, expr: "shock" },
-    { id: "squeak", cast: "SQUEAK_CAKE", at: [0.8, 5.56, 0.96], turn: -1 },
+    { id: "squeak", cast: "SQUEAK_CAKE", at: [0.8, 5.39, 0.96], turn: -1 },
   ],
   beats: [
     // Squeak climbs out of her hood and drops honey cake in her hair (perched cleanly on top of her hair!)
