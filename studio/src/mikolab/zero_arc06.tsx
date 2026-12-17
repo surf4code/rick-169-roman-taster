@@ -35,8 +35,8 @@ const Egypt: React.FC<{ t: number; strikes?: number[]; blankAll?: boolean; pan?:
         {isHero && hit === 1 && <path d="M -20 -60 l 18 30 l -10 24 l 22 30" stroke="#5A3A1E" strokeWidth={5} fill="none" />}
       </g>; })}
     {/* two wall torches */}
-    {[60, 1180].map((x) => <g key={"t" + x}><circle cx={x + pan * 0} cy={250} r={260} fill="url(#egT)" /><rect x={x - 10} y={260} width={20} height={90} fill="#4A2E1A" stroke={INK} strokeWidth={4} />
-      <path d={`M ${x} ${190 - 18 * fl} Q ${x + 22} 230 ${x} 262 Q ${x - 22} 230 ${x} ${190 - 18 * fl} Z`} fill="#FFB040" stroke="#E06A20" strokeWidth={4} /></g>)}
+    {[330, 1050, 1770].map((x) => <g key={"t" + x}><circle cx={x} cy={110} r={280} fill="url(#egT)" /><rect x={x - 10} y={110} width={20} height={70} fill="#4A2E1A" stroke={INK} strokeWidth={4} />
+      <path d={`M ${x} ${40 - 18 * fl} Q ${x + 22} 80 ${x} 112 Q ${x - 22} 80 ${x} ${40 - 18 * fl} Z`} fill="#FFB040" stroke="#E06A20" strokeWidth={4} /></g>)}
     {/* chisel + mallet: rise, strike (flash + chips) */}
     {strikes.length > 0 && (() => { const u = t - (strikes.find((s) => s > t - 0.35) ?? strikes[strikes.length - 1]), up = u < 0 ? Math.min(1, (t - strikes[0] + 0.6) / 0.6) : 1 - Math.min(1, u / 0.08);
       return <g transform={`translate(${600 - 30} ${270 - 40 * up}) rotate(-28)`}>
@@ -55,7 +55,7 @@ const Worn: React.FC<{ t: number }> = ({ t }) => <g transform={`translate(640 36
 </g>;
 /** thumbnail scraping moss off the letters of grave 1 */
 const Scrape: React.FC<{ t: number; at: number; dur: number }> = ({ t, at, dur }) => {
-  const w = Math.max(0, Math.min(1, (t - at) / dur)), tx = 280 + w * 760, push = 1 + t * 0.02;
+  const w = Math.max(0, Math.min(1, (t - at) / dur)), tx = 80 + w * 1200, push = 1 + t * 0.02;
   return <g transform={`translate(640 360) scale(${push}) translate(-640 -360)`}>
     <defs><clipPath id="scrC"><rect x={tx} y={0} width={1400} height={800} /></clipPath>
       <radialGradient id="scrV" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#1A1008" stopOpacity={0.55} /></radialGradient></defs>
@@ -64,7 +64,7 @@ const Scrape: React.FC<{ t: number; at: number; dur: number }> = ({ t, at, dur }
     <text x={640} y={330} fontFamily="Georgia, serif" fontSize={150} fill="#3E4438" textAnchor="middle" letterSpacing={14}>AGNES MOTT</text>
     <text x={640} y={470} fontFamily="Georgia, serif" fontSize={74} fill="#4A5044" textAnchor="middle" letterSpacing={10}>SEAMSTRESS</text>
     <g transform="translate(640 540)"><path d="M -90 0 L 90 0" stroke="#3E4438" strokeWidth={7} /><ellipse cx={-80} cy={0} rx={12} ry={6} fill="none" stroke="#3E4438" strokeWidth={5} /></g>
-    <g clipPath="url(#scrC)">{Array.from({ length: 34 }, (_, i) => <ellipse key={"m" + i} cx={200 + (i * 53) % 900} cy={230 + ((i * 67) % 340)} rx={70 + (i % 4) * 22} ry={46 + (i % 3) * 16} fill={i % 2 ? "#4E6A34" : "#5E7A3E"} stroke="#2E4220" strokeWidth={3} />)}</g>
+    <g clipPath="url(#scrC)">{Array.from({ length: 46 }, (_, i) => <ellipse key={"m" + i} cx={100 + (i * 53) % 1080} cy={220 + ((i * 67) % 360)} rx={70 + (i % 4) * 22} ry={46 + (i % 3) * 16} fill={i % 2 ? "#4E6A34" : "#5E7A3E"} stroke="#2E4220" strokeWidth={3} />)}</g>
     {w > 0 && w < 1 && <g transform={`translate(${tx} 390) rotate(-12)`}>{/* the thumb */}
       <path d="M -40 40 Q -60 -40 -10 -70 Q 40 -80 50 -20 L 70 160 L -30 160 Z" fill="#E8C8A0" stroke={INK} strokeWidth={6} />
       <path d="M -20 -50 Q 10 -66 34 -40 Q 20 -20 -14 -24 Z" fill="#F4E4D0" stroke={INK} strokeWidth={4} />
@@ -127,14 +127,14 @@ const DAY: Scene = {
     { line: 5, frame: { kind: "cam", cam: cam([4.2, 2.2, 8.0], [3.4, 0.6, 2.8], 40), cam1: cam([5.5, 5.0, 11.5], [2.5, 0.3, 0.0], 48) },
       hide: ["grandpa"], overlay: (t, _c, ctx) => <><Dusk /><Gold text="YOU SAID IT." x={640} y={150} t={t} at={rel(ctx, t, 12.75)} size={66} /></> },
     // side track that stops dead when he kneels
-    { line: 6, act: { akira10: { do: "kneel", at: 0.55 } }, hide: ["grandpa"], frame: { kind: "cam", cam: cam([AK[0] + 0.1, AK[1] + 0.9, AK[2] + 3.4], [AK[0] + 0.35, AK[1] + 0.6, AK[2]], 34), cam1: cam([AK[0] + 0.25, AK[1] + 0.85, AK[2] + 2.9], [AK[0] + 0.4, AK[1] + 0.5, AK[2]], 34) },
+    { line: 6, act: { akira10: { do: "kneel", at: 0.55 } }, hide: ["grandpa"], frame: { kind: "cam", cam: cam([AK[0] + 2.4, AK[1] + 0.95, AK[2] + 2.4], [AK[0] + 0.4, AK[1] + 0.6, AK[2] - 0.1], 34), cam1: cam([AK[0] + 2.1, AK[1] + 0.85, AK[2] + 2.0], [AK[0] + 0.4, AK[1] + 0.5, AK[2] - 0.1], 34) },
       overlay: (t, _c, ctx) => <><Dusk /><Gold text="THE FIRST GRAVE" x={640} y={150} t={t} at={rel(ctx, t, 14.4)} size={54} sub="ROW ONE" /></> },
     { line: 7, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Scrape t={t} at={rel(ctx, t, 16.3)} dur={2.6} /><Dusk o={0.4} /></> },
     { line: 8, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Scrape t={t} at={rel(ctx, t, 16.3)} dur={2.6} /><Dusk o={0.4} />
       <Gold text="AGNES MOTT" x={640} y={110} t={t} at={rel(ctx, t, 18.3)} size={64} /><Gold text="SEAMSTRESS" x={640} y={640} t={t} at={rel(ctx, t, 19.65)} size={48} /></> },
     // the arc's one CU: Akira says her name
     { line: 10, act: { akira10: "kneel" }, expr: { akira10: "flat" }, hide: ["grandpa"], frame: { kind: "cam", cam: cam([AK[0] + 0.75, AK[1] + 0.75, AK[2] + 1.6], [AK[0], AK[1] + 0.78, AK[2]], 30), cam1: cam([AK[0] + 0.6, AK[1] + 0.76, AK[2] + 1.2], [AK[0], AK[1] + 0.8, AK[2]], 24) },
-      overlay: (t, _c, ctx) => <><Dusk /><HUD t={t} at={rel(ctx, t, 21.6)} text="NAMES SPOKEN: 1" x={1220} y={90} anchor="middle" /></> },
+      overlay: (t, _c, ctx) => <><Dusk /><HUD t={t} at={rel(ctx, t, 21.6)} text="NAMES SPOKEN: 1" /></> },
   ],
 };
 // ------------------------------------------------------------------ night: the notice, the moon, the roof
@@ -161,7 +161,7 @@ const NT: Scene = {
     { line: 11, at: 0.55, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Notice t={t} blows={[rel(ctx, t, 24.55), rel(ctx, t, 25.5)]} words={rel(ctx, t, 26.1)} moon={rel(ctx, t, 29.4)} /><Night /></> },
     { line: 12, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Notice t={t} blows={[]} words={rel(ctx, t, 26.1)} moon={rel(ctx, t, 29.4)} /><Night /></> },
     // long-lens tilt from the chapel up to a huge pale moon
-    { line: 13, hide: ["akira10", "osric"], frame: { kind: "cam", cam: cam([-9.6, CY + 2.0, 26], [-9.4, CY + 3.2, 6], 16), cam1: cam([-9.6, CY + 2.0, 26], MOON, 9) },
+    { line: 13, hide: ["akira10", "osric"], frame: { kind: "cam", cam: cam([6, cemY(6, 12) + 1.2, 12], [3.8, 0.4, 2.6], 30), cam1: cam([6, cemY(6, 12) + 1.2, 12], MOON, 10) },
       overlay: (t, _c, ctx) => <><Night /><Gold text="THE RED MOON WILL RISE" x={640} y={640} t={t} at={rel(ctx, t, 30.1)} size={48} white /><HUD t={t} at={rel(ctx, t, 29.0)} text="RED MOON IN: 10 YEARS" /></> },
     // low angle up the back wall: he climbs the ladder alone
     { line: 14, act: { akira10: "point_up" }, hide: ["osric"], frame: { kind: "cam", cam: cam([LAD[0] - 3.4, CY + 0.5, LAD[2] + 3.6], [LAD[0] + 0.2, CY + 1.4, LAD[2]], 40), cam1: cam([LAD[0] - 3.6, CY + 0.6, LAD[2] + 4.2], [ROOF[0], ROOF[1] + 0.6, ROOF[2]], 40) },
