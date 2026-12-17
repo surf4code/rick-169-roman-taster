@@ -118,7 +118,7 @@ const ARENA: Scene = {
       overlay: (t, _c, ctx) => <Gold text="SIT DOWN, ODILE." x={640} y={640} t={t} at={rel(ctx, t, 17.85)} size={54} /> },
     // Anselm looks at his shoes: tilt down
     { line: 11, act: { anselm: "look_shoes" }, frame: { kind: "cam", cam: cam([1.45, 1.75, -5.0], [1.45, 1.6, -7.2], 32), cam1: cam([1.45, 1.6, -5.2], [1.45, 0.7, -7.2], 32) },
-      overlay: (t, _c, ctx) => <Gold text="BROTHER ANSELM" x={640} y={140} t={t} at={rel(ctx, t, 20.1)} size={52} /> },
+      overlay: (t, _c, ctx) => <Gold text="BROTHER ANSELM" x={640} y={640} t={t} at={rel(ctx, t, 20.1)} size={52} /> },
     // the silent stands: land on Lyra lowering her hands
     { line: 12, act: { lyra: "clasp" }, expr: { lyra: "worried" }, frame: { kind: "cam", cam: cam([-1.2, 3.4, 4.2], [-2.5, 2.6, -7.5], 30), cam1: cam([-2.6, 3.3, 2.0], [-5.6, 3.1, -5.8], 26) },
       overlay: (t, _c, ctx) => <Gold text="nobody else argued" x={640} y={640} t={t} at={rel(ctx, t, 22.2)} size={42} white until={rel(ctx, t, 23.3)} /> },
@@ -144,7 +144,7 @@ const SQUARE: Scene = {
     { id: "dace", cast: "DACE14", at: [6.6, 0, -18.9], turn: -0.4, expr: "smug" },
     { id: "tobin", cast: "TOBIN14", at: [-2.9, 0, -15.6], turn: 0.4, expr: "worried" },
   ],
-  extras: [{ n: 26, area: [-5.5, -0.3, -19.4, -17.0], kind: "zero", face: [2.4, -21.6], seed: 120 }, { n: 24, area: [2.7, 7.5, -19.4, -16.4], kind: "zero", face: [2.4, -21.6], seed: 121 }],
+  extras: [{ n: 26, area: [-5.5, -0.3, -19.4, -17.0], kind: "zero", face: [2.4, -21.6], seed: 120 }, { n: 22, area: [3.7, 7.8, -19.4, -17.2], kind: "zero", face: [2.4, -21.6], seed: 121 }],
   beats: [
     { line: 14, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Notice t={t} tap={rel(ctx, t, 24.7)} /><Gold text="ONE WEEK LATER" x={640} y={110} t={t} at={rel(ctx, t, 24.4)} size={60} /></> },
     // crane down from the clock tower into the square; Vane on the platform with the notice
@@ -158,7 +158,7 @@ const SQUARE: Scene = {
       overlay: (t, _c, ctx) => <Gold text="AN ARMY" x={640} y={140} t={t} at={rel(ctx, t, 34.0)} size={60} /> },
     // cutaway: the drooping lily on 412 under "nobody visits"
     { line: 18, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Lily t={t} droop={0.6} /><Gold text="1,000 DEAD" x={640} y={110} t={t} at={rel(ctx, t, 35.6)} size={60} sub="NOBODY VISITS" /></> },
-    { line: 19, act: { vane: "raise_staff" }, hide: ["thorne"], frame: { kind: "cam", cam: cam([1.6, 1.2, -19.1], [1.3, 2.4, PZ - 0.3], 32), cam1: cam([1.5, 1.3, -19.5], [1.3, 2.45, PZ - 0.3], 30) },
+    { line: 19, act: { vane: "point_up" }, hide: ["thorne"], frame: { kind: "cam", cam: cam([1.6, 1.2, -19.1], [1.3, 2.4, PZ - 0.3], 32), cam1: cam([1.5, 1.3, -19.5], [1.3, 2.45, PZ - 0.3], 30) },
       overlay: (t, _c, ctx) => <><Gold text="EVERY GRAVE OPENED" x={640} y={140} t={t} at={rel(ctx, t, 40.2)} size={54} /><Gold text="EVERY ONE RAISED" x={640} y={210} t={t} at={rel(ctx, t, 43.9)} size={46} /></> },
     { line: 21, act: { vane: "fists" }, hide: ["thorne"], shake: [[44.75, 0.3]], frame: { kind: "cam", cam: cam([1.3, 2.1, -19.6], [1.3, 2.2, PZ - 0.3], 30) },
       overlay: (t, _c, ctx) => <Gold text="BY FORCE." x={640} y={640} t={t} at={rel(ctx, t, 44.7)} size={70} /> },
@@ -166,7 +166,7 @@ const SQUARE: Scene = {
     { line: 22, hide: ["thorne"], frame: { kind: "cam", cam: cam([2.4, 1.6, -15.0], [2.4, 2.0, PZ], 40), cam1: cam([2.4, 1.6, -15.0], [2.4, 4.0, PZ], 40) },
       overlay: (t, _c, ctx) => <><Gold text="VANE" x={300} y={140} t={t} at={rel(ctx, t, 47.3)} size={60} /><Gold text="THORNE" x={980} y={140} t={t} at={rel(ctx, t, 48.0)} size={60} /></> },
     // Grandpa grips the lantern
-    { line: 23, act: { grandpa: "hold_lantern" }, hide: ["thorne"], frame: { kind: "cam", cam: cam([-2.3, 1.25, -14.4], [-2.05, 1.1, -16.2], 30), cam1: cam([-2.25, 1.1, -14.9], [-2.05, 0.95, -16.2], 26) },
+    { line: 23, act: { grandpa: "hold_lantern" }, hide: ["thorne"], frame: { kind: "cam", cam: cam([-2.3, 1.4, -14.4], [-2.05, 1.3, -16.2], 30), cam1: cam([-2.25, 1.35, -14.9], [-2.05, 1.2, -16.2], 27) },
       overlay: (t, _c, ctx) => <Gold text="the handle creaks" x={640} y={640} t={t} at={rel(ctx, t, 51.9)} size={44} white /> },
     // Thorne steps up beside them: low angle
     { line: 24, frame: { kind: "cam", cam: cam([3.6, 1.1, -19.2], [3.6, 2.2, PZ], 40), cam1: cam([3.8, 1.2, -19.4], [4.2, 2.3, PZ], 36) },
@@ -201,13 +201,13 @@ const SQUARE: Scene = {
     { line: 36, act: { garrick: "laugh", pell: "laugh", dace: "laugh", vane: "laugh" }, frame: { kind: "cam", cam: cam([4.6, 2.6, -14.6], [4.4, 1.4, -20.6], 42) },
       overlay: (t, _c, ctx) => <Gold text="THE CROWD LAUGHS" x={640} y={140} t={t} at={rel(ctx, t, 83.8)} size={52} /> },
     // side track with Akira that stops dead when he stops
-    { line: 37, frame: { kind: "cam", cam: cam([-3.6, 1.4, -14.8], [-1.0, 1.2, -16.9], 36), cam1: cam([-1.4, 1.4, -16.2], [1.1, 1.2, -19.1], 36) },
+    { line: 37, frame: { kind: "cam", cam: cam([-0.2, 1.4, -14.6], [-1.0, 1.15, -16.9], 36), cam1: cam([0.4, 1.4, -16.4], [1.1, 1.2, -19.1], 36) },
       overlay: (t, _c, ctx) => <Gold text="you walk past her" x={640} y={640} t={t} at={rel(ctx, t, 85.3)} size={42} white /> },
     // the last line: side two-shot, Akira low-left, Lyra high-right; a lock
-    { line: 38, frame: { kind: "cam", cam: cam([-0.6, 1.55, -15.4], [2.3, 1.55, -20.4], 30) }, overlay: () => null },
-    { line: 39, expr: { lyra: "worried" }, frame: { kind: "cam", cam: cam([-0.6, 1.55, -15.4], [2.3, 1.55, -20.4], 30), cam1: cam([-0.5, 1.55, -15.7], [2.3, 1.6, -20.4], 28) },
+    { line: 38, frame: { kind: "cam", cam: cam([0.0, 1.6, -16.0], [2.0, 1.65, -20.0], 26) }, overlay: () => null },
+    { line: 39, expr: { lyra: "worried" }, frame: { kind: "cam", cam: cam([0.0, 1.6, -16.0], [2.0, 1.65, -20.0], 26), cam1: cam([0.08, 1.6, -16.3], [2.0, 1.68, -20.0], 24) },
       overlay: (t, _c, ctx) => <Gold text="YOUR LILY ON 412 IS DYING" x={640} y={640} t={t} at={rel(ctx, t, 87.5)} until={rel(ctx, t, 90.0)} size={46} /> },
-    { line: 41, expr: { lyra: "sad" }, frame: { kind: "cam", cam: cam([-0.5, 1.55, -15.7], [2.3, 1.6, -20.4], 28) },
+    { line: 41, expr: { lyra: "sad" }, frame: { kind: "cam", cam: cam([0.08, 1.6, -16.3], [2.0, 1.68, -20.0], 24) },
       overlay: (t, _c, ctx) => <Gold text="CHANGE THE WATER." x={640} y={640} t={t} at={rel(ctx, t, 90.2)} size={54} /> },
   ],
 };
