@@ -79,6 +79,14 @@ const WetGrip: React.FC<{ t: number }> = ({ t }) => {
   </g>;
 };
 
+/** golden late-afternoon light after the rain: warm wash, a low sun leak from the west, soft vignette */
+const GoldenHour: React.FC = () => <g>
+  <defs><radialGradient id="ghLeak" cx="0.05" cy="0.1" r="0.9"><stop offset="0" stopColor="#FFD08A" stopOpacity={0.55} /><stop offset="0.5" stopColor="#FFB060" stopOpacity={0.12} /><stop offset="1" stopColor="#FFB060" stopOpacity={0} /></radialGradient>
+    <radialGradient id="ghVig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.6" stopColor="#2A1408" stopOpacity={0} /><stop offset="1" stopColor="#2A1408" stopOpacity={0.5} /></radialGradient></defs>
+  <rect x={0} y={0} width={1280} height={720} fill="#FFB060" opacity={0.2} style={{ mixBlendMode: "multiply" }} />
+  <rect x={0} y={0} width={1280} height={720} fill="url(#ghLeak)" style={{ mixBlendMode: "screen" }} />
+  <rect x={0} y={0} width={1280} height={720} fill="url(#ghVig)" /></g>;
+
 // ------------------------------------------------------------------ actors
 const KIDS: Actor[] = [
   { id: "akira10", cast: "AKIRA10", at: [0, 0, 3.4], turn: 0, expr: "sad" },
@@ -142,31 +150,31 @@ const OSRIC_S: Scene = {
     { line: 13, expr: { akira10: "worried" }, hide: ["garrick", "pell", "dace", "sable", "tobin", "lyra"], frame: { kind: "cam", cam: cam([1.75, 0.95, 6.3], [1.3, 0.86, 4.3], 34), cam1: cam([1.6, 0.93, 5.3], [1.3, 0.88, 4.3], 29) },
       overlay: (t, _c, ctx) => <Gold text="THE DEAD CHOOSE HIM." x={640} y={160} t={t} at={rel(ctx, t, 34.9)} size={60} /> },
     { line: 14, act: { garrick: "laugh", pell: { do: "laugh", at: 0.2 }, dace: { do: "laugh", at: 0.1 } }, expr: { garrick: "laugh" },
-      frame: { kind: "cam", cam: cam([-1.6, 0.95, 13.2], [-1.6, 0.85, 10.4], 36) } },
+      frame: { kind: "cam", cam: cam([-1.7, 0.95, 7.4], [-1.6, 0.85, 10.4], 38) } },
   ],
 };
 // ------------------------------------------------------------------ outside: golden light after the rain (Hollowmere square, the hall steps)
 const FAM: Actor[] = [
   { id: "akira10", cast: "AKIRA10", at: [0, 0, -20.6], turn: 0, expr: "sad" },
-  { id: "mara", cast: "MARA", at: [-0.5, 0, -16.6], turn: 0.15, expr: "worried" },
+  { id: "mara", cast: "MARA", at: [-0.5, 0, -16.6], turn: 0.15, expr: "worried", walk: [[-0.5, 0, -16.6], [-0.5, -0.46, -16.75], 47.0, 47.9] },
   { id: "rowan", cast: "ROWAN", at: [0.55, 0, -16.5], turn: -0.15, expr: "flat" },
 ];
-const TOWNP = { time: "dusk", wet: true, doors: [-10, 0.1], clock: 4.2 };
+const TOWNP = { time: "day", wet: true, doors: [-10, 0.1], clock: 4.2 };
 const OUTSIDE: Scene = {
   id: "a3_outside", set: "town", setProps: TOWNP, wide: cam([3.0, 4.6, -13.2], [0, 1.0, -20], 44), actors: FAM,
   extras: [{ n: 10, area: [-4.4, 4.4, -20, -12], kind: "zero", face: [0, -6], seed: 51 }],
   beats: [
     { line: 15, act: { akira10: [{ do: "look_down" }, { do: "walk", to: [0, 0, -17.6], walk: 4.6, at: 0 }] }, frame: { kind: "cam", cam: cam([2.8, 5.0, -12.0], [0, 0.8, -19.0], 44), cam1: cam([1.9, 1.7, -13.2], [0, 1.0, -18.2], 40) },
-      overlay: (t, _c, ctx) => <Gold text="OUTSIDE" x={640} y={170} t={t} at={rel(ctx, t, 39.97)} size={60} white /> },
-    { line: 16, act: { akira10: "look_down" }, hide: [], frame: { kind: "cam", cam: cam([0.1, 0.72, -18.9], [0, 1.25, -16.5], 40), cam1: cam([0.1, 0.72, -18.6], [0, 1.28, -16.5], 38) },
-      overlay: (t, _c, ctx) => <><Gold text="MARA" x={330} y={160} t={t} at={rel(ctx, t, 42.15)} size={70} /><Gold text="ROWAN" x={950} y={160} t={t} at={rel(ctx, t, 42.9)} size={70} />
+      overlay: (t, _c, ctx) => <><GoldenHour /><Gold text="OUTSIDE" x={640} y={170} t={t} at={rel(ctx, t, 39.97)} size={60} white /></> },
+    { line: 16, act: { akira10: "look_down" }, hide: ["akira10"], frame: { kind: "cam", cam: cam([0.1, 0.72, -18.9], [0, 1.25, -16.5], 40), cam1: cam([0.1, 0.72, -18.6], [0, 1.28, -16.5], 38) },
+      overlay: (t, _c, ctx) => <><GoldenHour /><Gold text="MARA" x={950} y={160} t={t} at={rel(ctx, t, 42.15)} size={70} /><Gold text="ROWAN" x={330} y={160} t={t} at={rel(ctx, t, 42.9)} size={70} />
         <Gold text="the two strongest necromancers in Hollowmere" x={640} y={640} t={t} at={rel(ctx, t, 44.0)} size={36} white /></> },
     { line: 18, act: { mara: "kneel" }, expr: { mara: "happy", akira10: "sad" }, frame: { kind: "cam", cam: cam([-2.7, 1.8, -17.0], [-0.25, 0.9, -17.0], 36), cam1: cam([-2.5, 0.95, -17.0], [-0.25, 0.62, -17.0], 36) },
-      overlay: (t, _c, ctx) => <Gold text="her good green clothes" x={640} y={620} t={t} at={rel(ctx, t, 48.4)} size={42} white /> },
-    { line: 19, act: { mara: "kneel" }, expr: { mara: "happy", akira10: "worried" }, frame: { kind: "cam", cam: cam([0.45, 0.72, -18.2], [-0.5, 0.7, -16.6], 32), cam1: cam([0.3, 0.7, -17.75], [-0.5, 0.72, -16.6], 26) },
-      overlay: (t, _c, ctx) => <><Gold text="power isn't who comes when you call" x={640} y={160} t={t} at={rel(ctx, t, 50.07)} size={40} white until={rel(ctx, t, 52.1)} />
+      overlay: (t, _c, ctx) => <><GoldenHour /><Gold text="her good green clothes" x={640} y={620} t={t} at={rel(ctx, t, 48.4)} size={42} white /></> },
+    { line: 19, act: { mara: "kneel" }, expr: { mara: "happy", akira10: "worried" }, frame: { kind: "cam", cam: cam([-1.25, 0.62, -18.5], [-0.5, 0.5, -16.6], 30), cam1: cam([-1.1, 0.6, -18.15], [-0.5, 0.5, -16.6], 24) },
+      overlay: (t, _c, ctx) => <><GoldenHour /><Gold text="power isn't who comes when you call" x={640} y={160} t={t} at={rel(ctx, t, 50.07)} size={40} white until={rel(ctx, t, 52.1)} />
         <Gold text="IT'S WHO STAYS." x={640} y={160} t={t} at={rel(ctx, t, 52.25)} size={70} /></> },
-    { line: 22, act: { rowan: "handhead", mara: "kneel" }, expr: { akira10: "happy", rowan: "flat" }, frame: { kind: "cam", cam: cam([0.35, 1.05, -19.8], [0.25, 1.0, -16.8], 34), cam1: cam([0.3, 1.02, -19.3], [0.25, 1.0, -16.8], 32) } },
+    { line: 22, act: { rowan: "handhead", mara: "kneel" }, expr: { akira10: "happy", rowan: "flat" }, frame: { kind: "cam", cam: cam([0.35, 1.15, -20.6], [0.25, 0.95, -16.9], 34), cam1: cam([0.3, 1.12, -20.1], [0.25, 0.95, -16.9], 32) }, overlay: () => <GoldenHour /> },
   ],
 };
 const HOME: Scene = {
@@ -179,7 +187,7 @@ const HOME: Scene = {
   extras: [{ n: 6, area: [-3.2, 3.2, -14, 2], kind: "zero", face: [0, -6], seed: 57 }],
   beats: [
     { line: 23, act: { rowan: "handhead" }, frame: { kind: "cam", cam: cam([0, 1.1, -5.6], [0.1, 1.0, -9.0], 40), cam1: cam([0, 7.5, 1.5], [0, 0.4, -6.0], 50) },
-      overlay: (t, _c, ctx) => <Gold text="the whole way home" x={640} y={620} t={t} at={rel(ctx, t, 57.4)} size={44} white /> },
+      overlay: (t, _c, ctx) => <><GoldenHour /><Gold text="the whole way home" x={640} y={620} t={t} at={rel(ctx, t, 57.4)} size={44} white /></> },
   ],
 };
 
