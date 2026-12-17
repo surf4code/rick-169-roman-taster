@@ -3,6 +3,7 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remot
 import { SceneReel, DprCtx, Scene } from "./engine";
 import { ZERO_A02 } from "./zero_arc02";
 import { ZERO_A03 } from "./zero_arc03";
+import { ZERO_A04 } from "./zero_arc04";
 
 /** ZERO arcs 2..19: one composition per arc (times relative to the arc start), same engine + rules as ZERO-60 (arc 1).
  *  Audio lives in the composition: the arc's slice of the v8_2 voice, its auto foley layer (scripts/zero_auto_sfx.py),
@@ -54,7 +55,26 @@ const A03: Cue[] = [
   C("drip", 41.3, 41.8, 0.18), C("drip", 44.9, 45.4, 0.14), C("drip", 47.6, 48.1, 0.16), C("drip", 53.4, 53.9, 0.12), C("footstep", 55.9, 58.99, 0.2, { fin: 0.3, fout: 0.8 }),
 ];
 
-const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, ...AG_ARCS };
+const A04: Cue[] = [
+  C("vo", 0, 62.69, 1), C("auto", 0, 62.69, 1),
+  // near silence (wind, a clock) -> the bells -> "Breach": boom + tension ostinato -> the family theme warm under the handoff, the door kills it ->
+  // the vigil: grief, low, the clock -> dawn swell -> SILENCE from the lantern going out -> rain + grief at the funeral, out under Garrick, a stab on "zero"
+  C("wind", 0, 5.2, 0.22, { fin: 0.3, fout: 0.4 }), C("tick", 0, 3.0, 0.16, { fout: 0.3 }),
+  C("bell", 3.24, 3.5, 0.55, { fout: 0.08 }), C("bell", 3.5, 3.76, 0.55, { fout: 0.08 }), C("bell", 3.76, 4.1, 0.55, { fout: 0.1 }), C("bell", 4.14, 7.2, 0.6, { fout: 1.8 }),
+  C("boom", 5.2, 8.0, 0.5, { fout: 1.0 }), C("crack", 5.3, 7.4, 0.32, { fout: 0.8 }), C("fire", 5.3, 12.4, 0.28, { fin: 0.3, fout: 0.8 }),
+  C("bgm:tension_suspense", 5.3, 14.5, 0.95, { from: 150, fin: 0.1, fout: 0.8 }), C("hollow", 8.6, 12.4, 0.4, { fin: 0.3, fout: 0.4 }), C("crowd", 11.25, 12.5, 0.25, { rate: 0.7, fout: 0.4 }),
+  C("bell", 12.4, 14.6, 0.14, { from: 2, fout: 0.8 }),
+  C("bgm:sad_tragic_grief", 14.3, 26.25, 0.8, { from: 2, fin: 1.2, fout: 0.06 }), C("creak", 15.9, 16.6, 0.4), C("footstep", 16.4, 17.3, 0.18), C("footstep", 19.6, 20.6, 0.16),
+  C("footstep", 25.4, 26.3, 0.2), C("door", 26.6, 28.6, 0.5, { from: 0.3, fout: 0.6 }), C("bell", 27.0, 36.6, 0.06, { from: 6, fin: 0.3, fout: 0.8 }),
+  C("tick", 27.7, 36.6, 0.14, { fin: 0.4, fout: 0.6 }), C("bgm:sad_tragic_grief", 28.0, 41.7, 0.55, { from: 40, fin: 1.5, fout: 1.0 }),
+  C("wind", 38.7, 44.3, 0.14, { fin: 0.6, fout: 0.06 }),
+  // silence beat: everything gone 44.34 -> 46.26 (only the voice)
+  C("drip", 44.25, 44.7, 0.3),
+  C("rain", 46.26, 62.69, 0.45, { fin: 0.4, fout: 0.3 }), C("bgm:sad_tragic_grief", 46.4, 59.3, 0.55, { from: 70, fin: 1.6, fout: 0.8 }),
+  C("footstep", 56.9, 58.2, 0.16, { rate: 0.8 }), C("boom", 62.1, 62.69, 0.5),
+];
+
+const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, ...AG_ARCS };
 export const zeroArcHas = (arc: number) => !!ARC[arc];
 export const ZeroArc: React.FC<{ arc: number }> = ({ arc }) => {
   const a = ARC[arc], id = String(arc).padStart(2, "0");

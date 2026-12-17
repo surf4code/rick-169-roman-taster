@@ -81,7 +81,7 @@ const lighten = (h: string, k: number) => { const [r, g, b] = hex3(h); const f =
 export const rigFor = (set: string, props: Record<string, unknown> = {}): Rig | null => {
   if (!LIGHT_ON) return null;
   const dark = !!props.dark, time = String(props.time ?? "day");
-  switch (set) {
+  switch (set === "marrowhouse" ? "room" : set) {
     case "room": {
       const win = String(props.window ?? (dark ? "#2a3260" : "#8fa4d8")), moon = lum(win) < 0.3;
       const fireAt: V3 = [2.6, 0.8, 1.2];

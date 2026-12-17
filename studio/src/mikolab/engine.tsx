@@ -11,7 +11,7 @@ import { TudorManorSet, TudorRoomSet, Sleeper } from "./tudor";
 import { CourtHallSet, ChapelSet, CastleExtSet } from "./tudor2";
 import { GardenSet, ParkSet, HarborSet, StreetSet, TiltyardSet, StudySet, PapalSet, StableSet } from "./tudor3";
 import { CalaisCorridorSet } from "./tudor4";
-import { CemeterySet, TownSet, BoneHallSet, MarrowGardenSet } from "./zero_sets";
+import { CemeterySet, TownSet, BoneHallSet, MarrowGardenSet, MarrowHouseSet } from "./zero_sets";
 import { TudorFigure, TudorFigureProps, tudorArm } from "./tudorchars";
 import { poseAt, Act, Pose } from "./acting";
 import { rigFor, RigCtx, Look3D, prepShadows, SHADOWS, probeAt, Rig } from "./lightrig";
@@ -142,7 +142,7 @@ const envAt = (tl: Timeline, t: number) => tl.env[Math.max(0, Math.min(tl.env.le
 // ------------------------------------------------------------------ scene spec
 export type SetId = "manor" | "room" | "hall_fr" | "hall_en" | "chapel" | "abbey" | "hever" | "calais" | "tower" | "rochford" | "black"
   | "garden" | "park" | "harbor" | "street" | "tiltyard" | "study" | "papal" | "stable" | "calais_corridor"
-  | "cemetery" | "town" | "bonehall" | "marrow";
+  | "cemetery" | "town" | "bonehall" | "marrow" | "marrowhouse" | (string & {});
 export type Actor = { id: string; cast: string; at: V3; turn?: number; expr?: string; hold?: "baby" | "babycry"; walk?: [V3, V3, number, number]; hide?: boolean; lying?: boolean;
   gaze?: [number, number]; rest?: string; exit?: { x0: number; x1: number; y1: number; z: number };   // walks out through this doorway: drawn only inside the opening once past it
   loop?: "talk" | "drink" | "laugh" | "nod" | "fan" | "look" | "walk"; patrol?: [number, number, number];
@@ -330,6 +330,7 @@ const SetView: React.FC<{ sc: Scene; cam: SetCam; t: number; T: number }> = ({ s
     case "town": return <TownSet cam={cam} t={T} {...p} />;
     case "bonehall": return <BoneHallSet cam={cam} t={T} {...p} />;
     case "marrow": return <MarrowGardenSet cam={cam} t={T} {...p} />;
+    case "marrowhouse": return <MarrowHouseSet cam={cam} t={T} {...p} />;
     default: { const X = EXTRA_SETS[sc.set]; return X ? <X cam={cam} t={T} {...p} /> : null; }
   }
 };
