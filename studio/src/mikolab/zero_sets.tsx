@@ -226,7 +226,7 @@ const Chapel: React.FC<{ p: V3; night?: boolean }> = ({ p, night }) => {
 
 /** grave 1 of row one (Agnes Mott, seamstress) */
 export const AGNES: V3 = [3.8, 0, 2.6];
-export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; rain?: boolean; fresh?: boolean; dusk?: boolean; chapelNear?: V3; blank?: boolean; agnes?: boolean; ladder?: boolean; third?: string; gate?: boolean; torches?: [number, number][] }> = ({ cam, t = 0, field = true, rain, fresh, dusk, chapelNear, blank, agnes, ladder, third, gate, torches }) => {
+export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; rain?: boolean; fresh?: boolean; dusk?: boolean; chapelNear?: V3; blank?: boolean; agnes?: boolean; ladder?: boolean; third?: string; gate?: boolean; torches?: [number, number][]; hands?: [number, number]; redMoon?: boolean }> = ({ cam, t = 0, field = true, rain, fresh, dusk, chapelNear, blank, agnes, ladder, third, gate, torches, hands, redMoon }) => {
   const geo = React.useMemo(() => { const g = new THREE.PlaneGeometry(140, 120, 120, 100); g.rotateX(-Math.PI / 2); g.translate(0, 0, -30);
     const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, cemY(p.getX(i), p.getZ(i))); g.computeVertexNormals(); return g; }, []);
   const graves = React.useMemo(() => Array.from({ length: 230 }, (_, k) => { const x = (rnd(k * 3 + 7) - 0.5) * 54, z = 10 - rnd(k * 5 + 3) * 46; return [x, z] as [number, number]; })
@@ -255,7 +255,7 @@ export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; r
           {nm !== "" && [0, 1, 2].map((i) => <mesh key={i} position={[-0.25 + i * 0.25, 0.25, -1.5]} rotation={[-0.3, Math.PI, 0]}><circleGeometry args={[0.05, 8]} /><meshLambertMaterial color="#E8E4F0" /></mesh>)}
         </group>)}</group>}
       {!rain && !dusk && <>{/* the moon: cold silver-blue, never red; craters; stars */}
-      <mesh position={[-10, 16, -95]}><circleGeometry args={[4.6, 48]} /><meshBasicMaterial color="#E8EEFF" toneMapped={false} fog={false} /></mesh>
+      <mesh position={[-10, 16, -95]}><circleGeometry args={[4.6, 48]} /><meshBasicMaterial color={redMoon ? "#C8303A" : "#E8EEFF"} toneMapped={false} fog={false} /></mesh>
       <mesh position={[-11.2, 16.8, -94.9]}><circleGeometry args={[0.9, 20]} /><meshBasicMaterial color="#CBD4EE" toneMapped={false} fog={false} /></mesh>
       <mesh position={[-8.4, 14.9, -94.9]}><circleGeometry args={[0.6, 20]} /><meshBasicMaterial color="#D2DAF0" toneMapped={false} fog={false} /></mesh>
       <mesh position={[-10, 16, -95.3]}><circleGeometry args={[9.5, 48]} /><meshBasicMaterial color="#6E84C8" transparent opacity={0.25} toneMapped={false} fog={false} /></mesh>
@@ -274,6 +274,15 @@ export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; r
       {Array.from({ length: 24 }, (_, k) => { const x = -23 + k * 2; return <B key={"fp" + k} p={[x, cemY(x, 12) + 0.6, 12]} s={[0.07, 1.2, 0.07]} c="#1a1c2a" e={false} />; })}
       <B p={[0, cemY(0, 12) + 1.1, 12]} s={[48, 0.06, 0.06]} c="#1a1c2a" e={false} />
       <Chapel p={[9, cemY(9, -40), -40]} night />
+      {hands && Array.from({ length: 50 }, (_, k) => { const r = (n: number) => rnd(k * 9.7 + n), x = -6.5 + r(1) * 13, z = 1.2 + r(2) * 9.5;
+        if (Math.abs(x - 0.4) < 0.7 && z > 3 && z < 5.5) return null;
+        const h = 1.15 * ss((t - hands[0] - r(3) * 1.2) / 0.45) * (1 - ss((t - hands[1] - r(4) * 0.6) / 0.9)); if (h < 0.01) return null;
+        const sw = Math.sin(t * 3 + k) * 0.15;
+        return <group key={"ha" + k} position={[x, cemY(x, z) - 1.15 + h, z]} rotation={[sw, r(5) * 6, sw * 0.6]}>
+          <mesh position={[0, 0.55, 0]}><cylinderGeometry args={[0.035, 0.045, 1.1, 6]} /><meshLambertMaterial color="#ECE6D6" /></mesh>
+          <mesh position={[0, 1.12, 0]}><sphereGeometry args={[0.06, 8, 6]} /><meshLambertMaterial color="#ECE6D6" /></mesh>
+          {[-0.06, -0.02, 0.02, 0.06].map((fx, i) => <mesh key={i} position={[fx, 1.24 + (i % 2) * 0.03, 0]} rotation={[0, 0, fx * 3]}><cylinderGeometry args={[0.012, 0.014, 0.2, 5]} /><meshLambertMaterial color="#E2DACA" /></mesh>)}
+          <mesh position={[0, 0.01 - h + 1.15, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.32, 12]} /><meshBasicMaterial color="#1E1812" transparent opacity={0.7} depthWrite={false} /></mesh></group>; })}
       {gate && <group position={[0, cemY(0, 12), 12]}>{/* the cemetery gate on the walk: two stone pillars, iron leaves swung open */}
         {[-1.05, 1.05].map((x) => <group key={"gp" + x}><TB p={[x, 1.2, 0]} s={[0.5, 2.4, 0.5]} t="stone" k={1} c="#8E94A4" /><B p={[x, 2.5, 0]} s={[0.62, 0.2, 0.62]} c="#6E7484" /></group>)}
         {[-1, 1].map((sd) => <group key={"gl" + sd} position={[sd * 0.8, 0, 0]} rotation={[0, sd * 1.25, 0]}>
