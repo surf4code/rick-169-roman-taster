@@ -124,11 +124,11 @@ const BREACH_WIN = "#C86A3A";
 const FAMILY: Actor[] = [
   { id: "akira10", cast: "AKIRA10", at: [3.35, 0, 3.25], turn: 0.4, expr: "worried" },
   { id: "rowan", cast: "ROWAN", at: [4.05, 0, 0.75], turn: -0.2, expr: "flat", walk: [[4.05, 0, 0.75], [4.55, 0, 2.95], 16.3, 17.3] },
-  { id: "mara", cast: "MARA", at: [4.2, 0, 3.6], turn: -0.4, expr: "worried", walk: [[4.2, 0, 3.6], [4.2, -0.5, 3.6], 20.7, 21.3] },
+  { id: "mara", cast: "MARA", at: [4.2, 0, 3.6], turn: -0.4, expr: "worried", walk: [[4.2, 0, 3.6], [4.2, -0.34, 3.6], 20.7, 21.3] },
 ];
 const BED: Scene = {
-  id: "a4_bed", set: "marrowhouse", setProps: { ...NIGHT, window: "#2A3060" }, wide: cam([0.8, 2.2, 7.6], [-1.6, 0.9, 1.0], 50),
-  sleepers: [{ x: 0, len: 1.15, gown: "#8E7656", w: 0.9 }], actors: [],
+  id: "a4_bed", set: "marrowhouse", setProps: { ...NIGHT, window: "#2A3060", sleepers: [{ x: 0, len: 1.15, gown: "#8E7656", w: 0.9 }] }, wide: cam([0.8, 2.2, 7.6], [-1.6, 0.9, 1.0], 50),
+  actors: [],
   beats: [
     // dead still, cold, a 24mm lock on the sleeping boy; the card; the bells arrive before anything moves
     { line: 0, frame: { kind: "cam", cam: cam([-0.5, 1.9, 4.8], [-2.3, 0.85, 1.2], 44), cam1: cam([-0.7, 1.8, 4.4], [-2.3, 0.85, 1.2], 42) },
@@ -164,7 +164,7 @@ const HANDOFF: Scene = {
       hide: ["mara"], frame: { kind: "cam", cam: cam([3.5, 0.95, 4.7], [4.55, 1.45, 2.95], 30), cam1: cam([3.55, 0.95, 4.55], [4.55, 1.45, 2.95], 29) }, overlay: () => <Grade c="#5A60A8" o={0.12} /> },
     // Mom kneels; one slow push MCU -> CU on "Say our names"
     { line: 10, act: { mara: { do: "kneel", at: 0.0 }, akira10: "hold_lantern" }, hide: ["rowan"], expr: { mara: "sad" },
-      frame: { kind: "cam", cam: cam([3.2, 1.0, 5.1], [4.2, 0.95, 3.6], 30), cam1: cam([3.55, 0.96, 4.55], [4.2, 0.95, 3.6], 21) },
+      frame: { kind: "cam", cam: cam([3.1, 1.12, 5.2], [4.2, 1.1, 3.6], 30), cam1: cam([3.5, 1.1, 4.6], [4.2, 1.12, 3.6], 22) },
       overlay: (t, _c, ctx) => <><Grade c="#5A60A8" o={0.12} /><Gold text="SAY OUR NAMES." x={640} y={160} t={t} at={rel(ctx, t, 21.68)} size={66} />
         <Gold text="as long as somebody says them, we're not gone" x={640} y={630} t={t} at={rel(ctx, t, 23.0)} size={36} white /></> },
     // the door shuts: Akira's back, the parents go out through the door, it closes, the bells muffle
@@ -221,7 +221,7 @@ const OUT: Scene = {
 // ------------------------------------------------------------------ the funeral in the rain
 const MOURN: Actor[] = [
   { id: "akira10", cast: "AKIRA10", at: [0, 0, 1.75], turn: 0, expr: "flat" },
-  { id: "hetta", cast: "HETTA", at: [0.5, 0, 2.1], turn: 0.25, expr: "sad" },
+  { id: "hetta", cast: "HETTA", at: [0.5, 0, 2.1], turn: -0.35, expr: "sad" },
   { id: "bram", cast: "BRAM", at: [1.25, 0, 2.45], turn: -0.15, expr: "sad" },
   { id: "tobin", cast: "TOBIN10", at: [-1.35, 0, 2.6], turn: 0.2, expr: "sad" },
   { id: "garrick", cast: "GARRICK10", at: [0.55, 0, 3.05], turn: -0.1, expr: "smug" },
