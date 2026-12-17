@@ -130,7 +130,7 @@ const ColdVignette: React.FC = () => <g>
 const RIM = 1.95;
 const PIT_NIGHT: Scene = {
   id: "a8_pit", set: "pit" as SetId,
-  setProps: { mode: "drain", drainRange: [1.5, 12.2], clayStepsAt: 21.8, lunchboxInPit: true }, light: [-6, 10, -4],
+  setProps: { mode: "drain", drainRange: [1.5, 12.2], hideLadder: true, clayStepsAt: 21.8, lunchboxInPit: true }, light: [-6, 10, -4],
   wide: cam([0, 6.8, 3.6], [0, 0.5, 0], 42),
   actors: [
     { id: "akira", cast: "AKIRA14", at: [0.0, 0, 0.2], turn: 0.1, expr: "sad" },
@@ -148,7 +148,7 @@ const PIT_NIGHT: Scene = {
     // High diagonal creep down into the wet clay trap
     { line: 3, act: { akira: "look_down" }, hide: ["garrick", "pell", "dace", "sable"],
       frame: { kind: "cam", cam: cam([2.0, 4.4, 2.6], [0, 0.55, 0.0], 42), cam1: cam([1.5, 3.4, 2.0], [0, 0.5, 0.0], 38) },
-      overlay: (t, _c, ctx) => <Gold text="6 FEET OF WET CLAY" x={640} y={150} t={t} at={rel(ctx, t, 3.8)} size={54} white /> },
+      overlay: (t, _c, ctx) => <Gold text="6 FEET OF WET CLAY" x={640} y={102} t={t} at={rel(ctx, t, 3.8)} size={54} white /> },
     // Jump / slide / jump again
     { line: 4, act: { akira: [{ do: "jump_wall", at: 0.1 }, { do: "slump", at: 1.1 }, { do: "jump_wall", at: 2.1 }] }, expr: { akira: "angry" },
       hide: ["garrick", "pell", "dace", "sable"], shake: [[6.2, 0.28], [8.1, 0.34]],
@@ -171,10 +171,10 @@ const PIT_NIGHT: Scene = {
       overlay: (t, _c, ctx) => <><ColdVignette />
         <Gold text="91" x={480} y={180} t={t} at={rel(ctx, t, 16.38)} size={82} until={rel(ctx, t, 17.1)} />
         <Gold text="92" x={800} y={180} t={t} at={rel(ctx, t, 17.16)} size={82} /></> },
-    // Midnight: clay wall shifts (near silence, wind only)
+    // Midnight: clay wall shifts (near silence, wind only) — full shocked face framed cleanly
     { line: 13, act: { akira: "hug_knees" }, expr: { akira: "shock" }, hide: ["garrick", "pell", "dace", "sable"], shake: [[21.45, 0.35]],
-      frame: { kind: "cam", cam: cam([-0.55, 1.15, 1.2], [0.1, 0.95, -1.55], 38), cam1: cam([-0.35, 1.1, 0.65], [0.05, 0.95, -1.55], 36) },
-      overlay: (t, _c, ctx) => <><ColdVignette /><Gold text="MIDNIGHT" x={640} y={150} t={t} at={rel(ctx, t, 19.54)} size={56} white /></> },
+      frame: { kind: "cam", cam: cam([-0.55, 1.0, 1.38], [0.02, 0.68, -0.35], 40), cam1: cam([-0.38, 0.96, 1.05], [0.02, 0.66, -0.35], 38) },
+      overlay: (t, _c, ctx) => <><ColdVignette /><Gold text="MIDNIGHT" x={640} y={115} t={t} at={rel(ctx, t, 19.54)} size={56} white /></> },
     // Tilt up following the clay lumps pushing out like steps!
     { line: 14, hide: ["akira", "garrick", "pell", "dace", "sable"],
       frame: { kind: "cam", cam: cam([0, 0.65, 0.5], [0, 0.45, -1.55], 42), cam1: cam([0, 1.15, 0.45], [0, 1.65, -1.55], 44) },
@@ -189,8 +189,8 @@ const PIT_NIGHT: Scene = {
       frame: { kind: "cam", cam: cam([0, 4, 2], [0, 0, 0]) },
       overlay: (t, _c, ctx) => <>
         <BonyFingersRetract t={t - rel(ctx, t, 29.25)} retractAt={rel(ctx, t, 32.5) - rel(ctx, t, 29.25)} />
-        <Gold text="IT ISN'T STONE." x={640} y={150} t={t} at={rel(ctx, t, 31.4)} size={54} white until={rel(ctx, t, 32.45)} />
-        <Gold text="IT'S ALIVE." x={640} y={160} t={t} at={rel(ctx, t, 32.7)} size={78} />
+        <Gold text="IT ISN'T STONE." x={640} y={96} t={t} at={rel(ctx, t, 31.4)} size={54} white until={rel(ctx, t, 32.45)} />
+        <Gold text="IT'S ALIVE." x={640} y={102} t={t} at={rel(ctx, t, 32.7)} size={78} />
       </> },
   ],
 };
@@ -200,33 +200,33 @@ const BONE_FACT: Scene = {
   id: "a8_bone_fact", set: "cem_ag" as SetId, setProps: { mode: "day" }, light: [-8, 16, 10],
   wide: cam([0, 1.4, 5.2], [0, 1.0, 0.5], 38),
   actors: [
-    { id: "a10", cast: "AKIRA10", at: [-3.4, 0, 0.8], turn: 0.45, expr: "flat", walk: [[-3.4, 0, 0.8], [-1.0, 0, 0.8], 36.8, 38.4] },
-    { id: "a14", cast: "AKIRA14", at: [-1.0, 0, 0.8], turn: 0.45, expr: "flat", walk: [[-1.0, 0, 0.8], [1.4, 0, 0.8], 38.2, 39.7] },
-    { id: "a20", cast: "AKIRA20", at: [1.4, 0, 0.8], turn: 0.45, expr: "flat", walk: [[1.4, 0, 0.8], [3.8, 0, 0.8], 39.5, 41.2] },
+    { id: "a10", cast: "AKIRA10", at: [-4.4, 0, 0.8], turn: 0.45, expr: "flat", walk: [[-4.4, 0, 0.8], [-2.2, 0, 0.8], 36.8, 38.4] },
+    { id: "a14", cast: "AKIRA14", at: [-1.4, 0, 0.8], turn: 0.45, expr: "flat", walk: [[-1.4, 0, 0.8], [0.8, 0, 0.8], 38.2, 39.7] },
+    { id: "a20", cast: "AKIRA20", at: [1.6, 0, 0.8], turn: 0.45, expr: "flat", walk: [[1.6, 0, 0.8], [3.8, 0, 0.8], 39.5, 41.2] },
   ],
   beats: [
     { line: 22, hide: ["a10", "a14", "a20"], frame: { kind: "cam", cam: cam([0, 2, 5], [0, 1, 0]) },
       overlay: (t, _c, ctx) => <><XRayHand t={t - rel(ctx, t, 33.6)} /><Gold text="TEARS IT DOWN & REBUILDS IT" x={640} y={625} t={t} at={rel(ctx, t, 34.4)} size={42} white /></> },
     { line: 23, act: { a10: "shovel", a14: "shovel", a20: "shovel" },
-      frame: { kind: "cam", cam: cam([-2.2, 1.25, 4.6], [-2.2, 0.95, 0.8], 38), cam1: cam([2.6, 1.35, 4.8], [2.6, 1.05, 0.8], 38) },
-      overlay: (t, _c, ctx) => <><Gold text="EVERY 10 YEARS" x={640} y={150} t={t} at={rel(ctx, t, 37.5)} size={64} />
-        <Gold text="BRAND NEW SKELETON" x={640} y={620} t={t} at={rel(ctx, t, 39.5)} size={50} white /></> },
+      frame: { kind: "cam", cam: cam([-2.4, 1.25, 4.9], [-2.4, 0.95, 0.8], 38), cam1: cam([2.4, 1.35, 5.1], [2.4, 1.05, 0.8], 38) },
+      overlay: (t, _c, ctx) => <><Gold text="EVERY 10 YEARS" x={640} y={115} t={t} at={rel(ctx, t, 37.5)} size={64} />
+        <Gold text="BRAND NEW SKELETON" x={640} y={625} t={t} at={rel(ctx, t, 39.5)} size={50} white /></> },
   ],
 };
 
 const NOTICE_S: Scene = {
   id: "a8_notice", set: "cem_ag" as SetId, setProps: { mode: "winter", showNotice: true }, light: [0, 5, 4],
-  wide: cam([0, 1.5, 0.4], [0, 1.45, -1.9], 32), actors: [],
+  wide: cam([0, 1.5, 0.85], [0, 1.45, -1.9], 34), actors: [],
   beats: [
-    { line: 24, frame: { kind: "cam", cam: cam([0, 1.5, 0.3], [0, 1.45, -1.9], 32), cam1: cam([0, 1.48, -0.3], [0, 1.45, -1.9], 28) },
-      overlay: (t, _c, ctx) => <><ColdVignette /><Gold text="10 YEARS." x={640} y={145} t={t} at={rel(ctx, t, 40.9)} size={78} />
-        <Gold text="THAT'S HOW LONG YOU'VE GOT." x={640} y={625} t={t} at={rel(ctx, t, 42.1)} size={42} white /></> },
+    { line: 24, frame: { kind: "cam", cam: cam([0, 1.5, 0.85], [0, 1.45, -1.9], 34), cam1: cam([0, 1.48, 0.35], [0, 1.45, -1.9], 32) },
+      overlay: (t, _c, ctx) => <><ColdVignette /><Gold text="10 YEARS." x={640} y={102} t={t} at={rel(ctx, t, 40.9)} size={76} />
+        <Gold text="THAT'S HOW LONG YOU'VE GOT." x={640} y={645} t={t} at={rel(ctx, t, 42.1)} size={42} white /></> },
   ],
 };
 
 // Winter arrival: Lyra enters the snowy cemetery at night
 const WINTER_INTRO: Scene = {
-  id: "a8_winter_intro", set: "cem_ag" as SetId, setProps: { mode: "winter", showBench: true, lanternAt: [-1.1, 0.55, 1.2] }, light: [-1.1, 1.2, 1.2],
+  id: "a8_winter_intro", set: "cem_ag" as SetId, setProps: { mode: "winter", showBench: true, lanternAt: [-1.05, 0.52, 0.8] }, light: [-1.1, 1.2, 1.2],
   wide: cam([0, 4.2, 6.2], [0, 0.9, 0], 42),
   actors: [
     { id: "akira", cast: "AKIRA14", at: [-1.2, 0, 1.0], turn: 0.35, expr: "flat" },
@@ -259,7 +259,7 @@ const COURTYARD: Scene = {
     // Low angle on Lord Cassius Thorne on the balcony
     { line: 28, act: { cassius: "arms_crossed" }, hide: ["lyra", ...DRILL_SOLDIERS.map((s) => s.id)],
       frame: { kind: "cam", cam: cam([0.3, 1.4, -1.0], [0, 4.1, -5.65], 36), cam1: cam([0.2, 1.65, -1.7], [0, 4.2, -5.65], 34) },
-      overlay: (t, _c, ctx) => <Gold text="LORD CASSIUS THORNE" x={640} y={155} t={t} at={rel(ctx, t, 49.95)} size={56} /> },
+      overlay: (t, _c, ctx) => <Gold text="LORD CASSIUS THORNE" x={640} y={102} t={t} at={rel(ctx, t, 49.95)} size={56} /> },
     // Very high angle on Lyra trapped inside her father's drill (echoes Akira's pit!)
     { line: 28, atWord: "drills", act: { lyra: "ready", cassius: "point" },
       frame: { kind: "cam", cam: cam([0, 7.6, 5.2], [0, 0.8, -1.5], 46), cam1: cam([0, 6.2, 4.4], [0, 0.8, -1.8], 44) },
@@ -268,12 +268,12 @@ const COURTYARD: Scene = {
     { line: 30, shake: [[55.58, 0.4]], frame: { kind: "cam", cam: cam([0, 4, 6], [0, 1, 0]) },
       overlay: (t, _c, ctx) => <><ChainsInsert t={t - rel(ctx, t, 55.5)} /><Gold text="CHAINS." x={640} y={165} t={t} at={rel(ctx, t, 55.54)} size={80} /></> },
     { line: 31, act: { cassius: "point" }, expr: { cassius: "angry" }, hide: ["lyra", ...DRILL_SOLDIERS.map((s) => s.id)],
-      frame: { kind: "cam", cam: cam([-0.5, 2.5, -2.5], [0, 4.2, -5.65], 30) },
-      overlay: (t, _c, ctx) => <Gold text="ORDERS." x={640} y={615} t={t} at={rel(ctx, t, 56.36)} size={80} /> },
+      frame: { kind: "cam", cam: cam([-0.55, 2.75, -1.55], [0, 4.2, -5.65], 36) },
+      overlay: (t, _c, ctx) => <Gold text="ORDERS." x={640} y={625} t={t} at={rel(ctx, t, 56.36)} size={80} /> },
     // 50 soldiers flinch every time she lifts her hand
     { line: 32, act: { lyra: { do: "drill_hand", at: 2.2 } }, expr: { lyra: "sad" },
       frame: { kind: "cam", cam: cam([0.4, 1.35, 3.6], [0, 1.15, -2.4], 40), cam1: cam([0.2, 1.25, 1.4], [0, 1.15, -3.5], 36) },
-      overlay: (t, _c, ctx) => <Gold text="50 SOLDIERS FLINCH" x={640} y={150} t={t} at={rel(ctx, t, 57.1)} size={62} /> },
+      overlay: (t, _c, ctx) => <Gold text="50 SOLDIERS FLINCH" x={640} y={96} t={t} at={rel(ctx, t, 57.1)} size={62} /> },
   ],
 };
 
@@ -282,7 +282,7 @@ const ROW4_SOLDIERS: Actor[] = Array.from({ length: 8 }, (_, i) => ({
   id: `rs${i}`, cast: skelShiver(72.25 + i * 0.18), at: [-1.4 + i * 0.55, 0, -1.6 - (i % 2) * 0.4], turn: 0.05,
 }));
 const WINTER_BENCH: Scene = {
-  id: "a8_winter_bench", set: "cem_ag" as SetId, setProps: { mode: "winter", showBench: true, lanternAt: [-1.25, 0.55, 1.2] }, light: [-1.25, 1.2, 1.2],
+  id: "a8_winter_bench", set: "cem_ag" as SetId, setProps: { mode: "winter", showBench: true, lanternAt: [-1.05, 0.52, 0.8] }, light: [-1.25, 1.2, 1.2],
   wide: cam([0, 1.5, 4.8], [0, 0.9, 0.2], 38),
   actors: [
     { id: "akira", cast: "AKIRA14", at: [-1.15, 0, 1.05], turn: 0.42, expr: "flat" },
@@ -297,7 +297,7 @@ const WINTER_BENCH: Scene = {
     // Soldiers stand behind her, rattling; sets 180 line (Akira left, Lyra right)
     { line: 34, act: { lyra: "roof_sit", akira: "lantern_hold" },
       frame: { kind: "cam", cam: cam([-0.15, 1.25, 4.5], [-0.15, 1.0, 0.4], 38), cam1: cam([-0.15, 1.2, 3.9], [-0.15, 1.0, 0.4], 36) },
-      overlay: (t, _c, ctx) => <><ColdVignette /><Gold text="RATTLING" x={640} y={150} t={t} at={rel(ctx, t, 65.8)} size={52} white /></> },
+      overlay: (t, _c, ctx) => <><ColdVignette /><Gold text="RATTLING" x={640} y={640} t={t} at={rel(ctx, t, 65.8)} size={52} white /></> },
     // LYRA: "Why is it so quiet here?" (OTS over Akira)
     { line: 35, act: { lyra: "roof_sit" }, expr: { lyra: "worried" },
       frame: { kind: "cam", cam: cam([-1.4, 1.15, 2.75], [0.55, 0.95, 0.95], 34), cam1: cam([-1.35, 1.14, 2.55], [0.55, 0.95, 0.95], 33) },
@@ -315,7 +315,7 @@ const WINTER_BENCH: Scene = {
 
 // Pre-dawn: white lily on grave 412, Squeak honey cake raid, warm button
 const PREDAWN_SQUEAK: Scene = {
-  id: "a8_predawn", set: "cem_ag" as SetId, setProps: { mode: "predawn", showBench: true, showLily: true, lanternAt: [-1.25, 0.55, 1.2] }, light: [-1.25, 1.2, 1.2],
+  id: "a8_predawn", set: "cem_ag" as SetId, setProps: { mode: "predawn", showBench: true, showLily: true, lanternAt: [-1.05, 0.52, 0.8] }, light: [-1.25, 1.2, 1.2],
   wide: cam([0, 1.4, 4.4], [0, 0.9, 0.2], 38),
   actors: [
     { id: "akira", cast: "AKIRA14", at: [-1.15, 0, 1.05], turn: 0.4, expr: "happy" },
@@ -329,10 +329,11 @@ const PREDAWN_SQUEAK: Scene = {
     { line: 39, act: { lyra: { do: "walk", to: [0.65, 0, -2.5], walk: 1.5, at: 0 } }, hide: ["squeak", "squeakC", "squeakS"],
       frame: { kind: "cam", cam: cam([0.2, 1.55, 3.6], [0.4, 1.0, -1.4], 38) },
       overlay: (t, _c, ctx) => <Gold text="BEFORE DAWN" x={640} y={150} t={t} at={rel(ctx, t, 75.4)} size={52} white /> },
-    // White lily on Grave 412
+    // White lily on Grave 412 (framed to show both 412 stone and lily clearly, labels clear of stone)
     { line: 40, hide: ["akira", "lyra", "squeak", "squeakC", "squeakS"],
-      frame: { kind: "cam", cam: cam([2.1, 0.65, 1.85], [2.1, 0.42, -0.05], 30), cam1: cam([2.1, 0.62, 1.35], [2.1, 0.45, -0.05], 26) },
-      overlay: (t, _c, ctx) => <Gold text="GRAVE 412" x={640} y={160} t={t} at={rel(ctx, t, 78.1)} size={66} sub="A WHITE LILY" /> },
+      frame: { kind: "cam", cam: cam([2.1, 0.72, 2.15], [2.1, 0.34, 0.08], 32), cam1: cam([2.1, 0.68, 1.78], [2.1, 0.32, 0.08], 30) },
+      overlay: (t, _c, ctx) => <><Gold text="GRAVE 412" x={640} y={96} t={t} at={rel(ctx, t, 78.1)} size={62} />
+        <Gold text="A WHITE LILY" x={640} y={635} t={t} at={rel(ctx, t, 78.35)} size={46} white /></> },
     // Squeak scurries after her to the wall
     { line: 41, act: { squeak: { do: "walk", to: [0.55, 0, -1.9], walk: 1.5, at: 0 } }, hide: ["akira", "lyra", "squeakC", "squeakS"],
       frame: { kind: "cam", cam: cam([-0.1, 0.28, 2.0], [0.0, 0.14, 0.2], 36), cam1: cam([0.2, 0.28, 0.4], [0.45, 0.14, -1.4], 36) },
@@ -341,11 +342,11 @@ const PREDAWN_SQUEAK: Scene = {
     { line: 42, act: { squeakC: { do: "walk", to: [-0.45, 0, 1.05], walk: 1.4, at: 0 } }, hide: ["akira", "lyra", "squeak", "squeakS"],
       frame: { kind: "cam", cam: cam([-0.15, 0.24, 2.05], [-0.15, 0.12, 1.0], 28) },
       overlay: (t, _c, ctx) => <Gold text="HONEY CAKE" x={640} y={165} t={t} at={rel(ctx, t, 82.8)} size={62} /> },
-    // Raids her cloak pocket every time she visits -> warm button on the bench
+    // Raids her cloak pocket every time she visits -> warm button on the bench (clean left/right margins!)
     { line: 43, act: { lyra: [{ do: "walk", to: [0.55, 0, 0.95], walk: 0.01, at: -1 }, { do: "roof_sit", at: 0 }], akira: "lantern_hold" },
       expr: { lyra: "happy", akira: "happy" }, hide: ["squeak", "squeakC"],
-      frame: { kind: "cam", cam: cam([-0.15, 1.12, 3.6], [-0.15, 0.92, 0.95], 34), cam1: cam([-0.15, 1.1, 3.25], [-0.15, 0.92, 0.95], 32) },
-      overlay: (t, _c, ctx) => <Gold text="EVERY TIME SHE VISITS" x={640} y={620} t={t} at={rel(ctx, t, 85.6)} size={46} white /> },
+      frame: { kind: "cam", cam: cam([-0.25, 1.15, 4.25], [-0.25, 0.92, 0.95], 38), cam1: cam([-0.25, 1.12, 3.85], [-0.25, 0.92, 0.95], 36) },
+      overlay: (t, _c, ctx) => <Gold text="EVERY TIME SHE VISITS" x={640} y={625} t={t} at={rel(ctx, t, 85.6)} size={46} white /> },
   ],
 };
 

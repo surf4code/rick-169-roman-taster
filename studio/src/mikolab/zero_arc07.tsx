@@ -25,6 +25,7 @@ const CandleDrown: React.FC<{ t: number }> = ({ t }) => {
   return <g>
     <defs><radialGradient id="cdBg" cx="0.5" cy="0.52" r="0.72">
       <stop offset="0" stopColor="#5C4426" stopOpacity={1 - die * 0.85} /><stop offset="1" stopColor="#090A14" /></radialGradient></defs>
+    <rect x={-40} y={-40} width={1360} height={800} fill="#090A14" />
     <rect x={-40} y={-40} width={1360} height={800} fill="url(#cdBg)" />
     {/* Iron lantern bars framing the candle */}
     <rect x={420} y={80} width={440} height={580} rx={24} fill="none" stroke="#181622" strokeWidth={24} />
@@ -87,10 +88,10 @@ const HandsAging: React.FC<{ t: number }> = ({ t }) => {
 /** Overhead parchment report cards slapping down one per term, every one inked ZERO */
 const ReportCards: React.FC<{ t: number }> = ({ t }) => {
   const cards = [
-    { at: 0.0, rot: -7, dx: -26, dy: 14, term: "TERM I" },
-    { at: 0.55, rot: 5, dx: 24, dy: -8, term: "TERM II" },
-    { at: 1.05, rot: -4, dx: -10, dy: 6, term: "TERM III" },
-    { at: 1.52, rot: 1.5, dx: 0, dy: 0, term: "FINAL REPORT" },
+    { at: -0.25, rot: -7, dx: -26, dy: 14, term: "TERM I" },
+    { at: 0.5, rot: 5, dx: 24, dy: -8, term: "TERM II" },
+    { at: 1.0, rot: -4, dx: -10, dy: 6, term: "TERM III" },
+    { at: 1.5, rot: 1.5, dx: 0, dy: 0, term: "FINAL REPORT" },
   ];
   return <g>
     <rect x={-40} y={-40} width={1360} height={800} fill="#4A3222" />
@@ -115,7 +116,7 @@ const ReportCards: React.FC<{ t: number }> = ({ t }) => {
 
 /** Overhead lunchbox insert on a flat grave slab: bread + two crisp apples landing on the beats */
 const LunchboxInsert: React.FC<{ t: number }> = ({ t }) => {
-  const bread = ss(t / 0.22), a1 = ss((t - 0.65) / 0.2), a2 = ss((t - 0.95) / 0.2);
+  const bread = ss((t + 0.22) / 0.22), a1 = ss((t - 0.55) / 0.2), a2 = ss((t - 0.9) / 0.2);
   return <g>
     <rect x={-40} y={-40} width={1360} height={800} fill="#7E867E" />
     <rect x={140} y={70} width={1000} height={580} rx={16} fill="#ACA69C" stroke="#151230" strokeWidth={8} />
@@ -191,10 +192,10 @@ const WORK_DAY: Scene = {
         <Gold text="NO MAGIC" x={640} y={620} t={t} at={rel(ctx, t, 1.15)} size={64} /></> },
     { line: 1, act: { akira: "look_down", grandpa: [{ do: "shovel" }, { do: "walk", to: [-0.65, 0, 1.0], walk: 1.4, at: 0 }] }, expr: { akira: "worried" },
       frame: { kind: "cam", cam: cam([0.0, 1.15, 4.4], [-0.15, 0.95, 1.0], 36), cam1: cam([-0.05, 1.12, 3.85], [-0.15, 0.95, 1.0], 34) },
-      overlay: (t, _c, ctx) => <Gold text="GRANDPA" x={350} y={160} t={t} at={rel(ctx, t, 2.27)} size={60} /> },
+      overlay: (t, _c, ctx) => <Gold text="GRANDPA" x={880} y={165} t={t} at={rel(ctx, t, 2.27)} size={60} /> },
     { line: 2, act: { grandpa: "shovel", akira: "shovel" }, expr: { grandpa: "flat", akira: "flat" }, shake: [[4.35, 0.35]],
       frame: { kind: "cam", cam: cam([0.0, 1.05, 3.6], [-0.1, 0.9, 1.0], 34), cam1: cam([0.0, 1.05, 3.35], [-0.1, 0.9, 1.0], 32) },
-      overlay: (t, _c, ctx) => <Gold text="WORK." x={640} y={165} t={t} at={rel(ctx, t, 4.31)} size={86} /> },
+      overlay: (t, _c, ctx) => <Gold text="WORK." x={880} y={165} t={t} at={rel(ctx, t, 4.31)} size={86} /> },
     { line: 3, act: { akira: [{ do: "carry_stone" }, { do: "walk", to: [1.45, 0, 1.3], walk: 1.25, at: -0.05 }] }, expr: { akira: "worried" }, hide: ["grandpa"],
       frame: { kind: "cam", cam: cam([0.3, 1.05, 4.1], [0.55, 0.72, 1.1], 36), cam1: cam([1.35, 1.05, 4.0], [1.4, 0.72, 1.2], 36) },
       overlay: (t, _c, ctx) => <Gold text="CARRY THE STONES" x={640} y={620} t={t} at={rel(ctx, t, 5.15)} size={48} white /> },
@@ -205,7 +206,7 @@ const WORK_DAY: Scene = {
 };
 
 const WORK_NIGHT: Scene = {
-  id: "a7_work_night", set: "cem_ag" as SetId, setProps: { mode: "night", lanternAt: [0.3, 0.85, 1.2] }, light: [0.3, 1.2, 1.2],
+  id: "a7_work_night", set: "cem_ag" as SetId, setProps: { mode: "night" }, light: [0.3, 1.4, 2.2],
   wide: cam([0, 3.6, 6.5], [0, 0.8, 0], 40),
   actors: [{ id: "akira", cast: "AKIRA10", at: [-1.4, 0, 1.2], turn: 0.4, expr: "flat" }],
   beats: [
@@ -262,14 +263,14 @@ const TOBIN_NOON: Scene = {
     { line: 13, act: { tobin: "hold_lunch" }, hide: ["akira", "squeak"],
       frame: { kind: "cam", cam: cam([0.4, 1.05, 9.8], [0.45, 1.15, 6.2], 36), cam1: cam([0.4, 1.05, 9.3], [0.45, 1.15, 6.2], 35) },
       overlay: (t, _c, ctx) => <><WeatherCycle t={t - rel(ctx, t, 24.2)} />
-        <Gold text="EVERY DAY AT NOON" x={640} y={145} t={t} at={rel(ctx, t, 24.55)} size={48} white until={rel(ctx, t, 26.2)} />
-        <Gold text="TOBIN" x={880} y={180} t={t} at={rel(ctx, t, 25.67)} size={74} /></> },
+        <Gold text="EVERY DAY AT NOON" x={640} y={130} t={t} at={rel(ctx, t, 24.55)} size={48} white until={rel(ctx, t, 25.55)} />
+        <Gold text="TOBIN" x={920} y={170} t={t} at={rel(ctx, t, 25.67)} size={74} /></> },
     { line: 14, frame: { kind: "cam", cam: cam([0, 4, 8], [0, 0, 4]) },
       overlay: (t, _c, ctx) => <><LunchboxInsert t={t - rel(ctx, t, 28.2)} />
         <Gold text="BREAD" x={450} y={135} t={t} at={rel(ctx, t, 28.25)} size={54} white />
         <Gold text="TWO APPLES" x={850} y={135} t={t} at={rel(ctx, t, 28.95)} size={54} /></> },
     // Friendship two-shot: Akira left, Tobin right (180 rule)
-    { line: 16, act: { tobin: "present", akira: "nod" }, expr: { tobin: "grin", akira: "happy" },
+    { line: 16, act: { tobin: "tobin_present", akira: "nod" }, expr: { tobin: "grin", akira: "happy" },
       frame: { kind: "cam", cam: cam([-0.05, 1.18, 9.2], [-0.05, 1.05, 6.35], 34), cam1: cam([-0.05, 1.16, 8.75], [-0.05, 1.05, 6.35], 33) },
       overlay: (t, _c, ctx) => <Gold text="WEDGE OF CHEESE" x={640} y={150} t={t} at={rel(ctx, t, 30.65)} size={56} /> },
   ],
@@ -308,35 +309,35 @@ const KENNELS: Scene = {
     { line: 17, act: { tobin: { do: "walk", to: [-1.2, 0, 1.6], walk: 2.1, at: 0 } },
       frame: { kind: "cam", cam: cam([1.4, 1.35, 6.4], [-0.9, 1.05, 4.4], 38), cam1: cam([1.3, 1.3, 3.8], [-1.1, 1.0, 1.6], 38) },
       overlay: (t, _c, ctx) => <Gold text="THE VANE KENNELS" x={640} y={150} t={t} at={rel(ctx, t, 35.9)} size={58} /> },
-    // Scale crane down the kennel corridor
-    { line: 18, frame: { kind: "cam", cam: cam([0, 1.5, 4.6], [0, 1.0, -4.5], 44), cam1: cam([0, 3.6, 6.8], [0, 0.8, -6.5], 50) },
-      overlay: (t, _c, ctx) => <Gold text="200 HOUNDS" x={640} y={165} t={t} at={rel(ctx, t, 37.0)} size={86} sub="IN CHAINS" /> },
-    // Floor creep over the empty metal bowls
-    { line: 19, frame: { kind: "cam", cam: cam([-1.0, 0.42, 3.2], [-2.1, 0.25, 0.4], 36), cam1: cam([-1.05, 0.4, 1.6], [-2.1, 0.25, -1.6], 34) },
+    // Scale crane down the kennel corridor (stays cleanly under ceiling)
+    { line: 18, frame: { kind: "cam", cam: cam([0, 1.45, 4.6], [0, 1.0, -4.5], 44), cam1: cam([0, 2.85, 6.6], [0, 0.85, -6.5], 48) },
+      overlay: (t, _c, ctx) => <Gold text="200 HOUNDS" x={640} y={155} t={t} at={rel(ctx, t, 37.0)} size={86} sub="IN CHAINS" /> },
+    // Floor creep over the empty metal bowls (Tobin hidden so legs don't block macro)
+    { line: 19, hide: ["tobin"], frame: { kind: "cam", cam: cam([-1.0, 0.42, 3.2], [-2.1, 0.25, 0.4], 36), cam1: cam([-1.05, 0.4, 1.6], [-2.1, 0.25, -1.6], 34) },
       overlay: (t, _c, ctx) => <Gold text="NOBODY FEEDS THEM" x={640} y={620} t={t} at={rel(ctx, t, 39.95)} size={48} white /> },
     // Tobin crouches to push crusts through the bars
     { line: 20, act: { tobin: "feed_crouch" }, expr: { tobin: "happy" },
       frame: { kind: "cam", cam: cam([0.75, 1.25, 3.3], [-1.5, 0.85, 1.5], 34), cam1: cam([0.65, 0.82, 3.0], [-1.6, 0.65, 1.5], 32) },
-      overlay: (t, _c, ctx) => <Gold text="CRUSTS THROUGH THE BARS" x={640} y={150} t={t} at={rel(ctx, t, 42.0)} size={44} white /> },
+      overlay: (t, _c, ctx) => <Gold text="CRUSTS THROUGH THE BARS" x={640} y={102} t={t} at={rel(ctx, t, 42.0)} size={44} white /> },
     // The plant: hounds stop growling, eyes dim, heads lower in a wave!
     { line: 21, act: { tobin: "feed_crouch" },
       frame: { kind: "cam", cam: cam([0.3, 0.95, 3.6], [-1.6, 0.75, -1.4], 38), cam1: cam([0.1, 0.85, 1.4], [-1.7, 0.65, -4.4], 36) },
       overlay: (t, _c, ctx) => <Gold text="THEY LOWER THEIR HEADS" x={640} y={620} t={t} at={rel(ctx, t, 45.2)} size={48} white /> },
-    // Tobin lipsync: "Don't tell anyone. They'll say I'm soft."
-    { line: 23, act: { tobin: "whisper" }, expr: { tobin: "worried" },
+    // Tobin lipsync: "Don't tell anyone. They'll say I'm soft." (empty hands!)
+    { line: 23, act: { tobin: "tobin_whisper" }, expr: { tobin: "worried" },
       frame: { kind: "cam", cam: cam([-0.1, 1.15, 3.7], [-1.15, 1.05, 1.6], 30), cam1: cam([-0.15, 1.14, 3.55], [-1.15, 1.05, 1.6], 29) },
       overlay: (t, _c, ctx) => <Gold text="soft." x={920} y={615} t={t} at={rel(ctx, t, 48.41)} size={54} white /> },
-    // Warm pull-back as Tobin pets the hound
-    { line: 25, act: { tobin: "pat" }, expr: { tobin: "happy" },
+    // Warm pull-back as Tobin pets the hound (empty hands!)
+    { line: 25, act: { tobin: "tobin_pat" }, expr: { tobin: "happy" },
       frame: { kind: "cam", cam: cam([0.4, 1.12, 3.9], [-1.4, 0.9, 1.5], 34), cam1: cam([0.9, 1.35, 5.6], [-1.2, 0.95, 1.0], 38) },
-      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="THE BEST THING ABOUT HIM" x={640} y={155} t={t} at={rel(ctx, t, 50.9)} size={52} /></> },
+      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="THE BEST THING ABOUT HIM" x={640} y={135} t={t} at={rel(ctx, t, 50.9)} size={52} /></> },
   ],
 };
 
 // ------------------------------------------------------------------ Age 13 golden-hour grave pit
 const RIM = 1.95;
 const PIT_SCENE: Scene = {
-  id: "a7_pit", set: "pit" as SetId, setProps: { mode: "golden", ladderOutAt: 60.45, lunchboxInPit: true }, light: [-8, 12, -6],
+  id: "a7_pit", set: "pit" as SetId, setProps: { mode: "golden", ladderOutAt: 60.45, lunchboxInPit: 71.15 }, light: [-8, 12, -6],
   wide: cam([0, 6.5, 4.2], [0, 0.8, 0], 42),
   actors: [
     { id: "akira", cast: "AKIRA14", at: [0.0, 0, 0.2], turn: 0.1, expr: "flat" },
@@ -351,36 +352,36 @@ const PIT_SCENE: Scene = {
       frame: { kind: "cam", cam: cam([0, 7.6, 2.5], [0, 0.4, -0.3], 42), cam1: cam([0, 6.4, 2.0], [0, 0.5, -0.5], 40) },
       overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="AGE 13" x={300} y={150} t={t} at={rel(ctx, t, 52.45)} size={66} />
         <Gold text="GARRICK" x={960} y={150} t={t} at={rel(ctx, t, 53.25)} size={66} /></> },
-    // Very-low 18mm POV from pit floor looking straight up 6 ft of clay to Garrick on the rim!
+    // Very-low 18mm POV from pit floor looking straight up 6 ft of clay to Garrick on the rim (full heads visible!)
     { line: 28, hide: ["akira"],
-      frame: { kind: "cam", cam: cam([0, 0.55, 1.1], [0, 1.35, -1.6], 54), cam1: cam([0, 0.6, 1.05], [0, 2.85, -1.95], 50) },
-      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="6 FEET DOWN" x={640} y={620} t={t} at={rel(ctx, t, 57.69)} size={64} /></> },
+      frame: { kind: "cam", cam: cam([0, 0.6, 1.15], [0, 2.35, -1.85], 54), cam1: cam([0, 0.65, 1.1], [0, 2.85, -1.95], 50) },
+      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="6 FEET DOWN" x={640} y={625} t={t} at={rel(ctx, t, 57.69)} size={64} /></> },
     // Garrick pulls the ladder up out of the pit
     { line: 30, act: { garrick: "pull_ladder", pell: "giggle", dace: "laugh" }, hide: ["akira"], shake: [[60.75, 0.35]],
-      frame: { kind: "cam", cam: cam([0.1, 1.0, 1.1], [0.15, 2.45, -1.85], 46), cam1: cam([0.1, 1.45, 1.0], [0.1, 3.05, -1.95], 42) },
-      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="NO LADDER" x={640} y={150} t={t} at={rel(ctx, t, 61.25)} size={58} white /></> },
+      frame: { kind: "cam", cam: cam([0.1, 1.0, 1.1], [0.15, 2.55, -1.85], 46), cam1: cam([0.1, 1.45, 1.0], [0.1, 3.05, -1.95], 42) },
+      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="NO LADDER" x={640} y={120} t={t} at={rel(ctx, t, 61.25)} size={58} white /></> },
     // Very-low POV lipsync on smug Garrick: "You love graves so much? Sleep in one."
     { line: 31, act: { garrick: "point", pell: "arms_crossed", dace: "grin" }, expr: { garrick: "smug" }, hide: ["akira"],
-      frame: { kind: "cam", cam: cam([0.05, 1.25, 0.8], [0.0, 3.05, -1.95], 34), cam1: cam([0.02, 1.28, 0.55], [0.0, 3.08, -1.95], 32) },
-      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="SLEEP IN ONE." x={640} y={620} t={t} at={rel(ctx, t, 63.67)} size={68} /></> },
-    // High over-shoulder on Pell kicking dirt onto Akira below
+      frame: { kind: "cam", cam: cam([0.05, 1.3, 1.05], [0.0, 3.05, -1.95], 36), cam1: cam([0.02, 1.32, 0.85], [0.0, 3.08, -1.95], 34) },
+      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="SLEEP IN ONE." x={640} y={625} t={t} at={rel(ctx, t, 63.67)} size={68} /></> },
+    // High over-shoulder on Pell kicking dirt onto Akira below (with clean headroom!)
     { line: 33, act: { pell: "kick_dirt", akira: "look_down" }, expr: { akira: "sad" }, shake: [[66.85, 0.4]],
-      frame: { kind: "cam", cam: cam([-1.5, 3.9, -2.9], [-0.2, 0.8, 0.1], 42), cam1: cam([-1.3, 3.7, -2.6], [0.0, 0.55, 0.2], 40) },
+      frame: { kind: "cam", cam: cam([-1.95, 4.15, -3.5], [-0.45, 1.75, -0.8], 44), cam1: cam([-1.75, 3.95, -3.2], [-0.35, 1.5, -0.6], 42) },
       overlay: (t, _c, ctx) => <GoldenWash dirtAt={rel(ctx, t, 66.8)} t={t} /> },
     // Low MCU on Dace's goose laugh
     { line: 34, act: { dace: "laugh" }, expr: { dace: "laugh" }, hide: ["akira"],
-      frame: { kind: "cam", cam: cam([0.75, 1.9, 0.2], [1.15, 3.0, -2.1], 30) },
-      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="GOOSE LAUGH" x={400} y={175} t={t} at={rel(ctx, t, 68.65)} size={50} white /></> },
-    // Sable dangles & drops Tobin's lunchbox into the pit
+      frame: { kind: "cam", cam: cam([0.75, 1.95, 0.45], [1.15, 3.05, -2.1], 32) },
+      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="GOOSE LAUGH" x={310} y={145} t={t} at={rel(ctx, t, 68.65)} size={50} white /></> },
+    // Sable dangles & drops Tobin's lunchbox into the pit (clean headroom + text at bottom)
     { line: 35, act: { sable: "dangle_drop" }, expr: { sable: "smug" }, hide: ["akira"],
-      frame: { kind: "cam", cam: cam([-0.35, 1.45, 0.5], [-0.55, 2.95, -2.2], 36), cam1: cam([-0.35, 1.35, 0.2], [-0.55, 2.98, -2.2], 34) },
-      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="TOBIN'S LUNCHBOX" x={640} y={150} t={t} at={rel(ctx, t, 70.2)} size={54} white /></> },
-    // Quick overhead punch as lunchbox lands in clay beside Akira, then Sable's smirk
+      frame: { kind: "cam", cam: cam([-0.35, 1.55, 1.1], [-0.35, 3.12, -2.15], 40), cam1: cam([-0.35, 1.5, 0.85], [-0.35, 3.12, -2.15], 38) },
+      overlay: (t, _c, ctx) => <><GoldenWash /><Gold text="TOBIN'S LUNCHBOX" x={640} y={635} t={t} at={rel(ctx, t, 70.2)} size={54} white /></> },
+    // Quick overhead punch as lunchbox lands in clay beside Akira, then Sable's framed smirk
     { line: 35, atWord: "after", act: { akira: "look_down" }, expr: { akira: "sad" }, shake: [[71.45, 0.55]],
       frame: { kind: "cam", cam: cam([0, 6.2, 1.8], [-0.1, 0.2, 0.2], 36) },
       overlay: () => <GoldenWash /> },
     { line: 36, act: { sable: "wave" }, expr: { sable: "smug" }, hide: ["akira"],
-      frame: { kind: "cam", cam: cam([-0.4, 1.65, 0.3], [-0.55, 3.05, -2.25], 30) },
+      frame: { kind: "cam", cam: cam([-0.35, 1.85, 1.05], [-0.35, 3.15, -2.2], 38) },
       overlay: () => <GoldenWash /> },
   ],
 };

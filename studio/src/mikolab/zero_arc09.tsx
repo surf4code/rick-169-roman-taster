@@ -169,8 +169,8 @@ const NamesHUD: React.FC<{ t: number; at: number }> = ({ t, at }) => {
 
 // ------------------------------------------------------------------ Scenes
 const CAKE_HANDOFF: Scene = {
-  id: "a9_cake", set: "cem_ag" as SetId, setProps: { mode: "winter", showBench: true, showLily: true, lanternAt: [-1.2, 0.55, 1.2] }, light: [-1.2, 1.2, 1.2],
-  wide: cam([-0.1, 1.15, 3.6], [-0.1, 0.9, 0.95], 34),
+  id: "a9_cake", set: "cem_ag" as SetId, setProps: { mode: "winter", showBench: true, showLily: true, lanternAt: [-1.05, 0.52, 0.8] }, light: [-1.2, 1.2, 1.2],
+  wide: cam([-0.25, 1.15, 4.15], [-0.25, 0.92, 0.95], 37),
   actors: [
     { id: "akira", cast: "AKIRA14", at: [-1.1, 0, 1.0], turn: 0.4, expr: "happy" },
     { id: "lyra", cast: "LYRA14", at: [0.55, 0, 0.95], turn: -0.35, expr: "happy" },
@@ -178,8 +178,8 @@ const CAKE_HANDOFF: Scene = {
   ],
   beats: [
     { line: 0, act: { lyra: "roof_sit", akira: "lantern_hold" },
-      frame: { kind: "cam", cam: cam([-0.15, 1.12, 3.45], [-0.15, 0.92, 0.95], 33) },
-      overlay: (t, _c, ctx) => <Gold text="TWO CAKES" x={640} y={160} t={t} at={rel(ctx, t, 0.55)} size={66} /> },
+      frame: { kind: "cam", cam: cam([-0.25, 1.12, 4.05], [-0.25, 0.92, 0.95], 36) },
+      overlay: (t, _c, ctx) => <Gold text="TWO CAKES" x={640} y={130} t={t} at={rel(ctx, t, 0.55)} size={66} /> },
   ],
 };
 
@@ -208,7 +208,7 @@ const STONES_LIGHT: Scene = {
 };
 
 const LYRA_NAMES: Scene = {
-  id: "a9_lyra_names", set: "cem_ag" as SetId, setProps: { mode: "night", showBench: true, showLily: true, lanternAt: [-0.9, 0.55, 1.2] }, light: [-0.9, 1.2, 1.2],
+  id: "a9_lyra_names", set: "cem_ag" as SetId, setProps: { mode: "night", showBench: true, showLily: true, lanternAt: [-1.05, 0.52, 0.8] }, light: [-0.9, 1.2, 1.2],
   wide: cam([0, 1.5, 4.6], [0, 0.9, 0.5], 38),
   actors: [
     { id: "akira", cast: "AKIRA14", at: [-1.0, 0, 1.05], turn: 0.4, expr: "flat" },
@@ -226,7 +226,7 @@ const LYRA_NAMES: Scene = {
 };
 
 const SIX_NAMES: Scene = {
-  id: "a9_six_names", set: "cem_ag" as SetId, setProps: { mode: "night", lanternAt: [-0.6, 0.9, 1.3] }, light: [-0.6, 1.2, 1.3],
+  id: "a9_six_names", set: "cem_ag" as SetId, setProps: { mode: "night" }, light: [-0.6, 1.4, 2.2],
   wide: cam([0, 1.5, 5.0], [0, 0.9, 0.5], 38),
   actors: [
     { id: "akira", cast: "AKIRA14", at: [-1.6, 0, 1.1], turn: 0.42, expr: "flat" },
@@ -281,7 +281,7 @@ const PIP_SUNDAY: Scene = {
 
 // Lyra learns ten names ("like it's made of glass")
 const TEN_NAMES: Scene = {
-  id: "a9_ten_names", set: "cem_ag" as SetId, setProps: { mode: "night", lanternAt: [-0.9, 0.85, 1.1] }, light: [-0.9, 1.2, 1.1],
+  id: "a9_ten_names", set: "cem_ag" as SetId, setProps: { mode: "night" }, light: [-0.9, 1.4, 2.2],
   wide: cam([0, 3.6, 5.6], [0, 0.9, 0.6], 40),
   actors: [
     { id: "lyra", cast: "LYRA14", at: [-0.3, 0, 0.8], turn: 0.25, expr: "worried" },

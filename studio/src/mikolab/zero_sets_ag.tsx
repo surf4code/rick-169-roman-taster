@@ -129,10 +129,14 @@ const GraveStone: React.FC<{ p: V3; k: number; sc?: number; snow?: boolean; labe
     {kind === 3 && <><B p={[0, 0.14, 0]} s={[0.48, 0.28, 0.48]} c={col} /><mesh position={[0, 0.84, 0]}><cylinderGeometry args={[0.08, 0.18, 1.15, 4]} /><meshLambertMaterial color={col} /></mesh></>}
     {ltx && <mesh position={[0, 0.5, 0.1]}><planeGeometry args={[0.5, 0.28]} /><meshBasicMaterial map={ltx} /></mesh>}
     {snow && <mesh position={[0, kind === 0 ? 1.09 : 0.98, 0]} scale={[0.32, 0.08, 0.12]}><sphereGeometry args={[1, 10, 6]} /><meshLambertMaterial color="#EEF4FC" /></mesh>}
-    {lily && <group position={[0, 0.06, 0.35]} rotation={[-0.2, 0.3, 0]}>
-      <B p={[0, 0, 0]} s={[0.04, 0.04, 0.36]} c="#4E8A44" e={false} />
-      <mesh position={[0, 0.04, -0.18]}><sphereGeometry args={[0.09, 10, 8]} /><meshBasicMaterial color="#FFFDF8" /></mesh>
-      <mesh position={[0, 0.05, -0.18]}><sphereGeometry args={[0.035, 8, 6]} /><meshBasicMaterial color="#F2C848" /></mesh>
+    {lily && <group position={[0, 0.12, 0.28]} rotation={[-0.12, 0.22, 0]}>
+      <B p={[0, 0, 0]} s={[0.045, 0.04, 0.44]} c="#3E7A38" e={false} />
+      <mesh position={[-0.08, 0.02, 0.04]} rotation={[0, 0.5, 0.2]} scale={[0.14, 0.02, 0.05]}><sphereGeometry args={[1, 8, 6]} /><meshBasicMaterial color="#4E8E44" /></mesh>
+      <mesh position={[0.09, 0.02, 0.08]} rotation={[0, -0.5, -0.2]} scale={[0.14, 0.02, 0.05]}><sphereGeometry args={[1, 8, 6]} /><meshBasicMaterial color="#4E8E44" /></mesh>
+      <mesh position={[0, 0.07, -0.2]}><sphereGeometry args={[0.14, 12, 10]} /><meshBasicMaterial color="#FFFDF8" /></mesh>
+      <mesh position={[-0.1, 0.06, -0.14]} scale={[0.11, 0.05, 0.09]}><sphereGeometry args={[1, 10, 8]} /><meshBasicMaterial color="#F8F4EC" /></mesh>
+      <mesh position={[0.1, 0.06, -0.14]} scale={[0.11, 0.05, 0.09]}><sphereGeometry args={[1, 10, 8]} /><meshBasicMaterial color="#F8F4EC" /></mesh>
+      <mesh position={[0, 0.1, -0.2]}><sphereGeometry args={[0.05, 8, 6]} /><meshBasicMaterial color="#F4CA48" /></mesh>
     </group>}
   </group>;
 };
@@ -278,13 +282,14 @@ export const CemeteryAgSet: React.FC<{
 // ================================================================== 2. OPEN GRAVE PIT (Arc 7 & Arc 8)
 export const PitSet: React.FC<{
   cam: SetCam; t?: number; mode?: "golden" | "dusk" | "night" | "drain";
-  drainRange?: [number, number]; ladderOutAt?: number; clayStepsAt?: number;
-  lunchboxInPit?: boolean; shovelInPit?: boolean;
-}> = ({ cam, t = 0, mode = "golden", drainRange, ladderOutAt, clayStepsAt, lunchboxInPit, shovelInPit }) => {
+  drainRange?: [number, number]; ladderOutAt?: number; hideLadder?: boolean; clayStepsAt?: number;
+  lunchboxInPit?: boolean | number; shovelInPit?: boolean;
+}> = ({ cam, t = 0, mode = "golden", drainRange, ladderOutAt, hideLadder, clayStepsAt, lunchboxInPit, shovelInPit }) => {
   // smooth light drain from golden/dusk -> starry blue night (Arc 8)
   const dk = mode === "night" ? 1 : mode === "dusk" ? 0.55 : mode === "drain" && drainRange ? ss((t - drainRange[0]) / Math.max(0.1, drainRange[1] - drainRange[0])) : 0;
   const skyMode = dk > 0.65 ? "night" : "golden";
-  const ladderLift = ladderOutAt !== undefined ? ss((t - ladderOutAt) / 1.1) * 3.4 : 0;
+  const ladderLift = hideLadder ? 9 : ladderOutAt !== undefined ? ss((t - ladderOutAt) / 1.1) * 3.4 : 0;
+  const showLunch = lunchboxInPit === true || (typeof lunchboxInPit === "number" && t >= lunchboxInPit);
   const rimY = 1.95;
 
   return <InkW.Provider value={0.02}>
@@ -303,33 +308,47 @@ export const PitSet: React.FC<{
     <TB p={[-1.18, rimY / 2, 0]} s={[0.16, rimY, 3.36]} t="clay" k={1.1} c="#745842" />
     <TB p={[1.18, rimY / 2, 0]} s={[0.16, rimY, 3.36]} t="clay" k={1.1} c="#745842" />
 
-    {/* Surrounding cemetery grass surface at y = rimY (4 rectangles around the pit hole so nothing covers the opening!) */}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, rimY, -16.65]}><planeGeometry args={[60, 30]} /><meshLambertMaterial map={tex("grass", 24, 12)} color={dk > 0.5 ? "#5A6A82" : "#909E5E"} /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, rimY, 16.65]}><planeGeometry args={[60, 30]} /><meshLambertMaterial map={tex("grass", 24, 12)} color={dk > 0.5 ? "#5A6A82" : "#909E5E"} /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-16.15, rimY, 0]}><planeGeometry args={[30, 3.34]} /><meshLambertMaterial map={tex("grass", 12, 2)} color={dk > 0.5 ? "#5A6A82" : "#909E5E"} /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[16.15, rimY, 0]}><planeGeometry args={[30, 3.34]} /><meshLambertMaterial map={tex("grass", 12, 2)} color={dk > 0.5 ? "#5A6A82" : "#909E5E"} /></mesh>
+    {/* Surrounding cemetery grass surface at y = rimY (DoubleSide + solid earth skirt so looking up from inside never sees sky under the rim!) */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, rimY, -16.65]}><planeGeometry args={[60, 30]} /><meshLambertMaterial map={tex("grass", 24, 12)} color={dk > 0.5 ? "#5A6A82" : "#909E5E"} side={THREE.DoubleSide} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, rimY, 16.65]}><planeGeometry args={[60, 30]} /><meshLambertMaterial map={tex("grass", 24, 12)} color={dk > 0.5 ? "#5A6A82" : "#909E5E"} side={THREE.DoubleSide} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-16.15, rimY, 0]}><planeGeometry args={[30, 3.34]} /><meshLambertMaterial map={tex("grass", 12, 2)} color={dk > 0.5 ? "#5A6A82" : "#909E5E"} side={THREE.DoubleSide} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[16.15, rimY, 0]}><planeGeometry args={[30, 3.34]} /><meshLambertMaterial map={tex("grass", 12, 2)} color={dk > 0.5 ? "#5A6A82" : "#909E5E"} side={THREE.DoubleSide} /></mesh>
+    {/* Low cemetery stone wall & trees behind the north rim so looking up from pit floor has grounded scenery */}
+    <TB p={[0, rimY + 0.65, -7.8]} s={[28, 1.3, 0.6]} t="stone" k={1.6} c={dk > 0.5 ? "#5A6278" : "#8E867C"} />
+    {[[-5.5, -8.8], [5.8, -8.5], [-1.5, -9.8], [2.8, -9.5]].map(([x, z], k) => <Tree key={"pt" + k} p={[x, rimY, z]} k={k + 5} sc={1.15} />)}
 
-    {/* Dug dirt mound beside the rim + surrounding cemetery graves */}
-    <Puff p={[2.1, rimY + 0.25, -0.3]} s={[0.95, 0.52, 1.35]} c="#6A4E3A" />
+    {/* Sculpted excavated dirt pile beside the rim (irregular clustered clods, not a single oval) */}
+    <group position={[2.05, rimY, -0.25]}>
+      <Puff p={[0, 0.24, 0]} s={[0.68, 0.42, 0.72]} c="#6A4E3A" />
+      <Puff p={[0.35, 0.16, 0.48]} s={[0.52, 0.28, 0.58]} c="#5E4432" />
+      <Puff p={[-0.25, 0.18, -0.52]} s={[0.56, 0.32, 0.52]} c="#72543E" />
+      <Puff p={[0.28, 0.14, -0.45]} s={[0.42, 0.24, 0.46]} c="#644A36" />
+      <Puff p={[-0.32, 0.12, 0.58]} s={[0.44, 0.22, 0.44]} c="#58402E" />
+      <B p={[-0.55, 0.07, 0.15]} s={[0.22, 0.14, 0.18]} c="#7A5C44" />
+      <B p={[0.58, 0.06, -0.05]} s={[0.18, 0.12, 0.2]} c="#5A4230" />
+    </group>
     {[[-3.4, -3.2], [3.6, -2.8], [-4.8, 1.2], [4.5, 2.2], [-1.8, -5.8], [2.4, -6.2], [-6.2, -5.0], [6.4, -4.6]].map(([x, z], k) => (
       <GraveStone key={k} p={[x, rimY, z]} k={k + 3} />
     ))}
 
-    {/* Wooden ladder leaning inside the north wall (slides out upward when Garrick pulls it) */}
+    {/* Wooden ladder leaning inside the north wall (slides out upward when Garrick pulls it; hidden when hideLadder is true) */}
     {ladderLift < 3.2 && <group position={[0.45, ladderLift, -1.32]} rotation={[-0.14, 0, 0]}>
       {[-0.24, 0.24].map((x) => <B key={x} p={[x, 1.25, 0]} s={[0.07, 2.6, 0.07]} c="#8A623C" />)}
       {[0.3, 0.65, 1.0, 1.35, 1.7, 2.05, 2.4].map((y) => <B key={y} p={[0, y, 0]} s={[0.48, 0.055, 0.055]} c="#9E744A" e={false} />)}
     </group>}
 
-    {/* Clay steps pushing out of the north wall (Arc 8 midnight!) */}
+    {/* Clay steps pushing out of the north wall (Arc 8 midnight — warm moonlit rim so clearly readable!) */}
     {clayStepsAt !== undefined && t >= clayStepsAt && [0, 1, 2, 3, 4].map((i) => {
       const k = ss((t - clayStepsAt - i * 0.35) / 0.55);
       if (k <= 0.01) return null;
-      return <Puff key={"cs" + i} p={[i % 2 ? 0.24 : -0.24, 0.32 + i * 0.33, -1.56 + k * 0.24]} s={[0.26 * k, 0.11 * k, 0.22 * k]} c="#7E5E44" />;
+      return <group key={"cs" + i} position={[i % 2 ? 0.24 : -0.24, 0.32 + i * 0.33, -1.56 + k * 0.28]}>
+        <Puff p={[0, 0, 0]} s={[0.28 * k, 0.12 * k, 0.24 * k]} c="#9E8268" />
+        <mesh position={[0, 0.08 * k, 0.06 * k]} scale={[0.22 * k, 0.04 * k, 0.14 * k]}><sphereGeometry args={[1, 10, 6]} /><meshBasicMaterial color="#D4C6B2" /></mesh>
+      </group>;
     })}
 
     {/* Optional fallen lunchbox + rolled apple on pit floor */}
-    {lunchboxInPit && <group position={[-0.45, 0.14, 0.45]} rotation={[0.1, 0.4, 0.15]}>
+    {showLunch && <group position={[-0.45, 0.14, 0.45]} rotation={[0.1, 0.4, 0.15]}>
       <B p={[0, 0, 0]} s={[0.38, 0.22, 0.26]} c="#A07040" />
       <B p={[0, 0.12, -0.05]} s={[0.4, 0.05, 0.28]} c="#B88652" rot={[-0.5, 0, 0]} />
       <mesh position={[0.36, -0.05, 0.14]}><sphereGeometry args={[0.075, 10, 8]} /><meshLambertMaterial color="#C8343A" /></mesh>
@@ -379,9 +398,10 @@ export const KennelsSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam }) => (
     <fog attach="fog" args={["#3C404A", 12, 34]} />
     {/* Cobbled corridor floor */}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -4]}><planeGeometry args={[12, 32, 12, 24]} /><meshLambertMaterial map={tex("cobble", 6, 16)} color="#B8B2A8" /></mesh>
-    {/* Roof with noon skylights */}
+    {/* Roof with horizontal noon skylights (rotated flat into the ceiling, never hanging vertically) */}
     <TB p={[0, 4.8, -4]} s={[10.5, 0.5, 32]} t="stone" k={2.2} c="#6A6662" />
-    {[-12, -6, 0, 6].map((z) => <Emit key={"sk" + z} p={[0, 4.5, z]} s={[2.4, 2.2]} c="#DCEBFF" rotY={0} />)}
+    {[-12, -6, 0, 6].map((z) => <mesh key={"sk" + z} position={[0, 4.52, z]} rotation={[Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[2.4, 2.2]} /><meshBasicMaterial color="#DCEBFF" toneMapped={false} /></mesh>)}
     {/* Left & right stone walls + barred kennel stalls + empty bowls */}
     {[-1, 1].map((sd) => <group key={sd}>
       <TB p={[sd * 4.8, 2.4, -4]} s={[0.6, 4.8, 32]} t="stone" k={1.8} c="#88827C" />
@@ -478,11 +498,12 @@ export const OssuarySet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t = 0 }
 
 // ================================================================== 7. AUTUMN TRIALS ARENA (Arc 10 & Arc 11)
 export const TrialsSet: React.FC<{
-  cam: SetCam; t?: number; gateOpenAt?: number; crowdJumpAt?: number; shovelPlanted?: boolean; freezeAt?: number;
+  cam: SetCam; t?: number; gateOpenAt?: number; crowdJumpAt?: number; shovelPlanted?: boolean | number; freezeAt?: number;
 }> = ({ cam, t = 0, gateOpenAt = 1e9, crowdJumpAt = 1e9, shovelPlanted, freezeAt }) => {
   const tt = freezeAt !== undefined && t > freezeAt ? freezeAt : t;
   const gateLift = ss((tt - gateOpenAt) / 1.0) * 2.5;
   const crowdJump = ss((tt - crowdJumpAt) / 0.25) * 0.35;
+  const showPlanted = shovelPlanted === true || (typeof shovelPlanted === "number" && t >= shovelPlanted);
 
   // Instanced spectator crowd around the arena stands
   const crowdRef = React.useRef<THREE.InstancedMesh>(null);
@@ -577,7 +598,7 @@ export const TrialsSet: React.FC<{
     </group>
 
     {/* Optional planted cracked shovel standing upright in the sand (Arc 11) */}
-    {shovelPlanted && <group position={[0.45, 0.65, 0.15]} rotation={[0.04, 0.1, -0.05]}>
+    {showPlanted && <group position={[0.45, 0.65, 0.15]} rotation={[0.04, 0.1, -0.05]}>
       <C p={[0, 0.22, 0]} r={0.032} h={1.35} c="#8A5E36" />
       <B p={[0, 0.9, 0]} s={[0.22, 0.05, 0.05]} c="#8A5E36" />
       <B p={[0, -0.45, 0]} s={[0.26, 0.34, 0.04]} c="#8A92A0" />

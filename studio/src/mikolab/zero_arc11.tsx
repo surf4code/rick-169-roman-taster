@@ -132,7 +132,7 @@ const PACK_IDS = PACK.map((h) => h.id);
 
 const ARENA_CLIMAX: Scene = {
   id: "a11_arena", set: "trials" as SetId,
-  setProps: { gateOpenAt: -10, crowdJumpAt: 2.35, shovelPlanted: true, freezeAt: 28.4 },
+  setProps: { gateOpenAt: -10, crowdJumpAt: 2.35, shovelPlanted: 7.65, freezeAt: 28.4 },
   light: [-10, 18, 12],
   wide: cam([0, 7.5, 13.0], [0, 1.0, -1.0], 48),
   actors: [

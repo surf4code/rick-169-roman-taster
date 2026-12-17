@@ -120,7 +120,7 @@ const ROOF_LAUGH: Scene = {
 
 // Age 16, night at Stone One: 6 years of chalk and scraping -> VAELEN (rationed CU)
 const STONE_ONE: Scene = {
-  id: "a10_stone_one", set: "cem_ag" as SetId, setProps: { mode: "night", showStoneOne: true, chalkName: true, lanternAt: [-0.9, 0.25, -0.5] }, light: [-0.9, 1.0, -0.5],
+  id: "a10_stone_one", set: "cem_ag" as SetId, setProps: { mode: "night", showStoneOne: true, chalkName: true, lanternAt: [-0.9, 0, -0.5] }, light: [-0.9, 1.0, -0.5],
   wide: cam([0, 4.5, 5.5], [0, 0.9, -1.5], 44),
   actors: [{ id: "akira", cast: "AKIRA14", at: [0.0, 0, -0.45], turn: 0.1, expr: "shock" }],
   beats: [
@@ -225,7 +225,7 @@ const TRIALS_ARENA: Scene = {
       frame: { kind: "cam", cam: cam([-4.5, 0.9, 2.5], [-9.4, 1.5, 0.0], 40), cam1: cam([-5.2, 1.2, 2.2], [-9.4, 1.8, 0.0], 38) },
       overlay: (t, _c, ctx) => <Gold text="BEGIN." x={640} y={165} t={t} at={rel(ctx, t, 58.45)} size={90} /> },
     // Scale crane on 200 hounds
-    { line: 24, act: { garrick: "smug" },
+    { line: 24, act: { garrick: "proud" }, expr: { garrick: "smug" },
       frame: { kind: "cam", cam: cam([-2.0, 2.2, 6.2], [-5.2, 0.8, 0.0], 46), cam1: cam([-1.0, 6.2, 9.8], [-4.5, 0.6, 0.0], 50) },
       overlay: (t, _c, ctx) => <Gold text="200 HOUNDS" x={640} y={160} t={t} at={rel(ctx, t, 60.1)} size={92} /> },
     // Deadpan eye-level contrast: Akira alone with a shovel
