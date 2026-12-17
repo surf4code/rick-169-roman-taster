@@ -117,7 +117,7 @@ const GATE: Scene = {
 // ------------------------------------------------------------------ the yard by Stone One: the smash, the charge, the crawl, the cry
 const TORCH_Y: [number, number][] = Array.from({ length: 24 }, (_, i) => [-6 + ((i * 2.61) % 12), 7.2 + ((i * 1.37) % 3.6)]);
 const AKY: V3 = g(1.8, 4.6), GAY: V3 = g(-1.0, 3.4);
-const YARD = { field: false, fresh: true, third: "ALDRICH HALE", torches: TORCH_Y, hands: [42.2, 63.8] as [number, number], redMoon: true };
+const YARD = { field: false, fresh: true, third: "ALDRICH HALE", torches: TORCH_Y, hands: [42.2, 63.8] as [number, number] };
 const FIGHT: Scene = {
   id: "a14_yard", set: "cemetery", setProps: YARD, wide: cam([0, 4, -3], [0, 1, 6], 50),
   actors: [

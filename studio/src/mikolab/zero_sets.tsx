@@ -160,7 +160,7 @@ const Inst: React.FC<{ list: number[][]; tex: THREE.Texture; t: number }> = ({ l
   });
   return <instancedMesh ref={ref} args={[undefined, undefined, list.length]} frustumCulled={false}><planeGeometry args={[1, 1]} /><meshLambertMaterial map={tx} transparent alphaTest={0.4} side={THREE.DoubleSide} /></instancedMesh>;
 };
-const SkelField: React.FC<{ t: number; n?: number }> = ({ t, n = 2600 }) => {
+const SkelField: React.FC<{ t: number; n?: number; clear?: number[] }> = ({ t, n = 2600, clear }) => {
   const texF = React.useMemo(() => skelTex(true), []), texB = React.useMemo(() => skelTex(false), []);
   const pts = React.useMemo(() => {
     const front: number[][] = [], back: number[][] = [];
@@ -169,12 +169,13 @@ const SkelField: React.FC<{ t: number; n?: number }> = ({ t, n = 2600 }) => {
       const x = Math.cos(a) * rr * 1.15, z = -1 + Math.sin(a) * rr * 0.9;
       if (z > 3 && Math.abs(x) < 1.4) continue;
       if (z > 16) continue;
+      if (clear && x > clear[0] && x < clear[1] && z > clear[2] && z < clear[3]) continue;
       if (z > 1.0 && z < 8.0 && Math.abs(x) < 6.2) continue;   // the near rows are the crisp 2D kneelers (no low-res cards near the lens)
       const s = 0.95 + rnd(i * 11) * 0.2;
       (z > -1 ? back : front).push([x, cemY(x, z), z, s, rnd(i * 13)]);
     }
     return { front, back };
-  }, [n]);
+  }, [n, clear ? clear.join() : ""]);
   return <><Inst list={pts.front} tex={texF} t={t} /><Inst list={pts.back} tex={texB} t={t} /></>;
 };
 /** aged gravestones: rounded tablet, cross, obelisk, flat-top slab, ring cross; moss-green / grey / dark / beige stone */
@@ -226,7 +227,7 @@ const Chapel: React.FC<{ p: V3; night?: boolean }> = ({ p, night }) => {
 
 /** grave 1 of row one (Agnes Mott, seamstress) */
 export const AGNES: V3 = [3.8, 0, 2.6];
-export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; rain?: boolean; fresh?: boolean; dusk?: boolean; chapelNear?: V3; blank?: boolean; agnes?: boolean; ladder?: boolean; third?: string; gate?: boolean; torches?: [number, number][]; hands?: [number, number]; redMoon?: boolean }> = ({ cam, t = 0, field = true, rain, fresh, dusk, chapelNear, blank, agnes, ladder, third, gate, torches, hands, redMoon }) => {
+export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; rain?: boolean; fresh?: boolean; dusk?: boolean; chapelNear?: V3; blank?: boolean; agnes?: boolean; ladder?: boolean; third?: string; gate?: boolean; torches?: [number, number][]; hands?: [number, number]; redMoon?: boolean; fieldClear?: number[] }> = ({ cam, t = 0, field = true, rain, fresh, dusk, chapelNear, blank, agnes, ladder, third, gate, torches, hands, redMoon, fieldClear }) => {
   const geo = React.useMemo(() => { const g = new THREE.PlaneGeometry(140, 120, 120, 100); g.rotateX(-Math.PI / 2); g.translate(0, 0, -30);
     const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, cemY(p.getX(i), p.getZ(i))); g.computeVertexNormals(); return g; }, []);
   const graves = React.useMemo(() => Array.from({ length: 230 }, (_, k) => { const x = (rnd(k * 3 + 7) - 0.5) * 54, z = 10 - rnd(k * 5 + 3) * 46; return [x, z] as [number, number]; })
@@ -276,6 +277,7 @@ export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; r
       <Chapel p={[9, cemY(9, -40), -40]} night />
       {hands && Array.from({ length: 50 }, (_, k) => { const r = (n: number) => rnd(k * 9.7 + n), x = -6.5 + r(1) * 13, z = 1.2 + r(2) * 9.5;
         if (Math.abs(x - 0.4) < 0.7 && z > 3 && z < 5.5) return null;
+        if (fieldClear && x > fieldClear[0] && x < fieldClear[1] && z > fieldClear[2] && z < fieldClear[3]) return null;
         const h = 1.15 * ss((t - hands[0] - r(3) * 1.2) / 0.45) * (1 - ss((t - hands[1] - r(4) * 0.6) / 0.9)); if (h < 0.01) return null;
         const sw = Math.sin(t * 3 + k) * 0.15;
         return <group key={"ha" + k} position={[x, cemY(x, z) - 1.15 + h, z]} rotation={[sw, r(5) * 6, sw * 0.6]}>
@@ -294,7 +296,7 @@ export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; r
         <mesh position={[0, 2.25, 0]} scale={[0.06 * f, 0.13 * f, 0.06]}><sphereGeometry args={[1, 8, 6]} /><meshBasicMaterial color="#FFE08A" toneMapped={false} /></mesh>
         <mesh position={[0, 2.25, 0]}><sphereGeometry args={[0.55, 12, 10]} /><meshBasicMaterial color="#FF9040" transparent opacity={0.16} depthWrite={false} toneMapped={false} /></mesh></group>; })}
       {[[-11, -9, 1.3], [12, -12, 1.5], [-20, -24, 2], [19, -30, 2.2], [-6, -34, 1.8], [7, 4, 1.1], [-15, 2, 1.2]].map(([x, z, s], k) => <DeadTree key={"dt" + k} p={[x, cemY(x, z), z]} k={k} sc={s} />)}
-      {field && <SkelField t={t} />}
+      {field && <SkelField t={t} clear={fieldClear} />}
       {[-6, -14, -24, 4].map((z, k) => <FogBand key={"fg" + k} z={z} y={cemY(0, z) + 0.45} w={90} t={t} k={k} o={k === 3 ? 0.12 : 0.2} />)}
       <LightDecal p={[0, cemY(0, -1) + 0.03, -1]} size={[5, 5]} color={[170, 196, 255]} strength={0.35 * decalK(useRig())} kind="patch" rot={[-Math.PI / 2, 0, 0]} />
     </InkW.Provider>

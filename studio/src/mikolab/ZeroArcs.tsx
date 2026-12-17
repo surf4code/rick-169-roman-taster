@@ -11,6 +11,7 @@ import { ZERO_A13 } from "./zero_arc13";
 import { ZERO_A14 } from "./zero_arc14";
 import { ZERO_A15 } from "./zero_arc15";
 import { ZERO_A16 } from "./zero_arc16";
+import { ZERO_A17 } from "./zero_arc17";
 
 /** ZERO arcs 2..19: one composition per arc (times relative to the arc start), same engine + rules as ZERO-60 (arc 1).
  *  Audio lives in the composition: the arc's slice of the v8_2 voice, its auto foley layer (scripts/zero_auto_sfx.py),
@@ -175,7 +176,23 @@ const A16: Cue[] = [
   C("wind", 42.4, 57.99, 0.16), C("bones", 42.6, 46.6, 0.3, { rate: 0.8 }), C("bgm:sad_tragic_grief", 47.0, 57.99, 0.45, { from: 30, fin: 1.2 }), C("footstep", 48.0, 49.4, 0.35), C("thud", 49.35, 49.9, 0.4),
 ];
 
-const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, 6: { scenes: ZERO_A06, cues: A06 }, 12: { scenes: ZERO_A12, cues: A12 }, 13: { scenes: ZERO_A13, cues: A13 }, 14: { scenes: ZERO_A14, cues: A14 }, 15: { scenes: ZERO_A15, cues: A15 }, 16: { scenes: ZERO_A16, cues: A16 }, ...AG_ARCS };
+const A17: Cue[] = [
+  C("vo", 0, 65.1, 1), C("auto", 0, 65.1, 1),
+  // the claw on tension, a dead stop + bone crack on the catch; the choir rises with the hands; the ground splits (boom, crack per row);
+  // the roll call is warm (grief, soft); the whisper of the dead; flashes ticked; Osric's echo hollow; the family on grief; the lantern
+  // lights with a soft swell; Lyra in near quiet
+  C("bgm:tension_suspense", 0, 4.3, 0.6, { from: 90, fin: 0.3, fout: 0.1 }), C("hollow", 0, 4.3, 0.3), C("whoosh", 3.4, 4.2, 0.35, { rate: 0.7 }),
+  C("crack", 4.2, 5.0, 0.6), C("bones", 5.3, 6.6, 0.5), C("bones", 7.0, 8.2, 0.45), C("bones", 8.2, 9.2, 0.55, { rate: 0.85 }),
+  C("bgm:choir_temple_dark_side", 6.9, 19.0, 0.8, { from: 60, fin: 1.0, fout: 1.0 }), C("boom", 9.1, 11.6, 0.6), C("crack", 9.2, 10.6, 0.5, { rate: 0.7 }),
+  C("crack", 12.1, 12.9, 0.45), C("crack", 13.1, 13.9, 0.45, { rate: 0.9 }), C("crack", 14.2, 15.2, 0.5, { rate: 0.8 }), C("bones", 14.2, 18.0, 0.4),
+  C("wind", 17.6, 65.1, 0.12), C("bones", 19.0, 23.6, 0.3, { rate: 0.8 }), C("footstep", 19.0, 23.6, 0.2, { rate: 0.9 }),
+  C("bgm:sad_tragic_grief", 19.4, 38.2, 0.45, { from: 150, fin: 1.5, fout: 0.6 }), C("crowd", 33.8, 35.4, 0.25, { rate: 0.6 }),
+  C("tick", 35.25, 37.9, 0.15), C("hollow", 38.2, 40.8, 0.35),
+  C("thud", 40.9, 41.6, 0.5, { rate: 0.6 }), C("bgm:sad_tragic_grief", 41.0, 65.1, 0.55, { from: 20, fin: 1.4 }), C("thud", 47.4, 48.0, 0.45, { rate: 0.6 }), C("thud", 49.8, 50.4, 0.45, { rate: 0.6 }),
+  C("fire", 57.2, 65.1, 0.15, { fin: 0.6 }), C("bell", 57.25, 61.0, 0.2, { rate: 1.5, fout: 2.0 }),
+];
+
+const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, 6: { scenes: ZERO_A06, cues: A06 }, 12: { scenes: ZERO_A12, cues: A12 }, 13: { scenes: ZERO_A13, cues: A13 }, 14: { scenes: ZERO_A14, cues: A14 }, 15: { scenes: ZERO_A15, cues: A15 }, 16: { scenes: ZERO_A16, cues: A16 }, 17: { scenes: ZERO_A17, cues: A17 }, ...AG_ARCS };
 export const zeroArcHas = (arc: number) => !!ARC[arc];
 export const ZeroArc: React.FC<{ arc: number }> = ({ arc }) => {
   const a = ARC[arc], id = String(arc).padStart(2, "0");

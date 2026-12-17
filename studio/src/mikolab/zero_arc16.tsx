@@ -19,9 +19,9 @@ const I = "#151230", RED = "#C8303A";
 const g = (x: number, z: number, dy = 0): V3 => [x, cemY(x, z) + dy, z];
 if (!CAST.SKEL_SOLDIER && CAST.SKEL_STAND) CAST.SKEL_SOLDIER = { h: 1.75, fig: CAST.SKEL_STAND.fig, draw: (o) => <SkelFig o={o} pose="stand" soldier /> } as CastDef;
 // ------------------------------------------------------------------ 2D inserts
-const RedSky: React.FC<{ k?: number }> = ({ k = 1 }) => <g><defs><linearGradient id="rs16" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1A0A14" /><stop offset="0.6" stopColor="#4A1420" /><stop offset="1" stopColor="#7A2028" /></linearGradient></defs>
+export const RedSky: React.FC<{ k?: number }> = ({ k = 1 }) => <g><defs><linearGradient id="rs16" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1A0A14" /><stop offset="0.6" stopColor="#4A1420" /><stop offset="1" stopColor="#7A2028" /></linearGradient></defs>
   <rect x={-40} y={-40} width={1360} height={800} fill="url(#rs16)" opacity={k} /></g>;
-const Moon: React.FC<{ x: number; y: number; r: number; red?: number }> = ({ x, y, r, red = 1 }) => <g><circle cx={x} cy={y} r={r * 1.8} fill={RED} opacity={0.18 * red} />
+export const Moon: React.FC<{ x: number; y: number; r: number; red?: number }> = ({ x, y, r, red = 1 }) => <g><circle cx={x} cy={y} r={r * 1.8} fill={RED} opacity={0.18 * red} />
   <circle cx={x} cy={y} r={r} fill={red > 0.5 ? "#D8343E" : "#E8EEFF"} /><circle cx={x - r * 0.3} cy={y - r * 0.2} r={r * 0.18} fill="#A82830" opacity={0.6} /><circle cx={x + r * 0.35} cy={y + r * 0.25} r={r * 0.12} fill="#A82830" opacity={0.6} /></g>;
 /** the alarm bell swinging across the red moon */
 const Bell: React.FC<{ t: number; hits: number }> = ({ t, hits }) => { const sw = Math.sin((t - hits) * 7) * 0.45 * ss((t - hits) / 0.2);
@@ -38,7 +38,7 @@ const Wall: React.FC<{ t: number; fall: number }> = ({ t, fall }) => { const f =
       return <g key={c + "_" + r} transform={`translate(${x + sh + f * (c - 2.5) * 30} ${y + drop}) rotate(${rot})`}><rect x={-58} y={-38} width={116} height={76} fill="#5A4A4E" stroke={I} strokeWidth={5} /></g>; }))}
     {f > 0 && Array.from({ length: 18 }, (_, i) => <circle key={"d" + i} cx={200 + i * 60} cy={560 - f * 120} r={60 + f * 140 + (i % 3) * 30} fill="#8A7A7A" opacity={0.35 * f} />)}</g>; };
 /** the Hollow King: feet; tilt past the chapel; crown; chest carving */
-const King: React.FC<{ t: number; part: "feet" | "tall" | "crown" | "chest" }> = ({ t, part }) => {
+export const King: React.FC<{ t: number; part: "feet" | "tall" | "crown" | "chest" }> = ({ t, part }) => {
   const body = <g>
     <path d="M -260 1400 L -200 600 Q -260 400 -200 200 Q -120 40 0 30 Q 120 40 200 200 Q 260 400 200 600 L 260 1400 Z" fill="#0E0A12" stroke="#3A1820" strokeWidth={8} />
     <ellipse cx={-60} cy={140} rx={26} ry={16} fill="#FF8A2A" /><ellipse cx={60} cy={140} rx={26} ry={16} fill="#FF8A2A" />
