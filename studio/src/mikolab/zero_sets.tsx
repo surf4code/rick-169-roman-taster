@@ -622,7 +622,7 @@ export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockA
     {[[-9, -34], [9, -36], [-14, -30], [14, -31], [-12, 3], [12, -2], [-16, -8], [16, -12]].map(([x, z], k) => <Tree key={"tr" + k} p={[x, townY(x, z), z]} k={k} sc={1.25} />)}
     {/* after the rain: puddles on the forecourt and down the main street, catching the low sun, drips off the eaves */}
     {wet && Array.from({ length: 34 }, (_, k) => { const r = (n: number) => rnd(k * 5.3 + n); const x = (r(1) - 0.5) * 6.4, z = -22 + r(2) * 26;
-      return <mesh key={"pd" + k} position={[x, 0.012, z]} rotation={[-Math.PI / 2, 0, r(3) * 3]} scale={[0.4 + r(4) * 0.9, 0.25 + r(5) * 0.5, 1]}><circleGeometry args={[1, 20]} /><meshBasicMaterial color={r(6) < 0.5 ? "#9AB6D4" : "#C8B48E"} transparent opacity={0.55} /></mesh>; })}
+      return <mesh key={"pd" + k} position={[x, 0.045 + k * 0.0006, z]} rotation={[-Math.PI / 2, 0, r(3) * 3]} scale={[0.4 + r(4) * 0.9, 0.25 + r(5) * 0.5, 1]} renderOrder={2 + k}><circleGeometry args={[1, 20]} /><meshBasicMaterial color={r(6) < 0.5 ? "#9AB6D4" : "#C8B48E"} transparent opacity={0.55} depthWrite={false} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} /></mesh>; })}
     {wet && Array.from({ length: 22 }, (_, k) => { const r = (n: number) => rnd(k * 7.1 + n); const sd = r(1) < 0.5 ? -1 : 1, x = sd * 3.3, z = -18 + r(2) * 20, u = ((t * 0.8 + r(3)) % 1);
       return <mesh key={"dr" + k} position={[x, 3.2 - u * 3.1, z]} scale={[0.02, 0.06, 0.02]}><sphereGeometry args={[1, 6, 6]} /><meshBasicMaterial color="#DDEBFF" /></mesh>; })}
   </InkW.Provider>
