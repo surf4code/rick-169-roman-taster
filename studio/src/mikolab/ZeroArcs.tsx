@@ -7,6 +7,7 @@ import { ZERO_A04 } from "./zero_arc04";
 import { ZERO_A05 } from "./zero_arc05";
 import { ZERO_A06 } from "./zero_arc06";
 import { ZERO_A12 } from "./zero_arc12";
+import { ZERO_A13 } from "./zero_arc13";
 
 /** ZERO arcs 2..19: one composition per arc (times relative to the arc start), same engine + rules as ZERO-60 (arc 1).
  *  Audio lives in the composition: the arc's slice of the v8_2 voice, its auto foley layer (scripts/zero_auto_sfx.py),
@@ -117,7 +118,22 @@ const A12: Cue[] = [
   C("laugh", 83.7, 86.0, 0.45, { fout: 0.8 }), C("footstep", 85.3, 86.65, 0.3),
 ];
 
-const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, 6: { scenes: ZERO_A06, cues: A06 }, 12: { scenes: ZERO_A12, cues: A12 }, ...AG_ARCS };
+const A13: Cue[] = [
+  C("vo", 0, 67.38, 1), C("auto", 0, 67.38, 1),
+  // pattern break: near silence on the lily (wind, then rain, then nothing); the council montage on a slow tick + town; a thud on the shove;
+  // winter: the fire low, grief under the deathbed, silence on the candle; the dig in the rain; the gate: wind, torches, the crowd, hounds,
+  // tension rising to the end
+  C("wind", 0, 3.4, 0.12, { fin: 0.6 }), C("rain", 3.3, 4.6, 0.25, { fin: 0.3, fout: 0.4 }), C("wind", 4.4, 6.3, 0.1, { fout: 0.4 }),
+  C("bgm:sad_tragic_grief", 1.8, 21.6, 0.42, { from: 40, fin: 1.5, fout: 1.0 }), C("town", 6.2, 21.6, 0.14, { fin: 0.6, fout: 0.8 }), C("tick", 7.8, 12.2, 0.12),
+  C("footstep", 6.3, 9.0, 0.18), C("door", 13.9, 15.0, 0.25), C("thud", 18.15, 18.8, 0.5), C("crowd", 20.2, 21.6, 0.08),
+  C("fire", 21.6, 37.8, 0.14, { fin: 1.0, fout: 0.8 }), C("wind", 21.6, 37.8, 0.08), C("bgm:sad_tragic_grief", 23.8, 37.6, 0.5, { from: 120, fin: 1.5, fout: 0.4 }),
+  C("rain", 37.4, 52.6, 0.4, { fin: 0.6, fout: 0.6 }), C("bgm:sad_tragic_grief", 39.6, 52.6, 0.45, { from: 10, fin: 1.4, fout: 1.0 }),
+  C("thud", 39.9, 40.4, 0.25, { rate: 0.8 }), C("thud", 40.9, 41.4, 0.25, { rate: 0.85 }), C("thud", 41.9, 42.4, 0.22, { rate: 0.8 }), C("squeak", 44.9, 45.6, 0.2),
+  C("wind", 52.6, 67.38, 0.16, { fin: 0.6 }), C("fire", 55.8, 67.38, 0.18, { fin: 1.0 }), C("crowd", 56.0, 67.38, 0.16, { fin: 1.0, rate: 0.8 }), C("hounds", 60.8, 63.0, 0.18, { fout: 0.8 }),
+  C("bgm:tension_suspense", 52.6, 67.38, 0.6, { from: 60, fin: 1.6 }), C("footstep", 56.0, 62.0, 0.2, { rate: 0.8 }), C("chains", 56.4, 58.4, 0.12),
+];
+
+const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, 6: { scenes: ZERO_A06, cues: A06 }, 12: { scenes: ZERO_A12, cues: A12 }, 13: { scenes: ZERO_A13, cues: A13 }, ...AG_ARCS };
 export const zeroArcHas = (arc: number) => !!ARC[arc];
 export const ZeroArc: React.FC<{ arc: number }> = ({ arc }) => {
   const a = ARC[arc], id = String(arc).padStart(2, "0");

@@ -226,7 +226,7 @@ const Chapel: React.FC<{ p: V3; night?: boolean }> = ({ p, night }) => {
 
 /** grave 1 of row one (Agnes Mott, seamstress) */
 export const AGNES: V3 = [3.8, 0, 2.6];
-export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; rain?: boolean; fresh?: boolean; dusk?: boolean; chapelNear?: V3; blank?: boolean; agnes?: boolean; ladder?: boolean }> = ({ cam, t = 0, field = true, rain, fresh, dusk, chapelNear, blank, agnes, ladder }) => {
+export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; rain?: boolean; fresh?: boolean; dusk?: boolean; chapelNear?: V3; blank?: boolean; agnes?: boolean; ladder?: boolean; third?: string; gate?: boolean; torches?: [number, number][] }> = ({ cam, t = 0, field = true, rain, fresh, dusk, chapelNear, blank, agnes, ladder, third, gate, torches }) => {
   const geo = React.useMemo(() => { const g = new THREE.PlaneGeometry(140, 120, 120, 100); g.rotateX(-Math.PI / 2); g.translate(0, 0, -30);
     const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, cemY(p.getX(i), p.getZ(i))); g.computeVertexNormals(); return g; }, []);
   const graves = React.useMemo(() => Array.from({ length: 230 }, (_, k) => { const x = (rnd(k * 3 + 7) - 0.5) * 54, z = 10 - rnd(k * 5 + 3) * 46; return [x, z] as [number, number]; })
@@ -248,7 +248,7 @@ export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; r
         <TB p={[0, 0.42, 0]} s={[0.62, 0.84, 0.16]} t="stone" k={1} c="#8E968A" />
         {[[-0.15, 0.6], [0.12, 0.3], [0.2, 0.72], [-0.2, 0.25]].map(([x, y], i) => <mesh key={"am" + i} position={[x, y, 0.085]}><circleGeometry args={[0.1 + (i % 2) * 0.05, 12]} /><meshLambertMaterial color="#4E6A34" /></mesh>)}</group>}
       {fresh && <group>{/* Mara + Rowan: two fresh mounds of dark earth with new pale headstones */}
-        {[["MARA", -0.75], ["ROWAN", 0.75], ...(blank ? [["", 2.25]] : [])].map(([nm, x]) => <group key={nm as string} position={[x as number, cemY(x as number, 0.3), 0.3]}>
+        {[["MARA", -0.75], ["ROWAN", 0.75], ...(third ? [[third, 2.25]] : blank ? [["", 2.25]] : [])].map(([nm, x]) => <group key={nm as string} position={[x as number, cemY(x as number, 0.3), 0.3]}>
           {nm !== "" && <mesh position={[0, 0.02, -1.15]} scale={[0.55, 0.22, 1.0]}><sphereGeometry args={[1, 20, 12]} /><meshLambertMaterial color="#3A2E28" /></mesh>}
           <TB p={[0, 0.5, -0.1]} s={[0.62, 1.0, 0.16]} t="stone" k={1} c="#C8CCD4" />
           {nm !== "" && <mesh position={[0, 0.58, -0.185]} rotation={[0, Math.PI, 0]}><planeGeometry args={[0.5, 0.26]} /><meshLambertMaterial map={nameTex(nm as string)} /></mesh>}
@@ -274,6 +274,16 @@ export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; r
       {Array.from({ length: 24 }, (_, k) => { const x = -23 + k * 2; return <B key={"fp" + k} p={[x, cemY(x, 12) + 0.6, 12]} s={[0.07, 1.2, 0.07]} c="#1a1c2a" e={false} />; })}
       <B p={[0, cemY(0, 12) + 1.1, 12]} s={[48, 0.06, 0.06]} c="#1a1c2a" e={false} />
       <Chapel p={[9, cemY(9, -40), -40]} night />
+      {gate && <group position={[0, cemY(0, 12), 12]}>{/* the cemetery gate on the walk: two stone pillars, iron leaves swung open */}
+        {[-1.05, 1.05].map((x) => <group key={"gp" + x}><TB p={[x, 1.2, 0]} s={[0.5, 2.4, 0.5]} t="stone" k={1} c="#8E94A4" /><B p={[x, 2.5, 0]} s={[0.62, 0.2, 0.62]} c="#6E7484" /></group>)}
+        {[-1, 1].map((sd) => <group key={"gl" + sd} position={[sd * 0.8, 0, 0]} rotation={[0, sd * 1.25, 0]}>
+          {Array.from({ length: 5 }, (_, i) => <B key={i} p={[-sd * (0.08 + i * 0.16), 0.95, 0]} s={[0.04, 1.8, 0.04]} c="#1a1c2a" e={false} />)}
+          <B p={[-sd * 0.4, 1.7, 0]} s={[0.78, 0.05, 0.05]} c="#1a1c2a" e={false} /><B p={[-sd * 0.4, 0.3, 0]} s={[0.78, 0.05, 0.05]} c="#1a1c2a" e={false} /></group>)}</group>}
+      {torches && torches.map(([x, z], k) => { const f = 1 + 0.14 * Math.sin(t * 11 + k * 2.1) + 0.08 * Math.sin(t * 23 + k); return <group key={"to" + k} position={[x, cemY(x, z), z]}>
+        <C p={[0, 1.1, 0]} r={0.035} h={2.2} c="#4A2E1A" seg={6} e={false} />
+        <mesh position={[0, 2.3, 0]} scale={[0.11 * f, 0.26 * f, 0.11]}><coneGeometry args={[1, 1.6, 10]} /><meshBasicMaterial color="#FF9A30" toneMapped={false} /></mesh>
+        <mesh position={[0, 2.25, 0]} scale={[0.06 * f, 0.13 * f, 0.06]}><sphereGeometry args={[1, 8, 6]} /><meshBasicMaterial color="#FFE08A" toneMapped={false} /></mesh>
+        <mesh position={[0, 2.25, 0]}><sphereGeometry args={[0.55, 12, 10]} /><meshBasicMaterial color="#FF9040" transparent opacity={0.16} depthWrite={false} toneMapped={false} /></mesh></group>; })}
       {[[-11, -9, 1.3], [12, -12, 1.5], [-20, -24, 2], [19, -30, 2.2], [-6, -34, 1.8], [7, 4, 1.1], [-15, 2, 1.2]].map(([x, z, s], k) => <DeadTree key={"dt" + k} p={[x, cemY(x, z), z]} k={k} sc={s} />)}
       {field && <SkelField t={t} />}
       {[-6, -14, -24, 4].map((z, k) => <FogBand key={"fg" + k} z={z} y={cemY(0, z) + 0.45} w={90} t={t} k={k} o={k === 3 ? 0.12 : 0.2} />)}
@@ -595,7 +605,7 @@ const StreetDressing: React.FC<{ t: number }> = ({ t }) => (
 const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
 /** the council platform in the square (arc 12): top at y 0.9 */
 export const PODIUM: V3 = [2.4, 0.9, -21.6];
-export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockAt?: [number, number, number, number]; doors?: [number, number]; graves?: boolean; wet?: boolean; podium?: number }> = ({ cam, t = 0, clock = 11.85, clockAt, doors, graves = true, wet, podium }) => {
+export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockAt?: [number, number, number, number]; doors?: [number, number]; graves?: boolean; wet?: boolean; podium?: number; hallSteps?: boolean }> = ({ cam, t = 0, clock = 11.85, clockAt, doors, graves = true, wet, podium, hallSteps }) => {
   // clock: a fixed time, or clockAt = [h0, h1, T0, T1] (absolute seconds): the minute hand sweeps to h1 and stops there (the ox is never late)
   const ck = clockAt ? clockAt[0] + (clockAt[1] - clockAt[0]) * Math.min(1, Math.max(0, (t - clockAt[2]) / (clockAt[3] - clockAt[2]))) : clock;
   const dr = doors ? Math.min(1, Math.max(0, (t - doors[0]) / doors[1])) : 0;
@@ -639,6 +649,7 @@ export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockA
     {[[-8.6, -14.2], [8.6, -14.2], [-8.6, -23.6], [8.6, -23.6]].map(([x, z], k) => <Lantern key={"sqln" + k} p={[x, 0, z]} rotY={x < 0 ? Math.PI / 2 : -Math.PI / 2} />)}
     <StringLine a={[-8.9, 5.4, -18.6]} b={[8.9, 5.4, -18.6]} t={t} k={4} kind="lamps" />
     <HallFront z={-26} clock={ck} doors={dr} t={t} />
+    {hallSteps && [0, 1, 2].map((i) => <TB key={"hs" + i} p={[0, 0.12 + i * 0.12, -24.3 + 0.4 - i * 0.4]} s={[6.0 - i * 0.6, 0.24 + i * 0.24, 0.42]} t="stone" k={1} c="#B8B0A4" />)}
     {podium !== undefined && <group position={[PODIUM[0], 0, PODIUM[2]]}>{/* the council platform before the hall: steps, bunting, the VANE (red/gold) + THORNE (navy/silver) banners that unroll */}
       <TB p={[0, 0.45, 0]} s={[5.2, 0.9, 2.4]} t="planks" k={1.2} c="#C8A080" />
       {[0, 1, 2].map((i) => <B key={"ps" + i} p={[-1.6, 0.15 + i * 0.3 - 0.15, 1.45 + 0.9 - i * 0.3]} s={[1.2, 0.3 + i * 0.3, 0.3]} c="#7A5434" />)}
