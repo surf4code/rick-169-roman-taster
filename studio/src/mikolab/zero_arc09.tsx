@@ -188,7 +188,7 @@ const STONES_LIGHT: Scene = {
   wide: cam([0, 8.2, 3.4], [0, 0.4, 0.6], 42),
   actors: [
     { id: "akira", cast: "AKIRA14", at: [-0.9, 0, 1.2], turn: 0.4, expr: "flat" },
-    { id: "grandpa", cast: "GRANDPA", at: [2.4, 0, 0.9], turn: -0.4, expr: "happy" },
+    { id: "grandpa", cast: "GRANDPA", at: [2.95, 0, 0.55], turn: -0.4, expr: "happy" },
   ],
   beats: [
     // Hard pattern break: bright midday overhead -> lateral track carrying stones easily
@@ -198,7 +198,7 @@ const STONES_LIGHT: Scene = {
         <Gold text="GETTING LIGHTER" x={640} y={620} t={t} at={rel(ctx, t, 4.35)} size={54} /></> },
     { line: 2, act: { akira: "carry_stone" }, expr: { akira: "worried" }, hide: ["grandpa"],
       frame: { kind: "cam", cam: cam([1.35, 1.25, 4.1], [1.35, 0.95, 1.3], 34), cam1: cam([1.35, 1.25, 3.85], [1.35, 0.95, 1.3], 33) },
-      overlay: (t, _c, ctx) => <Gold text="STRONGER" x={640} y={155} t={t} at={rel(ctx, t, 5.94)} size={58} white /> },
+      overlay: (t, _c, ctx) => <Gold text="STRONGER" x={640} y={96} t={t} at={rel(ctx, t, 5.94)} size={58} white /> },
     { line: 2, atWord: "or", frame: { kind: "cam", cam: cam([0, 2, 4], [0, 0, 0]) },
       overlay: (t, _c, ctx) => <><SoilFingers t={t - rel(ctx, t, 6.45)} /><Gold text="OR THE STONES ARE" x={640} y={150} t={t} at={rel(ctx, t, 6.88)} size={54} /></> },
     { line: 3, act: { akira: "shrug" }, expr: { akira: "flat" }, hide: ["grandpa"],
@@ -229,13 +229,13 @@ const SIX_NAMES: Scene = {
   id: "a9_six_names", set: "cem_ag" as SetId, setProps: { mode: "night" }, light: [-0.6, 1.4, 2.2],
   wide: cam([0, 1.5, 5.0], [0, 0.9, 0.5], 38),
   actors: [
-    { id: "akira", cast: "AKIRA14", at: [-1.6, 0, 1.1], turn: 0.42, expr: "flat" },
-    { id: "lyra", cast: "LYRA14", at: [-0.4, 0, 1.0], turn: 0.2, expr: "worried" },
+    { id: "akira", cast: "AKIRA14", at: [-1.5, 0, 1.15], turn: 0.42, expr: "flat" },
+    { id: "lyra", cast: "LYRA14", at: [-0.25, 0, 1.0], turn: 0.2, expr: "worried" },
   ],
   beats: [
-    { line: 7, act: { akira: [{ do: "lantern_hold" }, { do: "walk", to: [1.1, 0, 1.1], walk: 2.5, at: 0 }], lyra: { do: "walk", to: [0.1, 0, 1.0], walk: 2.5, at: 0.1 } },
-      frame: { kind: "cam", cam: cam([-1.0, 1.35, 4.4], [-1.0, 0.95, 1.05], 38), cam1: cam([0.7, 1.35, 4.4], [0.6, 0.95, 1.05], 38) },
-      overlay: (t, _c, ctx) => <Gold text="DOWN THE ROWS" x={640} y={150} t={t} at={rel(ctx, t, 15.8)} size={50} white /> },
+    { line: 7, act: { akira: [{ do: "lantern_hold" }, { do: "walk", to: [0.15, 0, 1.15], walk: 2.5, at: 0 }], lyra: { do: "walk", to: [1.35, 0, 1.0], walk: 2.5, at: 0.05 } },
+      frame: { kind: "cam", cam: cam([-0.9, 1.35, 4.5], [-0.85, 0.95, 1.05], 38), cam1: cam([0.75, 1.35, 4.5], [0.75, 0.95, 1.05], 38) },
+      overlay: (t, _c, ctx) => <Gold text="DOWN THE ROWS" x={640} y={115} t={t} at={rel(ctx, t, 15.8)} size={50} white /> },
     // 1. Agnes Mott — seamstress
     { line: 8, frame: { kind: "cam", cam: cam([0, 2, 4], [0, 0, 0]) },
       overlay: (t, _c, ctx) => <NamedStone t={t - rel(ctx, t, 16.45)} name="AGNES MOTT" sub="SEAMSTRESS" motif="needles" /> },
@@ -272,7 +272,8 @@ const PIP_SUNDAY: Scene = {
   beats: [
     { line: 15, act: { pip: { do: "walk", to: [0.45, 0, 5.95], walk: 3.4, at: 0 }, akira: "kneel" },
       frame: { kind: "cam", cam: cam([-0.9, 1.05, 8.6], [-0.9, 0.72, 6.1], 36), cam1: cam([0.65, 1.02, 8.3], [0.65, 0.72, 5.95], 34) },
-      overlay: (t, _c, ctx) => <Gold text="PIP" x={640} y={155} t={t} at={rel(ctx, t, 34.0)} size={78} sub="EVERY SUNDAY FROM BAKER'S LANE" /> },
+      overlay: (t, _c, ctx) => <><Gold text="PIP" x={640} y={100} t={t} at={rel(ctx, t, 34.0)} size={74} />
+        <Gold text="EVERY SUNDAY FROM BAKER'S LANE" x={640} y={635} t={t} at={rel(ctx, t, 34.3)} size={40} white /></> },
     { line: 16, act: { akira: "kneel", pip: "sparkle" }, expr: { pip: "grin" },
       frame: { kind: "cam", cam: cam([0.7, 0.92, 7.6], [0.45, 0.72, 5.95], 30), cam1: cam([0.65, 0.9, 7.25], [0.45, 0.72, 5.95], 28) },
       overlay: (t, _c, ctx) => <Gold text="HER GRANDMOTHER'S NAME" x={640} y={620} t={t} at={rel(ctx, t, 36.9)} size={46} white /> },
@@ -358,10 +359,10 @@ const CHAPEL_ROOF_15: Scene = {
     { line: 27, act: { lyra: "roof_sit", akira: "roof_sit" }, expr: { lyra: "sad" }, hide: ["akira"],
       frame: { kind: "cam", cam: cam([0.4, 5.2, 2.85], [0.75, 5.12, 0.9], 30), cam1: cam([0.45, 5.2, 2.65], [0.75, 5.12, 0.9], 29) },
       overlay: (t, _c, ctx) => <><GoldenRoofGrade /><Gold text="THE DEAD OBEY FEAR." x={640} y={620} t={t} at={rel(ctx, t, 67.35)} size={48} white /></> },
-    // AKIRA: "Mine just... stay."
+    // AKIRA: "Mine just... stay." (clean headroom!)
     { line: 28, act: { akira: "roof_sit", lyra: "roof_sit" }, expr: { akira: "happy" }, hide: ["lyra"],
-      frame: { kind: "cam", cam: cam([-0.4, 5.2, 2.85], [-0.75, 5.12, 0.9], 30), cam1: cam([-0.45, 5.2, 2.5], [-0.75, 5.12, 0.9], 27) },
-      overlay: (t, _c, ctx) => <><GoldenRoofGrade /><Gold text="MINE JUST... STAY." x={640} y={620} t={t} at={rel(ctx, t, 70.05)} size={58} /></> },
+      frame: { kind: "cam", cam: cam([-0.4, 5.28, 3.05], [-0.75, 5.18, 0.9], 32), cam1: cam([-0.45, 5.26, 2.75], [-0.75, 5.18, 0.9], 30) },
+      overlay: (t, _c, ctx) => <><GoldenRoofGrade /><Gold text="MINE JUST... STAY." x={640} y={625} t={t} at={rel(ctx, t, 70.05)} size={58} /></> },
   ],
 };
 

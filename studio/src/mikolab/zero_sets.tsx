@@ -2,7 +2,7 @@ import React from "react";
 import * as THREE from "three";
 import { Edges } from "@react-three/drei";
 import { Rig, SetCam, LightDecal } from "./sets";
-import { B, C, Emit, InkW, Puff, Tree, rnd } from "./tudor";
+import { B, C, Emit, InkW, Puff, Tree, rnd, TudorRoomSet } from "./tudor";
 import { SetLights, useRig, decalK } from "./lightrig";
 
 /**
@@ -224,22 +224,42 @@ const Chapel: React.FC<{ p: V3; night?: boolean }> = ({ p, night }) => {
   );
 };
 
-export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean }> = ({ cam, t = 0, field = true }) => {
+/** grave 1 of row one (Agnes Mott, seamstress) */
+export const AGNES: V3 = [3.8, 0, 2.6];
+export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; rain?: boolean; fresh?: boolean; dusk?: boolean; chapelNear?: V3; blank?: boolean; agnes?: boolean; ladder?: boolean }> = ({ cam, t = 0, field = true, rain, fresh, dusk, chapelNear, blank, agnes, ladder }) => {
   const geo = React.useMemo(() => { const g = new THREE.PlaneGeometry(140, 120, 120, 100); g.rotateX(-Math.PI / 2); g.translate(0, 0, -30);
     const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, cemY(p.getX(i), p.getZ(i))); g.computeVertexNormals(); return g; }, []);
   const graves = React.useMemo(() => Array.from({ length: 230 }, (_, k) => { const x = (rnd(k * 3 + 7) - 0.5) * 54, z = 10 - rnd(k * 5 + 3) * 46; return [x, z] as [number, number]; })
-    .filter(([x, z]) => Math.hypot(x, z + 1) > 3.2 && !(z > 2 && Math.abs(x) < 1.8)), []);
+    .filter(([x, z]) => Math.hypot(x, z + 1) > 3.2 && !(z > 2 && Math.abs(x) < 1.8) && !(fresh && Math.abs(x) < 6 && z > -1 && z < 8) && !(chapelNear && Math.hypot(x - chapelNear[0], z - chapelNear[2] - 2) < 7)), [fresh, chapelNear?.[0]]);
   return (
     <InkW.Provider value={0.02}>
       <Rig cam={cam} />
-      <SetLights><ambientLight intensity={Math.PI * 0.55} color="#aebcff" /></SetLights>
-      <color attach="background" args={["#0e1430"]} />
-      {/* the moon: cold silver-blue, never red; craters; stars */}
+      <SetLights><ambientLight intensity={Math.PI * (rain ? 0.75 : 0.55)} color={rain ? "#c4ccd8" : "#aebcff"} /></SetLights>
+      <color attach="background" args={[rain ? "#6A7482" : dusk ? "#F0B870" : "#0e1430"]} />
+      {rain && <>{/* overcast rain sky: low grey cloud bands, no moon */}{["#5E6876", "#6A7482", "#76808C", "#828C96"].map((c, k) => <mesh key={"rs" + k} position={[0, 30 - k * 8, -100]}><planeGeometry args={[400, 8.4]} /><meshBasicMaterial color={c} fog={false} /></mesh>)}</>}
+      {dusk && <>{/* golden dusk: warm bands, a low sun on the horizon (gold, never red) */}{["#5A5E9A", "#9A88A8", "#D8A888", "#F0B870", "#FFD89A"].map((c, k) => <mesh key={"ds" + k} position={[0, 34 - k * 8, -100]}><planeGeometry args={[400, 8.4]} /><meshBasicMaterial color={c} fog={false} /></mesh>)}
+        <mesh position={[-40, 5, -99]}><circleGeometry args={[5, 40]} /><meshBasicMaterial color="#FFF0C0" toneMapped={false} fog={false} /></mesh></>}
+      {chapelNear && <group position={[chapelNear[0], cemY(chapelNear[0], chapelNear[2]), chapelNear[2]]}><Chapel p={[0, 0, 0]} night={!dusk} />
+        {[0, 1, 2].map((i) => <TB key={"cs" + i} p={[0, 0.1 + i * 0.2 - 0.1, 3.95 - i * 0.32]} s={[2.4 - i * 0.2, 0.2 + i * 0.2, 0.34 + i * 0.0]} t="stone" k={1} c="#9A9AA6" />)}
+        {ladder && <group position={[-2.45, 0, -1.2]} rotation={[0, 0, -0.16]}>{/* a wooden ladder leaning on the side wall up to the eaves */}
+          {[-0.28, 0.28].map((z) => <B key={"lr" + z} p={[0, 1.95, z]} s={[0.08, 3.9, 0.08]} c="#6A4A30" />)}
+          {Array.from({ length: 10 }, (_, i) => <B key={"lg" + i} p={[0, 0.3 + i * 0.37, 0]} s={[0.06, 0.06, 0.56]} c="#7A5A3A" />)}</group>}</group>}
+      {agnes && <group position={[AGNES[0], cemY(AGNES[0], AGNES[2]), AGNES[2]]} rotation={[0.1, 0.25, -0.12]}>{/* grave 1, row one: small, leaning, mossy */}
+        <TB p={[0, 0.42, 0]} s={[0.62, 0.84, 0.16]} t="stone" k={1} c="#8E968A" />
+        {[[-0.15, 0.6], [0.12, 0.3], [0.2, 0.72], [-0.2, 0.25]].map(([x, y], i) => <mesh key={"am" + i} position={[x, y, 0.085]}><circleGeometry args={[0.1 + (i % 2) * 0.05, 12]} /><meshLambertMaterial color="#4E6A34" /></mesh>)}</group>}
+      {fresh && <group>{/* Mara + Rowan: two fresh mounds of dark earth with new pale headstones */}
+        {[["MARA", -0.75], ["ROWAN", 0.75], ...(blank ? [["", 2.25]] : [])].map(([nm, x]) => <group key={nm as string} position={[x as number, cemY(x as number, 0.3), 0.3]}>
+          {nm !== "" && <mesh position={[0, 0.02, -1.15]} scale={[0.55, 0.22, 1.0]}><sphereGeometry args={[1, 20, 12]} /><meshLambertMaterial color="#3A2E28" /></mesh>}
+          <TB p={[0, 0.5, -0.1]} s={[0.62, 1.0, 0.16]} t="stone" k={1} c="#C8CCD4" />
+          {nm !== "" && <mesh position={[0, 0.58, -0.185]} rotation={[0, Math.PI, 0]}><planeGeometry args={[0.5, 0.26]} /><meshLambertMaterial map={nameTex(nm as string)} /></mesh>}
+          {nm !== "" && [0, 1, 2].map((i) => <mesh key={i} position={[-0.25 + i * 0.25, 0.25, -1.5]} rotation={[-0.3, Math.PI, 0]}><circleGeometry args={[0.05, 8]} /><meshLambertMaterial color="#E8E4F0" /></mesh>)}
+        </group>)}</group>}
+      {!rain && !dusk && <>{/* the moon: cold silver-blue, never red; craters; stars */}
       <mesh position={[-10, 16, -95]}><circleGeometry args={[4.6, 48]} /><meshBasicMaterial color="#E8EEFF" toneMapped={false} fog={false} /></mesh>
       <mesh position={[-11.2, 16.8, -94.9]}><circleGeometry args={[0.9, 20]} /><meshBasicMaterial color="#CBD4EE" toneMapped={false} fog={false} /></mesh>
       <mesh position={[-8.4, 14.9, -94.9]}><circleGeometry args={[0.6, 20]} /><meshBasicMaterial color="#D2DAF0" toneMapped={false} fog={false} /></mesh>
       <mesh position={[-10, 16, -95.3]}><circleGeometry args={[9.5, 48]} /><meshBasicMaterial color="#6E84C8" transparent opacity={0.25} toneMapped={false} fog={false} /></mesh>
-      {Array.from({ length: 60 }, (_, k) => <mesh key={"st" + k} position={[(rnd(k * 3) - 0.5) * 220, 18 + rnd(k * 5) * 40, -110]}><circleGeometry args={[0.12 + rnd(k) * 0.12, 6]} /><meshBasicMaterial color="#E8ECFF" toneMapped={false} fog={false} /></mesh>)}
+      {Array.from({ length: 60 }, (_, k) => <mesh key={"st" + k} position={[(rnd(k * 3) - 0.5) * 220, 18 + rnd(k * 5) * 40, -110]}><circleGeometry args={[0.12 + rnd(k) * 0.12, 6]} /><meshBasicMaterial color="#E8ECFF" toneMapped={false} fog={false} /></mesh>)}</>}
       <mesh geometry={geo}><meshLambertMaterial map={tex("grass", 40, 34)} color="#7A8CA0" /></mesh>
       {/* gravel walks */}
       <mesh position={[0, 0.03, 7]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[1.5, 10]} /><meshLambertMaterial color="#5A5E6A" /></mesh>
@@ -272,6 +292,8 @@ const textTex = (lines: string[], w = 512, h = 128, bg = "#3a2416", fg = "#F2D58
   lines.forEach((l, i) => g.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * font * 1.05));
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
+const TEXC: Record<string, THREE.Texture> = {};
+const nameTex = (nm: string) => (TEXC[nm] = TEXC[nm] ?? textTex([nm], 512, 256, "#C8CCD4", "#2A2A34", 150));
 const Sign: React.FC<{ p: V3; s: [number, number]; lines: string[]; rotY?: number; font?: number }> = ({ p, s, lines, rotY = 0, font }) => {
   const tx = React.useMemo(() => textTex(lines, 512, Math.round(512 * s[1] / s[0]), undefined, undefined, font), [lines.join("|"), s[0], s[1], font]);
   return <group position={p} rotation={[0, rotY, 0]}><mesh position={[0, 0, -0.03]}><boxGeometry args={[s[0] + 0.08, s[1] + 0.08, 0.05]} /><meshLambertMaterial color="#1c100c" /></mesh><mesh><planeGeometry args={s} /><meshLambertMaterial map={tx} /></mesh></group>;
@@ -570,7 +592,10 @@ const StreetDressing: React.FC<{ t: number }> = ({ t }) => (
       <mesh position={[0, 2.12, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[1.05, 0.5, 4]} /><meshLambertMaterial map={tex("slate", 0.5, 0.5)} /></mesh></group>
   </group>
 );
-export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockAt?: [number, number, number, number]; doors?: [number, number]; graves?: boolean; wet?: boolean }> = ({ cam, t = 0, clock = 11.85, clockAt, doors, graves = true, wet }) => {
+const ss = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
+/** the council platform in the square (arc 12): top at y 0.9 */
+export const PODIUM: V3 = [2.4, 0.9, -21.6];
+export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockAt?: [number, number, number, number]; doors?: [number, number]; graves?: boolean; wet?: boolean; podium?: number }> = ({ cam, t = 0, clock = 11.85, clockAt, doors, graves = true, wet, podium }) => {
   // clock: a fixed time, or clockAt = [h0, h1, T0, T1] (absolute seconds): the minute hand sweeps to h1 and stops there (the ox is never late)
   const ck = clockAt ? clockAt[0] + (clockAt[1] - clockAt[0]) * Math.min(1, Math.max(0, (t - clockAt[2]) / (clockAt[3] - clockAt[2]))) : clock;
   const dr = doors ? Math.min(1, Math.max(0, (t - doors[0]) / doors[1])) : 0;
@@ -614,6 +639,16 @@ export const TownSet: React.FC<{ cam: SetCam; t?: number; clock?: number; clockA
     {[[-8.6, -14.2], [8.6, -14.2], [-8.6, -23.6], [8.6, -23.6]].map(([x, z], k) => <Lantern key={"sqln" + k} p={[x, 0, z]} rotY={x < 0 ? Math.PI / 2 : -Math.PI / 2} />)}
     <StringLine a={[-8.9, 5.4, -18.6]} b={[8.9, 5.4, -18.6]} t={t} k={4} kind="lamps" />
     <HallFront z={-26} clock={ck} doors={dr} t={t} />
+    {podium !== undefined && <group position={[PODIUM[0], 0, PODIUM[2]]}>{/* the council platform before the hall: steps, bunting, the VANE (red/gold) + THORNE (navy/silver) banners that unroll */}
+      <TB p={[0, 0.45, 0]} s={[5.2, 0.9, 2.4]} t="planks" k={1.2} c="#C8A080" />
+      {[0, 1, 2].map((i) => <B key={"ps" + i} p={[-1.6, 0.15 + i * 0.3 - 0.15, 1.45 + 0.9 - i * 0.3]} s={[1.2, 0.3 + i * 0.3, 0.3]} c="#7A5434" />)}
+      <B p={[0, 0.62, 1.22]} s={[5.2, 0.5, 0.06]} c="#A8262E" e={false} />
+      {[[-2.4, "#A8262E", "#E0B040"], [2.4, "#1E2C56", "#D8DCE8"]].map(([x, c1, c2], k) => { const u = ss((t - podium - k * 0.35) / 0.6);
+        return <group key={"bn" + k} position={[x as number, 0, -0.6]}><C p={[0, 2.6, 0]} r={0.07} h={5.2} c="#5A3A24" seg={8} /><B p={[0, 5.15, 0.0]} s={[1.5, 0.08, 0.08]} c="#C8A040" />
+          <group position={[0, 5.1, 0.06]} scale={[1, Math.max(0.02, u), 1]}><B p={[0, -1.3, 0]} s={[1.3, 2.6, 0.03]} c={c1 as string} e={false} />
+            <mesh position={[0, -1.2, 0.02]}><circleGeometry args={[0.34, 20]} /><meshBasicMaterial color={c2 as string} /></mesh>
+            <B p={[0, -2.45, 0.02]} s={[1.3, 0.12, 0.01]} c={c2 as string} e={false} /></group></group>; })}
+    </group>}
     <TownSprawl t={t} />
     <StreetDressing t={t} />
     <ColosseumOutside t={t} />
@@ -877,3 +912,30 @@ export const MarrowGardenSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t 
     {[-24, -8, 10, 26].map((x, k) => <Puff key={"hh" + k} p={[x, -3, -50]} s={[16, 8, 8]} c={k % 2 ? "#6E8A5E" : "#7A9468"} />)}
   </InkW.Provider>
 );
+
+// ------------------------------------------------------------------ Marrow House interior (arc 4): the family room at night
+/** linear keys [[t, v], ...] -> value at t */
+export const keyAt = (keys: [number, number][] | undefined, t: number, d = 0) => { if (!keys?.length) return d; if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) if (t < keys[i][0]) { const [t0, v0] = keys[i - 1], [t1, v1] = keys[i]; return v0 + (v1 - v0) * (t - t0) / Math.max(1e-6, t1 - t0); } return keys[keys.length - 1][1]; };
+/**
+ * The room set (plain "widow" bed, hearth right, door far right) plus Marrow details: the bottom of the stairs (left), the iron lantern on its
+ * hook beside the door, the moonlight square that crawls across the floor as the hours pass. setProps: window, dark, door [[t,v]],
+ * fireK [[t,v]] (1 = full fire, 0 = cold ash), hook [[t,v]] (lantern on the hook), moon [[t, x]] (moon square x on the floor), sleepers.
+ */
+export const MarrowHouseSet: React.FC<{ cam: SetCam; t: number } & Record<string, unknown>> = ({ cam, t, window: win, dark = true, door, fireK, hook, moon, sleepers }) => {
+  const fk = keyAt(fireK as [number, number][], t, 1), fire = Math.max(0.02, fk * (1 + 0.12 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23))), hk = keyAt(hook as [number, number][], t, 0);
+  const mx = keyAt(moon as [number, number][], t, -3.6);
+  return <>
+    <TudorRoomSet cam={cam} theme="widow" dark={dark as boolean} window={(win as string) ?? "#2a3260"} fire={fire} door={keyAt(door as [number, number][], t, 0)} sleepers={sleepers as never} />
+    {/* stairs up to the loft: four oak steps along the back wall, a newel post + rail */}
+    {[0, 1, 2, 3].map((i) => <B key={"stp" + i} p={[-6.2 - i * 0.36, (i + 1) * 0.11, 0.62]} s={[0.36, (i + 1) * 0.22, 1.0]} c={i % 2 ? "#6A4A30" : "#74523A"} />)}
+    <B p={[-5.98, 0.5, 1.12]} s={[0.1, 1.0, 0.1]} c="#4A3220" /><B p={[-6.65, 0.95, 1.12]} s={[1.4, 0.07, 0.07]} c="#4A3220" rot={[0, 0, 0.3]} />
+    {/* the lantern hook by the door + the lantern while it hangs there */}
+    <B p={[4.05, 2.05, 0.12]} s={[0.05, 0.2, 0.12]} c="#1A1820" />
+    {hk > 0.5 && <group position={[4.05, 1.72, 0.2]}>
+      <B p={[0, 0.0, 0]} s={[0.2, 0.3, 0.2]} c="#2A2630" /><Emit p={[0, 0.0, 0.105]} s={[0.14, 0.22]} c={dark ? "#FFD890" : "#E8D0A0"} />
+      <mesh position={[0, 0, 0.12]}><circleGeometry args={[0.45, 24]} /><meshBasicMaterial color="#FFB050" transparent opacity={0.18} depthWrite={false} toneMapped={false} /></mesh></group>}
+    {/* moonlight square on the floor boards */}
+    {dark && mx > -9 && <mesh position={[mx, 0.085, 2.4]} rotation={[-Math.PI / 2, 0, 0.35]} renderOrder={3}><planeGeometry args={[1.5, 1.9]} /><meshBasicMaterial color="#B8C8FF" transparent opacity={0.22} depthWrite={false} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-4} /></mesh>}
+  </>;
+};

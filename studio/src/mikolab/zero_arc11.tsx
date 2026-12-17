@@ -110,9 +110,9 @@ const SubscribeCard: React.FC<{ t: number; at: number }> = ({ t, at }) => {
   const u = t - at; if (u < 0) return null;
   const pop = backOut(u / 0.35);
   return <g transform={`translate(830 330) scale(${pop}) translate(-830 -330)`}>
-    <rect x={630} y={266} width={400} height={116} rx={22} fill="#CC2428" stroke="#151230" strokeWidth={9} />
-    <polygon points="695,300 695,348 738,324" fill="#FFFFFF" />
-    <text x={862} y={341} textAnchor="middle" fontFamily="Poppins, sans-serif" fontWeight={900} fontSize={44} fill="#FFFFFF" letterSpacing={2}>SUBSCRIBE</text>
+    <rect x={620} y={266} width={430} height={116} rx={22} fill="#CC2428" stroke="#151230" strokeWidth={9} />
+    <polygon points="668,300 668,348 708,324" fill="#FFFFFF" />
+    <text x={872} y={341} textAnchor="middle" fontFamily="Poppins, sans-serif" fontWeight={900} fontSize={44} fill="#FFFFFF" letterSpacing={2}>SUBSCRIBE</text>
   </g>;
 };
 
@@ -203,10 +203,10 @@ const ARENA_CLIMAX: Scene = {
     { line: 12, act: { akira: "calm_open", garrick: "chin_up" }, expr: { garrick: "shock" }, hide: ["belly", "squeak_shov"],
       frame: { kind: "cam", cam: cam([0.8, 2.2, 5.2], [-1.0, 0.7, 0.0], 44), cam1: cam([-0.8, 8.8, 12.2], [-1.8, 0.5, 0.0], 50) },
       overlay: (t, _c, ctx) => <Gold text="ALL 200 LIE DOWN" x={640} y={160} t={t} at={rel(ctx, t, 22.15)} size={78} /> },
-    // 13. Deadpan comedy lock: one rolls onto its back!
+    // 13. Deadpan comedy lock: one rolls onto its back! (clean headroom on Akira!)
     { line: 13, expr: { akira: "happy" }, hide: ["squeak_shov", "h0", "h1"],
-      frame: { kind: "cam", cam: cam([0.9, 0.75, 3.8], [0.7, 0.55, 0.5], 34) },
-      overlay: (t, _c, ctx) => <Gold text="ONTO ITS BACK." x={640} y={150} t={t} at={rel(ctx, t, 24.1)} size={58} white /> },
+      frame: { kind: "cam", cam: cam([0.9, 0.85, 4.15], [0.75, 0.72, 0.5], 36) },
+      overlay: (t, _c, ctx) => <Gold text="ONTO ITS BACK." x={640} y={115} t={t} at={rel(ctx, t, 24.1)} size={58} white /> },
     // 14. Silence: one person stands up and claps (Thorne box — Cassius stays seated!)
     { line: 14, act: { lyra: "slow_clap", cassius: "roof_sit" }, expr: { lyra: "happy", cassius: "angry" }, hide: ["belly", "squeak_shov"],
       frame: { kind: "cam", cam: cam([-3.2, 2.5, -1.6], [-5.8, 3.25, -5.9], 36), cam1: cam([-3.6, 2.65, -2.5], [-5.7, 3.28, -5.8], 34) },

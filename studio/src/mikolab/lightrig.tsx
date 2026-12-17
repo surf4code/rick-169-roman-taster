@@ -81,7 +81,7 @@ const lighten = (h: string, k: number) => { const [r, g, b] = hex3(h); const f =
 export const rigFor = (set: string, props: Record<string, unknown> = {}): Rig | null => {
   if (!LIGHT_ON) return null;
   const dark = !!props.dark, time = String(props.time ?? "day");
-  switch (set) {
+  switch (set === "marrowhouse" ? "room" : set) {
     case "room": {
       const win = String(props.window ?? (dark ? "#2a3260" : "#8fa4d8")), moon = lum(win) < 0.3;
       const fireAt: V3 = [2.6, 0.8, 1.2];
@@ -149,7 +149,9 @@ export const rigFor = (set: string, props: Record<string, unknown> = {}): Rig | 
       : exterior("street", time, [0, 0, -4]);
     case "tiltyard": return exterior("tiltyard", "day", [0, 0, 0]);
     // ZERO (Hollowmere): moonlit cemetery (cold blue, NO red before 13:30), the town by day, Akira's garden, the Bone Rite hall (torches)
-    case "cemetery": return { ...exterior("cemetery", "night", [0, 0, -4]), sky: ["#0e1430", "#172048", "#22305e", "#34477a"], fog: ["#2a3a66", 14, 90],
+    case "cemetery": if (props.dusk) return { ...exterior("cemetery", "dusk", [0, 0, -4]), sky: ["#5A5E9A", "#B89088", "#F0B870", "#FFD89A"], fog: ["#E8C098", 24, 110],
+        key: { dir: nrm([-0.85, 0.3, -0.4]), color: "#FFC27A", k: 0.75 }, rim: { color: "#FFD8A0", k: 0.85 }, tint: [1.0, 0.9, 0.78], glows: [{ p: [-40, 5, -95], s: 26, color: "#FFE0A0", o: 0.4 }] };
+      return { ...exterior("cemetery", "night", [0, 0, -4]), sky: ["#0e1430", "#172048", "#22305e", "#34477a"], fog: ["#2a3a66", 14, 90],
       key: { dir: nrm([-0.45, 0.55, -0.5]), color: "#B8CCFF", k: 0.42 }, rim: { color: "#C8DCFF", k: 0.75 }, tint: [0.7, 0.76, 0.96], glows: [{ p: [-10, 16, -94], s: 14, color: "#DCE8FF", o: 0.22 }] };
     case "town": return exterior("town", time, [0, 0, -6]);
     case "marrow": return exterior("marrow", time, [0, 0, 1]);

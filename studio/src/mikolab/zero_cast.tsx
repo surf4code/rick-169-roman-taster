@@ -372,4 +372,34 @@ EXTRA_KINDS.zguard = (k, seed) => {
   return { h: 1.82, fig: fig({ outfit: "tunic", build: 1.12, color: vane ? ["#A8202C", "#8A1A24"] : ["#22305A", "#1A2648"], accent: vane ? "#D8AC3C" : "#C8D0E0", apron: "#B8BEC8", legs: "#16141c", shoes: "#0e0c10", hair: "none",
     head: { eyes: "half", brows: "angry", mouth: "flat", curl: false, shape: "box", light: sk, hair: ZH.helmet(vane ? "#D8AC3C" : "#C8D0E0") } }) };
 };
+// ------------------------------------------------------------------ arc 4+ townsfolk with names (cast_sheet_v8)
+/** a dark wool shawl worn over the head (Hetta, mourners) */
+const Shawl = (c: string, hair?: string) => <g>{hair && <path d="M -0.7 -0.5 Q 0 -0.74 0.7 -0.5" fill="none" stroke={hair} strokeWidth={0.16} strokeLinecap="round" />}
+  <path d="M -1.16 0.5 C -1.3 -0.6 -0.7 -1.26 0 -1.26 C 0.7 -1.26 1.3 -0.6 1.16 0.5 L 0.96 0.62 C 1.02 -0.2 0.72 -0.66 0 -0.7 C -0.72 -0.66 -1.02 -0.2 -0.96 0.62 Z" fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+  <path d="M -0.6 -1.0 Q 0 -1.16 0.5 -1.04" fill="none" stroke="#FFFFFF" strokeWidth={0.05} opacity={0.18} strokeLinecap="round" /></g>;
+/** a flat cloth cap */
+const Cap = (c: string) => <g transform="translate(0 -0.22)"><path d="M -1.06 -0.3 C -1.0 -1.12 1.0 -1.12 1.06 -0.3 Z" fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" /><path d="M 0.3 -0.32 L 1.4 -0.22 L 1.06 -0.1 L 0.3 -0.16 Z" fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" /></g>;
+Object.assign(ZCAST, {
+  /** Widow Hetta: small, old, black dress + black shawl over white hair */
+  HETTA: { h: 1.48, speaker: "HETTA", fig: fig({ outfit: "dress", build: 0.95, color: ["#26242C", "#1C1A22"], accent: "#3A3842", under: "#3A3842", hair: "none", lean: 5, pitch: 0.12,
+    head: { eyes: "half", brows: "sad", mouth: "flat", curl: false, shape: "egg", light: LADY, hair: Shawl("#22202A", "#EEEAE2") } }) },
+  /** Bram the blacksmith: big, brown skin, huge arms, brown work coat + white apron, a grey cloth cap, short dark beard */
+  BRAM: { h: 1.86, speaker: "BRAM", fig: fig({ outfit: "tunic", build: 1.5, color: ["#5A3E2C", "#4A3222"], accent: "#2A1E18", apron: "#EEE8DA", legs: "#1e1a1e", shoes: "#141014", skin: "#8A5A3C", hair: "none",
+    head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: { fill: ["#9A6A48", "#7E5438"] }, hair: Cap("#6A6A74"), under: <Beard color="#1e1612" seed={21} /> } }) },
+  BRAM_NOCAP: { h: 1.86, speaker: "BRAM", fig: fig({ outfit: "tunic", build: 1.5, color: ["#5A3E2C", "#4A3222"], accent: "#2A1E18", apron: "#EEE8DA", legs: "#1e1a1e", shoes: "#141014", skin: "#8A5A3C", hair: "short", hairColor: "#1e1612",
+    head: { eyes: "half", brows: "sad", mouth: "flat", curl: false, shape: "box", light: { fill: ["#9A6A48", "#7E5438"] }, hair: ZH.bowl("#1e1612"), under: <Beard color="#1e1612" seed={21} /> } }) },
+  /** Grandpa Aldrich Hale (LOCKED design, cast_sheet_v7): white hair, long white beard, long grey coat/robe */
+  GRANDPA: { h: 1.62, speaker: "GRANDPA", fig: fig({ outfit: "robe", build: 1.0, color: ["#8A8E98", "#767A84"], accent: "#5A5E68", under: "#6A6E78", legs: "#2a2a30", shoes: "#1a1618", hair: "none", lean: 3, pitch: 0.08,
+    head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, hair: <g>{[-1, 1].map((sd) => <path key={sd} d={`M ${sd * 0.84} -0.42 Q ${sd * 1.2} -0.1 ${sd * 1.0} 0.38 Q ${sd * 1.08} 0.0 ${sd * 0.9} -0.08 Z`} fill="#F2EEE6" stroke={I} strokeWidth={0.045} />)}
+        <path d="M -0.62 -0.84 Q -0.2 -1.02 0.3 -0.92 Q -0.1 -0.86 -0.5 -0.7 Z" fill="#F2EEE6" stroke={I} strokeWidth={0.04} /></g>,
+      extra: <g><path d="M -0.86 0.12 C -0.9 0.9 -0.45 1.75 0 2.1 C 0.45 1.75 0.9 0.9 0.86 0.12 C 0.62 0.48 0.3 0.66 0 0.66 C -0.3 0.66 -0.62 0.48 -0.86 0.12 Z" fill="#F2EEE6" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+        {[-0.3, 0, 0.3].map((x) => <path key={x} d={`M ${x} 0.9 Q ${x * 1.1} 1.4 ${x * 0.6} 1.8`} stroke="#D8D2C6" strokeWidth={0.04} fill="none" />)}</g> } }) },
+});
+/** mourners at the funeral: townsfolk in dark wool, hoods or shawls up */
+EXTRA_KINDS.zmourn = (k, seed) => {
+  const base = EXTRA_KINDS.zero(k, seed), r = (i: number) => { const x = Math.sin((seed * 17 + k * 11 + i) * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const dk: [string, string][] = [["#2A2A34", "#22222C"], ["#33303A", "#2A2830"], ["#2A3036", "#22282E"], ["#3A3230", "#302826"]];
+  const f = base.fig as CastDef["fig"] & { head: Record<string, unknown> };
+  return { ...base, fig: { ...f, color: dk[Math.floor(r(1) * dk.length)], apron: undefined, accent: "#4A4650", head: { ...f.head, brows: "sad", mouth: "flat", eyes: r(2) < 0.5 ? "half" : "closed", hair: r(3) < 0.7 ? Shawl(["#1E1E28", "#2A2632", "#24282E"][Math.floor(r(4) * 3)]) : f.head.hair } } as CastDef["fig"] };
+};
 Object.assign(CAST, ZCAST);

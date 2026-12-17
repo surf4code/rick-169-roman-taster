@@ -107,6 +107,37 @@ export const ACTIONS: Record<string, ActionDef> = {
   proud: { inF: 4, holdF: INF, outF: 10, ease: "BO", pose: () => ({ headDy: -0.05, headTilt: -10, lean: -4, sq: 1.03, aL: arms([0.21, 0.75], [0.12, 1.55]), aR: arms([0.21, 0.75], [0.12, 1.55]), expr: "smug" }) },
   /** knocked flat on his bottom: sitting on the floor, legs splayed, hands planted out to the sides */
   fall: { inF: 5, holdF: INF, outF: 12, ease: "EI", pose: () => ({ aL: arms([0.45, 0.6], [0.95, 1.25]), aR: arms([0.45, 0.6], [0.95, 1.25]), handL: "open", handR: "open", dy: 1.75, lean: 5, headTilt: -10, lowerSq: 0.32, legL: [[-0.32, 0.16], [-0.6, 0.34]], legR: [[0.32, 0.16], [0.6, 0.34]] }) },
+  /** ZERO arc 4: carrying the iron lantern by its bail at the side */
+  carry_lantern: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.5, 0.6], [0.1, 1.2 + 0.006 * Math.sin(lf * 0.15)]), handR: "fist", propR: "lantern" }) },
+  /** reaching up to lift the lantern off its hook */
+  lift_hook: { inF: 10, holdF: INF, outF: 10, ease: "SS", pose: () => ({ aR: arms([0.62, -0.42], [0.82, -1.08]), handR: "fist", propR: "lantern", headTilt: -12, lean: -2 }) },
+  /** bending down, both hands holding the lantern out to the child */
+  give_lantern: { inF: 12, holdF: INF, outF: 10, ease: "SS", pose: () => ({ aR: arms([0.6, 0.45], [1.15, 0.55]), aL: arms([0.55, 0.5], [1.05, 0.62]), handR: "fist", handL: "fist", propR: "lanternup", lean: 14, headTilt: 10, pitch: 0.12 }) },
+  /** both small hands around the lantern held in front of the chest */
+  hold_lantern: { inF: 10, holdF: INF, outF: 10, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.42, 0.62], [0.62, 0.78 + 0.004 * Math.sin(lf * 0.2)]), aL: arms([0.42, 0.62], [0.55, 0.84]), handR: "fist", handL: "fist", propR: "lanternup", headDy: 0.03, headTilt: 6 }) },
+  /** sitting on the stair, the lantern on the knees in both hands; `shake` variant trembles */
+  sit_lantern: { inF: 15, holdF: INF, outF: 12, ease: "EI", pose: () => ({ aL: arms([0.38, 0.62], [0.7, 0.95]), aR: arms([0.38, 0.62], [0.74, 0.9]), handR: "fist", handL: "fist", propR: "lanternup", dy: 0.95, lean: 2, headTilt: 6, lowerSq: 0.5, legL: [[0.12, 0.25], [0.12, 1.0]], legR: [[0.12, 0.25], [0.12, 1.0]] }) },
+  sit_lantern_shake: { inF: 6, holdF: INF, outF: 12, ease: "EI", pose: ({ lf }) => ({ aL: arms([0.38, 0.62], [0.7, 0.95 + 0.02 * Math.sin(lf * 2.3)]), aR: arms([0.38, 0.62], [0.74, 0.9 + 0.02 * Math.sin(lf * 2.9 + 1)]), handR: "fist", handL: "fist", propR: "lanternup", dy: 0.95, lean: 2, headTilt: 10, headDy: 0.04, lowerSq: 0.5, legL: [[0.12, 0.25], [0.12, 1.0]], legR: [[0.12, 0.25], [0.12, 1.0]] }) },
+  sit_lantern_out: { inF: 4, holdF: INF, outF: 12, ease: "EI", pose: () => ({ aL: arms([0.38, 0.62], [0.7, 0.95]), aR: arms([0.38, 0.62], [0.74, 0.9]), handR: "fist", handL: "fist", propR: "lanternout", dy: 0.95, lean: 2, headTilt: 2, lowerSq: 0.5, legL: [[0.12, 0.25], [0.12, 1.0]], legR: [[0.12, 0.25], [0.12, 1.0]] }) },
+  /** holding the dark lantern in front, standing (the funeral) */
+  hold_lantern_out: { inF: 10, holdF: INF, outF: 10, ease: "SS", pose: () => ({ aR: arms([0.42, 0.62], [0.62, 0.8]), aL: arms([0.42, 0.62], [0.55, 0.86]), handR: "fist", handL: "fist", propR: "lanternout", headDy: 0.05, headTilt: 8 }) },
+  /** an old woman holding her shawl out over the child's head */
+  shawl: { inF: 12, holdF: INF, outF: 10, ease: "SS", pose: ({ t }) => ({ aR: arms([0.62, 0.1], [1.12, -0.42 + 0.01 * Math.sin(t * 1.3)]), aL: arms([0.1, 0.2], [-0.62, -0.3]), handR: "open", handL: "open", lean: 10, headTilt: 10 }) },
+  /** wringing a cap in both hands at the chest */
+  wring: { inF: 10, holdF: INF, outF: 10, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.36, 0.6], [0.3 + 0.04 * Math.sin(lf * 0.5), 0.55]), aL: arms([0.36, 0.6], [0.24 - 0.04 * Math.sin(lf * 0.5), 0.6]), handR: "fist", handL: "fist", headTilt: -10, headDy: 0.05, pitch: 0.1 }) },
+  /** a kid leaning in with a sneer */
+  sneer: { inF: 6, holdF: INF, outF: 8, ease: "BO", pose: () => ({ aR: arms([0.44, 0.64], [0.02, 1.3]), aL: arms([0.44, 0.64], [0.02, 1.3]), lean: 12, headTilt: 8, headDx: 0.04 }) },
+  /** clenched fists at the sides, head snapped up */
+  fists: { inF: 3, holdF: INF, outF: 8, ease: "BO", pose: () => ({ aR: arms([0.3, 0.72], [0.18, 1.32]), aL: arms([0.3, 0.72], [0.18, 1.32]), handR: "fist", handL: "fist", headTilt: -6, shoulderDy: -0.03 }) },
+  /** ZERO arc 5: a cartoon punch, then staring at his own fist */
+  punch: { inF: 3, holdF: 14, outF: 8, ease: "BO", pose: () => ({ aR: arms([0.66, 0.32], [1.42, 0.22]), aL: arms([0.3, 0.7], [0.3, 1.1]), handR: "fist", handL: "fist", lean: 12, headTilt: 6 }) },
+  stare_fist: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.5, 0.56], [0.52, -0.02 + 0.006 * Math.sin(lf * 0.4)]), handR: "fist", headTilt: 10, headDy: 0.03 }) },
+  /** two-handed shove */
+  shove: { inF: 4, holdF: 18, outF: 10, ease: "BO", pose: () => ({ aR: arms([0.6, 0.4], [1.3, 0.42]), aL: arms([0.12, 0.5], [-0.5, 0.48]), handR: "open", handL: "open", lean: 16, headTilt: 4 }) },
+  /** an old man pointing down the row */
+  point_low: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: () => ({ aR: arms([0.68, 0.35], [1.42, 0.62]), handR: "point", lean: 4, headTilt: 6 }) },
+  /** holding a lit lantern up at the side (Grandpa) */
+  lantern_up: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: ({ t }) => ({ aR: arms([0.6, 0.35], [0.72, 0.42 + 0.01 * Math.sin(t * 2)]), handR: "fist", propR: "lantern" }) },
   /** holding the staff low in both hands and looking down at the grip (Lyra) */
   examine: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aL: arms([0.42, 0.62], [0.42, 0.86]), aR: arms([0.42, 0.62], [0.56, 0.98 + 0.006 * Math.sin(lf * 0.12)]), handR: "fist", handL: "fist", propR: "staffup", headDy: 0.07, headTilt: 8 }) },
   /** a staff raised high in both hands, closing a ceremony (Osric) */
@@ -123,6 +154,9 @@ export const ACTIONS: Record<string, ActionDef> = {
   sparkle: { inF: 4, holdF: 30, outF: 6, ease: "BO", pose: () => ({ headTilt: 6, expr: "love", fx: "sparkle" }) },
   sweat: { inF: 4, holdF: 30, outF: 6, ease: "SS", pose: () => ({ headTilt: -4, expr: "worried", fx: "sweat", shoulderDy: -0.04 }) },
 };
+/** mirrored twins: "<name>_L" does the same move toward screen-left (arms, hands and props swap sides) */
+for (const [k, d] of Object.entries(ACTIONS)) if (!k.endsWith("_L")) ACTIONS[k + "_L"] = { ...d, pose: (c) => { const p = d.pose(c); const q: Partial<Pose> = { ...p };
+  q.aL = p.aR; q.aR = p.aL; q.handL = p.handR; q.handR = p.handL; q.propL = p.propR; q.propR = p.propL; return q; } };
 // gesture banks (dominant arm re-picks every 14-18 frames for speakers; slower + softer for narration subjects)
 const BANK: { aR: [P2, P2]; handR: HandKind; lean: number; tilt: number; aL?: [P2, P2]; handL?: HandKind }[] = [
   { aR: arms([0.29, 0.72], [1.05, 0.55]), handR: "palmUp", lean: 3, tilt: 5 },

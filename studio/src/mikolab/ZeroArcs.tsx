@@ -3,6 +3,10 @@ import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remot
 import { SceneReel, DprCtx, Scene } from "./engine";
 import { ZERO_A02 } from "./zero_arc02";
 import { ZERO_A03 } from "./zero_arc03";
+import { ZERO_A04 } from "./zero_arc04";
+import { ZERO_A05 } from "./zero_arc05";
+import { ZERO_A06 } from "./zero_arc06";
+import { ZERO_A12 } from "./zero_arc12";
 
 /** ZERO arcs 2..19: one composition per arc (times relative to the arc start), same engine + rules as ZERO-60 (arc 1).
  *  Audio lives in the composition: the arc's slice of the v8_2 voice, its auto foley layer (scripts/zero_auto_sfx.py),
@@ -54,7 +58,66 @@ const A03: Cue[] = [
   C("drip", 41.3, 41.8, 0.18), C("drip", 44.9, 45.4, 0.14), C("drip", 47.6, 48.1, 0.16), C("drip", 53.4, 53.9, 0.12), C("footstep", 55.9, 58.99, 0.2, { fin: 0.3, fout: 0.8 }),
 ];
 
-const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, ...AG_ARCS };
+const A04: Cue[] = [
+  C("vo", 0, 62.69, 1), C("auto", 0, 62.69, 1),
+  // near silence (wind, a clock) -> the bells -> "Breach": boom + tension ostinato -> the family theme warm under the handoff, the door kills it ->
+  // the vigil: grief, low, the clock -> dawn swell -> SILENCE from the lantern going out -> rain + grief at the funeral, out under Garrick, a stab on "zero"
+  C("wind", 0, 5.2, 0.22, { fin: 0.3, fout: 0.4 }), C("tick", 0, 3.0, 0.16, { fout: 0.3 }),
+  C("bell", 3.24, 3.5, 0.55, { fout: 0.08 }), C("bell", 3.5, 3.76, 0.55, { fout: 0.08 }), C("bell", 3.76, 4.1, 0.55, { fout: 0.1 }), C("bell", 4.14, 7.2, 0.6, { fout: 1.8 }),
+  C("boom", 5.2, 8.0, 0.5, { fout: 1.0 }), C("crack", 5.3, 7.4, 0.32, { fout: 0.8 }), C("fire", 5.3, 12.4, 0.28, { fin: 0.3, fout: 0.8 }),
+  C("bgm:tension_suspense", 5.3, 14.5, 0.95, { from: 150, fin: 0.1, fout: 0.8 }), C("hollow", 8.6, 12.4, 0.4, { fin: 0.3, fout: 0.4 }), C("crowd", 11.25, 12.5, 0.25, { rate: 0.7, fout: 0.4 }),
+  C("bell", 12.4, 14.6, 0.14, { from: 2, fout: 0.8 }),
+  C("bgm:sad_tragic_grief", 14.3, 26.25, 0.8, { from: 2, fin: 1.2, fout: 0.06 }), C("creak", 15.9, 16.6, 0.4), C("footstep", 16.4, 17.3, 0.18), C("footstep", 19.6, 20.6, 0.16),
+  C("footstep", 25.4, 26.3, 0.2), C("door", 26.6, 28.6, 0.5, { from: 0.3, fout: 0.6 }), C("bell", 27.0, 36.6, 0.06, { from: 6, fin: 0.3, fout: 0.8 }),
+  C("tick", 27.7, 36.6, 0.14, { fin: 0.4, fout: 0.6 }), C("bgm:sad_tragic_grief", 28.0, 41.7, 0.55, { from: 40, fin: 1.5, fout: 1.0 }),
+  C("wind", 38.7, 44.3, 0.14, { fin: 0.6, fout: 0.06 }),
+  // silence beat: everything gone 44.34 -> 46.26 (only the voice)
+  C("drip", 44.25, 44.7, 0.3),
+  C("rain", 46.26, 62.69, 0.45, { fin: 0.4, fout: 0.3 }), C("bgm:sad_tragic_grief", 46.4, 59.3, 0.55, { from: 70, fin: 1.6, fout: 0.8 }),
+  C("footstep", 56.9, 58.2, 0.16, { rate: 0.8 }), C("boom", 62.1, 62.69, 0.5),
+];
+
+const A05: Cue[] = [
+  C("vo", 0, 68.75, 1), C("auto", 0, 68.75, 1),
+  // rain all through the funeral + the steps; a tension hit for the fight; music drops to rain only on the steps; grief comes in with Grandpa's
+  // lantern; dusk: the choir, wide and old; grief again, low, for the rule
+  C("rain", 0, 31.2, 0.42, { fout: 0.6 }), C("bgm:tension_suspense", 0, 9.6, 0.85, { from: 200, fout: 0.5 }),
+  C("thud", 0.58, 1.6, 0.55), C("thud", 7.6, 8.6, 0.45), C("crowd", 0.6, 4.0, 0.16, { rate: 1.2, fout: 0.8 }), C("footstep", 5.0, 6.4, 0.25), C("swing", 6.45, 6.9, 0.4),
+  C("drip", 9.0, 9.4, 0.5, { rate: 0.6 }), C("thud", 8.9, 9.8, 0.35, { rate: 0.8 }),
+  C("squeak", 15.4, 16.1, 0.22), C("bgm:sad_tragic_grief", 18.1, 31.1, 0.6, { from: 100, fin: 2.0, fout: 0.6 }), C("footstep", 18.2, 25.9, 0.14, { rate: 0.85, fin: 1.0 }), C("creak", 19.0, 20.5, 0.1, { rate: 0.7 }),
+  C("bgm:choir_temple_dark_side", 31.0, 57.4, 0.7, { from: 60, fin: 1.2, fout: 1.0 }), C("wind", 31.0, 68.75, 0.12, { fin: 1.0, fout: 1.0 }),
+  C("creak", 36.7, 38.6, 0.3), C("bgm:sad_tragic_grief", 57.2, 68.75, 0.5, { from: 130, fin: 1.4, fout: 0.8 }),
+];
+
+const A06: Cue[] = [
+  C("vo", 0, 39.19, 1), C("auto", 0, 39.19, 1),
+  // grief tail under Grandpa -> Egypt: torch crackle + a low drone, dry hits on the chisel -> wind on the match cut -> soft grief at the grave,
+  // thinning under "Agnes Mott" -> night: tension drone, thuds on the hammer + "rise" -> the roof: grief returns, rings out into SEQ 3
+  C("bgm:sad_tragic_grief", 0, 1.4, 0.45, { from: 141, fout: 0.8 }), C("wind", 0, 1.6, 0.12, { fout: 0.6 }),
+  C("fire", 1.2, 11.0, 0.3, { fin: 0.4, fout: 0.5 }), C("bgm:tension_suspense", 1.2, 11.0, 0.45, { from: 40, fin: 0.6, fout: 0.5 }),
+  C("crack", 8.95, 9.5, 0.5, { rate: 1.6 }), C("crack", 9.75, 10.3, 0.55, { rate: 1.5 }), C("hollow", 10.2, 11.0, 0.15, { rate: 1.4 }),
+  C("wind", 11.0, 22.4, 0.16, { fin: 0.4, fout: 0.8 }), C("bgm:sad_tragic_grief", 12.6, 22.6, 0.4, { from: 20, fin: 1.4, fout: 1.0 }),
+  C("footstep", 12.9, 14.9, 0.2, { rate: 0.9 }), C("thud", 14.75, 15.3, 0.18, { rate: 0.7 }), C("broom", 16.3, 18.9, 0.28, { rate: 1.4 }),
+  C("tick", 22.4, 39.19, 0.05, { fin: 1.0 }), C("bgm:tension_suspense", 22.4, 31.6, 0.55, { from: 90, fin: 0.8, fout: 0.8 }),
+  C("thud", 24.55, 25.2, 0.55, { rate: 1.3 }), C("thud", 25.5, 26.1, 0.6, { rate: 1.3 }), C("boom", 30.6, 32.5, 0.3, { rate: 0.8 }),
+  C("creak", 31.7, 33.6, 0.3), C("wind", 31.6, 39.19, 0.16, { fin: 0.6 }), C("bgm:sad_tragic_grief", 32.0, 39.19, 0.5, { from: 60, fin: 1.6 }),
+];
+
+const A12: Cue[] = [
+  C("vo", 0, 91.72, 1), C("auto", 0, 91.72, 1),
+  // chapter reset: a low tension bed + arena wind; a hit on "Disqualified"; quiet for Anselm; bell for the time jump; tension under Vane
+  // building to "By force"; music ducks for the lantern creak; the cheer; near silence for the whisper; grief from the betrayal; then only
+  // the laugh, footsteps and his voice, and a hard silence at the end
+  C("wind", 0, 24.4, 0.14, { fin: 0.5, fout: 0.5 }), C("bgm:tension_suspense", 0, 19.9, 0.5, { from: 120, fin: 0.8, fout: 0.6 }), C("hounds", 0, 3.5, 0.08, { rate: 0.7, fout: 1.0 }),
+  C("boom", 10.66, 12.2, 0.45), C("crowd", 11.0, 13.0, 0.18, { fout: 0.8 }), C("thud", 17.85, 18.4, 0.35, { rate: 1.2 }),
+  C("bell", 24.3, 29.5, 0.4, { fout: 1.5 }), C("thud", 24.7, 25.2, 0.4, { rate: 1.5 }), C("town", 26.5, 62.8, 0.18, { fin: 1.0 }),
+  C("bgm:tension_suspense", 29.0, 48.8, 0.6, { from: 30, fin: 1.0, fout: 0.8 }), C("boom", 44.7, 46.4, 0.4), C("whoosh", 46.3, 47.2, 0.3, { rate: 0.8 }), C("whoosh", 46.65, 47.5, 0.3, { rate: 0.75 }),
+  C("creak", 51.6, 53.0, 0.55), C("footstep", 53.4, 55.4, 0.25), C("bgm:choir_temple_dark_side", 55.4, 66.8, 0.38, { from: 40, fin: 1.0, fout: 0.6 }),
+  C("cheer", 62.9, 66.6, 0.5, { fout: 1.0 }), C("town", 66.6, 91.72, 0.08), C("bgm:sad_tragic_grief", 79.0, 83.4, 0.45, { from: 10, fin: 0.6, fout: 0.4 }),
+  C("laugh", 83.7, 86.0, 0.45, { fout: 0.8 }), C("footstep", 85.3, 86.65, 0.3),
+];
+
+const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, 6: { scenes: ZERO_A06, cues: A06 }, 12: { scenes: ZERO_A12, cues: A12 }, ...AG_ARCS };
 export const zeroArcHas = (arc: number) => !!ARC[arc];
 export const ZeroArc: React.FC<{ arc: number }> = ({ arc }) => {
   const a = ARC[arc], id = String(arc).padStart(2, "0");

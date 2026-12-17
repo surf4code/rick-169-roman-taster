@@ -550,10 +550,14 @@ export const TrialsSet: React.FC<{
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}><circleGeometry args={[9.8, 64]} /><meshLambertMaterial map={tex("sand", 8, 8)} /></mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}><ringGeometry args={[5.8, 6.0, 64]} /><meshBasicMaterial color="#EFE6D2" polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></mesh>
 
-    {/* Podium wall + stepped stands */}
+    {/* Podium wall + stepped stands (with solid stone risers so zero dark gaps between rows!) */}
     <mesh position={[0, 0.9, 0]}><cylinderGeometry args={[9.8, 9.8, 1.8, 64, 1, true]} /><meshLambertMaterial map={tex("stone", 30, 2)} color="#E6DCCB" side={THREE.BackSide} /></mesh>
-    {[0, 1, 2, 3].map((r) => <mesh key={r} position={[0, 1.8 + r * 0.65, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-      <ringGeometry args={[9.8 + r * 1.0, 10.85 + r * 1.0, 64]} /><meshLambertMaterial color={r % 2 ? "#D8CEBC" : "#CEC4B2"} side={THREE.DoubleSide} /></mesh>)}
+    {[0, 1, 2, 3].map((r) => <group key={r}>
+      <mesh position={[0, 1.8 + r * 0.65, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[9.8 + r * 1.0, 10.85 + r * 1.0, 64]} /><meshLambertMaterial color={r % 2 ? "#D8CEBC" : "#CEC4B2"} side={THREE.DoubleSide} /></mesh>
+      <mesh position={[0, 2.125 + r * 0.65, 0]}>
+        <cylinderGeometry args={[10.8 + r * 1.0, 10.8 + r * 1.0, 0.66, 64, 1, true]} /><meshLambertMaterial map={tex("stone", 34 + r * 3, 1)} color={r % 2 ? "#CFC5B4" : "#C5BBA8"} side={THREE.BackSide} /></mesh>
+    </group>)}
     <mesh position={[0, 4.8, 0]}><cylinderGeometry args={[14.2, 14.2, 4.2, 64, 1, true]} /><meshLambertMaterial map={tex("stone", 42, 3)} color="#DCD2C0" side={THREE.BackSide} /></mesh>
 
     {/* Spectators */}

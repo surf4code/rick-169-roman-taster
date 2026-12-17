@@ -97,21 +97,21 @@ const ROOF_LAUGH: Scene = {
   actors: [
     { id: "akira", cast: "AKIRA14", at: [-0.75, 4.22, 0.9], turn: 0.3, expr: "happy" },
     { id: "lyra", cast: "LYRA14", at: [0.75, 4.22, 0.9], turn: -0.3, expr: "shock" },
-    { id: "squeak", cast: "SQUEAK_CAKE", at: [0.78, 5.25, 0.95], turn: -1 },
+    { id: "squeak", cast: "SQUEAK_CAKE", at: [0.8, 5.56, 0.96], turn: -1 },
   ],
   beats: [
-    // Squeak climbs out of her hood and drops honey cake in her hair
+    // Squeak climbs out of her hood and drops honey cake in her hair (perched cleanly on top of her hair!)
     { line: 0, act: { lyra: "roof_sit", akira: "roof_sit" },
-      frame: { kind: "cam", cam: cam([0.45, 5.45, 2.75], [0.75, 5.35, 0.9], 32), cam1: cam([0.45, 5.15, 2.75], [0.75, 5.05, 0.9], 32) },
-      overlay: (t, _c, ctx) => <><GoldenRoofGrade /><Gold text="HONEY CAKE IN HER HAIR" x={640} y={145} t={t} at={rel(ctx, t, 2.35)} size={46} white /></> },
+      frame: { kind: "cam", cam: cam([0.45, 5.55, 2.95], [0.75, 5.38, 0.9], 34), cam1: cam([0.45, 5.32, 2.95], [0.75, 5.22, 0.9], 34) },
+      overlay: (t, _c, ctx) => <><GoldenRoofGrade /><Gold text="HONEY CAKE IN HER HAIR" x={640} y={635} t={t} at={rel(ctx, t, 2.35)} size={46} white /></> },
     // LEITMOTIF #2 locked frame: Lyra Thorne laughs out loud!
     { line: 1, act: { akira: "roof_sit", lyra: "laugh" }, expr: { lyra: "laugh", akira: "grin" }, hide: ["squeak"],
       frame: { kind: "cam", cam: cam([0, 6.1, 4.4], [0, 4.9, 0.8], 38) },
-      overlay: (t, _c, ctx) => <><GoldenRoofGrade /><Gold text="LYRA LAUGHS." x={640} y={160} t={t} at={rel(ctx, t, 4.5)} size={74} sub="OUT LOUD" /></> },
-    // Over-shoulder push on her laughing face ("The first time you've ever heard it.")
+      overlay: (t, _c, ctx) => <><GoldenRoofGrade /><Gold text="LYRA LAUGHS." x={640} y={130} t={t} at={rel(ctx, t, 4.5)} size={74} sub="OUT LOUD" /></> },
+    // Over-shoulder push on her laughing face (clean headroom!)
     { line: 3, act: { lyra: "laugh", akira: "roof_sit" }, expr: { lyra: "laugh" }, hide: ["squeak"],
-      frame: { kind: "cam", cam: cam([-0.55, 5.18, 2.7], [0.75, 5.12, 0.9], 32), cam1: cam([-0.4, 5.18, 2.35], [0.75, 5.12, 0.9], 28) },
-      overlay: (t, _c, ctx) => <><GoldenRoofGrade /><Gold text="THE FIRST TIME" x={640} y={620} t={t} at={rel(ctx, t, 6.95)} size={50} white /></> },
+      frame: { kind: "cam", cam: cam([-0.55, 5.35, 3.0], [0.75, 5.32, 0.9], 34), cam1: cam([-0.4, 5.35, 2.7], [0.75, 5.32, 0.9], 32) },
+      overlay: (t, _c, ctx) => <><GoldenRoofGrade /><Gold text="THE FIRST TIME" x={640} y={635} t={t} at={rel(ctx, t, 6.95)} size={50} white /></> },
     // Macro on the roof tiles: her little finger ends up next to yours
     { line: 4, frame: { kind: "cam", cam: cam([0, 6, 4], [0, 4, 0]) },
       overlay: (t, _c, ctx) => <><PinkyTouch t={t - rel(ctx, t, 8.63)} /><Gold text="NEITHER OF YOU MOVES." x={640} y={145} t={t} at={rel(ctx, t, 11.85)} size={48} white /></> },
@@ -134,8 +134,8 @@ const STONE_ONE: Scene = {
       frame: { kind: "cam", cam: cam([0.75, 1.15, 1.4], [0, 1.05, -1.75], 34), cam1: cam([0.55, 1.15, 0.95], [0, 1.1, -1.75], 30) } },
     // Pull back to the vast empty cemetery, then RATIONED TRUE CU on "Vaelen"
     { line: 8, act: { akira: "kneel" }, expr: { akira: "flat" },
-      frame: { kind: "cam", cam: cam([0.1, 1.15, 2.2], [0, 1.0, -0.45], 34), cam1: cam([0.05, 1.08, 1.15], [0, 1.02, -0.45], 26) },
-      overlay: (t, _c, ctx) => <Gold text="VAELEN." x={640} y={160} t={t} at={rel(ctx, t, 21.85)} size={90} /> },
+      frame: { kind: "cam", cam: cam([0.1, 1.15, 2.2], [0, 1.0, -0.45], 34), cam1: cam([0.05, 1.1, 1.35], [0, 1.04, -0.45], 28) },
+      overlay: (t, _c, ctx) => <Gold text="VAELEN." x={640} y={635} t={t} at={rel(ctx, t, 21.85)} size={86} /> },
   ],
 };
 
@@ -183,22 +183,25 @@ const TRIALS_ARENA: Scene = {
       overlay: (t, _c, ctx) => <Gold text="THREE JUDGES" x={640} y={150} t={t} at={rel(ctx, t, 31.65)} size={66} /> },
     // Magistrate Hollis -> eyeline match to Councilor Vane (Bertram)
     { line: 13, act: { hollis: "clasp" }, expr: { hollis: "worried" }, hide: ["akira", "garrick", ...TRIALS_HOUNDS.map((h) => h.id)],
-      frame: { kind: "cam", cam: cam([-0.15, 1.78, -4.6], [0, 1.75, -7.2], 28) },
-      overlay: (t, _c, ctx) => <Gold text="MAGISTRATE HOLLIS" x={640} y={150} t={t} at={rel(ctx, t, 34.2)} size={58} /> },
+      frame: { kind: "cam", cam: cam([-0.15, 1.78, -4.4], [0, 1.78, -7.2], 30) },
+      overlay: (t, _c, ctx) => <Gold text="MAGISTRATE HOLLIS" x={640} y={96} t={t} at={rel(ctx, t, 34.2)} size={56} /> },
     { line: 13, atWord: "Counselor", act: { bertram: "purse" }, expr: { bertram: "smug" }, hide: ["akira", "garrick", ...TRIALS_HOUNDS.map((h) => h.id)],
       frame: { kind: "cam", cam: cam([3.8, 3.1, -3.2], [6.0, 3.4, -6.1], 32), cam1: cam([4.1, 3.15, -3.6], [6.0, 3.4, -6.1], 30) },
-      overlay: (t, _c, ctx) => <Gold text="COUNSELOR VANE" x={640} y={155} t={t} at={rel(ctx, t, 35.8)} size={62} sub="OWES HIM A LOT OF MONEY" /> },
+      overlay: (t, _c, ctx) => <><Gold text="COUNSELOR VANE" x={640} y={94} t={t} at={rel(ctx, t, 35.8)} size={58} />
+        <Gold text="OWES HIM A LOT OF MONEY" x={640} y={635} t={t} at={rel(ctx, t, 36.15)} size={42} white /></> },
     // Dame Odile Varga (respectful slightly-low push + eyepatch punch-in gag!)
     { line: 14, act: { odile: "arms_crossed" }, expr: { odile: "flat" }, hide: ["akira", "garrick", ...TRIALS_HOUNDS.map((h) => h.id)],
-      frame: { kind: "cam", cam: cam([-1.45, 1.55, -4.3], [-1.45, 1.75, -7.2], 30), cam1: cam([-1.45, 1.58, -4.8], [-1.45, 1.75, -7.2], 28) },
-      overlay: (t, _c, ctx) => <Gold text="DAME ODILE VARGA" x={640} y={150} t={t} at={rel(ctx, t, 37.8)} size={58} sub="FOUGHT IN THE LAST BREACH" /> },
+      frame: { kind: "cam", cam: cam([-1.45, 1.55, -4.3], [-1.45, 1.78, -7.2], 32), cam1: cam([-1.45, 1.58, -4.75], [-1.45, 1.78, -7.2], 30) },
+      overlay: (t, _c, ctx) => <><Gold text="DAME ODILE VARGA" x={640} y={94} t={t} at={rel(ctx, t, 37.8)} size={56} />
+        <Gold text="FOUGHT IN THE LAST BREACH" x={640} y={635} t={t} at={rel(ctx, t, 38.6)} size={42} white /></> },
     { line: 14, atWord: "one", act: { odile: "arms_crossed" }, hide: ["akira", "garrick", ...TRIALS_HOUNDS.map((h) => h.id)],
       frame: { kind: "cam", cam: cam([-1.45, 1.85, -5.55], [-1.45, 1.85, -7.2], 22) },
-      overlay: (t, _c, ctx) => <Gold text="ONE EYE" x={920} y={180} t={t} at={rel(ctx, t, 40.95)} size={66} /> },
+      overlay: (t, _c, ctx) => <Gold text="ONE EYE" x={950} y={150} t={t} at={rel(ctx, t, 40.95)} size={66} /> },
     // Brother Anselm looking nervously at his shoes
     { line: 15, act: { anselm: "look_shoes" }, expr: { anselm: "worried" }, hide: ["akira", "garrick", ...TRIALS_HOUNDS.map((h) => h.id)],
-      frame: { kind: "cam", cam: cam([1.45, 2.35, -4.4], [1.45, 1.75, -7.2], 32), cam1: cam([1.45, 2.15, -4.5], [1.45, 0.95, -7.2], 32) },
-      overlay: (t, _c, ctx) => <Gold text="BROTHER ANSELM" x={640} y={150} t={t} at={rel(ctx, t, 42.6)} size={58} sub="MOSTLY LOOKS AT HIS SHOES" /> },
+      frame: { kind: "cam", cam: cam([1.45, 2.35, -4.2], [1.45, 1.78, -7.2], 34), cam1: cam([1.45, 2.15, -4.3], [1.45, 1.0, -7.2], 34) },
+      overlay: (t, _c, ctx) => <><Gold text="BROTHER ANSELM" x={640} y={94} t={t} at={rel(ctx, t, 42.6)} size={56} />
+        <Gold text="MOSTLY LOOKS AT HIS SHOES" x={640} y={635} t={t} at={rel(ctx, t, 43.4)} size={42} white /></> },
     // Sable taking bets in the stands + lipsync coin flip
     { line: 16, act: { sable: "coin_flip" }, expr: { sable: "smug" }, hide: ["akira", "garrick", ...TRIALS_HOUNDS.map((h) => h.id)],
       frame: { kind: "cam", cam: cam([4.8, 3.1, 5.2], [3.2, 3.05, 8.8], 34), cam1: cam([3.4, 3.0, 5.8], [3.2, 3.05, 8.8], 30) },
@@ -212,8 +215,8 @@ const TRIALS_ARENA: Scene = {
       overlay: (t, _c, ctx) => <Gold text="TOBIN BETS HIS LUNCH" x={640} y={150} t={t} at={rel(ctx, t, 52.95)} size={56} /> },
     // Western cross-cut: Round 1 -> Vane -> Marrow -> Begin!
     { line: 20, act: { hollis: "bell_ring" }, hide: ["akira", "garrick", ...TRIALS_HOUNDS.map((h) => h.id)],
-      frame: { kind: "cam", cam: cam([0, 1.75, -4.4], [0, 1.75, -7.2], 30) },
-      overlay: (t, _c, ctx) => <Gold text="ROUND 1" x={640} y={160} t={t} at={rel(ctx, t, 54.25)} size={82} /> },
+      frame: { kind: "cam", cam: cam([0, 1.75, -4.3], [0, 1.78, -7.2], 32) },
+      overlay: (t, _c, ctx) => <Gold text="ROUND 1" x={640} y={96} t={t} at={rel(ctx, t, 54.25)} size={80} /> },
     { line: 21, act: { garrick: "proud" }, expr: { garrick: "smug" }, hide: ["akira", ...TRIALS_HOUNDS.map((h) => h.id)],
       frame: { kind: "cam", cam: cam([2.6, 0.75, 3.2], [3.8, 1.15, 0.5], 32), cam1: cam([2.8, 0.78, 2.8], [3.8, 1.15, 0.5], 30) },
       overlay: (t, _c, ctx) => <Gold text="VANE" x={920} y={175} t={t} at={rel(ctx, t, 55.85)} size={86} /> },

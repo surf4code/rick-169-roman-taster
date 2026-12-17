@@ -43,7 +43,7 @@ export type TudorFigureProps = {
   bodySq?: number;
 };
 export type HandKind = "mitten" | "point" | "fist" | "open" | "palmUp";
-export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread" | "purse" | "trunk" | "luteup" | "luteN" | "shovel" | "staff" | "staffup" | "broom" | "stick";
+export type PropKind = "goblet" | "cup" | "letter" | "quill" | "rose" | "book" | "crown" | "fan" | "ring" | "coin" | "candle" | "sword" | "reins" | "handkerchief" | "hoop" | "lute" | "bread" | "purse" | "trunk" | "luteup" | "luteN" | "shovel" | "staff" | "staffup" | "broom" | "stick" | "lantern" | "lanternup" | "lanternout";
 
 /** where the default arm joints are (exported so shots can animate arms consistently) */
 export const tudorArm = (sd: -1 | 1, cx: number, cy: number, r: number, build = 1, turn = 0): Pt[] => {
@@ -85,6 +85,20 @@ export const Prop: React.FC<{ kind: PropKind; r: number; ink?: string; sd?: numb
       {[-0.6, -1.4, -2.2].map((y) => <ellipse key={y} cx={0} cy={y * r} rx={0.13 * r} ry={0.08 * r} fill="#F6F0E2" stroke={ink} strokeWidth={lw * 0.8} />)}
       <path d={`M 0 ${-3.6 * r} L ${0.2 * r} ${-3.05 * r} L 0 ${-2.85 * r} L ${-0.2 * r} ${-3.05 * r} Z`} fill="#BEE8FF" stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
       <circle cx={0} cy={-3.2 * r} r={0.42 * r} fill="#BEE8FF" opacity={0.25} /></g>;
+    case "lantern": case "lanternup": case "lanternout": {   /* ZERO: Dad's iron lantern - black iron cage, glass panes, a flame + warm glow (hangs from the bail, or held up by its base) */
+      const lit = kind !== "lanternout", up = kind !== "lantern", y0 = up ? -1.25 * r : 0.28 * r, hh = 0.95 * r, w = 0.28 * r;
+      return <g transform="rotate(-90)">
+        {lit && <circle cx={0} cy={y0 + hh / 2} r={1.9 * r} fill="#FFB050" opacity={0.18} />}
+        {lit && <circle cx={0} cy={y0 + hh / 2} r={1.0 * r} fill="#FFC870" opacity={0.22} />}
+        {!up && <path d={`M ${-0.2 * r} ${y0} Q 0 ${-0.25 * r} ${0.2 * r} ${y0}`} fill="none" stroke={ink} strokeWidth={lw * 1.3} />}
+        <path d={`M ${-w * 0.7} ${y0} L ${w * 0.7} ${y0} L ${w * 0.95} ${y0 + 0.12 * r} L ${-w * 0.95} ${y0 + 0.12 * r} Z`} fill="#2A2630" stroke={ink} strokeWidth={lw} strokeLinejoin="round" />
+        <rect x={-w} y={y0 + 0.12 * r} width={2 * w} height={hh - 0.26 * r} fill={lit ? "#FFE2A0" : "#5A6070"} opacity={lit ? 0.9 : 0.7} stroke={ink} strokeWidth={lw} />
+        {lit && <path d={`M 0 ${y0 + 0.28 * r} Q ${0.13 * r} ${y0 + 0.5 * r} 0 ${y0 + 0.62 * r} Q ${-0.13 * r} ${y0 + 0.5 * r} 0 ${y0 + 0.28 * r} Z`} fill="#FF9A30" />}
+        {lit && <ellipse cx={0} cy={y0 + 0.52 * r} rx={0.05 * r} ry={0.08 * r} fill="#FFF6D0" />}
+        {[-w, 0, w].map((x) => <path key={x} d={`M ${x} ${y0 + 0.12 * r} L ${x} ${y0 + hh - 0.14 * r}`} stroke="#2A2630" strokeWidth={lw * 1.1} />)}
+        <rect x={-w * 1.1} y={y0 + hh - 0.16 * r} width={2.2 * w} height={0.16 * r} rx={0.03 * r} fill="#2A2630" stroke={ink} strokeWidth={lw} />
+        {up && <path d={`M ${-0.2 * r} ${y0} Q 0 ${y0 - 0.45 * r} ${0.2 * r} ${y0}`} fill="none" stroke={ink} strokeWidth={lw * 1.3} />}
+      </g>; }
     case "staffup": return <g transform="rotate(180)"><Prop kind="staff" r={r} ink={ink} sd={sd} /></g>;
     case "stick": return <g transform="rotate(90)"><rect x={-0.06 * r} y={-0.3 * r} width={0.12 * r} height={2.6 * r} rx={0.05 * r} fill="#9A7448" stroke={ink} strokeWidth={lw} /></g>;
     case "broom": return <g transform="rotate(90)"><rect x={-0.05 * r} y={-2.4 * r} width={0.1 * r} height={2.8 * r} fill="#8A6A44" stroke={ink} strokeWidth={lw} />
