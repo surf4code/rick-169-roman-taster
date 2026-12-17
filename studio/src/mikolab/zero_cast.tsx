@@ -390,8 +390,10 @@ Object.assign(ZCAST, {
     head: { eyes: "half", brows: "sad", mouth: "flat", curl: false, shape: "box", light: { fill: ["#9A6A48", "#7E5438"] }, hair: ZH.bowl("#1e1612"), under: <Beard color="#1e1612" seed={21} /> } }) },
   /** Grandpa Aldrich Hale (LOCKED design, cast_sheet_v7): white hair, long white beard, long grey coat/robe */
   GRANDPA: { h: 1.62, speaker: "GRANDPA", fig: fig({ outfit: "robe", build: 1.0, color: ["#8A8E98", "#767A84"], accent: "#5A5E68", under: "#6A6E78", legs: "#2a2a30", shoes: "#1a1618", hair: "none", lean: 3, pitch: 0.08,
-    head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, hair: <g>{ZH.bald("#F2EEE6")}<path d="M -0.9 -0.5 Q -0.6 -0.95 -0.1 -0.98 Q -0.5 -0.8 -0.7 -0.42 Z" fill="#F2EEE6" stroke={I} strokeWidth={0.045} /></g>,
-      under: <g transform="translate(0 0.18) scale(1.08 1.35)"><Beard color="#F2EEE6" seed={33} /></g> } }) },
+    head: { eyes: "half", brows: "flat", mouth: "flat", curl: false, shape: "box", light: SKIN, hair: <g>{[-1, 1].map((sd) => <path key={sd} d={`M ${sd * 0.84} -0.42 Q ${sd * 1.2} -0.1 ${sd * 1.0} 0.38 Q ${sd * 1.08} 0.0 ${sd * 0.9} -0.08 Z`} fill="#F2EEE6" stroke={I} strokeWidth={0.045} />)}
+        <path d="M -0.62 -0.84 Q -0.2 -1.02 0.3 -0.92 Q -0.1 -0.86 -0.5 -0.7 Z" fill="#F2EEE6" stroke={I} strokeWidth={0.04} /></g>,
+      extra: <g><path d="M -0.86 0.12 C -0.9 0.9 -0.45 1.75 0 2.1 C 0.45 1.75 0.9 0.9 0.86 0.12 C 0.62 0.48 0.3 0.66 0 0.66 C -0.3 0.66 -0.62 0.48 -0.86 0.12 Z" fill="#F2EEE6" stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
+        {[-0.3, 0, 0.3].map((x) => <path key={x} d={`M ${x} 0.9 Q ${x * 1.1} 1.4 ${x * 0.6} 1.8`} stroke="#D8D2C6" strokeWidth={0.04} fill="none" />)}</g> } }) },
 });
 /** mourners at the funeral: townsfolk in dark wool, hoods or shawls up */
 EXTRA_KINDS.zmourn = (k, seed) => {

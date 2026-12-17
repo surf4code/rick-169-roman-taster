@@ -91,7 +91,7 @@ const FIGHT: Scene = {
   ],
   extras: [{ n: 16, area: [-4.2, 4.2, 4.6, 8], kind: "zmourn", face: [0, 3], seed: 78 }],
   beats: [
-    { line: 0, act: { tobin: "punch", garrick: { do: "fall", at: 0.35 } }, expr: { garrick: "shock" }, shake: [[0.62, 0.55]],
+    { line: 0, act: { tobin: "punch_L", garrick: { do: "fall", at: 0.35 } }, expr: { garrick: "shock" }, shake: [[0.62, 0.55]],
       frame: { kind: "cam", cam: cam([0.1, 1.0, 1.3], [0.08, 0.85, 3.0], 36) }, overlay: (t) => <Rain t={t} /> },
     // deadpan lock: Tobin staring at his own fist
     { line: 1, act: { tobin: "stare_fist", garrick: "fall" }, expr: { tobin: "shock" }, frame: { kind: "cam", cam: cam([-0.32, 0.92, 1.85], [-0.3, 0.88, 3.0], 30) },
@@ -102,42 +102,42 @@ const FIGHT: Scene = {
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="PELL" x={1000} y={170} t={t} at={rel(ctx, t, 5.49)} size={60} /><Gold text="DACE" x={760} y={170} t={t} at={rel(ctx, t, 5.99)} size={60} /></> },
     // high lock for the shove (bullying = high angle)
     { line: 2, at: 0.52, act: { pell: { do: "shove", at: 0.0 }, dace: { do: "shove", at: 0.05 }, tobin: { do: "fall", at: 0.18 } }, expr: { tobin: "shock" }, hide: ["hetta", "bram"],
-      frame: { kind: "cam", cam: cam([0.2, 4.6, 0.6], [0.1, 0, 3.0], 42) }, overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="FACE FIRST INTO THE MUD" x={640} y={630} t={t} at={rel(ctx, t, 7.3)} size={42} white /></> },
+      frame: { kind: "cam", cam: cam([0.25, 3.0, 1.4], [0.1, 0.3, 3.0], 40) }, overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="FACE FIRST INTO THE MUD" x={640} y={630} t={t} at={rel(ctx, t, 7.3)} size={42} white /></> },
     { line: 3, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Splash t={t} at={rel(ctx, t, 8.95)} /><Gold text="TWICE." x={640} y={180} t={t} at={rel(ctx, t, 8.9)} size={80} /></> },
   ],
 };
 // ------------------------------------------------------------------ the chapel steps, still raining
 const CH: V3 = [-9, 0, 7];
-const STEP_Y = cemY(-9, 7) + 0.3, STEP_Z = 7 + 3.63;
+const STEP_Y = cemY(-9, 7) - 0.06, STEP_Z = 7 + 3.63, HY = STEP_Y + 0.82;
 const STEPS: Scene = {
   id: "a5_steps", set: "cemetery", setProps: { ...RAIN, chapelNear: CH }, wide: cam([-9, 3, 18], [-9, 1, 10], 44),
   actors: [
     { id: "akira10", cast: "AKIRA10", at: [-9.42, STEP_Y, STEP_Z], turn: 0.15, expr: "flat" },
     { id: "tobin", cast: "TOBIN10", at: [-8.62, STEP_Y, STEP_Z], turn: -0.15, expr: "sad" },
-    { id: "squeak", cast: "SQUEAK", at: [-9.3, STEP_Y + 0.34, STEP_Z + 0.32], turn: 0.4 },
+    { id: "squeak", cast: "SQUEAK", at: [-9.3, STEP_Y + 0.42, STEP_Z + 0.3], turn: 0.4 },
     { id: "grandpa", cast: "GRANDPA", at: g(-8.0, 21.5), turn: 0, expr: "flat", walk: [g(-8.0, 21.5), g(-8.3, 13.1), 18.2, 25.9] },
   ],
   beats: [
     // high wide creep down to two small boys
-    { line: 4, act: { akira10: "sit_lantern_out", tobin: "slump" }, hide: ["squeak"], frame: { kind: "cam", cam: cam([-9.0, 6.5, 19.5], [-9.0, 0.8, 10.3], 42), cam1: cam([-9.0, 4.2, 16.2], [-9.0, 0.7, 10.5], 40) },
+    { line: 4, act: { akira10: "sit_lantern_out", tobin: "sit" }, hide: ["squeak"], frame: { kind: "cam", cam: cam([-9.0, 6.5, 19.5], [-9.0, 0.8, 10.3], 42), cam1: cam([-9.0, 4.2, 16.2], [-9.0, 0.7, 10.5], 40) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="the chapel steps" x={640} y={630} t={t} at={rel(ctx, t, 11.31)} size={44} white /></> },
     // the long hold: Akira left, Tobin right, Squeak climbs onto the knee, the dark lantern in his lap
-    { line: 5, act: { akira10: "sit_lantern_out", tobin: "slump" }, expr: { tobin: "sad" }, hide: ["squeak"], frame: { kind: "cam", cam: cam([-9.02, 0.9, 13.3], [-9.02, 0.62, STEP_Z], 30), cam1: cam([-9.02, 0.88, 13.0], [-9.02, 0.62, STEP_Z], 29) },
+    { line: 5, act: { akira10: "sit_lantern_out", tobin: "sit" }, expr: { tobin: "sad" }, hide: ["squeak"], frame: { kind: "cam", cam: cam([-9.02, HY + 0.15, 13.3], [-9.02, HY, STEP_Z], 30), cam1: cam([-9.02, HY + 0.14, 13.0], [-9.02, HY, STEP_Z], 29) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="a split lip" x={900} y={630} t={t} at={rel(ctx, t, 13.9)} size={40} white /></> },
-    { line: 6, act: { akira10: "sit_lantern_out", tobin: "slump" }, frame: { kind: "cam", cam: cam([-9.25, 0.8, 12.0], [-9.3, 0.6, STEP_Z], 28), cam1: cam([-9.25, 0.78, 11.8], [-9.3, 0.6, STEP_Z], 27) },
+    { line: 6, act: { akira10: "sit_lantern_out", tobin: "sit" }, frame: { kind: "cam", cam: cam([-9.25, HY, 12.0], [-9.3, HY - 0.15, STEP_Z], 28), cam1: cam([-9.25, HY, 11.8], [-9.3, HY - 0.15, STEP_Z], 27) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="SQUEAK" x={900} y={170} t={t} at={rel(ctx, t, 15.5)} size={56} /></> },
-    { line: 7, act: { akira10: "sit_lantern_out", tobin: "slump" }, frame: { kind: "cam", cam: cam([-9.02, 0.9, 13.3], [-9.02, 0.62, STEP_Z], 30) },
+    { line: 7, act: { akira10: "sit_lantern_out", tobin: "sit" }, frame: { kind: "cam", cam: cam([-9.02, HY + 0.15, 13.3], [-9.02, HY, STEP_Z], 30) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="nobody talks" x={640} y={630} t={t} at={rel(ctx, t, 17.0)} size={44} white /></> },
     // over the boys' shoulders: one warm lantern grows down the blue path
     { line: 8, act: { akira10: "sit_lantern_out", tobin: "slump", grandpa: "carry_lantern" }, frame: { kind: "cam", cam: cam([-9.0, 1.05, 9.9], [-8.2, 1.0, 18.0], 40), cam1: cam([-9.0, 1.05, 9.9], [-8.25, 1.0, 16.0], 38) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="a lantern of his own" x={640} y={630} t={t} at={rel(ctx, t, 19.7)} size={42} white /></> },
     // eye-level track with the name card; the camera stops dead when he stops
-    { line: 9, act: { grandpa: "carry_lantern" }, frame: { kind: "cam", cam: cam([-6.2, 1.35, 17.8], [-8.2, 1.3, 15.6], 34), cam1: cam([-6.4, 1.35, 15.2], [-8.3, 1.3, 13.4], 34) },
+    { line: 9, act: { grandpa: "carry_lantern" }, frame: { kind: "cam", cam: cam([-6.5, 1.35, 15.2], [-8.05, 1.3, 18.2], 36), cam1: cam([-6.7, 1.35, 13.6], [-8.15, 1.3, 16.0], 36) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="ALDRICH HALE" x={640} y={170} t={t} at={rel(ctx, t, 21.55)} size={70} sub="YOUR MOM'S FATHER" /></> },
-    { line: 11, act: { grandpa: "carry_lantern" }, frame: { kind: "cam", cam: cam([-6.6, 1.3, 15.1], [-8.3, 1.25, 13.2], 34) },
+    { line: 11, act: { grandpa: "carry_lantern" }, frame: { kind: "cam", cam: cam([-6.8, 1.3, 11.6], [-8.2, 1.25, 14.4], 36) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="GROUNDSKEEPER OF THE OLD CEMETERY" x={640} y={170} t={t} at={rel(ctx, t, 24.1)} size={44} /></> },
     // Akira waits for "sorry"
-    { line: 12, act: { akira10: "sit_lantern_out", grandpa: "carry_lantern" }, expr: { akira10: "worried" }, frame: { kind: "cam", cam: cam([-9.15, 0.78, 12.2], [-9.42, 0.66, STEP_Z], 28), cam1: cam([-9.2, 0.76, 11.85], [-9.42, 0.66, STEP_Z], 25) },
+    { line: 12, act: { akira10: "sit_lantern_out", grandpa: "carry_lantern" }, expr: { akira10: "worried" }, frame: { kind: "cam", cam: cam([-9.15, HY + 0.05, 12.2], [-9.42, HY, STEP_Z], 28), cam1: cam([-9.2, HY + 0.05, 11.85], [-9.42, HY, STEP_Z], 25) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="he doesn't say sorry" x={640} y={630} t={t} at={rel(ctx, t, 26.4)} size={42} white /></> },
     // Grandpa MCU lipsync, from the boys' seated eyeline
     { line: 14, act: { grandpa: "lantern_up" }, expr: { grandpa: "flat" }, frame: { kind: "cam", cam: cam([-8.9, 0.95, 11.6], [-8.3, 1.38, 13.1], 30), cam1: cam([-8.88, 0.95, 11.75], [-8.3, 1.4, 13.1], 28) },
@@ -145,6 +145,7 @@ const STEPS: Scene = {
   ],
 };
 // ------------------------------------------------------------------ the Old Cemetery at golden dusk
+const AY = cemY(0.55, 2.1);
 const DUSK = { field: false, dusk: true, fresh: true, blank: true, chapelNear: CH };
 const YARD: Actor[] = [
   { id: "grandpa", cast: "GRANDPA", at: g(-1.15, 1.9), turn: 0.3, expr: "flat" },
@@ -164,15 +165,15 @@ const OLD: Scene = {
     // the last row: one slow pan Mom -> Dad -> the empty plot
     { line: 19, hide: ["grandpa", "akira10"], frame: { kind: "cam", cam: cam([-1.6, 1.0, -2.3], [-0.6, 0.5, 0.4], 36), cam1: cam([-1.2, 1.0, -2.2], [-0.6, 0.5, 0.4], 36) },
       overlay: (t, _c, ctx) => <><Dusk /><Gold text="the last row" x={640} y={630} t={t} at={rel(ctx, t, 41.0)} size={44} white /></> },
-    { line: 20, hide: ["grandpa", "akira10"], frame: { kind: "cam", cam: cam([-0.75, 0.95, -1.9], [-0.75, 0.55, 0.3], 34), cam1: cam([2.25, 0.95, -1.9], [2.25, 0.4, 0.3], 34), cam2: cam([2.3, 0.9, -1.6], [2.25, 0.35, 0.3], 32), mid: 0.68 },
+    { line: 20, hide: ["grandpa", "akira10"], frame: { kind: "cam", cam: cam([-0.75, 1.0, -2.0], [-0.75, 0.55, 0.3], 34), cam1: cam([0.75, 1.0, -2.0], [0.75, 0.55, 0.3], 34), cam2: cam([2.25, 0.95, -1.8], [2.25, 0.4, 0.3], 34), mid: 0.36 },
       overlay: (t, _c, ctx) => <><Dusk /><Gold text="998" x={640} y={170} t={t} at={rel(ctx, t, 43.31)} until={rel(ctx, t, 44.25)} size={80} />
         <Gold text="999" x={640} y={170} t={t} at={rel(ctx, t, 44.71)} until={rel(ctx, t, 46.2)} size={80} /><Gold text="1000" x={640} y={170} t={t} at={rel(ctx, t, 46.25)} size={80} />
         <Gold text="still empty" x={640} y={630} t={t} at={rel(ctx, t, 47.2)} size={44} white /></> },
     // Stone One: push, tilt to the broken crown, macro on the worn name
-    { line: 23, frame: { kind: "cam", cam: cam([0.9, 1.4, 3.2], [0, 1.4, -4.5], 38), cam1: cam([0.5, 1.6, 1.0], [0, 1.6, -4.5], 34) },
+    { line: 23, hide: ["grandpa", "akira10"], frame: { kind: "cam", cam: cam([0.9, 2.3, 2.4], [0, 1.5, -4.5], 36), cam1: cam([0.45, 2.1, -0.4], [0, 1.7, -4.5], 32) },
       overlay: (t, _c, ctx) => <><Dusk /><Gold text="the oldest stone of all" x={640} y={630} t={t} at={rel(ctx, t, 48.4)} size={42} white /></> },
     { line: 24, hide: ["grandpa", "akira10"], frame: { kind: "cam", cam: cam([0.3, 1.5, -1.6], [0, 1.4, -4.5], 34), cam1: cam([0.25, 2.2, -2.6], [0, 2.45, -4.5], 30) },
-      overlay: (t, _c, ctx) => <><Dusk /><Gold text="STONE ONE" x={640} y={600} t={t} at={rel(ctx, t, 50.7)} size={70} /><Gold text="a broken crown" x={640} y={600} t={t} at={rel(ctx, t, 51.93)} size={46} white /></> },
+      overlay: (t, _c, ctx) => <><Dusk /><Gold text="STONE ONE" x={640} y={600} t={t} at={rel(ctx, t, 50.7)} until={rel(ctx, t, 51.85)} size={70} /><Gold text="a broken crown" x={640} y={600} t={t} at={rel(ctx, t, 51.93)} size={46} white /></> },
     { line: 26, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Moss t={t} worn drop /><Dusk o={0.5} />
       <Gold text="worn smooth by a thousand years" x={640} y={630} t={t} at={rel(ctx, t, 54.5)} size={44} white /></> },
     // Grandpa: frame-left, Akira frame-right
@@ -182,10 +183,10 @@ const OLD: Scene = {
       overlay: (t, _c, ctx) => <><Dusk /><Gold text="KEEP THE MOSS OFF ANYWAY." x={640} y={630} t={t} at={rel(ctx, t, 60.35)} size={50} /></> },
     // the rule: pan along his pointing arm down row one
     { line: 29, act: { grandpa: "point_low" }, frame: { kind: "cam", cam: cam([-0.3, 1.6, 5.0], [-0.4, 0.9, 1.6], 40), cam1: cam([-2.4, 1.4, 4.4], [-4.5, 0.6, 1.0], 40) },
-      overlay: (t, _c, ctx) => <><Dusk /><Gold text="THE RULE" x={640} y={170} t={t} at={rel(ctx, t, 62.6)} size={60} />
+      overlay: (t, _c, ctx) => <><Dusk /><Gold text="THE RULE" x={640} y={170} t={t} at={rel(ctx, t, 62.6)} until={rel(ctx, t, 64.2)} size={60} />
         <Gold text="ONE GRAVE A DAY" x={640} y={170} t={t} at={rel(ctx, t, 64.31)} until={rel(ctx, t, 65.6)} size={56} /><Gold text="CLEAN IT" x={640} y={250} t={t} at={rel(ctx, t, 65.71)} size={50} /></> },
     // the arc's one CU: Akira on "name" (echo of Mom's "say our names")
-    { line: 32, expr: { akira10: "worried" }, frame: { kind: "cam", cam: cam([0.62, 0.95, 3.3], [0.55, 0.92, 2.1], 30), cam1: cam([0.6, 0.94, 2.95], [0.55, 0.93, 2.1], 22) },
+    { line: 32, expr: { akira10: "worried" }, frame: { kind: "cam", cam: cam([0.62, AY + 1.0, 3.4], [0.55, AY + 0.98, 2.1], 30), cam1: cam([0.6, AY + 1.0, 3.05], [0.55, AY + 1.0, 2.1], 24) },
       overlay: (t, _c, ctx) => <><Dusk /><Gold text="READ THE NAME OUT LOUD" x={640} y={170} t={t} at={rel(ctx, t, 66.5)} size={54} /></> },
     { line: 33, act: { grandpa: "lantern_up" }, frame: { kind: "cam", cam: cam([-0.95, 1.3, 3.35], [-1.15, 1.35, 1.9], 27) }, overlay: () => <Dusk /> },
   ],

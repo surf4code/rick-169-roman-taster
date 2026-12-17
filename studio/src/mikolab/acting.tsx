@@ -122,7 +122,7 @@ export const ACTIONS: Record<string, ActionDef> = {
   /** holding the dark lantern in front, standing (the funeral) */
   hold_lantern_out: { inF: 10, holdF: INF, outF: 10, ease: "SS", pose: () => ({ aR: arms([0.42, 0.62], [0.62, 0.8]), aL: arms([0.42, 0.62], [0.55, 0.86]), handR: "fist", handL: "fist", propR: "lanternout", headDy: 0.05, headTilt: 8 }) },
   /** an old woman holding her shawl out over the child's head */
-  shawl: { inF: 12, holdF: INF, outF: 10, ease: "SS", pose: ({ t }) => ({ aR: arms([0.62, 0.1], [1.12, -0.42 + 0.01 * Math.sin(t * 1.3)]), aL: arms([0.55, 0.12], [1.0, -0.36]), handR: "open", handL: "open", lean: 10, headTilt: 10 }) },
+  shawl: { inF: 12, holdF: INF, outF: 10, ease: "SS", pose: ({ t }) => ({ aR: arms([0.62, 0.1], [1.12, -0.42 + 0.01 * Math.sin(t * 1.3)]), aL: arms([0.1, 0.2], [-0.62, -0.3]), handR: "open", handL: "open", lean: 10, headTilt: 10 }) },
   /** wringing a cap in both hands at the chest */
   wring: { inF: 10, holdF: INF, outF: 10, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.36, 0.6], [0.3 + 0.04 * Math.sin(lf * 0.5), 0.55]), aL: arms([0.36, 0.6], [0.24 - 0.04 * Math.sin(lf * 0.5), 0.6]), handR: "fist", handL: "fist", headTilt: -10, headDy: 0.05, pitch: 0.1 }) },
   /** a kid leaning in with a sneer */
@@ -133,7 +133,7 @@ export const ACTIONS: Record<string, ActionDef> = {
   punch: { inF: 3, holdF: 14, outF: 8, ease: "BO", pose: () => ({ aR: arms([0.66, 0.32], [1.42, 0.22]), aL: arms([0.3, 0.7], [0.3, 1.1]), handR: "fist", handL: "fist", lean: 12, headTilt: 6 }) },
   stare_fist: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.5, 0.56], [0.52, -0.02 + 0.006 * Math.sin(lf * 0.4)]), handR: "fist", headTilt: 10, headDy: 0.03 }) },
   /** two-handed shove */
-  shove: { inF: 4, holdF: 18, outF: 10, ease: "BO", pose: () => ({ aR: arms([0.6, 0.4], [1.3, 0.42]), aL: arms([0.58, 0.44], [1.22, 0.5]), handR: "open", handL: "open", lean: 16, headTilt: 4 }) },
+  shove: { inF: 4, holdF: 18, outF: 10, ease: "BO", pose: () => ({ aR: arms([0.6, 0.4], [1.3, 0.42]), aL: arms([0.12, 0.5], [-0.5, 0.48]), handR: "open", handL: "open", lean: 16, headTilt: 4 }) },
   /** an old man pointing down the row */
   point_low: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: () => ({ aR: arms([0.68, 0.35], [1.42, 0.62]), handR: "point", lean: 4, headTilt: 6 }) },
   /** holding a lit lantern up at the side (Grandpa) */
@@ -154,6 +154,9 @@ export const ACTIONS: Record<string, ActionDef> = {
   sparkle: { inF: 4, holdF: 30, outF: 6, ease: "BO", pose: () => ({ headTilt: 6, expr: "love", fx: "sparkle" }) },
   sweat: { inF: 4, holdF: 30, outF: 6, ease: "SS", pose: () => ({ headTilt: -4, expr: "worried", fx: "sweat", shoulderDy: -0.04 }) },
 };
+/** mirrored twins: "<name>_L" does the same move toward screen-left (arms, hands and props swap sides) */
+for (const [k, d] of Object.entries(ACTIONS)) if (!k.endsWith("_L")) ACTIONS[k + "_L"] = { ...d, pose: (c) => { const p = d.pose(c); const q: Partial<Pose> = { ...p };
+  q.aL = p.aR; q.aR = p.aL; q.handL = p.handR; q.handR = p.handL; q.propL = p.propR; q.propR = p.propL; return q; } };
 // gesture banks (dominant arm re-picks every 14-18 frames for speakers; slower + softer for narration subjects)
 const BANK: { aR: [P2, P2]; handR: HandKind; lean: number; tilt: number; aL?: [P2, P2]; handL?: HandKind }[] = [
   { aR: arms([0.29, 0.72], [1.05, 0.55]), handR: "palmUp", lean: 3, tilt: 5 },
