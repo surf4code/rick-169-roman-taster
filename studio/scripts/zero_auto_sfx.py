@@ -23,11 +23,16 @@ def word_time(line, word):
             if n and (n == key or (len(key) > 3 and n.startswith(key)) or (len(n) > 3 and key.startswith(n))): return w["s"]
     return None
 
-starts = []
+starts, scene_starts = [], []
+heads = [m.start() for m in re.finditer(r": Scene = \{", src)]
+seen = set()
 for m in re.finditer(r'\{ line: (\d+)(?:, atWord: "([^"]+)")?', src):
     line, aw = int(m.group(1)), m.group(2)
     wt = word_time(line, aw) if aw else None
-    starts.append(wt - 0.1 if wt is not None else tl["lines"][line]["s"] - 0.12)
+    st = wt - 0.1 if wt is not None else tl["lines"][line]["s"] - 0.12
+    starts.append(st)
+    h = max([x for x in heads if x < m.start()], default=-1)
+    if h not in seen: seen.add(h); scene_starts.append(round(st, 3))
 starts = sorted(set(round(s, 3) for s in starts)); starts[0] = 0
 items = []
 for i, s0 in enumerate(starts):
@@ -41,9 +46,27 @@ print(f"{len(cuts)} cuts, {len(labels)} labels, {len(shakes)} shakes")
 
 buf = np.zeros((int(DUR * S.SR), 2), np.float32)
 skip = [12.1, 16.9, 37.05]                         # cuts that already carry their own designed whoosh / door
-for c in cuts:
+def air_whoosh(d=0.55, seed=0):
+    """a pass-by of air (not a broom sweep): low-passed noise whose cutoff and level swell late and fall away fast,
+    a soft low 'whump' under it, and a left-to-right pan done by the caller"""
+    rng = np.random.default_rng(seed); n = int(d * S.SR); tt = np.arange(n) / S.SR; u = tt / d
+    w = rng.standard_normal(n).astype(np.float32)
+    env = np.where(u > 0.72, np.exp(-(u - 0.72) * 14) , u ** 2.2 / 0.72 ** 2.2); env /= env.max()
+    out = np.zeros(n, np.float32); blk = 256; state = 0.0
+    for i in range(0, n, blk):   # one-pole lowpass with a moving cutoff (200 Hz -> 2.4 kHz at the peak -> back down)
+        fc = 200 + 2200 * float(env[min(n - 1, i)]); a = np.exp(-2 * np.pi * fc / S.SR)
+        seg = w[i:i + blk]; o = np.empty_like(seg)
+        for j, x in enumerate(seg): state = a * state + (1 - a) * x; o[j] = state
+        out[i:i + blk] = o
+    body = np.sin(2 * np.pi * (70 + 40 * u) * tt) * np.exp(-((u - 0.72) / 0.12) ** 2) * 0.35
+    y = out / (np.abs(out).max() + 1e-9) * env + body
+    return (y / (np.abs(y).max() + 1e-9)).astype(np.float32)
+scene_cuts = [c for c in cuts if any(abs(c - s0) < 0.05 for s0 in scene_starts)]
+print("whoosh on scene changes:", scene_cuts)
+for i, c in enumerate(scene_cuts):
     if any(abs(c - k) < 0.35 for k in skip): continue
-    S.add(buf, S.whoosh(0.32, 1.0), c - 0.2, 0.11, pan=float(np.sin(c * 3.1)) * 0.4)
+    wv = air_whoosh(0.55, i); st = int((c - 0.42) * S.SR); e = min(len(buf), st + len(wv)); pn = np.linspace(-0.45, 0.45, len(wv))[:e - st]
+    buf[st:e, 0] += wv[:e - st] * 0.10 * np.cos((pn + 1) * np.pi / 4) * 1.414; buf[st:e, 1] += wv[:e - st] * 0.10 * np.sin((pn + 1) * np.pi / 4) * 1.414
 for l in labels:
     S.add(buf, S.pop(1.0), l - 0.02, 0.07)
 for at, k in shakes:

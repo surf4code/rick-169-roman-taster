@@ -148,7 +148,7 @@ export type Actor = { id: string; cast: string; at: V3; turn?: number; expr?: st
   loop?: "talk" | "drink" | "laugh" | "nod" | "fan" | "look" | "walk"; patrol?: [number, number, number];
   __acts?: Act[]; __walks?: { s: number; dur: number; to: V3 }[] };
 export type ActSpec = string | { do: string; at?: number; dur?: number; to?: V3; walk?: number; prop?: import("./tudorchars").PropKind };
-export type Frame = { kind: "wide" } | { kind: "two"; a: string; b: string } | { kind: "close"; a: string; side?: number } | { kind: "ots"; a: string; over: string } | { kind: "cam"; cam: SetCam; cam1?: SetCam };
+export type Frame = { kind: "wide" } | { kind: "two"; a: string; b: string } | { kind: "close"; a: string; side?: number } | { kind: "ots"; a: string; over: string } | { kind: "cam"; cam: SetCam; cam1?: SetCam; /** optional 3rd key: cam -> cam1 (at `mid` of the shot) -> cam2, each leg eased */ cam2?: SetCam; mid?: number };
 /** canvas pixel ratio for the 3D sets (1.5 = supersampled edges, the GL canvas is drawn bigger and scaled down) */
 export const DprCtx = React.createContext(1);
 export type Beat = {
@@ -544,7 +544,11 @@ const BeatView: React.FC<{ sc: Scene; bi: number; tl: Timeline; t0: number; dur:
   const move = base as NonNullable<Beat["move"]>;
   const hsh = (sc.id.length * 7 + bi * 13 + part * 5 + Math.round(t0 * 10)) % 12;      // per-shot variety, stable per shot
   let cam: SetCam;
-  if (b.frame.kind === "cam" && b.frame.cam1) cam = { pos: lerp3(cam0.pos, cam1.pos, ss(u)), look: lerp3(cam0.look, cam1.look, ss(u)), fov: lerp(cam0.fov ?? 36, cam1.fov ?? 36, ss(u)) };
+  if (b.frame.kind === "cam" && b.frame.cam1) {
+    const f3 = b.frame, c2 = f3.cam2, m = f3.mid ?? 0.5;
+    const [ca, cb, k] = c2 ? (u < m ? [cam0, cam1, ss(u / m)] : [cam1, c2, ss((u - m) / (1 - m))]) : [cam0, cam1, ss(u)];
+    cam = { pos: lerp3(ca.pos, cb.pos, k), look: lerp3(ca.look, cb.look, k), fov: lerp(ca.fov ?? 36, cb.fov ?? 36, k) };
+  }
   else {
     const dir = norm(sub(cam0.look, cam0.pos)), dist = Math.hypot(...sub(cam0.look, cam0.pos));
     const side = norm(cross(dir, [0, 1, 0]));
