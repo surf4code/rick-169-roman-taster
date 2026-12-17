@@ -192,7 +192,7 @@ const NotInsert: React.FC<{ t: number; kind: "staff" | "sword"; word: string; at
   );
 };
 /** the hound counter: 0 -> 200 */
-const Counter = (t: number, at: number) => { const v = Math.round(200 * ss((t - at) / 1.3)); return t < at ? null : <Gold text={String(v)} x={640} y={150} t={t} at={at} size={92} sub="SKELETON HOUNDS" />; };
+const Counter = (t: number, at: number) => { const v = Math.round(200 * ss((t - at) / 3.6)); return t < at ? null : <Gold text={String(v)} x={640} y={150} t={t} at={at} size={92} sub="SKELETON HOUNDS" />; };
 
 // ------------------------------------------------------------------ actors
 const yC = (x: number, z: number) => cemY(x, z);
@@ -214,10 +214,12 @@ const FLASH: Scene = {
   id: "z_flash", set: "cemetery", wide: cam([0, 3.2, 12], [0, 1.2, -1], 40), light: [-10, 16, -95],
   actors: [{ id: "akira", cast: "AKIRA20", at: AK20, turn: 0, expr: "flat", gaze: [0, 0.02] }, ...kneelers()],
   beats: [
-    { line: 0, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 10, 24], [0, 0.4, -8], 46), cam1: cam([0, 5.2, 14.5], [0, 1.0, -2], 40) },
+    { line: 0, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 14, 28], [0, 0.4, -8], 48), cam1: cam([0, 6.5, 17], [0, 0.8, -3], 42), cam2: cam([0, 3.4, 11.5], [0, 1.2, -1], 38), mid: 0.55 },
       overlay: (t) => <Odometer t={t} at={0.25} x={640} y={190} size={104} target={1000000} sub="SKELETONS" /> },
-    { line: 1, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-2.8, 1.7, 7.6], [-1.0, 0.9, 0], 36), cam1: cam([1.2, 1.7, 7.5], [0.4, 0.9, 0], 36) } },
-    { line: 2, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 1.45, 10.5], [0, 1.6, -1], 32), cam1: cam([0, 1.5, 7.6], [0, 1.65, -1], 31) } },
+    { line: 1, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-2.8, 1.7, 7.6], [-1.0, 0.9, 0], 36), cam1: cam([1.2, 1.7, 7.5], [0.4, 0.9, 0], 36) },
+      overlay: (t, _c, ctx) => <Gold text="KNEELING" x={980} y={170} t={t} at={rel(ctx, t, 3.3)} size={64} /> },
+    { line: 2, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 1.45, 10.5], [0, 1.6, -1], 32), cam1: cam([0, 1.5, 4.6], [0, 1.65, -1], 30) },
+      overlay: (t, _c, ctx) => <Gold text="THE SAME BOY" x={330} y={170} t={t} at={rel(ctx, t, 5.8)} size={58} /> },
     { line: 3, atWord: "staff.", act: { akira: "shovel" }, shake: [[7.58, 0.45]], frame: { kind: "cam", cam: cam([0.6, 1.5, 3.4], [0, 1.4, -1], 34) }, overlay: (t, _c, ctx) => <NotInsert t={t} kind="staff" word="STAFF" at={rel(ctx, t, 7.36) + 0.1} /> },
     { line: 4, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-1.25, 2.05, 2.2], [0.1, 1.95, -1], 34), cam1: cam([-1.1, 2.0, 1.75], [0.1, 1.95, -1], 33) },
     },
@@ -346,7 +348,7 @@ const HALL: Scene = {
   beats: [
     { line: 16, act: { garrick: "hips" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([-3.2, 1.5, 6.4], [6, 4.8, 5.5], 46), cam1: cam([-3.2, 1.5, 6.0], [5.2, 4.8, 0.5], 46) },
       overlay: (t, _c, ctx) => <Gold text="300" x={640} y={180} t={t} at={rel(ctx, t, 38.26)} size={110} sub="PEOPLE" /> },
-    { line: 16, atWord: "one", act: { garrick: "hips" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0, 19, 22], [0, 0, 2.5], 50), cam1: cam([0, 10.5, 17.5], [0, 0.8, 2.5], 48) },
+    { line: 16, atWord: "one", act: { garrick: "hips" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0, 19, 22], [0, 0, 2.5], 50), cam1: cam([0, 9.0, 15.5], [0, 0.8, 2.5], 46), cam2: cam([0, 14, 20], [0, 0, 2.5], 50), mid: 0.6 },
       overlay: (t, _c, ctx) => <Gold text="ONE STONE ARENA" x={640} y={160} t={t} at={rel(ctx, t, 40.2) - 0.05} size={62} /> },
     { line: 17, act: { garrick: "hips" }, hide: [...HOUND_IDS, ...CROWD_IDS], frame: { kind: "cam", cam: cam([0.6, 1.9, 4.2], [0, 1.4, 0.8], 40), cam1: cam([0.45, 1.85, 3.8], [0, 1.4, 0.8], 38) }, blur: 6,
       overlay: (t, _c, ctx) => <><StaffInsert t={t} dur={ctx.dur} /><Gold text="ONE STAFF" x={330} y={170} t={t} at={rel(ctx, t, 41.64) - 0.05} size={64} /><Gold text="ONE SWING" x={950} y={170} t={t} at={rel(ctx, t, 42.88) - 0.05} size={64} /></> },
@@ -372,7 +374,7 @@ const HALL2: Scene = {
     { line: 22, act: { garrick: "hips" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0.3, 0.2, 4.05], [0, 0.14, 2.95], 30), cam1: cam([0.26, 0.2, 3.85], [0, 0.14, 2.95], 29) },
       overlay: (t, _c, ctx) => <><BootShineG t={t} /><Gold text="NEW BOOTS" x={980} y={170} t={t} at={rel(ctx, t, 50.34)} size={62} /></> },
     { line: 23, act: { garrick: "swing" }, hide: HOUND_IDS, shake: [[51.6, 0.6]], frame: { kind: "cam", cam: cam([1.8, 0.4, 4.6], [0, 1.1, 2.9], 38), cam1: cam([1.4, 0.7, 4.2], [0, 1.1, 2.9], 36) } },
-    { line: 24, act: { garrick: "staffhold" }, shake: [[54.1, 0.5], [54.9, 0.4]], expr: { garrick: "smug" }, frame: { kind: "cam", cam: cam([-5.0, 2.0, 7.6], [0, 0.5, 3.8], 46), cam1: cam([5.0, 2.0, 7.6], [0, 0.5, 3.8], 46) },
+    { line: 24, act: { garrick: "staffhold" }, shake: [[54.1, 0.45]], expr: { garrick: "smug" }, frame: { kind: "cam", cam: cam([0, 9.5, 9.5], [0, 0, 3.2], 48), cam1: cam([0, 1.25, 7.4], [0, 0.95, 3.2], 42), cam2: cam([0, 11.5, 15.5], [0, 0, 3.0], 50), mid: 0.4 },
       overlay: (t, _c, ctx) => Counter(t, rel(ctx, t, 54.0)) },
   ],
 };
