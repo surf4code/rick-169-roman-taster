@@ -27,7 +27,7 @@ if (!EXTRA_KINDS.zskel) EXTRA_KINDS.zskel = (k) => ((k % 3 ? CAST.SKEL_STAND : C
 // ------------------------------------------------------------------ 2D inserts
 /** the King's claw rises, comes down, stops: a bony hand has caught it */
 const Claw: React.FC<{ t: number; down: number; stop: number; catchAt: number }> = ({ t, down, stop, catchAt }) => {
-  const d = ss((Math.min(t, stop) - down) / (stop - down)), y = -420 + d * 380, c = ss((t - catchAt) / 0.3), shake = t > stop && t < stop + 0.4 ? Math.sin(t * 80) * 6 : 0;
+  const d = ss((Math.min(t, stop) - down) / (stop - down)), y = -60 + d * 260, c = ss((t - catchAt) / 0.3), shake = t > stop && t < stop + 0.4 ? Math.sin(t * 80) * 6 : 0;
   return <g><RedSky /><Moon x={1050} y={150} r={90} />
     <rect x={-40} y={560} width={1360} height={240} fill="#1E1418" />
     {/* the two of them, small, below */}
@@ -43,7 +43,7 @@ const Claw: React.FC<{ t: number; down: number; stop: number; catchAt: number }>
   </g>;
 };
 /** row after row of graves splitting in waves */
-const Rows: React.FC<{ t: number; r1: number; r2: number; all: number }> = ({ t, r1, r2, all }) => <g><RedSky k={0.9} /><Moon x={1080} y={120} r={70} />
+const Rows: React.FC<{ t: number; r1: number; r2: number; all: number }> = ({ t, r1, r2, all }) => <g><RedSky /><Moon x={1080} y={120} r={70} />
   <rect x={-40} y={300} width={1360} height={500} fill="#262028" />
   {Array.from({ length: 7 }, (_, row) => { const at = row === 0 ? r1 : row === 1 ? r2 : all + (row - 2) * 0.25, k = ss((t - at) / 0.4), y = 320 + row * 64, sc = 0.45 + row * 0.12;
     return <g key={row}>{Array.from({ length: 12 }, (_, i) => { const x = 60 + i * 105 + (row % 2) * 50;
@@ -53,7 +53,7 @@ const Rows: React.FC<{ t: number; r1: number; r2: number; all: number }> = ({ t,
 /** a named dead: a friendly skeleton with the thing they kept, their stone as the name card */
 const Portrait: React.FC<{ t: number; name: string; sub: string; prop: "needles" | "medals" | "hammer" | "cap" | "wave" }> = ({ t, name, sub, prop }) => {
   const push = 1 + t * 0.04, wave = Math.sin(t * 8) * 0.5;
-  return <g transform={`translate(640 380) scale(${push}) translate(-640 -380)`}><RedSky k={0.85} />
+  return <g transform={`translate(640 380) scale(${push}) translate(-640 -380)`}><RedSky />
     <rect x={-40} y={540} width={1360} height={260} fill="#2A2026" />
     <g transform="translate(920 560)"><path d="M -150 0 L -150 -260 Q 0 -340 150 -260 L 150 0 Z" fill="#8E9A92" stroke={I} strokeWidth={8} />
       <text x={0} y={-190} fontFamily="Georgia, serif" fontSize={34} fill="#3A3A34" textAnchor="middle" fontWeight={700}>{name}</text>
@@ -81,14 +81,14 @@ const Flashes: React.FC<{ t: number; a: number }> = ({ t, a }) => { const k = Ma
       <ellipse cx={0} cy={0} rx={60} ry={22} fill="#3A3438" stroke={I} strokeWidth={4} /><circle cx={50} cy={-10} r={18} fill="#3A3438" stroke={I} strokeWidth={4} /></g>)}</g>}
     <rect x={-40} y={-40} width={1360} height={800} fill="#D8C8A0" opacity={0.15} /></g>; };
 /** 998 and 999: two stones, the earth heaving one per word */
-const TwoGraves: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => <g><RedSky k={0.85} /><rect x={-40} y={460} width={1360} height={340} fill="#2A2026" />
+const TwoGraves: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => <g><RedSky /><rect x={-40} y={460} width={1360} height={340} fill="#2A2026" />
   {[[440, a, "998"], [840, b, "999"]].map(([x, at, n]) => { const h = ss((t - (at as number)) / 0.3) * (1 + 0.15 * Math.sin(t * 20)) * (t > (at as number) ? 1 : 0);
     return <g key={n as string} transform={`translate(${x} 470)`}><path d="M -110 0 L -110 -200 Q 0 -260 110 -200 L 110 0 Z" fill="#8E9A92" stroke={I} strokeWidth={8} transform={`rotate(${h * 4})`} />
       <text x={0} y={-130} fontFamily="Georgia, serif" fontSize={60} fill="#3A3A34" textAnchor="middle" fontWeight={700}>{n}</text>
       <ellipse cx={0} cy={60 - h * 30} rx={170} ry={44 + h * 10} fill="#3A2C22" stroke={I} strokeWidth={5} />{h > 0.3 && <path d="M -80 50 L -30 30 L 10 60 L 60 30" stroke="#0A0608" strokeWidth={8} fill="none" />}</g>; })}</g>;
 /** Dad's hand over the bent lantern: it lights, gold */
 const Relight: React.FC<{ t: number; at: number }> = ({ t, at }) => { const l = ss((t - at) / 0.5), f = 1 + 0.07 * Math.sin(t * 10);
-  return <g transform={`translate(640 380) scale(${1 + t * 0.05}) translate(-640 -380)`}><RedSky k={1 - 0.5 * l} />
+  return <g transform={`translate(640 380) scale(${1 + t * 0.05}) translate(-640 -380)`}><rect x={-40} y={-40} width={1360} height={800} fill="#2A1A10" /><RedSky k={1 - 0.5 * l} />
     <circle cx={640} cy={420} r={420 * l * f} fill="#FFC060" opacity={0.3 * l} /><rect x={-40} y={600} width={1360} height={200} fill="#2A2026" />
     <g transform="translate(640 600) rotate(-8)"><rect x={-80} y={-260} width={160} height={30} fill="#3A3A44" stroke={I} strokeWidth={6} /><path d="M -70 -230 L -60 -30 L 60 -40 L 76 -226 Z" fill={l > 0.2 ? "#F4D890" : "#4A4A54"} stroke={I} strokeWidth={6} />
       <path d="M -10 -228 L 0 -40 M 30 -228 L 26 -40" stroke="#3A3A44" strokeWidth={8} /><rect x={-80} y={-40} width={160} height={30} fill="#3A3A44" stroke={I} strokeWidth={6} />
@@ -103,7 +103,7 @@ const HUD: React.FC<{ t: number; at: number; text: string }> = ({ t, at, text })
 const INS = { kind: "cam" as const, cam: cam([0, 6, 9], [0, 0, 3]) };
 
 // ------------------------------------------------------------------ the cemetery stands up
-const AKS: V3 = g(3.4, 10.75), LW: V3 = g(3.4, 11.55), G3: V3 = g(2.25, 0.9);
+const AKS: V3 = g(3.4, 10.75), LW: V3 = g(4.0, 11.6), G3: V3 = g(2.25, 0.9);
 const CLEAR = [0.2, 7.2, 6.4, 13.2];
 const SETP = { field: true, fieldClear: CLEAR, fresh: true, third: "ALDRICH HALE", gate: true, redMoon: true, hands: [6.9, 9999] as [number, number] };
 const WALKERS = Array.from({ length: 6 }, (_, i) => { const z = 6.9 + (i % 3) * 0.5, x0 = -6 - i * 0.9; return { id: "w" + i, cast: i % 2 ? "SKEL_WALK" : "SKEL_STAND", at: g(x0, z), turn: 1, walk: [g(x0, z), g(x0 + 7.5, z), 18.9, 23.6] as [V3, V3, number, number] }; });
@@ -113,7 +113,7 @@ const DEAD: Scene = {
     { id: "akira", cast: "AKIRA20S", at: AKS, turn: 0, expr: "shock" },
     { id: "lyra", cast: "LYRA14", at: LW, turn: 0, expr: "shock" },
     ...WALKERS,
-    { id: "gp0", cast: "GRANDPA_G", at: [G3[0], G3[1] - 1.9, G3[2]], turn: 0, expr: "flat", walk: [[G3[0], G3[1] - 1.9, G3[2]], G3, 41.4, 43.6] },
+    { id: "gp0", cast: "GRANDPA_G", at: G3, turn: 0, expr: "flat" },
     { id: "gp", cast: "GRANDPA_G", at: g(2.4, 9.3), turn: 0.2, expr: "happy" },
     { id: "mom", cast: "MARA_G", at: g(1.9, 9.6), turn: 0.3, expr: "happy" },
     { id: "dad", cast: "ROWAN_G", at: g(4.8, 9.6), turn: -0.3, expr: "flat" },
@@ -144,7 +144,7 @@ const DEAD: Scene = {
     // 999 skulls turn in one ripple; then his eyes on his own name
     { line: 18, act: { akira: "shovel" }, hide: ["gp", "mom", "dad", "gp0"], frame: { kind: "cam", cam: cam([1.0, 2.6, 15.6], [3.4, 1.4, 10.8], 44), cam1: cam([2.0, 2.2, 14.6], [3.4, 1.5, 10.8], 40) },
       overlay: (t, _c, ctx) => <><GlowG /><Gold text="THE SAME WORD" x={640} y={110} t={t} at={rel(ctx, t, 32.0)} size={50} /></> },
-    { line: 19, act: { akira: "shovel" }, hide: ["gp", "mom", "dad", "gp0"], frame: { kind: "cam", cam: cam([3.4, 1.62, 8.9], [3.4, 1.6, 10.75], 20) },
+    { line: 19, act: { akira: "shovel" }, hide: ["gp", "mom", "dad", "gp0"], frame: { kind: "cam", cam: cam([3.4, 1.62, 8.9], [3.4, 1.6, 10.75], 26) },
       overlay: (t, _c, ctx) => <><GlowG k={0.6} /><Gold text="AKIRA" x={640} y={640} t={t} at={rel(ctx, t, 33.95)} size={76} /></> },
     { line: 20, frame: INS, overlay: (t, _c, ctx) => <><Flashes t={t} a={rel(ctx, t, 35.25)} /><Gold text="TEN YEARS" x={640} y={110} t={t} at={rel(ctx, t, 35.3)} size={52} until={rel(ctx, t, 37.0)} /><Gold text="THEY NEVER LEFT" x={640} y={110} t={t} at={rel(ctx, t, 37.05)} size={52} /></> },
   ],
@@ -160,18 +160,18 @@ const FAMILY: Scene = {
   ...DEAD, id: "a17_family", extras: [{ n: 16, area: [-6, 6, 13.6, 18], kind: "zskel", face: [3.4, 10.75], seed: 172 }],
   beats: [
     // grave 1000 moves: Grandpa rises
-    { line: 23, hide: ["gp", "mom", "dad", ...WALKERS.map((w) => w.id)], shake: [[41.0, 0.2]], frame: { kind: "cam", cam: cam([1.4, 1.2, -1.8], [2.25, 1.0, 0.9], 34), cam1: cam([1.5, 1.1, -1.5], [2.25, 1.5, 0.9], 32) },
+    { line: 23, hide: ["gp", "mom", "dad", ...WALKERS.map((w) => w.id)], shake: [[41.0, 0.2]], frame: { kind: "cam", cam: cam(g(2.6, 4.4, 1.0), g(2.25, 0.9, 0.9), 34), cam1: cam(g(2.55, 4.0, 1.1), g(2.25, 0.9, 1.2), 30) },
       overlay: (t, _c, ctx) => <><GlowG /><Gold text="GRAVE 1000" x={640} y={110} t={t} at={rel(ctx, t, 40.8)} size={56} /></> },
     // 85mm push down the aisle: his line, eye level
-    { line: 24, hide: ["gp0", "mom", "dad", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam([2.9, 1.6, 11.9], [2.4, 1.55, 9.3], 30), cam1: cam([2.85, 1.6, 11.4], [2.4, 1.55, 9.3], 26) },
+    { line: 24, hide: ["gp0", "mom", "dad", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam(g(2.9, 11.9, 1.5), g(2.4, 9.3, 1.35), 30), cam1: cam(g(2.85, 11.6, 1.5), g(2.4, 9.3, 1.35), 27) },
       overlay: (t, _c, ctx) => <><GlowG k={0.6} /><Gold text="SOMEBODY HAD TO REMEMBER THEM" x={640} y={640} t={t} at={rel(ctx, t, 44.4)} size={44} until={rel(ctx, t, 46.3)} /><Gold text="YOU DID." x={640} y={640} t={t} at={rel(ctx, t, 46.45)} size={58} /></> },
     { line: 26, frame: INS, overlay: (t, _c, ctx) => <TwoGraves t={t} a={rel(ctx, t, 47.4)} b={rel(ctx, t, 49.8)} /> },
-    { line: 28, hide: ["gp0", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam([2.2, 0.9, 11.6], [1.9, 1.5, 9.6], 30) }, overlay: (t, _c, ctx) => <><GlowG k={0.6} /><Gold text="YOUR MOM" x={640} y={110} t={t} at={rel(ctx, t, 51.1)} size={54} /></> },
-    { line: 29, hide: ["gp0", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam([4.4, 0.9, 11.6], [4.8, 1.6, 9.6], 30) }, overlay: (t, _c, ctx) => <><GlowG k={0.6} /><Gold text="YOUR DAD" x={640} y={110} t={t} at={rel(ctx, t, 52.2)} size={54} /></> },
+    { line: 28, hide: ["gp0", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam(g(2.2, 11.9, 1.1), g(1.9, 9.6, 1.4), 32) }, overlay: (t, _c, ctx) => <><GlowG k={0.6} /><Gold text="YOUR MOM" x={640} y={110} t={t} at={rel(ctx, t, 51.1)} size={54} /></> },
+    { line: 29, hide: ["gp0", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam(g(4.4, 11.9, 1.1), g(4.8, 9.6, 1.45), 32) }, overlay: (t, _c, ctx) => <><GlowG k={0.6} /><Gold text="YOUR DAD" x={640} y={110} t={t} at={rel(ctx, t, 52.2)} size={54} /></> },
     { line: 30, frame: INS, overlay: (t, _c, ctx) => <><Relight t={t} at={rel(ctx, t, 57.3)} /><Gold text="THE BENT LANTERN" x={640} y={110} t={t} at={rel(ctx, t, 54.0)} size={50} until={rel(ctx, t, 57.2)} /><Gold text="IT LIGHTS." x={640} y={110} t={t} at={rel(ctx, t, 57.35)} size={60} /></> },
-    { line: 32, hide: ["gp0", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam([2.3, 1.55, 11.6], [1.9, 1.5, 9.6], 24) }, overlay: (t, _c, ctx) => <><GlowG k={0.4} /><Gold text="YOU KEPT SAYING OUR NAMES." x={640} y={640} t={t} at={rel(ctx, t, 58.5)} size={48} /></> },
+    { line: 32, hide: ["gp0", "gp", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam(g(2.1, 11.7, 1.45), g(1.9, 9.6, 1.4), 26) }, overlay: (t, _c, ctx) => <><GlowG k={0.4} /><Gold text="YOU KEPT SAYING OUR NAMES." x={640} y={640} t={t} at={rel(ctx, t, 58.5)} size={48} /></> },
     // Lyra's realisation: a two-shot lock, ends on her look
-    { line: 33, expr: { lyra: "worried", akira: "flat" }, hide: ["gp0", "gp", "mom", "dad", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam([4.6, 1.5, 8.6], [3.3, 1.5, 11.2], 32) },
+    { line: 33, expr: { lyra: "worried", akira: "flat" }, hide: ["gp0", "gp", "mom", "dad", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam([2.0, 1.5, 8.4], [3.7, 1.45, 11.2], 32) },
       overlay: (t, _c, ctx) => <><GlowG k={0.5} /><Gold text="TONIGHT, AT THE GATE. THE HANDS." x={640} y={640} t={t} at={rel(ctx, t, 60.7)} size={44} until={rel(ctx, t, 63.5)} /><Gold text="THAT WAS YOU TOO." x={640} y={640} t={t} at={rel(ctx, t, 63.7)} size={52} /></> },
   ],
 };

@@ -143,9 +143,9 @@ const COUNCIL: Scene = {
 // ------------------------------------------------------------------ winter: the deathbed
 const GB: V3 = [-2.25, 0.42, 0.45], AKB: V3 = [-0.95, 0, 1.5];
 /** the quilt over him: drawn from his head, so he reads as propped up in the bed */
-const Quilt: React.FC<{ ctx: { head: (id: string) => { x: number; y: number; r: number } | null } }> = ({ ctx }) => { const h = ctx.head("grandpa"); if (!h) return null;
-  const y = h.y + h.r * 2.7, w = h.r * 3.4;
-  return <path d={`M ${h.x - w} ${y + h.r * 0.3} Q ${h.x} ${y - h.r * 0.25} ${h.x + w} ${y + h.r * 0.3} L ${h.x + w * 1.05} 760 L ${h.x - w * 1.05} 760 Z`} fill="#1E3466" stroke={I} strokeWidth={Math.max(3, h.r * 0.06)} />; };
+const Quilt: React.FC<{ ctx: { head: (id: string) => { x: number; y: number; r: number } | null; foot: (id: string) => { x: number; y: number; ppu: number } | null } }> = ({ ctx }) => { const h = ctx.head("grandpa"); if (!h) return null;
+  const f = ctx.foot("grandpa"), y = h.y + h.r * 2.7, w = h.r * 3.4, bot = f ? Math.min(760, Math.max(y + h.r * 1.2, f.y + h.r * 0.4)) : 760;
+  return <path d={`M ${h.x - w} ${y + h.r * 0.3} Q ${h.x} ${y - h.r * 0.25} ${h.x + w} ${y + h.r * 0.3} L ${h.x + w * 1.05} ${bot} Q ${h.x} ${bot + h.r * 0.3} ${h.x - w * 1.05} ${bot} Z`} fill="#1E3466" stroke={I} strokeWidth={Math.max(3, h.r * 0.06)} />; };
 const BED: Scene = {
   id: "a13_bed", set: "marrowhouse", setProps: { dark: true, window: "#3A4870", fireK: [[0, 0.25]] }, wide: cam([0.5, 1.8, 6.5], [-1.8, 0.9, 1.4], 44),
   actors: [
@@ -185,7 +185,7 @@ const BURIAL: Scene = {
       overlay: (t, _c, ctx) => { const a = rel(ctx, t, 39.8), u = Math.max(0, Math.min(1, (t - a) / 3.2));
         return <><Rain t={t} /><Tint c="#F0C890" o={0.25 * u} /><Gold text="GRAVE 1000" x={640} y={110} t={t} at={a} size={56} /><Gold text="IT TAKES ALL DAY" x={640} y={640} t={t} at={rel(ctx, t, 42.0)} size={44} white /></>; } },
     // tilt along the lantern light: Tobin -> Squeak on the headstone
-    { line: 19, act: { tobin: "hold_lantern", akira: "shovel_dig" }, frame: { kind: "cam", cam: cam([0.0, 1.3, -5.4], [1.7, 1.0, -0.8], 40), cam1: cam([0.4, 1.25, -4.6], [2.25, 1.05, 0.2], 34) },
+    { line: 19, act: { tobin: "hold_lantern", akira: "shovel_dig" }, frame: { kind: "cam", cam: cam([1.0, 1.3, -4.4], [1.6, 1.0, -0.9], 42), cam1: cam([1.2, 1.3, -3.9], [2.25, 1.1, 0.2], 36) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="TOBIN" x={640} y={110} t={t} at={rel(ctx, t, 43.3)} size={52} /><Gold text="SQUEAK" x={640} y={110} t={t} at={rel(ctx, t, 44.8)} size={52} /></> },
     // 135mm lock on the hooded girl at the gate
     { line: 21, act: { tobin: "hold_lantern" }, frame: { kind: "cam", cam: cam([1.8, 1.5, -3.0], [0.35, 1.4, 12.4], 9) },

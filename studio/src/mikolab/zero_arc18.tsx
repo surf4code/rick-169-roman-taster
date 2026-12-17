@@ -19,9 +19,9 @@ import { RedSky, Moon, King } from "./zero_arc16";
 const I = "#151230", RED = "#C8303A";
 const g = (x: number, z: number, dy = 0): V3 => [x, cemY(x, z) + dy, z];
 /** the sea of Hollows: chained (crimson eyes) or freed (dim eyes, chain stubs); kneel 0..1 */
-const Sea: React.FC<{ t: number; snapAt?: number; kneel?: number; still?: boolean; king?: boolean }> = ({ t, snapAt = 1e9, kneel = 0, still, king }) => <g><RedSky k={0.9} /><Moon x={1060} y={130} r={80} />
+const Sea: React.FC<{ t: number; snapAt?: number; kneel?: number; still?: boolean; king?: boolean }> = ({ t, snapAt = 1e9, kneel = 0, still, king }) => <g><RedSky /><Moon x={1060} y={130} r={80} />
   <rect x={-40} y={400} width={1360} height={400} fill="#1E1418" />
-  {king && <g transform="translate(640 -160) scale(0.55)"><path d="M -260 1400 L -200 600 Q -260 400 -200 200 Q -120 40 0 30 Q 120 40 200 200 Q 260 400 200 600 L 260 1400 Z" fill="#0E0A12" stroke="#3A1820" strokeWidth={8} />
+  {king && <g transform="translate(640 60) scale(0.3)"><path d="M -260 1400 L -200 600 Q -260 400 -200 200 Q -120 40 0 30 Q 120 40 200 200 Q 260 400 200 600 L 260 1400 Z" fill="#0E0A12" stroke="#3A1820" strokeWidth={8} />
     {[-120, -60, 0, 60, 120].map((x, i) => <path key={i} d={`M ${x - 22} 40 L ${x} ${-90 - (i % 2) * 60} L ${x + 22} 40 Z`} fill="#1A1218" stroke="#5A4A50" strokeWidth={6} />)}<ellipse cx={-60} cy={140} rx={26} ry={16} fill="#FF8A2A" /><ellipse cx={60} cy={140} rx={26} ry={16} fill="#FF8A2A" /></g>}
   {Array.from({ length: 160 }, (_, i) => { const row = Math.floor(i / 20), col = i % 20, sc = 0.25 + row * 0.12, x = ((col * 70 + row * 23) % 1400) - 60 + (still ? 0 : Math.sin(t + i) * 2), y = 420 + row * 40;
     if (king && Math.abs(x - 640) < 130 && row < 4) return null;
@@ -32,7 +32,7 @@ const Sea: React.FC<{ t: number; snapAt?: number; kneel?: number; still?: boolea
   <rect x={-40} y={-40} width={1360} height={800} fill={RED} opacity={0.06} /></g>;
 /** one Hollow pulls at his chain: it snaps (a link flies, glints) */
 const Snap: React.FC<{ t: number; at: number }> = ({ t, at }) => { const u = t - at, pull = Math.min(1, Math.max(0, (t - at + 2) / 2)), s = u > 0;
-  return <g transform={`translate(640 380) scale(${1 + Math.max(0, t) * 0.03}) translate(-640 -380)`}><RedSky k={0.9} />
+  return <g transform={`translate(640 380) scale(${1 + Math.max(0, t) * 0.03}) translate(-640 -380)`}><RedSky />
     <path d="M 340 800 Q 340 300 520 220 Q 640 180 760 220 Q 940 300 940 800 Z" fill="#0E0A12" />
     <ellipse cx={560} cy={330} rx={30} ry={18} fill={s ? "#7A6A70" : "#FF8A2A"} /><ellipse cx={720} cy={330} rx={30} ry={18} fill={s ? "#7A6A70" : "#FF8A2A"} />
     {!s && <g>{Array.from({ length: 9 }, (_, i) => <ellipse key={i} cx={420 + i * 52 + pull * (i - 4) * 6} cy={560} rx={30} ry={18} fill="none" stroke={RED} strokeWidth={10} />)}</g>}
@@ -93,10 +93,10 @@ const STANDOFF: Scene = {
     { line: 13, frame: INS, overlay: (t, _c, ctx) => <><Sea t={t} snapAt={-99} kneel={1} still /><Gold text="NEVER MONSTERS" x={640} y={110} t={t} at={rel(ctx, t, 29.7)} size={52} until={rel(ctx, t, 31.4)} /><Gold text="THE FORGOTTEN" x={640} y={110} t={t} at={rel(ctx, t, 31.5)} size={56} /></> },
     { line: 15, frame: INS, overlay: (t, _c, ctx) => <><King t={2.2 + (t - rel(ctx, t, 32.63)) * 0.1} part="tall" /><Gold text="THE FIRST ONE EVER FORGOTTEN" x={640} y={110} t={t} at={rel(ctx, t, 33.0)} size={44} until={rel(ctx, t, 35.0)} /><Gold text="A KING" x={640} y={110} t={t} at={rel(ctx, t, 35.1)} size={64} /></> },
     // you say his name: creep, then his lips on the name
-    { line: 16, act: { akira: "shovel" }, expr: { akira: "sad" }, frame: { kind: "cam", cam: cam([0.2, 1.3, 1.6], [0, 1.6, -1], 30), cam1: cam([0.18, 1.32, 1.2], [0, 1.62, -1], 28) },
+    { line: 16, act: { akira: "shovel" }, expr: { akira: "sad" }, frame: { kind: "cam", cam: cam(g(0.2, 1.6, 1.25), g(0, -1, 1.5), 30), cam1: cam(g(0.18, 1.2, 1.3), g(0, -1, 1.52), 28) },
       overlay: (t, _c, ctx) => <><RedG k={0.6} /><Gold text="you say his name" x={640} y={640} t={t} at={rel(ctx, t, 36.1)} size={42} white /></> },
-    { line: 17, act: { akira: "shovel" }, expr: { akira: "flat" }, frame: { kind: "cam", cam: cam([0.05, 1.62, 0.85], [0, 1.6, -1], 20) }, overlay: (t, _c, ctx) => <><RedG k={0.5} /><Gold text="VAELEN." x={640} y={640} t={t} at={rel(ctx, t, 37.4)} size={74} /></> },
-    { line: 18, frame: INS, overlay: (t, _c, ctx) => <><King t={0} part="crown" chainFall={ss((t - rel(ctx, t, 40.3)) / 1.6)} /><Gold text="HE STOPS" x={640} y={110} t={t} at={rel(ctx, t, 38.6)} size={56} until={rel(ctx, t, 40.1)} /><Gold text="THE CHAINS FALL AWAY" x={640} y={110} t={t} at={rel(ctx, t, 40.3)} size={50} /></> },
+    { line: 17, act: { akira: "shovel" }, expr: { akira: "flat" }, frame: { kind: "cam", cam: cam(g(0.05, 0.85, 1.55), g(0, -1, 1.55), 26) }, overlay: (t, _c, ctx) => <><RedG k={0.5} /><Gold text="VAELEN." x={640} y={640} t={t} at={rel(ctx, t, 37.4)} size={74} /></> },
+    { line: 18, frame: INS, overlay: (t, _c, ctx) => <><King t={0} part="chest" chainFall={ss((t - rel(ctx, t, 40.3)) / 1.6)} /><Gold text="HE STOPS" x={640} y={110} t={t} at={rel(ctx, t, 38.6)} size={56} until={rel(ctx, t, 40.1)} /><Gold text="THE CHAINS FALL AWAY" x={640} y={110} t={t} at={rel(ctx, t, 40.3)} size={50} /></> },
     { line: 20, frame: INS, overlay: (t, _c, ctx) => <><Ash t={t} a={rel(ctx, t, 43.4)} /><Gold text="SILVER LIGHT" x={640} y={110} t={t} at={rel(ctx, t, 43.6)} size={54} until={rel(ctx, t, 46.9)} /><Gold text="THE MOON" x={640} y={110} t={t} at={rel(ctx, t, 47.1)} size={54} /></> },
   ],
 };

@@ -47,7 +47,7 @@ const YARD: Scene = { ...YARD_BASE, beats: [
     // the oner: kneeling eye level, Akira left, Lyra right; Squeak climbs in
     { line: 2, at: 0.3, act: { akira: "kneel", lyra: { do: "kneel", at: 0.6 } }, hide: ["garrick"], frame: { kind: "cam", cam: cam([0.5, 0.95, 1.6], [0.5, 0.8, 4.1], 34), cam1: cam([0.5, 0.92, 1.9], [0.5, 0.8, 4.1], 32) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="LYRA" x={640} y={110} t={t} at={rel(ctx, t, 7.8)} size={54} /><Gold text="she doesn't say anything" x={640} y={640} t={t} at={rel(ctx, t, 9.7)} size={42} white /></> },
-    { line: 4, act: { akira: "kneel", lyra: "kneel" }, hide: ["garrick"], frame: { kind: "cam", cam: cam([0.5, 0.92, 1.9], [0.4, 0.7, 4.1], 32), cam1: cam([0.3, 0.85, 2.1], [0.1, 0.6, 4.1], 28) },
+    { line: 4, act: { akira: "kneel", lyra: "kneel" }, hide: ["garrick"], frame: { kind: "cam", cam: cam([0.5, 1.2, 1.6], [0.5, 1.2, 4.1], 34), cam1: cam([0.4, 1.15, 1.9], [0.4, 1.1, 4.1], 32) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="SQUEAK" x={640} y={110} t={t} at={rel(ctx, t, 11.0)} size={52} /></> },
     { line: 5, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Letter t={t} line={rel(ctx, t, 17.0)} /><Gold text="LORD THORNE'S DESK" x={640} y={660} t={t} at={rel(ctx, t, 14.8)} size={44} white until={rel(ctx, t, 18.9)} /></> },
     // he reads it twice: push; the camera stops when his head turns
@@ -61,7 +61,7 @@ const YARD: Scene = { ...YARD_BASE, beats: [
 const RUN: Scene = { ...YARD_BASE, id: "a15_run", setProps: { field: false, fresh: true, third: "ALDRICH HALE", gate: true, torches: TORCH_Y },
   extras: [{ n: 24, area: [-5.5, 5.5, 8.0, 13.5], kind: "zdig", face: [0, 20], seed: 151 }], beats: [
     // the last chaos: torches stream out of the gate
-    { line: 0, act: { akira: "kneel", garrick: "strain" }, hide: ["lyra", "squeak"], frame: { kind: "cam", cam: cam([-3.5, 1.6, 2.0], [-1.0, 1.2, 8.0], 44), cam1: cam([-2.5, 1.6, 2.6], [1.5, 1.2, 12.0], 44) },
+    { line: 0, act: { akira: "kneel", garrick: "strain" }, hide: ["lyra", "squeak", "akira"], frame: { kind: "cam", cam: cam([-3.5, 1.6, 2.0], [-1.0, 1.2, 8.0], 44), cam1: cam([-2.5, 1.6, 2.6], [1.5, 1.2, 12.0], 44) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="THE DIGGERS RUN" x={640} y={110} t={t} at={rel(ctx, t, 0.6)} size={52} /></> },
   ] };
 

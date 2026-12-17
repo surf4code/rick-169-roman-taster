@@ -138,7 +138,7 @@ const SUMMER: Scene = {
     { line: 18, frame: INS, overlay: (t, _c, ctx) => <><Chair t={t} /><Gold text="DAME ODILE SUPERVISES" x={640} y={110} t={t} at={rel(ctx, t, 44.3)} size={48} until={rel(ctx, t, 45.8)} /><Gold text="SHE BROUGHT A CHAIR." x={640} y={110} t={t} at={rel(ctx, t, 45.9)} size={50} /></> },
     { line: 20, act: { hollis: "shovel" }, hide: ["pell", "dace", "sable"], frame: { kind: "cam", cam: cam([0.4, 1.6, 9.4], [0.4, 1.3, 5.2], 34) },
       overlay: (t, _c, ctx) => <><Gold2 /><Gold text="NOT A MAGISTRATE ANYMORE" x={640} y={110} t={t} at={rel(ctx, t, 46.9)} size={46} /></> },
-    { line: 21, frame: INS, overlay: (t, _c, ctx) => <><Card t={t} strike={rel(ctx, t, 53.4)} /><Gold text="KRELL" x={640} y={110} t={t} at={rel(ctx, t, 50.6)} size={50} /></> },
+    { line: 21, frame: INS, overlay: (t, _c, ctx) => <><Card t={t} strike={rel(ctx, t, 53.4)} /><Gold text="KRELL" x={1125} y={360} t={t} at={rel(ctx, t, 50.6)} size={50} /></> },
   ],
 };
 // ------------------------------------------------------------------ one year later: the chapel roof, golden hour

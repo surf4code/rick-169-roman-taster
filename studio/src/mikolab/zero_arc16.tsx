@@ -66,7 +66,7 @@ const Million: React.FC<{ t: number }> = ({ t }) => <g><RedSky /><Moon x={1050} 
 /** both house armies charge left to right; skeletons stop; turn; go for their masters (the masters flee, nobody is hurt) */
 const Armies: React.FC<{ t: number; stop: number; turn: number; chase: number }> = ({ t, stop, turn, chase }) => {
   const runX = Math.min(t, stop) * 160, tn = ss((t - turn) / 0.4), ch = Math.max(0, t - chase) * 220;
-  return <g><RedSky k={0.8} /><Moon x={1080} y={120} r={70} /><rect x={-40} y={380} width={1360} height={420} fill="#3A3034" />
+  return <g><RedSky /><Moon x={1080} y={120} r={70} /><rect x={-40} y={380} width={1360} height={420} fill="#3A3034" />
     {Array.from({ length: 40 }, (_, i) => { const row = i % 4, x = -200 + (i >> 2) * 70 + runX - ch * (tn > 0.5 ? 1 : 0), y = 440 + row * 70, red = i % 2 === 0, bob = t < stop ? Math.abs(Math.sin(t * 9 + i)) * 8 : 0;
       return <g key={i} transform={`translate(${x} ${y - bob}) scale(${tn > 0.5 ? -1 : 1} 1)`}>
         <circle cx={0} cy={-70} r={16} fill="#ECE6D6" stroke={I} strokeWidth={3} /><path d="M 0 -54 L 0 -10 M -16 -40 L 16 -30 M 0 -10 L -12 18 M 0 -10 L 12 18" stroke="#ECE6D6" strokeWidth={7} strokeLinecap="round" />
@@ -112,7 +112,7 @@ const MOON: Scene = {
   ],
 };
 // ------------------------------------------------------------------ the stand at the cemetery wall
-const LW: V3 = g(3.4, 11.55), AKS: V3 = g(3.4, 10.75);
+const LW: V3 = g(4.0, 11.6), AKS: V3 = g(3.4, 10.75);
 const RING: V3[] = Array.from({ length: 12 }, (_, i) => { const a = Math.PI * (0.08 + 0.84 * (i / 11)), r = 2.8 + (i % 2) * 0.5; return g(3.4 + Math.cos(a) * r, 11.55 - Math.sin(a) * r); });
 const STAND: Scene = {
   id: "a16_stand", set: "cemetery", setProps: { field: false, fresh: true, third: "ALDRICH HALE", gate: true, redMoon: true }, wide: cam([3.4, 9, 2], [3.4, 0, 10], 50),
@@ -125,7 +125,7 @@ const STAND: Scene = {
     // overhead orbit of the closing ring: Lyra small for the first time
     { line: 19, hide: ["akira"], frame: { kind: "cam", cam: cam([1.0, 9.0, 6.0], [3.4, 0, 10.4], 46), cam1: cam([6.0, 8.5, 6.4], [3.4, 0, 10.4], 46) },
       overlay: (t, _c, ctx) => <><RedG /><Gold text="LYRA'S FIFTY SOLDIERS" x={640} y={110} t={t} at={rel(ctx, t, 42.7)} size={50} /><Gold text="HER OWN" x={640} y={640} t={t} at={rel(ctx, t, 44.85)} size={50} /></> },
-    { line: 21, hide: ["akira"], frame: { kind: "cam", cam: cam([3.4, 1.5, 6.4], [3.4, 1.4, 11.0], 36), cam1: cam([3.4, 1.5, 7.6], [3.4, 1.4, 11.3], 34) },
+    { line: 21, hide: ["akira"], frame: { kind: "cam", cam: cam([3.4, 3.2, 6.8], [3.6, 1.0, 11.3], 30), cam1: cam([3.4, 3.0, 7.4], [3.7, 1.0, 11.4], 28) },
       overlay: (t, _c, ctx) => <><RedG /><Gold text="SHE BACKS UP AGAINST THE WALL" x={640} y={640} t={t} at={rel(ctx, t, 46.0)} size={44} white /></> },
     // track with Akira walking in; stops when he stops; shovel planted
     { line: 22, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-0.5, 1.5, 9.0], [-1.0, 1.2, 7.4], 40), cam1: cam([2.0, 1.5, 8.2], [3.3, 1.2, 10.6], 40) },

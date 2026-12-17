@@ -141,7 +141,7 @@ const GATE: Scene = {
     { line: 3, act: { pell: "shove", dace: "shove_L", akira: "strain" }, shake: [[3.1, 0.2]], frame: { kind: "cam", cam: cam([2.6, 1.6, 11.2], [-0.8, 1.2, 13.6], 40), cam1: cam([2.4, 1.6, 12.0], [-1.6, 1.2, 14.4], 40) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="PELL" x={420} y={110} t={t} at={rel(ctx, t, 2.8)} size={50} /><Gold text="DACE" x={640} y={110} t={t} at={rel(ctx, t, 3.4)} size={50} /></> },
     // the lantern rises into the torchlight: tilt + push
-    { line: 4, act: { garrick: "lantern_up" }, hide: ["grue"], frame: { kind: "cam", cam: cam(g(-0.4, 12.2, 1.4), g(1.5, 14.8, 1.35), 34), cam1: cam(g(-0.1, 12.6, 1.55), g(1.5, 14.8, 1.7), 30) },
+    { line: 4, act: { garrick: "lantern_up" }, hide: ["grue"], frame: { kind: "cam", cam: cam(g(-0.4, 12.2, 1.4), g(1.5, 14.8, 1.35), 34), cam1: cam(g(-0.2, 12.4, 1.5), g(1.5, 14.8, 1.5), 32) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="DAD'S LANTERN" x={640} y={110} t={t} at={rel(ctx, t, 6.5)} size={52} /></> },
     { line: 5, act: { garrick: "lantern_up" }, hide: ["grue"], frame: { kind: "cam", cam: cam(g(0.2, 12.7, 1.5), g(1.5, 14.8, 1.45), 28) }, overlay: (t, _c, ctx) => <><NightG /><Gold text="THIS WAS YOUR DADDY'S?" x={640} y={640} t={t} at={rel(ctx, t, 9.2)} size={50} /></> },
   ],
@@ -167,7 +167,7 @@ const FIGHT: Scene = {
     // creep on his frozen face; glass glints
     { line: 7, expr: { akira: "shock" }, frame: { kind: "cam", cam: cam([2.0, 1.75, 2.6], [1.8, 1.7, 4.6], 30), cam1: cam([1.95, 1.75, 3.0], [1.8, 1.72, 4.6], 26) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="TEN YEARS YOU NEVER SHOUTED" x={640} y={640} t={t} at={rel(ctx, t, 13.6)} size={44} white until={rel(ctx, t, 15.7)} /><Gold text="NOT ONCE." x={640} y={640} t={t} at={rel(ctx, t, 15.75)} size={50} white /></> },
-    { line: 9, act: { akira: "fists" }, expr: { akira: "angry" }, shake: [[17.4, 0.35]], frame: { kind: "cam", cam: cam([1.9, 1.75, 2.8], [1.8, 1.72, 4.6], 22) },
+    { line: 9, act: { akira: "fists" }, expr: { akira: "angry" }, shake: [[17.4, 0.35]], frame: { kind: "cam", cam: cam([1.9, 1.75, 2.6], [1.8, 1.72, 4.6], 26) },
       overlay: (t, _c, ctx) => <Gold text="YOU SHOUT NOW." x={640} y={640} t={t} at={rel(ctx, t, 16.9)} size={64} /> },
     // lateral track with the clumsy charge
     { line: 10, act: { akira: "fists" }, frame: { kind: "cam", cam: cam([2.4, 1.3, 1.0], [1.6, 1.1, 4.4], 40), cam1: cam([0.4, 1.3, 0.6], [0.0, 1.1, 3.8], 40) },
