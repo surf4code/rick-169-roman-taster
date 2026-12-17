@@ -144,7 +144,7 @@ const DEAD: Scene = {
     // 999 skulls turn in one ripple; then his eyes on his own name
     { line: 18, act: { akira: "shovel" }, hide: ["gp", "mom", "dad", "gp0"], frame: { kind: "cam", cam: cam([1.0, 2.6, 15.6], [3.4, 1.4, 10.8], 44), cam1: cam([2.0, 2.2, 14.6], [3.4, 1.5, 10.8], 40) },
       overlay: (t, _c, ctx) => <><GlowG /><Gold text="THE SAME WORD" x={640} y={110} t={t} at={rel(ctx, t, 32.0)} size={50} /></> },
-    { line: 19, act: { akira: "shovel" }, hide: ["gp", "mom", "dad", "gp0"], frame: { kind: "cam", cam: cam([3.4, 1.62, 9.6], [3.4, 1.6, 10.75], 22) },
+    { line: 19, act: { akira: "shovel" }, hide: ["gp", "mom", "dad", "gp0"], frame: { kind: "cam", cam: cam([3.4, 1.62, 8.9], [3.4, 1.6, 10.75], 20) },
       overlay: (t, _c, ctx) => <><GlowG k={0.6} /><Gold text="AKIRA" x={640} y={640} t={t} at={rel(ctx, t, 33.95)} size={76} /></> },
     { line: 20, frame: INS, overlay: (t, _c, ctx) => <><Flashes t={t} a={rel(ctx, t, 35.25)} /><Gold text="TEN YEARS" x={640} y={110} t={t} at={rel(ctx, t, 35.3)} size={52} until={rel(ctx, t, 37.0)} /><Gold text="THEY NEVER LEFT" x={640} y={110} t={t} at={rel(ctx, t, 37.05)} size={52} /></> },
   ],
@@ -169,7 +169,7 @@ const FAMILY: Scene = {
     { line: 28, hide: ["gp0", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam([2.2, 0.9, 11.6], [1.9, 1.5, 9.6], 30) }, overlay: (t, _c, ctx) => <><GlowG k={0.6} /><Gold text="YOUR MOM" x={640} y={110} t={t} at={rel(ctx, t, 51.1)} size={54} /></> },
     { line: 29, hide: ["gp0", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam([4.4, 0.9, 11.6], [4.8, 1.6, 9.6], 30) }, overlay: (t, _c, ctx) => <><GlowG k={0.6} /><Gold text="YOUR DAD" x={640} y={110} t={t} at={rel(ctx, t, 52.2)} size={54} /></> },
     { line: 30, frame: INS, overlay: (t, _c, ctx) => <><Relight t={t} at={rel(ctx, t, 57.3)} /><Gold text="THE BENT LANTERN" x={640} y={110} t={t} at={rel(ctx, t, 54.0)} size={50} until={rel(ctx, t, 57.2)} /><Gold text="IT LIGHTS." x={640} y={110} t={t} at={rel(ctx, t, 57.35)} size={60} /></> },
-    { line: 32, hide: ["gp0", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam([2.3, 1.55, 11.3], [1.9, 1.5, 9.6], 24) }, overlay: (t, _c, ctx) => <><GlowG k={0.4} /><Gold text="YOU KEPT SAYING OUR NAMES." x={640} y={640} t={t} at={rel(ctx, t, 58.5)} size={48} /></> },
+    { line: 32, hide: ["gp0", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam([2.3, 1.55, 11.6], [1.9, 1.5, 9.6], 24) }, overlay: (t, _c, ctx) => <><GlowG k={0.4} /><Gold text="YOU KEPT SAYING OUR NAMES." x={640} y={640} t={t} at={rel(ctx, t, 58.5)} size={48} /></> },
     // Lyra's realisation: a two-shot lock, ends on her look
     { line: 33, expr: { lyra: "worried", akira: "flat" }, hide: ["gp0", "gp", "mom", "dad", ...WALKERS.map((w) => w.id)], frame: { kind: "cam", cam: cam([4.6, 1.5, 8.6], [3.3, 1.5, 11.2], 32) },
       overlay: (t, _c, ctx) => <><GlowG k={0.5} /><Gold text="TONIGHT, AT THE GATE. THE HANDS." x={640} y={640} t={t} at={rel(ctx, t, 60.7)} size={44} until={rel(ctx, t, 63.5)} /><Gold text="THAT WAS YOU TOO." x={640} y={640} t={t} at={rel(ctx, t, 63.7)} size={52} /></> },

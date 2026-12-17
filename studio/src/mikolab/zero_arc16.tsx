@@ -38,14 +38,15 @@ const Wall: React.FC<{ t: number; fall: number }> = ({ t, fall }) => { const f =
       return <g key={c + "_" + r} transform={`translate(${x + sh + f * (c - 2.5) * 30} ${y + drop}) rotate(${rot})`}><rect x={-58} y={-38} width={116} height={76} fill="#5A4A4E" stroke={I} strokeWidth={5} /></g>; }))}
     {f > 0 && Array.from({ length: 18 }, (_, i) => <circle key={"d" + i} cx={200 + i * 60} cy={560 - f * 120} r={60 + f * 140 + (i % 3) * 30} fill="#8A7A7A" opacity={0.35 * f} />)}</g>; };
 /** the Hollow King: feet; tilt past the chapel; crown; chest carving */
-export const King: React.FC<{ t: number; part: "feet" | "tall" | "crown" | "chest" }> = ({ t, part }) => {
-  const body = <g>
+export const King: React.FC<{ t: number; part: "feet" | "tall" | "crown" | "chest"; chainFall?: number; ash?: number }> = ({ t, part, chainFall = 0, ash = 0 }) => {
+  const body = <g opacity={1 - ash}>
     <path d="M -260 1400 L -200 600 Q -260 400 -200 200 Q -120 40 0 30 Q 120 40 200 200 Q 260 400 200 600 L 260 1400 Z" fill="#0E0A12" stroke="#3A1820" strokeWidth={8} />
     <ellipse cx={-60} cy={140} rx={26} ry={16} fill="#FF8A2A" /><ellipse cx={60} cy={140} rx={26} ry={16} fill="#FF8A2A" />
     {[-120, -60, 0, 60, 120].map((x, i) => <path key={i} d={`M ${x - 22} 40 L ${x} ${-90 - (i % 2) * 60} L ${x + 22} 40 Z`} fill="#1A1218" stroke="#5A4A50" strokeWidth={6} />)}
-    <g transform="translate(0 420)"><path d="M -60 -90 L 60 -90 L 60 90 L -60 90 Z" fill="none" stroke={RED} strokeWidth={10} /><path d="M -60 0 L -10 -20 L 10 20 L 60 0" stroke={RED} strokeWidth={10} fill="none" />
-      <path d="M -40 -90 Q 0 -150 40 -90" stroke={RED} strokeWidth={10} fill="none" /></g>
-    {Array.from({ length: 6 }, (_, i) => <path key={"ch" + i} d={`M -220 ${300 + i * 140} Q 0 ${360 + i * 140} 220 ${300 + i * 140}`} stroke={RED} strokeWidth={8} fill="none" opacity={0.7} />)}</g>;
+    {/* the carving on his chest: a broken crown */}
+    <g transform="translate(0 420)"><path d="M -90 60 L -90 -40 L -50 10 L -20 -70 L 0 -10 M 20 -30 L 40 -70 L 60 10 L 90 -40 L 90 60 Z" fill="none" stroke={RED} strokeWidth={10} strokeLinejoin="round" />
+      <path d="M -10 -60 L 6 -20 L -4 10 L 12 60" stroke={RED} strokeWidth={8} fill="none" /></g>
+    <g transform={`translate(0 ${chainFall * 900})`} opacity={1 - chainFall}>{Array.from({ length: 6 }, (_, i) => <path key={"ch" + i} d={`M -220 ${300 + i * 140} Q 0 ${360 + i * 140} 220 ${300 + i * 140}`} stroke={RED} strokeWidth={8} fill="none" opacity={0.7} />)}</g></g>;
   if (part === "feet") return <g><RedSky /><rect x={-40} y={520} width={1360} height={280} fill="#2A1A1C" />
     <g transform={`translate(640 ${-560 + Math.sin(t * 2) * 4}) scale(1)`}>{body}</g>{Array.from({ length: 10 }, (_, i) => <circle key={i} cx={300 + i * 70} cy={640} r={50} fill="#6A5A5A" opacity={0.3} />)}</g>;
   if (part === "tall") { const u = Math.min(1, t / 2.2);
@@ -98,9 +99,9 @@ const MOON: Scene = {
     { line: 5, frame: INS, overlay: (t, _c, ctx) => <><King t={t - rel(ctx, t, 11.18)} part="feet" /><Gold text="something walks through the gap" x={640} y={660} t={t} at={rel(ctx, t, 11.3)} size={42} white /></> },
     { line: 6, frame: INS, overlay: (t, _c, ctx) => <><King t={t - rel(ctx, t, 13.1)} part="tall" /><Gold text="TALLER THAN THE CHAPEL" x={640} y={660} t={t} at={rel(ctx, t, 13.3)} size={46} /></> },
     { line: 7, frame: INS, overlay: (t, _c, ctx) => <><King t={t - rel(ctx, t, 14.72)} part="crown" /><Gold text="A CROWN OF BLACK BONE" x={640} y={660} t={t} at={rel(ctx, t, 15.2)} size={46} /></> },
-    { line: 8, frame: INS, overlay: (t, _c, ctx) => <><King t={t - rel(ctx, t, 17.36)} part="chest" /><Gold text="A BROKEN LANTERN" x={640} y={110} t={t} at={rel(ctx, t, 18.0)} size={50} until={rel(ctx, t, 19.8)} />
+    { line: 8, frame: INS, overlay: (t, _c, ctx) => <><King t={t - rel(ctx, t, 17.36)} part="chest" /><Gold text="A BROKEN CROWN" x={640} y={110} t={t} at={rel(ctx, t, 18.0)} size={50} until={rel(ctx, t, 19.8)} />
       <Gold text="THE HOLLOW KING" x={640} y={110} t={t} at={rel(ctx, t, 19.9)} size={66} /></> },
-    { line: 9, act: { akira: "kneel", lyra: "kneel" }, expr: { akira: "angry" }, frame: { kind: "cam", cam: cam([-0.25, 1.18, 2.5], [0.1, 1.12, 4.0], 24) },
+    { line: 9, act: { akira: "kneel", lyra: "kneel" }, expr: { akira: "angry" }, frame: { kind: "cam", cam: cam([-0.3, 1.18, 2.1], [0.1, 1.12, 4.0], 24) },
       overlay: (t, _c, ctx) => <><RedG /><Gold text="THE THING THAT TOOK YOUR PARENTS" x={640} y={640} t={t} at={rel(ctx, t, 21.3)} size={44} /></> },
     { line: 10, frame: INS, overlay: (t, _c, ctx) => <><Million t={t} /><Gold text="THE HOLLOWS" x={640} y={110} t={t} at={rel(ctx, t, 23.6)} size={60} /><Odometer t={t} at={rel(ctx, t, 25.2)} x={640} y={300} size={110} target={1000000} sub="IN CRIMSON CHAIN" /></> },
     { line: 12, frame: INS, overlay: (t, _c, ctx) => <><Armies t={t - rel(ctx, t, 29.52)} stop={3.5} turn={6.4} chase={10.6} />

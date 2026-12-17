@@ -47,13 +47,13 @@ const YARD: Scene = { ...YARD_BASE, beats: [
     // the oner: kneeling eye level, Akira left, Lyra right; Squeak climbs in
     { line: 2, at: 0.3, act: { akira: "kneel", lyra: { do: "kneel", at: 0.6 } }, hide: ["garrick"], frame: { kind: "cam", cam: cam([0.5, 0.95, 1.6], [0.5, 0.8, 4.1], 34), cam1: cam([0.5, 0.92, 1.9], [0.5, 0.8, 4.1], 32) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="LYRA" x={640} y={110} t={t} at={rel(ctx, t, 7.8)} size={54} /><Gold text="she doesn't say anything" x={640} y={640} t={t} at={rel(ctx, t, 9.7)} size={42} white /></> },
-    { line: 4, act: { akira: "kneel", lyra: "kneel" }, hide: ["garrick"], frame: { kind: "cam", cam: cam([0.5, 0.92, 1.9], [0.4, 0.7, 4.1], 32), cam1: cam([0.3, 0.85, 2.4], [0.1, 0.6, 4.1], 28) },
+    { line: 4, act: { akira: "kneel", lyra: "kneel" }, hide: ["garrick"], frame: { kind: "cam", cam: cam([0.5, 0.92, 1.9], [0.4, 0.7, 4.1], 32), cam1: cam([0.3, 0.85, 2.1], [0.1, 0.6, 4.1], 28) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="SQUEAK" x={640} y={110} t={t} at={rel(ctx, t, 11.0)} size={52} /></> },
     { line: 5, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Letter t={t} line={rel(ctx, t, 17.0)} /><Gold text="LORD THORNE'S DESK" x={640} y={660} t={t} at={rel(ctx, t, 14.8)} size={44} white until={rel(ctx, t, 18.9)} /></> },
     // he reads it twice: push; the camera stops when his head turns
-    { line: 8, act: { akira: "kneel", lyra: "kneel" }, expr: { akira: "worried" }, hide: ["garrick"], frame: { kind: "cam", cam: cam([-0.4, 1.15, 2.4], [0.1, 1.05, 4.0], 30), cam1: cam([-0.3, 1.12, 2.8], [0.1, 1.05, 4.0], 26) },
+    { line: 8, act: { akira: "kneel", lyra: "kneel" }, expr: { akira: "worried" }, hide: ["garrick"], frame: { kind: "cam", cam: cam([-0.6, 1.15, 2.0], [0.1, 1.05, 4.0], 30), cam1: cam([-0.5, 1.12, 2.25], [0.1, 1.05, 4.0], 26) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="you read it twice" x={640} y={640} t={t} at={rel(ctx, t, 21.8)} size={42} white /></> },
-    { line: 10, act: { akira: "kneel", lyra: "kneel" }, expr: { lyra: "worried" }, hide: ["garrick"], frame: { kind: "cam", cam: cam([1.4, 1.05, 2.6], [0.95, 1.12, 4.25], 28) },
+    { line: 10, act: { akira: "kneel", lyra: "kneel" }, expr: { lyra: "worried" }, hide: ["garrick"], frame: { kind: "cam", cam: cam([1.5, 1.05, 2.3], [0.95, 1.12, 4.25], 28) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="she's looking at the sky" x={640} y={640} t={t} at={rel(ctx, t, 24.1)} size={42} white /></> },
     // chapter end: a dead-still extreme wide, the pair tiny, the moon huge
     { line: 11, act: { akira: "kneel", lyra: "kneel" }, hide: ["garrick", "squeak"], frame: { kind: "cam", cam: cam([8, 0.8, 14], [-10, 3.5, -36], 46) }, overlay: () => <NightG /> },

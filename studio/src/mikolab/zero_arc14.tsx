@@ -18,6 +18,7 @@ import "./zero_arc13";
  */
 const I = "#151230";
 const g = (x: number, z: number, dy = 0): V3 => [x, cemY(x, z) + dy, z];
+const INS = { kind: "cam" as const, cam: cam([0, 6, 9], [0, 0, 3]) };
 // ------------------------------------------------------------------ 2D inserts
 /** the lantern hits Stone One in slow motion: glass, the flame goes out */
 const Smash: React.FC<{ t: number; at: number }> = ({ t, at }) => {
@@ -38,17 +39,48 @@ const Smash: React.FC<{ t: number; at: number }> = ({ t, at }) => {
       {u > 0.5 && <path d={`M 640 380 q 10 -60 -10 -120 q 20 -40 0 -90`} stroke="#8A8E9A" strokeWidth={6} fill="none" opacity={Math.min(0.6, (u - 0.5))} />}</g>}
   </g>;
 };
-/** palms full of glass: glints, fists close (no blood) */
-const Palms: React.FC<{ t: number; close: number }> = ({ t, close }) => { const c = ss((t - close) / 0.5);
-  return <g transform={`translate(640 400) scale(${1 + t * 0.04}) translate(-640 -400)`}>
-    <rect x={-40} y={-40} width={1360} height={800} fill="#1C1E2C" /><rect x={-40} y={460} width={1360} height={340} fill="#2E2A24" />
-    {[-1, 1].map((sd) => <g key={sd} transform={`translate(${640 + sd * 190} 440) scale(${sd} 1)`}>
-      <path d={`M -130 40 Q -150 -60 -60 -90 L 70 -90 Q 140 -70 130 20 Q 120 ${120 - 60 * c} 0 ${140 - 40 * c} Q -120 140 -130 40 Z`} fill="#F4E0CC" stroke={I} strokeWidth={7} />
-      {c < 0.9 && [[-40, -20], [10, 10], [50, -30], [-10, 50], [30, 60]].map(([x, y], i) => <path key={i} d={`M ${x} ${y} l 12 -16 l 8 20 Z`} fill="#E8F4FF" stroke="#9AB0C8" strokeWidth={2} opacity={1 - c} />)}
-      {[[-40, -20], [50, -30]].map(([x, y], i) => <circle key={"gl" + i} cx={x + 6} cy={y - 6} r={4 + 3 * Math.abs(Math.sin(t * 5 + i))} fill="#FFFFFF" opacity={0.9 * (1 - c)} />)}
-      {c > 0.1 && [0, 1, 2, 3].map((i) => <path key={"f" + i} d={`M ${-90 + i * 50} ${-80 + 40 * c} q 20 ${-30 + 50 * c} 40 0`} stroke={I} strokeWidth={6} fill="#F4E0CC" />)}
-      <path d="M -130 40 L -200 120 L -60 140 Z" fill="#1E1C26" stroke={I} strokeWidth={6} /></g>)}
-    <rect x={-40} y={-40} width={1360} height={800} fill="#FF9A40" opacity={0.08} /></g>; };
+/** palms full of glass: glints, fingers close (no blood) */
+const Palms: React.FC<{ t: number; close: number }> = ({ t, close }) => { const c = ss((t - close) / 0.6);
+  const hand = (sd: number) => <g transform={`translate(${640 + sd * 200} 470) scale(${sd} 1)`}>
+    <path d="M -150 120 L -80 40 Q -70 -40 0 -50 Q 80 -50 90 20 L 120 120 Z" fill="#F4E0CC" stroke={I} strokeWidth={7} strokeLinejoin="round" />
+    {[-55, -10, 35, 78].map((x, i) => { const L = (120 - Math.abs(i - 1.5) * 18) * (1 - 0.75 * c);
+      return <path key={i} d={`M ${x} -40 L ${x + i * 4 - 6} ${-40 - L}`} stroke={I} strokeWidth={36} strokeLinecap="round" />; })}
+    {[-55, -10, 35, 78].map((x, i) => { const L = (120 - Math.abs(i - 1.5) * 18) * (1 - 0.75 * c);
+      return <path key={"f" + i} d={`M ${x} -40 L ${x + i * 4 - 6} ${-40 - L}`} stroke="#F4E0CC" strokeWidth={24} strokeLinecap="round" />; })}
+    <path d={`M -80 40 Q ${-140 + 50 * c} ${-20 + 30 * c} ${-150 + 70 * c} ${-80 + 70 * c}`} stroke={I} strokeWidth={36} strokeLinecap="round" fill="none" />
+    <path d={`M -80 40 Q ${-140 + 50 * c} ${-20 + 30 * c} ${-150 + 70 * c} ${-80 + 70 * c}`} stroke="#F4E0CC" strokeWidth={24} strokeLinecap="round" fill="none" />
+    <path d="M -60 60 Q 0 20 60 50" stroke="#D8BCA8" strokeWidth={5} fill="none" />
+    {c < 0.8 && [[-40, 10], [10, 30], [50, -10], [-10, 70], [40, 80]].map(([x, y], i) => <path key={"g" + i} d={`M ${x} ${y} l 14 -18 l 9 22 Z`} fill="#E8F4FF" stroke="#7A90B0" strokeWidth={3} opacity={1 - c} />)}
+    {c < 0.8 && [[-34, 2], [56, -16], [16, 24]].map(([x, y], i) => <circle key={"s" + i} cx={x} cy={y} r={4 + 4 * Math.abs(Math.sin(t * 5 + i * 2))} fill="#FFFFFF" opacity={1 - c} />)}
+    <path d="M -150 120 L -190 260 L 150 260 L 120 120 Z" fill="#1E1C26" stroke={I} strokeWidth={6} /></g>;
+  return <g transform={`translate(640 420) scale(${1 + t * 0.03}) translate(-640 -420)`}>
+    <rect x={-40} y={-40} width={1360} height={800} fill="#1C1E2C" /><rect x={-40} y={560} width={1360} height={240} fill="#2E2A24" />
+    {hand(-1)}{hand(1)}<rect x={-40} y={-40} width={1360} height={800} fill="#FF9A40" opacity={0.08} /></g>; };
+/** Garrick, pulled into the ground to the waist, bony hands at his belt; talk animates the mouth */
+const GarrickPit: React.FC<{ t: number; talk?: boolean; point?: boolean; high?: boolean }> = ({ t, talk, point, high }) => { const m = talk ? Math.abs(Math.sin(t * 11)) : 0.3, wob = Math.sin(t * 7) * 4;
+  return <g transform={high ? "translate(640 360) scale(0.9) translate(-640 -330)" : ""}><rect x={-40} y={-40} width={1360} height={800} fill="#141A2A" />
+    <path d="M -40 480 Q 640 440 1320 480 L 1320 760 L -40 760 Z" fill="#1E2A1E" />
+    <g transform={`translate(${640 + wob} 0)`}>
+      <path d="M -150 500 L -130 300 Q 0 270 130 300 L 150 500 Z" fill="#B02030" stroke={I} strokeWidth={8} />
+      {[330, 370, 410, 450].map((y) => <circle key={y} cx={0} cy={y} r={7} fill="#E8C040" />)}<path d="M 0 300 L 0 500" stroke="#7A1018" strokeWidth={4} />
+      <path d="M -130 320 Q -220 260 -250 170" stroke="#B02030" strokeWidth={46} strokeLinecap="round" fill="none" /><circle cx={-252} cy={160} r={26} fill="#FFFFFF" stroke={I} strokeWidth={5} />
+      {point ? <><path d="M 130 320 L 330 300" stroke="#B02030" strokeWidth={46} strokeLinecap="round" /><circle cx={345} cy={298} r={26} fill="#FFFFFF" stroke={I} strokeWidth={5} /><path d="M 360 296 L 400 290" stroke="#FFFFFF" strokeWidth={10} strokeLinecap="round" /></> :
+        <><path d="M 130 320 Q 220 260 250 170" stroke="#B02030" strokeWidth={46} strokeLinecap="round" fill="none" /><circle cx={252} cy={160} r={26} fill="#FFFFFF" stroke={I} strokeWidth={5} /></>}
+      <circle cx={0} cy={190} r={110} fill="#F4F0EC" stroke={I} strokeWidth={8} /><path d="M -110 170 Q -100 70 0 70 Q 100 70 110 170 Q 60 120 0 125 Q -60 120 -110 170 Z" fill="#E06A2A" stroke={I} strokeWidth={6} />
+      <circle cx={-38} cy={190} r={22} fill="#FFFFFF" stroke={I} strokeWidth={5} /><circle cx={38} cy={190} r={22} fill="#FFFFFF" stroke={I} strokeWidth={5} /><circle cx={-38} cy={192} r={7} fill={I} /><circle cx={38} cy={192} r={7} fill={I} />
+      <ellipse cx={0} cy={250} rx={18} ry={6 + 16 * m} fill="#3A1418" stroke={I} strokeWidth={4} /></g>
+    <ellipse cx={640} cy={505} rx={250} ry={46} fill="#3A2C20" stroke={I} strokeWidth={6} />
+    {[-170, -90, 80, 160].map((x, i) => <g key={i} transform={`translate(${640 + x + wob} 505) rotate(${(i - 1.5) * 14})`}><path d="M 0 30 L 0 -26" stroke="#ECE6D6" strokeWidth={14} strokeLinecap="round" />
+      {[-12, -4, 4, 12].map((f, j) => <path key={j} d={`M 0 -26 Q ${f * 1.6} -44 ${f * 2.2} -40`} stroke="#ECE6D6" strokeWidth={7} strokeLinecap="round" fill="none" />)}</g>)}
+    <path d="M -40 520 Q 640 500 1320 520 L 1320 760 L -40 760 Z" fill="#1E2A1E" opacity={0.85} /></g>; };
+/** Pell and Dace, two small figures running down the hill toward the town lights */
+const RunToTown: React.FC<{ t: number }> = ({ t }) => <g><rect x={-40} y={-40} width={1360} height={800} fill="#121628" />
+  <path d="M -40 300 Q 400 360 1320 620 L 1320 760 L -40 760 Z" fill="#1E2A1E" />
+  {Array.from({ length: 14 }, (_, i) => <rect key={i} x={1000 + (i % 7) * 34} y={560 + Math.floor(i / 7) * 26} width={16} height={12} fill="#F4C870" opacity={0.85} />)}
+  {[0, 1].map((i) => { const u = Math.min(1, t * 0.22 + i * 0.04), x = 260 + u * 620 + i * 40, y = 370 + u * 170 + i * 10, b = Math.abs(Math.sin(t * 14 + i)) * 8;
+    return <g key={i} transform={`translate(${x} ${y - b}) scale(0.8)`}><circle cx={0} cy={-62} r={16} fill="#F4E0CC" stroke={I} strokeWidth={3} /><rect x={-12} y={-46} width={24} height={34} fill={i ? "#4E6A3A" : "#C8B488"} stroke={I} strokeWidth={3} />
+      <path d={`M -6 -12 L ${-14 + Math.sin(t * 14) * 10} 14 M 6 -12 L ${14 - Math.sin(t * 14) * 10} 14`} stroke={I} strokeWidth={6} strokeLinecap="round" /></g>; })}
+  {Array.from({ length: 8 }, (_, i) => <circle key={"d" + i} cx={240 + ((t * 120 + i * 30) % 640)} cy={380 + ((t * 30 + i * 9) % 160)} r={10 + i} fill="#6A6A6A" opacity={0.15} />)}</g>;
 /** his eyes roll white: the glasses fill with a white glow */
 const WhiteEyes: React.FC<{ t: number; at: number; fade?: number }> = ({ t, at, fade = 99 }) => { const w = ss((t - at) / 0.6) * (1 - ss((t - fade) / 0.8)), push = 1 + t * 0.05;
   return <g transform={`translate(640 360) scale(${push}) translate(-640 -360)`}>
@@ -79,7 +111,7 @@ const Bars: React.FC<{ t: number; at: number }> = ({ t, at }) => { const f = ss(
 /** Sable's boots, still stuck in the mud */
 const Boots: React.FC<{ t: number }> = ({ t }) => <g transform={`translate(640 420) scale(${1 + t * 0.02}) translate(-640 -420)`}>
   <rect x={-40} y={-40} width={1360} height={800} fill="#121628" /><path d="M -40 470 Q 640 440 1320 470 L 1320 760 L -40 760 Z" fill="#3A2E22" />
-  {[-1, 1].map((sd) => <g key={sd} transform={`translate(${640 + sd * 110} 470)`}><path d="M -55 -170 L 55 -170 L 60 10 L -60 10 Z" fill="#24243A" stroke={I} strokeWidth={8} />
+  {[-1, 1].map((sd) => <g key={sd} transform={`translate(${640 + sd * 150} 470) scale(1.4)`}><path d="M -55 -170 L 55 -170 L 60 10 L -60 10 Z" fill="#24243A" stroke={I} strokeWidth={8} />
     <path d="M -55 -170 L 55 -170 L 50 -150 L -50 -150 Z" fill="#D8AC3C" stroke={I} strokeWidth={5} /><ellipse cx={0} cy={-170} rx={55} ry={12} fill="#0E0E18" /></g>)}
   <ellipse cx={640} cy={480} rx={260} ry={26} fill="#2A2018" opacity={0.8} /></g>;
 const Black: React.FC = () => <rect x={-40} y={-40} width={1360} height={800} fill="#000000" />;
@@ -95,7 +127,7 @@ const GATE: Scene = {
   id: "a14_gate", set: "cemetery", setProps: { field: false, fresh: true, third: "ALDRICH HALE", gate: true, torches: TORCH_G }, wide: cam([0, 6, 2], [0, 1, 18], 50),
   actors: [
     { id: "akira", cast: "AKIRA20S", at: AKG, turn: 0.2, expr: "flat", walk: [AKG, g(-1.6, 14.0), 3.0, 5.2] },
-    { id: "grue", cast: "GRUE", at: g(0.5, 14.2), turn: -0.2, expr: "angry" },
+    { id: "grue", cast: "GRUE", at: g(0.1, 14.2), turn: -0.2, expr: "angry" },
     { id: "pell", cast: "PELL14", at: g(-1.0, 13.6), turn: 0.3, expr: "smug", walk: [g(-1.0, 13.6), g(-2.4, 14.6), 3.0, 5.2] },
     { id: "dace", cast: "DACE14", at: g(-0.6, 14.4), turn: 0.3, expr: "smug", walk: [g(-0.6, 14.4), g(-2.0, 15.4), 3.0, 5.2] },
     { id: "garrick", cast: "GARRICK14", at: g(1.5, 14.8), turn: -0.3, expr: "smug" },
@@ -103,15 +135,15 @@ const GATE: Scene = {
   ],
   extras: [{ n: 36, area: [-5.5, 5.5, 16.5, 26], kind: "zdig", face: [0, 12], seed: 141 }],
   beats: [
-    { line: 0, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([1.2, 1.7, 16.6], [0.5, 1.7, 14.2], 34) }, overlay: (t, _c, ctx) => <><NightG /><Gold text="MOVE, SON." x={640} y={640} t={t} at={rel(ctx, t, 0.1)} size={56} /></> },
+    { line: 0, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0.8, 1.7, 16.6], [0.1, 1.7, 14.2], 34) }, overlay: (t, _c, ctx) => <><NightG /><Gold text="MOVE, SON." x={640} y={640} t={t} at={rel(ctx, t, 0.1)} size={56} /></> },
     // the camera refuses with him: a lock
     { line: 2, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-0.3, 1.6, 9.8], [0, 1.45, 12.2], 30) }, overlay: (t, _c, ctx) => <><NightG /><Gold text="YOU DON'T." x={640} y={640} t={t} at={rel(ctx, t, 1.85)} size={60} /></> },
-    { line: 3, act: { pell: "drag", dace: "drag", akira: "strain" }, shake: [[3.1, 0.2]], frame: { kind: "cam", cam: cam([2.6, 1.6, 11.2], [-0.8, 1.2, 13.6], 40), cam1: cam([2.4, 1.6, 12.0], [-1.6, 1.2, 14.4], 40) },
+    { line: 3, act: { pell: "shove", dace: "shove_L", akira: "strain" }, shake: [[3.1, 0.2]], frame: { kind: "cam", cam: cam([2.6, 1.6, 11.2], [-0.8, 1.2, 13.6], 40), cam1: cam([2.4, 1.6, 12.0], [-1.6, 1.2, 14.4], 40) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="PELL" x={420} y={110} t={t} at={rel(ctx, t, 2.8)} size={50} /><Gold text="DACE" x={640} y={110} t={t} at={rel(ctx, t, 3.4)} size={50} /></> },
     // the lantern rises into the torchlight: tilt + push
-    { line: 4, act: { garrick: "lantern_up" }, frame: { kind: "cam", cam: cam([0.6, 1.3, 12.6], [1.5, 1.2, 14.8], 34), cam1: cam([0.9, 1.6, 13.3], [1.5, 2.1, 14.8], 30) },
+    { line: 4, act: { garrick: "lantern_up" }, hide: ["grue"], frame: { kind: "cam", cam: cam(g(-0.4, 12.2, 1.4), g(1.5, 14.8, 1.35), 34), cam1: cam(g(-0.1, 12.6, 1.55), g(1.5, 14.8, 1.7), 30) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="DAD'S LANTERN" x={640} y={110} t={t} at={rel(ctx, t, 6.5)} size={52} /></> },
-    { line: 5, act: { garrick: "lantern_up" }, frame: { kind: "cam", cam: cam([-0.4, 1.8, 13.0], [1.5, 1.95, 14.8], 28) }, overlay: (t, _c, ctx) => <><NightG /><Gold text="THIS WAS YOUR DADDY'S?" x={640} y={640} t={t} at={rel(ctx, t, 9.2)} size={50} /></> },
+    { line: 5, act: { garrick: "lantern_up" }, hide: ["grue"], frame: { kind: "cam", cam: cam(g(0.2, 12.7, 1.5), g(1.5, 14.8, 1.45), 28) }, overlay: (t, _c, ctx) => <><NightG /><Gold text="THIS WAS YOUR DADDY'S?" x={640} y={640} t={t} at={rel(ctx, t, 9.2)} size={50} /></> },
   ],
 };
 // ------------------------------------------------------------------ the yard by Stone One: the smash, the charge, the crawl, the cry
@@ -122,7 +154,7 @@ const FIGHT: Scene = {
   id: "a14_yard", set: "cemetery", setProps: YARD, wide: cam([0, 4, -3], [0, 1, 6], 50),
   actors: [
     { id: "akira", cast: "AKIRA20S", at: AKY, turn: -0.3, expr: "angry", walk: [AKY, g(0.1, 4.0), 18.4, 20.4] },
-    { id: "garrick", cast: "GARRICK14", at: GAY, turn: 0.3, expr: "smug", walk: [GAY, g(-1.0, 3.4, -0.85), 45.0, 48.6] },
+    { id: "garrick", cast: "GARRICK14", at: GAY, turn: 0.3, expr: "smug" },
     { id: "h1", cast: "HOUND", at: g(-2.8, 5.0), turn: 1, walk: [g(-2.8, 5.0), g(-0.4, 4.3), 21.9, 22.9] },
     { id: "h2", cast: "HOUND", at: g(-3.2, 3.2), turn: 1, walk: [g(-3.2, 3.2), g(-0.6, 3.6), 22.0, 23.0] },
     { id: "grue", cast: "GRUE", at: g(-3.6, 6.4), turn: 0.3, expr: "flat" },
@@ -135,7 +167,7 @@ const FIGHT: Scene = {
     // creep on his frozen face; glass glints
     { line: 7, expr: { akira: "shock" }, frame: { kind: "cam", cam: cam([2.0, 1.75, 2.6], [1.8, 1.7, 4.6], 30), cam1: cam([1.95, 1.75, 3.0], [1.8, 1.72, 4.6], 26) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="TEN YEARS YOU NEVER SHOUTED" x={640} y={640} t={t} at={rel(ctx, t, 13.6)} size={44} white until={rel(ctx, t, 15.7)} /><Gold text="NOT ONCE." x={640} y={640} t={t} at={rel(ctx, t, 15.75)} size={50} white /></> },
-    { line: 9, act: { akira: "fists" }, expr: { akira: "angry" }, shake: [[17.4, 0.35]], frame: { kind: "cam", cam: cam([1.9, 1.75, 3.1], [1.8, 1.72, 4.6], 22) },
+    { line: 9, act: { akira: "fists" }, expr: { akira: "angry" }, shake: [[17.4, 0.35]], frame: { kind: "cam", cam: cam([1.9, 1.75, 2.8], [1.8, 1.72, 4.6], 22) },
       overlay: (t, _c, ctx) => <Gold text="YOU SHOUT NOW." x={640} y={640} t={t} at={rel(ctx, t, 16.9)} size={64} /> },
     // lateral track with the clumsy charge
     { line: 10, act: { akira: "fists" }, frame: { kind: "cam", cam: cam([2.4, 1.3, 1.0], [1.6, 1.1, 4.4], 40), cam1: cam([0.4, 1.3, 0.6], [0.0, 1.1, 3.8], 40) },
@@ -146,9 +178,9 @@ const FIGHT: Scene = {
     { line: 14, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Palms t={t} close={rel(ctx, t, 29.6)} /><Gold text="IT BITES" x={640} y={110} t={t} at={rel(ctx, t, 28.35)} size={56} />
       <Gold text="you don't let go" x={640} y={640} t={t} at={rel(ctx, t, 29.5)} size={42} white /></> },
     // the cry: the one true face CU, then pull + crane up into a ring of torches
-    { line: 17, act: { akira: "kneel" }, expr: { akira: "cry" }, hide: ["h1", "h2"], frame: { kind: "cam", cam: cam([0.1, 1.15, 2.3], [0.1, 1.1, 4.0], 24) },
+    { line: 17, act: { akira: "kneel" }, expr: { akira: "sad" }, hide: ["h1", "h2"], frame: { kind: "cam", cam: cam([0.1, 1.15, 2.3], [0.1, 1.1, 4.0], 24) },
       overlay: (t, _c, ctx) => <Gold text="YOU SAID YOU'D COME BACK." x={640} y={640} t={t} at={rel(ctx, t, 30.9)} size={50} /> },
-    { line: 18, act: { akira: "kneel" }, expr: { akira: "cry" }, hide: ["h1", "h2"], frame: { kind: "cam", cam: cam([0.1, 1.2, 2.4], [0.1, 1.1, 4.0], 26), cam1: cam([0.1, 14, -2], [0.1, 0, 5.0], 46) },
+    { line: 18, act: { akira: "kneel" }, expr: { akira: "sad" }, hide: ["h1", "h2"], frame: { kind: "cam", cam: cam([0.1, 1.2, 2.4], [0.1, 1.1, 4.0], 26), cam1: cam([0.1, 14, -2], [0.1, 0, 5.0], 46) },
       overlay: (t, _c, ctx) => <Gold text="YOU SAID YOU'D COME BACK!" x={640} y={640} t={t} at={rel(ctx, t, 32.7)} size={54} /> },
     { line: 19, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <WhiteEyes t={t} at={rel(ctx, t, 35.4)} /> },
     { line: 20, at: 0.5, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Black /><Gold text="HERE'S WHAT YOU DON'T SEE" x={640} y={360} t={t} at={rel(ctx, t, 39.0)} size={46} white /></> },
@@ -157,25 +189,23 @@ const FIGHT: Scene = {
       overlay: (t, _c, ctx) => <><NightG /><Gold text="THE GROUND SPLITS" x={640} y={640} t={t} at={rel(ctx, t, 40.4)} size={50} /></> },
     { line: 23, act: { akira: "kneel" }, hide: ["h1", "h2"], frame: { kind: "cam", cam: cam([2.6, 0.4, 0.4], [1.4, 1.0, 5.0], 46), cam1: cam([3.0, 2.6, -0.6], [1.0, 0.8, 5.0], 46) },
       overlay: (t, _c, ctx) => <><NightG /><HUD t={t} at={rel(ctx, t, 42.3)} text="THE DEAD: 50" /><Odometer t={t} at={rel(ctx, t, 42.4)} x={640} y={330} size={120} target={50} sub="BONY HANDS" /></> },
-    // the first high angle ever on Garrick, pulled in to the waist
-    { line: 24, act: { garrick: "strain" }, expr: { garrick: "shock" }, hide: ["h1", "h2"], frame: { kind: "cam", cam: cam([-0.6, 4.2, 1.2], [-1.0, 0.6, 3.4], 40), cam1: cam([-0.7, 3.6, 1.8], [-1.0, 0.4, 3.4], 36) },
-      overlay: (t, _c, ctx) => <><NightG /><Gold text="UP TO HIS WAIST" x={640} y={640} t={t} at={rel(ctx, t, 47.6)} size={48} /></> },
+    // the first high angle ever on Garrick: pulled in to the waist
+    { line: 24, frame: INS, overlay: (t, _c, ctx) => <><GarrickPit t={t} high /><Gold text="BY THE ANKLES" x={640} y={110} t={t} at={rel(ctx, t, 45.0)} size={50} until={rel(ctx, t, 47.5)} /><Gold text="UP TO HIS WAIST" x={640} y={110} t={t} at={rel(ctx, t, 47.6)} size={50} /></> },
     { line: 25, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Cart t={t} at={rel(ctx, t, 49.6)} /><Gold text="THEY FLIP THE CARTS" x={640} y={110} t={t} at={rel(ctx, t, 49.4)} size={50} /></> },
     { line: 26, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Bars t={t} at={rel(ctx, t, 52.2)} /><Gold text="LIKE BREADSTICKS" x={640} y={640} t={t} at={rel(ctx, t, 52.1)} size={50} /></> },
     // the hounds bolt (they run off the yard)
-    { line: 27, hide: ["h1", "h2"], frame: { kind: "cam", cam: cam([-6.0, 1.4, 2.0], [0, 1.0, 8.0], 44), cam1: cam([-6.0, 1.6, 4.0], [4.0, 1.0, 14.0], 44) },
+    { line: 27, act: { h1: { do: "walk", to: g(7.0, 15.0), walk: 2.6 }, h2: { do: "walk", to: g(6.4, 16.0), walk: 2.8 } }, hide: ["garrick"], frame: { kind: "cam", cam: cam([-2.6, 1.0, 1.0], [-0.4, 0.7, 4.0], 44), cam1: cam([-2.6, 1.3, 2.0], [5.0, 0.8, 13.0], 44) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="THE HOUNDS BOLT" x={640} y={110} t={t} at={rel(ctx, t, 53.5)} size={50} /></> },
-    // deadpan lock: Pell + Dace gone
-    { line: 28, frame: { kind: "cam", cam: cam([1.0, 2.0, 0.6], [5.5, 1.2, 10], 40) }, overlay: (t, _c, ctx) => <><NightG /><Gold text="HALFWAY TO TOWN" x={640} y={640} t={t} at={rel(ctx, t, 58.0)} size={50} /></> },
+    // deadpan: Pell + Dace already halfway to town
+    { line: 28, frame: INS, overlay: (t, _c, ctx) => <><RunToTown t={t} /><Gold text="PELL AND DACE" x={640} y={110} t={t} at={rel(ctx, t, 56.4)} size={50} /><Gold text="HALFWAY TO TOWN" x={640} y={640} t={t} at={rel(ctx, t, 58.0)} size={50} /></> },
     { line: 29, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Boots t={t} /><Gold text="SABLE'S BOOTS" x={640} y={110} t={t} at={rel(ctx, t, 59.9)} size={52} /><Gold text="SHE ISN'T IN THEM." x={640} y={640} t={t} at={rel(ctx, t, 61.85)} size={48} /></> },
     // 30 seconds; the breath: crane settles as the hands sink
-    { line: 31, act: { akira: "kneel" }, hide: ["h1", "h2", "pell", "dace"], frame: { kind: "cam", cam: cam([0.2, 7.5, -3.6], [0.2, 0.4, 5.0], 46), cam1: cam([0.2, 5.0, -2.4], [0.2, 0.6, 5.0], 44) },
+    { line: 31, act: { akira: "kneel" }, hide: ["h1", "h2", "pell", "dace", "garrick"], frame: { kind: "cam", cam: cam([0.2, 7.5, -3.6], [0.2, 0.4, 5.0], 46), cam1: cam([0.2, 5.0, -2.4], [0.2, 0.6, 5.0], 44) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="THIRTY SECONDS" x={640} y={110} t={t} at={rel(ctx, t, 62.8)} size={52} /><Gold text="quiet" x={640} y={640} t={t} at={rel(ctx, t, 66.3)} size={42} white /></> },
     // POV: he opens his eyes on the ring of terrified men
-    { line: 33, at: 0.75, hide: ["h1", "h2", "pell", "dace", "akira"], frame: { kind: "cam", cam: cam([0.1, 0.9, 4.0], [0.4, 1.6, 9.0], 50) },
+    { line: 33, at: 0.75, hide: ["h1", "h2", "pell", "dace", "akira", "garrick"], frame: { kind: "cam", cam: cam([0.1, 0.9, 4.0], [0.4, 1.6, 9.0], 50) },
       overlay: (t, _c, ctx) => <><NightG /><Gold text="40 GROWN MEN" x={640} y={110} t={t} at={rel(ctx, t, 68.5)} size={52} sub="TORCHES SHAKING" /></> },
-    { line: 35, act: { garrick: "point_low" }, expr: { garrick: "shock" }, hide: ["h1", "h2", "pell", "dace"], frame: { kind: "cam", cam: cam([-0.6, 3.0, 1.6], [-1.0, 0.8, 3.4], 34) },
-      overlay: (t, _c, ctx) => <><NightG /><Gold text="MONSTER!" x={640} y={110} t={t} at={rel(ctx, t, 72.0)} size={64} /><Gold text="HE'S A MONSTER!" x={640} y={640} t={t} at={rel(ctx, t, 72.9)} size={52} /></> },
+    { line: 35, frame: INS, overlay: (t, _c, ctx) => <><GarrickPit t={t} talk point /><Gold text="MONSTER!" x={640} y={110} t={t} at={rel(ctx, t, 72.0)} size={64} until={rel(ctx, t, 72.8)} /><Gold text="HE'S A MONSTER!" x={640} y={110} t={t} at={rel(ctx, t, 72.9)} size={56} /></> },
     { line: 37, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Palms t={t} close={999} /><Gold text="WHAT DID I DO?" x={640} y={640} t={t} at={rel(ctx, t, 76.1)} size={54} /></> },
   ],
 };

@@ -39,7 +39,7 @@ const LilyYear: React.FC<{ t: number; brown: number; gray: number; gone: number 
     <path d="M -40 560 Q 640 530 1320 560 L 1320 760 L -40 760 Z" fill={gy > 0.5 ? "#E8ECF0" : "#6A6A4A"} />
     <g transform="translate(470 0)"><path d="M -200 600 L -200 230 Q -200 120 0 110 Q 200 120 200 230 L 200 600 Z" fill="#A8A89E" stroke={I} strokeWidth={8} />
       <text x={0} y={250} fontFamily="Georgia, serif" fontSize={96} fill="#5A5A52" textAnchor="middle" fontWeight={700}>412</text>
-      {gy > 0.5 && <path d="M -200 236 Q -200 120 0 110 Q 200 120 200 236 Q 100 200 0 214 Q -100 200 -200 236 Z" fill="#F4F6FA" stroke={I} strokeWidth={4} />}</g>
+      {gy > 0.5 && <path d="M -196 196 Q -190 118 0 108 Q 190 118 196 196 Q 100 170 0 180 Q -100 170 -196 196 Z" fill="#F4F6FA" stroke={I} strokeWidth={4} />}</g>
     <g transform="translate(820 600)">
       <path d="M -60 0 L -70 -130 Q 0 -150 70 -130 L 60 0 Z" fill="#C8D8E0" stroke={I} strokeWidth={6} opacity={0.9} />
       {gn < 1 && <g opacity={1 - gn}><path d={`M 0 -130 Q 10 -250 ${30 + bend} ${-280 + bend * 1.6}`} stroke={bw > 0.5 ? "#7A6A3A" : "#4E7A34"} strokeWidth={9} fill="none" />
@@ -57,7 +57,7 @@ const List: React.FC<{ t: number; at: number }> = ({ t, at }) => <g transform={`
   <path d="M 300 -20 L 980 -20 L 990 760 L 290 760 Z" fill="#EEE2C6" stroke={I} strokeWidth={7} />
   {Array.from({ length: 22 }, (_, i) => <text key={i} x={340 + (i % 2) * 320} y={40 + Math.floor(i / 2) * 64} fontFamily="Georgia, serif" fontSize={34} fill="#3A2A1A">
     {["AGNES MOTT", "TOM BRACK", "ELLEN FAIR", "OWEN HALE", "MARY DUNN", "JOHN PIKE", "ANNE COLE", "HUGH WARD", "ROSE ELM", "WILL KEMP", "JANE ROOK"][i % 11]}</text>)}
-  <Odometer t={t} at={at} x={640} y={380} size={140} target={1000} sub="NAMES" />
+  <rect x={330} y={230} width={620} height={250} rx={24} fill="#151230" opacity={0.78} /><Odometer t={t} at={at} x={640} y={380} size={140} target={1000} sub="NAMES" />
 </g>;
 /** an old hand and a young one; "a bundle of twigs" */
 const Hands: React.FC<{ t: number }> = ({ t }) => <g transform={`translate(640 380) scale(${1 + t * 0.04}) translate(-640 -380)`}>
@@ -108,7 +108,7 @@ const NightG: React.FC = () => <g><defs><radialGradient id="n13" cx="0.5" cy="0.
 // ------------------------------------------------------------------ the lily, then four years at the council
 const LILY: Scene = { id: "a13_lily", set: "cemetery", setProps: { field: false }, wide: cam([0, 6, 9], [0, 0, 3]), actors: [],
   beats: [{ line: 0, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><LilyYear t={t} brown={rel(ctx, t, 3.3)} gray={rel(ctx, t, 4.4)} gone={rel(ctx, t, 5.8)} />
-    <Gold text="LYRA STOPS COMING" x={640} y={110} t={t} at={rel(ctx, t, 0.45)} size={56} until={rel(ctx, t, 2.0)} /><Gold text="412" x={640} y={110} t={t} at={rel(ctx, t, 2.0)} size={50} white /></> }] };
+    <Gold text="LYRA STOPS COMING" x={640} y={660} t={t} at={rel(ctx, t, 0.45)} size={52} until={rel(ctx, t, 2.0)} /></> }] };
 const GP: V3 = [0.7, 0, -13.5], STEP: V3 = [0.4, 0.24, -23.95];
 const COUNCIL: Scene = {
   id: "a13_council", set: "town", setProps: { time: "day", hallSteps: true }, wide: cam([0, 3, -10], [0, 2, -24], 44),
@@ -117,7 +117,7 @@ const COUNCIL: Scene = {
     { id: "g1", cast: "GUARD_V", at: [-1.2, 0.72, -24.6], turn: 0.2, expr: "flat", walk: [[-1.2, 0.72, -24.6], [-0.6, 0.24, -23.95], 14.0, 15.4] },
     { id: "g2", cast: "GUARD_T", at: [1.4, 0.72, -24.6], turn: -0.2, expr: "flat" },
   ],
-  extras: [{ n: 18, area: [-6, 6, -19, -12], kind: "zero", face: [0, -15], seed: 131 }],
+  extras: [{ n: 9, area: [-7, -2.4, -20.5, -16.5], kind: "zero", face: [0, -18], seed: 131 }, { n: 9, area: [3.8, 7.5, -20.5, -16.5], kind: "zero", face: [0, -18], seed: 132 }],
   beats: [
     // he walks to the hall with the list
     { line: 2, act: { grandpa: "read" }, hide: ["g1", "g2"], frame: { kind: "cam", cam: cam([2.6, 1.5, -10.5], [0.7, 1.3, -13.5], 38), cam1: cam([2.2, 1.6, -14.5], [0.6, 1.4, -19.5], 40) },
@@ -134,14 +134,18 @@ const COUNCIL: Scene = {
     // the shove: a stumble, a hard sit
     { line: 6, act: { g1: { do: "shove", at: 0.55 }, grandpa: { do: "fall", at: 0.62 } }, shake: [[18.1, 0.25]], frame: { kind: "cam", cam: cam([0, 1.6, -17.6], [0, 1.2, -24], 38) },
       overlay: (t, _c, ctx) => <Gold text="THE LAST TIME" x={640} y={110} t={t} at={rel(ctx, t, 16.3)} size={50} /> },
-    { line: 7, act: { grandpa: "fall" }, frame: { kind: "cam", cam: cam([0.6, 0.9, -21.0], [0.5, 0.7, -23.0], 30) }, overlay: (t, _c, ctx) => <Gold text="HE'S 79" x={640} y={140} t={t} at={rel(ctx, t, 19.3)} size={70} /> },
+    { line: 7, act: { grandpa: "fall" }, frame: { kind: "cam", cam: cam([0.6, 0.95, -20.6], [0.5, 0.75, -23.0], 36) }, overlay: (t, _c, ctx) => <Gold text="HE'S 79" x={640} y={100} t={t} at={rel(ctx, t, 19.3)} size={70} /> },
     // very high: the town walks past him
     { line: 8, act: { grandpa: "fall" }, hide: ["g1", "g2"], frame: { kind: "cam", cam: cam([0.5, 16, -15], [0.4, 0, -22.5], 40), cam1: cam([0.5, 18, -14], [0.4, 0, -22.5], 42) },
       overlay: (t, _c, ctx) => <Gold text="he doesn't get up quickly" x={640} y={640} t={t} at={rel(ctx, t, 20.5)} size={42} white /> },
   ],
 };
 // ------------------------------------------------------------------ winter: the deathbed
-const GB: V3 = [-2.25, -0.32, 1.05], AKB: V3 = [-1.05, 0, 2.15];
+const GB: V3 = [-2.25, 0.42, 0.45], AKB: V3 = [-0.95, 0, 1.5];
+/** the quilt over him: drawn from his head, so he reads as propped up in the bed */
+const Quilt: React.FC<{ ctx: { head: (id: string) => { x: number; y: number; r: number } | null } }> = ({ ctx }) => { const h = ctx.head("grandpa"); if (!h) return null;
+  const y = h.y + h.r * 2.7, w = h.r * 3.4;
+  return <path d={`M ${h.x - w} ${y + h.r * 0.3} Q ${h.x} ${y - h.r * 0.25} ${h.x + w} ${y + h.r * 0.3} L ${h.x + w * 1.05} 760 L ${h.x - w * 1.05} 760 Z`} fill="#1E3466" stroke={I} strokeWidth={Math.max(3, h.r * 0.06)} />; };
 const BED: Scene = {
   id: "a13_bed", set: "marrowhouse", setProps: { dark: true, window: "#3A4870", fireK: [[0, 0.25]] }, wide: cam([0.5, 1.8, 6.5], [-1.8, 0.9, 1.4], 44),
   actors: [
@@ -149,18 +153,18 @@ const BED: Scene = {
     { id: "akira", cast: "AKIRA20S", at: AKB, turn: -0.35, expr: "sad" },
   ],
   beats: [
-    { line: 9, hide: ["akira"], frame: { kind: "cam", cam: cam([1.6, 1.7, 6.4], [-3.4, 1.6, -0.6], 44), cam1: cam([0.4, 1.6, 4.8], [-3.4, 1.5, -0.6], 40) },
-      overlay: (t, _c, ctx) => <><Snow t={t} k={0.5} /><Gold text="BY WINTER" x={640} y={110} t={t} at={rel(ctx, t, 21.8)} size={56} /></> },
-    { line: 10, act: { akira: "sit" }, frame: { kind: "cam", cam: cam([0.8, 1.4, 5.2], [-1.6, 0.9, 1.5], 36), cam1: cam([0.6, 1.35, 4.8], [-1.6, 0.9, 1.5], 34) },
-      overlay: (t, _c, ctx) => <Gold text="you sit by his bed" x={640} y={640} t={t} at={rel(ctx, t, 24.0)} size={42} white /> },
+    { line: 9, act: { grandpa: "sit" }, hide: ["akira"], frame: { kind: "cam", cam: cam([1.6, 1.7, 6.4], [-3.4, 1.6, -0.6], 44), cam1: cam([0.4, 1.6, 4.8], [-3.4, 1.5, -0.6], 40) },
+      overlay: (t, _c, ctx) => <><Quilt ctx={ctx} /><Snow t={t} k={0.5} /><Gold text="BY WINTER" x={640} y={110} t={t} at={rel(ctx, t, 21.8)} size={56} /></> },
+    { line: 10, act: { akira: "sit", grandpa: "sit" }, frame: { kind: "cam", cam: cam([1.4, 1.5, 5.4], [-1.4, 1.0, 1.0], 38), cam1: cam([1.2, 1.45, 5.0], [-1.4, 1.0, 1.0], 36) },
+      overlay: (t, _c, ctx) => <><Quilt ctx={ctx} /><Gold text="you sit by his bed" x={640} y={640} t={t} at={rel(ctx, t, 24.0)} size={42} white /></> },
     { line: 11, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Hands t={t} /><Gold text="a bundle of twigs" x={640} y={640} t={t} at={rel(ctx, t, 26.9)} size={44} white /></> },
     // the oner: Grandpa MCU -> rack to Akira on "stays" -> back to the smile
-    { line: 12, act: { akira: "sit" }, frame: { kind: "cam", cam: cam([-1.55, 1.25, 3.2], [-2.25, 1.0, 1.05], 30), cam1: cam([-1.6, 1.22, 3.0], [-2.25, 1.0, 1.05], 28) },
-      overlay: (t, _c, ctx) => <Gold text="HONOUR ISN'T WHO COMES WHEN YOU CALL" x={640} y={640} t={t} at={rel(ctx, t, 29.0)} size={40} /> },
-    { line: 13, act: { akira: "sit" }, frame: { kind: "cam", cam: cam([-2.0, 1.2, 3.4], [-1.05, 0.95, 2.15], 30) },
+    { line: 12, act: { akira: "sit", grandpa: "sit" }, frame: { kind: "cam", cam: cam([-1.55, 1.45, 2.6], [-2.25, 1.3, 0.45], 30), cam1: cam([-1.6, 1.42, 2.4], [-2.25, 1.3, 0.45], 28) },
+      overlay: (t, _c, ctx) => <><Quilt ctx={ctx} /><Gold text="HONOUR ISN'T WHO COMES WHEN YOU CALL" x={640} y={640} t={t} at={rel(ctx, t, 29.0)} size={40} /></> },
+    { line: 13, act: { akira: "sit", grandpa: "sit" }, frame: { kind: "cam", cam: cam([-1.9, 1.2, 2.9], [-0.95, 0.95, 1.5], 30) },
       overlay: (t, _c, ctx) => <Gold text="IT'S WHO STAYS." x={640} y={640} t={t} at={rel(ctx, t, 31.7)} size={52} /> },
-    { line: 14, act: { akira: "sit" }, expr: { grandpa: "happy" }, frame: { kind: "cam", cam: cam([-1.6, 1.22, 3.0], [-2.25, 1.0, 1.05], 28), cam1: cam([-1.7, 1.2, 2.7], [-2.25, 1.0, 1.05], 25) },
-      overlay: (t, _c, ctx) => <><Gold text="PUT ME IN 1000" x={640} y={640} t={t} at={rel(ctx, t, 34.1)} until={rel(ctx, t, 35.6)} size={52} /><Gold text="THE END OF THE ROW" x={640} y={640} t={t} at={rel(ctx, t, 35.8)} size={50} /></> },
+    { line: 14, act: { akira: "sit", grandpa: "sit" }, expr: { grandpa: "happy" }, frame: { kind: "cam", cam: cam([-1.6, 1.42, 2.4], [-2.25, 1.3, 0.45], 28), cam1: cam([-1.7, 1.4, 2.1], [-2.25, 1.3, 0.45], 25) },
+      overlay: (t, _c, ctx) => <><Quilt ctx={ctx} /><Gold text="PUT ME IN 1000" x={640} y={640} t={t} at={rel(ctx, t, 34.1)} until={rel(ctx, t, 35.6)} size={52} /><Gold text="THE END OF THE ROW" x={640} y={640} t={t} at={rel(ctx, t, 35.8)} size={50} /></> },
     { line: 17, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <><Candle t={t} /><Gold text="he goes before the candle" x={640} y={660} t={t} at={rel(ctx, t, 38.0)} size={42} white /></> },
   ],
 };
@@ -181,7 +185,7 @@ const BURIAL: Scene = {
       overlay: (t, _c, ctx) => { const a = rel(ctx, t, 39.8), u = Math.max(0, Math.min(1, (t - a) / 3.2));
         return <><Rain t={t} /><Tint c="#F0C890" o={0.25 * u} /><Gold text="GRAVE 1000" x={640} y={110} t={t} at={a} size={56} /><Gold text="IT TAKES ALL DAY" x={640} y={640} t={t} at={rel(ctx, t, 42.0)} size={44} white /></>; } },
     // tilt along the lantern light: Tobin -> Squeak on the headstone
-    { line: 19, act: { tobin: "hold_lantern", akira: "shovel_dig" }, frame: { kind: "cam", cam: cam([1.0, 1.2, -4.0], [1.5, 0.9, -1.3], 36), cam1: cam([1.2, 1.3, -3.4], [2.25, 1.1, 0.2], 32) },
+    { line: 19, act: { tobin: "hold_lantern", akira: "shovel_dig" }, frame: { kind: "cam", cam: cam([0.0, 1.3, -5.4], [1.7, 1.0, -0.8], 40), cam1: cam([0.4, 1.25, -4.6], [2.25, 1.05, 0.2], 34) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="TOBIN" x={640} y={110} t={t} at={rel(ctx, t, 43.3)} size={52} /><Gold text="SQUEAK" x={640} y={110} t={t} at={rel(ctx, t, 44.8)} size={52} /></> },
     // 135mm lock on the hooded girl at the gate
     { line: 21, act: { tobin: "hold_lantern" }, frame: { kind: "cam", cam: cam([1.8, 1.5, -3.0], [0.35, 1.4, 12.4], 9) },
