@@ -57,7 +57,7 @@ const Odometer: React.FC<{ t: number; at: number; x: number; y: number; size: nu
       {[0, 1].map((j) => <text key={j} x={cx} y={y - fr * size * 1.0 + j * size * 1.0} textAnchor="middle" fontSize={size} fontWeight={900} fontFamily="Poppins, sans-serif" fill={`url(#${id}g)`} stroke="#0e1636" strokeWidth={size * 0.09} paintOrder="stroke" strokeLinejoin="round">{(d + j) % 10}</text>)}
     </g>);
   }
-  const sw = done ? ss((u - 1.0) / 0.5) : 0, ring = done ? Math.min(1, (u - 0.85) / 0.45) : 0;
+  const sw = done ? ss((u - 1.0) / 0.5) : 0;
   return (
     <g transform={`translate(${x} ${y - size * 0.35}) scale(${slam}) translate(${-x} ${-(y - size * 0.35)})`}>
       <defs>
@@ -66,7 +66,6 @@ const Odometer: React.FC<{ t: number; at: number; x: number; y: number; size: nu
         <linearGradient id={id + "s"} gradientUnits="userSpaceOnUse" x1={x0 - 200 + sw * (W + 400)} y1="0" x2={x0 - 60 + sw * (W + 400)} y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.5" stopColor="#fff" stopOpacity="0.95" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
         <filter id={id + "f"} x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur in="SourceAlpha" stdDeviation={size * 0.12} result="b" /><feFlood floodColor="#7EC8FF" floodOpacity={0.75} /><feComposite in2="b" operator="in" result="gl" /><feMerge><feMergeNode in="gl" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
       </defs>
-      {ring > 0 && ring < 1 && <ellipse cx={x} cy={y - size * 0.35} rx={W * (0.5 + ring * 0.6)} ry={size * (0.6 + ring * 0.9)} fill="none" stroke="#CFEAFF" strokeWidth={10 * (1 - ring)} opacity={1 - ring} />}
       <g filter={`url(#${id}f)`}>{cols}</g>
       {sw > 0 && sw < 1 && <text x={x} y={y} textAnchor="middle" fontSize={size} fontWeight={900} fontFamily="Poppins, sans-serif" fill={`url(#${id}s)`} letterSpacing={0}>{str.split("").join("")}</text>}
       {done && [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * 0.785 + 0.3, r = W * 0.55 * (0.6 + 0.6 * ss((u - 0.85) / 0.4)), o = 1 - ss((u - 1.1) / 0.5);
@@ -79,7 +78,8 @@ const Odometer: React.FC<{ t: number; at: number; x: number; y: number; size: nu
 const StoneTitle: React.FC<{ t: number; at: number; text: string; x: number; y: number; size: number }> = ({ t, at, text, x, y, size }) => {
   const id = React.useMemo(() => `stn${gid++}`, []);
   const u = t - at; if (u < 0) return null;
-  const cw = size * 0.74, W = text.length * cw, x0 = x - W / 2 + cw / 2, D = Math.round(size * 0.09);
+  const ADV: Record<string, number> = { W: 1.02, M: 0.94, O: 0.84, H: 0.8, E: 0.64, R: 0.7, L: 0.6 }, adv = text.split("").map((c) => (ADV[c] ?? 0.74) * size + size * 0.04);
+  const W = adv.reduce((a, b) => a + b, 0), xs = adv.map((a, i) => x - W / 2 + adv.slice(0, i).reduce((p, q) => p + q, 0) + a / 2), D = Math.round(size * 0.09), cw = size * 0.74;
   const end = 0.07 * text.length + 0.35, sw = ss((u - end) / 0.55);
   return (
     <g>
@@ -90,7 +90,7 @@ const StoneTitle: React.FC<{ t: number; at: number; text: string; x: number; y: 
       {text.split("").map((ch, i) => {
         const li = u - i * 0.07; if (li < 0) return null;
         const fall = Math.min(1, li / 0.22), land = li - 0.22, yy = y - (1 - fall * fall) * size * 2.2;
-        const sq = land > 0 ? 1 + 0.18 * Math.exp(-land * 14) * Math.cos(land * 30) : 1, cx = x0 + i * cw;
+        const sq = land > 0 ? 1 + 0.18 * Math.exp(-land * 14) * Math.cos(land * 30) : 1, cx = xs[i];
         const puff = land > 0 && land < 0.5 ? land / 0.5 : -1;
         return <g key={i} opacity={ss(li / 0.06)} transform={`translate(${cx} ${yy}) scale(${2 - sq} ${sq}) translate(${-cx} ${-yy})`}>
           {puff >= 0 && [-1, 1].map((sd) => <circle key={sd} cx={cx + sd * size * 0.35 * (0.4 + puff)} cy={y + 6} r={size * 0.12 * (0.5 + puff)} fill="#E8DCC8" opacity={0.7 * (1 - puff)} />)}
@@ -216,8 +216,8 @@ const FLASH: Scene = {
   beats: [
     { line: 0, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 10, 24], [0, 0.4, -8], 46), cam1: cam([0, 5.2, 14.5], [0, 1.0, -2], 40) },
       overlay: (t) => <Odometer t={t} at={0.25} x={640} y={190} size={104} target={1000000} sub="SKELETONS" /> },
-    { line: 1, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-2.8, 0.95, 7.6], [-1.0, 0.95, 0], 36), cam1: cam([1.2, 0.95, 7.5], [0.4, 0.95, 0], 36) } },
-    { line: 1, atWord: "kneeling", act: { akira: "shovel" }, kick: 0.08, frame: { kind: "cam", cam: cam([-3.4, 0.42, 5.8], [-1.6, 0.5, 2.0], 32), cam1: cam([-2.9, 0.4, 5.5], [-1.4, 0.5, 2.0], 31) },
+    { line: 1, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([-2.8, 1.7, 7.6], [-1.0, 0.9, 0], 36), cam1: cam([1.2, 1.7, 7.5], [0.4, 0.9, 0], 36) } },
+    { line: 1, atWord: "kneeling", act: { akira: "shovel" }, kick: 0.08, frame: { kind: "cam", cam: cam([-2.4, 3.4, 5.6], [-2.4, 0.3, 2.5], 40), cam1: cam([-2.1, 3.0, 5.2], [-2.2, 0.3, 2.5], 38) },
       overlay: (t, _c, ctx) => <Gold text="KNEELING" x={980} y={170} t={t} at={rel(ctx, t, 3.3)} size={64} /> },
     { line: 2, act: { akira: "shovel" }, frame: { kind: "cam", cam: cam([0, 1.45, 10.5], [0, 1.6, -1], 32), cam1: cam([0, 1.5, 7.6], [0, 1.65, -1], 31) } },
     { line: 2, atWord: "boy.", act: { akira: "shovel" }, kick: 0.07, frame: { kind: "close", a: "akira", side: 0 }, move: "push",
@@ -369,7 +369,7 @@ const HALL2: Scene = {
   beats: [
     { line: 20, act: { garrick: { do: "walk", to: GARRICK_ALTAR, walk: 1.5 } }, hide: ["akira10", "tobin", "lyra", "pell", "dace", "sable", "bertram", ...HOUND_IDS], frame: { kind: "cam", cam: cam([-0.3, 0.55, 7.6], [-0.3, 1.25, 3.0], 40), cam1: cam([-0.15, 0.6, 6.9], [-0.1, 1.25, 2.9], 38) },
       overlay: (t, _c, ctx) => <Gold text="GARRICK VANE" x={960} y={170} t={t} at={rel(ctx, t, 46.84)} size={64} /> },
-    { line: 21, act: { bertram: "proud", garrick: "hips" }, expr: { bertram: "smug" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([-0.9, 4.1, 1.4], [0.45, 4.5, -4.85], 36), cam1: cam([-0.75, 4.15, 0.9], [0.45, 4.55, -4.85], 34) },
+    { line: 21, act: { bertram: "proud", garrick: "hips" }, expr: { bertram: "smug" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([-0.9, 5.3, 0.6], [0.45, 4.55, -4.85], 34), cam1: cam([-0.75, 5.25, 0.2], [0.45, 4.6, -4.85], 32) },
       overlay: (t, _c, ctx) => <Gold text="THE COUNCILOR'S SON" x={760} y={150} t={t} at={rel(ctx, t, 49.1)} size={52} /> },
     { line: 22, act: { garrick: "hips" }, hide: HOUND_IDS, frame: { kind: "cam", cam: cam([0.3, 0.2, 4.05], [0, 0.14, 2.95], 30), cam1: cam([0.26, 0.2, 3.85], [0, 0.14, 2.95], 29) },
       overlay: (t, _c, ctx) => <><BootShineG t={t} /><Gold text="NEW BOOTS" x={980} y={170} t={t} at={rel(ctx, t, 50.34)} size={62} /></> },

@@ -553,9 +553,9 @@ const StreetDressing: React.FC<{ t: number }> = ({ t }) => (
     <HangSign p={[4.0, 3.15, 4.3]} side={1} label="COBBLER" /><HangSign p={[4.0, 3.15, -4.6]} side={1} label="SMITH" />
     <HangSign p={[-4.0, 3.15, -5.2]} side={-1} label="APOTHECARY" /><HangSign p={[-4.0, 3.15, -10.2]} side={-1} label="BONE & BARREL" />
     <Stall p={[3.05, 0, -2.6]} rotY={-Math.PI / 2} stripe="stripeG" k={0} />
-    {[[-3.7, 2.2], [3.75, 5.6], [-3.7, -6.6], [3.75, -8.0], [-3.7, -12.2], [3.75, 1.0]].map(([x, z], k) => <Pot key={"pt" + k} p={[x, 0, z]} k={k} />)}
+    {[[3.75, 5.6], [-3.7, -6.6], [3.75, -8.0], [-3.7, -12.2], [3.75, 1.0]].map(([x, z], k) => <Pot key={"pt" + k} p={[x, 0, z]} k={k} />)}
     {[[3.6, -7.2], [-3.5, -3.3]].map(([x, z], k) => <group key={"cr" + k}><TB p={[x, 0.25, z]} s={[0.55, 0.5, 0.55]} t="planks" k={0.6} /><TB p={[x + 0.05, 0.72, z + 0.05]} s={[0.45, 0.44, 0.45]} t="planks" k={0.6} />
-      <mesh position={[x, 0.3, z + 0.6]} scale={[0.28, 0.32, 0.22]}><sphereGeometry args={[1, 10, 8]} /><meshLambertMaterial color="#C8B48A" /></mesh></group>)}
+</group>)}
     <Washing a={[-4.05, 5.0, 0.6]} b={[4.05, 5.0, 1.4]} t={t} k={1} /><Washing a={[-4.05, 4.9, -8.6]} b={[4.05, 4.9, -8.0]} t={t} k={3} />
     {/* a parked hand cart with sacks */}
     <group position={[3.25, 0, -11.4]} rotation={[0, 0.2, 0]}><B p={[0, 0.55, 0]} s={[0.9, 0.12, 1.4]} c="#8A6040" />
