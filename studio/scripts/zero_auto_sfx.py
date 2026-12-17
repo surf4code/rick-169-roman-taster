@@ -1,7 +1,7 @@
 """ZERO first minute: an automatic SFX layer cut to the picture.
 Reads the beats of studio/src/mikolab/zero_scenes.tsx + the word timeline, works out every cut exactly as SceneReel does
 (atWord -> word start - 0.1 s, else line start - 0.12 s, shots under minShot merged), then lays procedural foley
-(lemo_sfx.py, MIT) on it: a soft whoosh on every cut, a pop on every gold label, thumps on the camera shakes,
+(lemo_sfx.py, MIT) on it: a soft whoosh on every cut, a dry text hit on every gold label, thumps on the camera shakes,
 odometer ticks + a boom on 1,000,000, a stone clack per HOLLOWMERE letter. Writes studio/public/zero/sfx/auto.wav."""
 import json, re, sys, os
 import numpy as np
@@ -67,8 +67,17 @@ for i, c in enumerate(scene_cuts):
     if any(abs(c - k) < 0.35 for k in skip): continue
     wv = air_whoosh(0.55, i); st = int((c - 0.42) * S.SR); e = min(len(buf), st + len(wv)); pn = np.linspace(-0.45, 0.45, len(wv))[:e - st]
     buf[st:e, 0] += wv[:e - st] * 0.10 * np.cos((pn + 1) * np.pi / 4) * 1.414; buf[st:e, 1] += wv[:e - st] * 0.10 * np.sin((pn + 1) * np.pi / 4) * 1.414
-for l in labels:
-    S.add(buf, S.pop(1.0), l - 0.02, 0.07)
+def text_hit(seed=0):
+    """title-in hit (replaces the pitch-up 'bloop' that read as a water drop): a short dry paper-snap transient,
+    a soft low thud under it and a faint airy shimmer tail - no pitched sweep"""
+    rng = np.random.default_rng(100 + seed); d = 0.45; n = int(d * S.SR); tt = np.arange(n) / S.SR
+    snap = S.bp(rng.standard_normal(n).astype(np.float32), 1800, 6000) * np.exp(-tt / 0.012)
+    thud = np.sin(2 * np.pi * 95 * tt * (1 - 0.35 * tt)) * np.exp(-tt / 0.06) * 0.6
+    air = S.hp(rng.standard_normal(n).astype(np.float32), 6000) * np.exp(-tt / 0.16) * np.minimum(1, tt / 0.02) * 0.18
+    y = snap / (np.abs(snap).max() + 1e-9) + thud + air
+    return (y / (np.abs(y).max() + 1e-9)).astype(np.float32)
+for i, l in enumerate(labels):
+    S.add(buf, text_hit(i % 4), l - 0.01, 0.06, pan=float(np.sin(l * 2.3)) * 0.15)
 for at, k in shakes:
     S.add(buf, S.thump(1.0, 60), at - 0.01, 0.28 * k)
 # 1,000,000: odometer ticks while it rolls (beat 0, label at 0.25 s), then a boom + shimmer on the slam
