@@ -378,7 +378,7 @@ const Shawl = (c: string, hair?: string) => <g>{hair && <path d="M -0.7 -0.5 Q 0
   <path d="M -1.16 0.5 C -1.3 -0.6 -0.7 -1.26 0 -1.26 C 0.7 -1.26 1.3 -0.6 1.16 0.5 L 0.96 0.62 C 1.02 -0.2 0.72 -0.66 0 -0.7 C -0.72 -0.66 -1.02 -0.2 -0.96 0.62 Z" fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" />
   <path d="M -0.6 -1.0 Q 0 -1.16 0.5 -1.04" fill="none" stroke="#FFFFFF" strokeWidth={0.05} opacity={0.18} strokeLinecap="round" /></g>;
 /** a flat cloth cap */
-const Cap = (c: string) => <g><path d="M -1.06 -0.3 C -1.0 -1.12 1.0 -1.12 1.06 -0.3 Z" fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" /><path d="M 0.3 -0.32 L 1.4 -0.22 L 1.06 -0.1 L 0.3 -0.16 Z" fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" /></g>;
+const Cap = (c: string) => <g transform="translate(0 -0.22)"><path d="M -1.06 -0.3 C -1.0 -1.12 1.0 -1.12 1.06 -0.3 Z" fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" /><path d="M 0.3 -0.32 L 1.4 -0.22 L 1.06 -0.1 L 0.3 -0.16 Z" fill={c} stroke={I} strokeWidth={0.05} strokeLinejoin="round" /></g>;
 Object.assign(ZCAST, {
   /** Widow Hetta: small, old, black dress + black shawl over white hair */
   HETTA: { h: 1.48, speaker: "HETTA", fig: fig({ outfit: "dress", build: 0.95, color: ["#26242C", "#1C1A22"], accent: "#3A3842", under: "#3A3842", hair: "none", lean: 5, pitch: 0.12,

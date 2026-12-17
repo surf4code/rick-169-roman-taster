@@ -119,26 +119,26 @@ const Rain: React.FC<{ t: number; k?: number }> = ({ t, k = 1 }) => <g>
 const Grade: React.FC<{ c: string; o: number }> = ({ c, o }) => <rect x={0} y={0} width={1280} height={720} fill={c} opacity={o} style={{ mixBlendMode: "multiply" }} />;
 
 // ------------------------------------------------------------------ the house at night
-const NIGHT = { window: "#3A3E78", dark: true, hook: [[-1, 1], [16.1, 1], [16.15, 0]] as [number, number][], door: [[-1, 0], [25.7, 0], [26.2, 1], [26.75, 1], [27.0, 0]] as [number, number][], moon: [[-1, -3.6]] as [number, number][] };
+const NIGHT = { window: "#3A3E78", dark: true, hook: [[-1, 1], [16.1, 1], [16.15, 0]] as [number, number][], door: [[-1, 0], [25.9, 0], [26.1, 1], [26.5, 1], [27.0, 0]] as [number, number][], moon: [[-1, -3.6]] as [number, number][] };
 const BREACH_WIN = "#C86A3A";
 const FAMILY: Actor[] = [
-  { id: "akira10", cast: "AKIRA10", at: [4.3, 0, 1.25], turn: 0.35, expr: "worried" },
-  { id: "rowan", cast: "ROWAN", at: [6.0, 0, 0.75], turn: -0.25, expr: "flat", walk: [[6.0, 0, 0.75], [5.55, 0, 1.1], 16.4, 17.2] },
-  { id: "mara", cast: "MARA", at: [6.65, 0, 1.6], turn: -0.35, expr: "worried", walk: [[6.65, 0, 1.6], [5.0, 0, 1.55], 19.6, 20.6] },
+  { id: "akira10", cast: "AKIRA10", at: [3.35, 0, 3.25], turn: 0.4, expr: "worried" },
+  { id: "rowan", cast: "ROWAN", at: [4.05, 0, 0.75], turn: -0.2, expr: "flat", walk: [[4.05, 0, 0.75], [4.55, 0, 2.95], 16.3, 17.3] },
+  { id: "mara", cast: "MARA", at: [4.2, 0, 3.6], turn: -0.4, expr: "worried", walk: [[4.2, 0, 3.6], [4.2, -0.5, 3.6], 20.7, 21.3] },
 ];
 const BED: Scene = {
   id: "a4_bed", set: "marrowhouse", setProps: { ...NIGHT, window: "#2A3060" }, wide: cam([0.8, 2.2, 7.6], [-1.6, 0.9, 1.0], 50),
   sleepers: [{ x: 0, len: 1.15, gown: "#8E7656", w: 0.9 }], actors: [],
   beats: [
     // dead still, cold, a 24mm lock on the sleeping boy; the card; the bells arrive before anything moves
-    { line: 0, frame: { kind: "cam", cam: cam([0.6, 2.4, 6.2], [-2.0, 0.8, 1.2], 50) },
+    { line: 0, frame: { kind: "cam", cam: cam([-0.5, 1.9, 4.8], [-2.3, 0.85, 1.2], 44), cam1: cam([-0.7, 1.8, 4.4], [-2.3, 0.85, 1.2], 42) },
       overlay: (t, _c, ctx) => <><Grade c="#4A5AA0" o={0.25} /><rect x={0} y={0} width={1280} height={720} fill="#000" opacity={0.35 * (1 - ss((t - rel(ctx, t, 2.4)) / 0.5))} />
         <StoneTitle t={t} at={rel(ctx, t, 0.35)} text="THE LANTERN" x={640} y={330} size={96} /><Gold text="TWO WEEKS LATER" x={640} y={420} t={t} at={rel(ctx, t, 0.95)} size={40} white /></> },
   ],
 };
 const BREACH: Scene = {
   id: "a4_breach", set: "marrowhouse", setProps: { ...NIGHT, window: BREACH_WIN }, wide: cam([0, 2, 7], [0, 1, 0]),
-  actors: [{ id: "akira10", cast: "AKIRA10", at: [-4.2, 0, 1.35], turn: 0, expr: "shock" }],
+  actors: [{ id: "akira10", cast: "AKIRA10", at: [-3.85, 0, 1.55], turn: 0.55, expr: "shock" }],
   beats: [
     { line: 1, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <BellTower t={t - rel(ctx, t, 3.05)} hits={[0.19, 0.45, 0.71, 1.09]} /> },
     // "Breach." - whip to the wall, tilt up the tear; the first Hollows step out
@@ -148,7 +148,7 @@ const BREACH: Scene = {
       <Gold text="no faces" x={640} y={620} t={t} at={rel(ctx, t, 9.6)} size={44} white until={rel(ctx, t, 10.4)} /><Gold text="BURNING EYES" x={640} y={620} t={t} at={rel(ctx, t, 10.45)} size={56} /></> },
     { line: 5, at: 0.73, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, shake: [[11.3, 0.35]], overlay: (t) => <HollowPour t={t} /> },
     // back inside: Akira at the window, the orange glow on the horizon
-    { line: 6, act: { akira10: "look_down" }, frame: { kind: "cam", cam: cam([-4.05, 1.25, 3.9], [-4.2, 1.6, 0.3], 34), cam1: cam([-4.1, 1.3, 3.1], [-4.2, 1.7, 0.3], 32) },
+    { line: 6, frame: { kind: "cam", cam: cam([-2.5, 1.2, 4.6], [-4.0, 1.4, 0.4], 38), cam1: cam([-2.75, 1.15, 3.9], [-4.0, 1.35, 0.6], 34) },
       overlay: (t, _c, ctx) => <><Grade c="#5A60A8" o={0.18} /><Gold text="HOLLOWS" x={640} y={160} t={t} at={rel(ctx, t, 13.76)} size={80} /></> },
   ],
 };
@@ -156,25 +156,24 @@ const HANDOFF: Scene = {
   id: "a4_handoff", set: "marrowhouse", setProps: { ...NIGHT, window: BREACH_WIN }, wide: cam([5.2, 1.8, 6.0], [5.3, 1.0, 0.8], 42), actors: FAMILY,
   beats: [
     { line: 7, act: { rowan: [{ do: "lift_hook", at: 0.3 }, { do: "carry_lantern", at: 1.55 }] }, expr: { akira10: "worried" },
-      frame: { kind: "cam", cam: cam([5.2, 1.0, 3.6], [5.9, 1.55, 0.6], 38), cam1: cam([5.35, 1.05, 3.2], [5.9, 1.6, 0.6], 36) },
+      hide: ["mara", "akira10"], frame: { kind: "cam", cam: cam([3.3, 1.1, 3.5], [4.05, 1.5, 0.6], 38), cam1: cam([3.45, 1.12, 3.1], [4.05, 1.55, 0.7], 36) },
       overlay: (t, _c, ctx) => <><Grade c="#5A60A8" o={0.12} /><Gold text="THE IRON LANTERN" x={380} y={160} t={t} at={rel(ctx, t, 15.6)} size={52} /></> },
     { line: 8, act: { rowan: [{ do: "give_lantern" }, { do: "look_down", at: 0.8 }], akira10: { do: "hold_lantern", at: 0.75 } }, expr: { akira10: "worried" },
-      frame: { kind: "cam", cam: cam([4.95, 1.65, 3.7], [4.95, 0.85, 1.1], 38) }, overlay: () => <Grade c="#5A60A8" o={0.12} /> },
+      hide: ["mara"], frame: { kind: "cam", cam: cam([3.95, 1.7, 6.2], [3.95, 0.85, 3.05], 38) }, overlay: () => <Grade c="#5A60A8" o={0.12} /> },
     { line: 9, act: { akira10: "hold_lantern" }, expr: { rowan: "flat" },
-      frame: { kind: "cam", cam: cam([4.55, 0.95, 2.6], [5.55, 1.45, 1.1], 30), cam1: cam([4.6, 0.95, 2.45], [5.55, 1.45, 1.1], 29) }, overlay: () => <Grade c="#5A60A8" o={0.12} /> },
+      hide: ["mara"], frame: { kind: "cam", cam: cam([3.5, 0.95, 4.7], [4.55, 1.45, 2.95], 30), cam1: cam([3.55, 0.95, 4.55], [4.55, 1.45, 2.95], 29) }, overlay: () => <Grade c="#5A60A8" o={0.12} /> },
     // Mom kneels; one slow push MCU -> CU on "Say our names"
     { line: 10, act: { mara: { do: "kneel", at: 0.0 }, akira10: "hold_lantern" }, hide: ["rowan"], expr: { mara: "sad" },
-      frame: { kind: "cam", cam: cam([4.0, 0.78, 3.3], [4.95, 0.62, 1.55], 30), cam1: cam([4.4, 0.74, 2.55], [4.95, 0.62, 1.55], 21) },
+      frame: { kind: "cam", cam: cam([3.2, 1.0, 5.1], [4.2, 0.95, 3.6], 30), cam1: cam([3.55, 0.96, 4.55], [4.2, 0.95, 3.6], 21) },
       overlay: (t, _c, ctx) => <><Grade c="#5A60A8" o={0.12} /><Gold text="SAY OUR NAMES." x={640} y={160} t={t} at={rel(ctx, t, 21.68)} size={66} />
         <Gold text="as long as somebody says them, we're not gone" x={640} y={630} t={t} at={rel(ctx, t, 23.0)} size={36} white /></> },
     // the door shuts: Akira's back, the parents go out through the door, it closes, the bells muffle
-    { line: 13, act: { mara: { do: "walk", to: [7.2, 0, 0.6], walk: 0.9, at: -0.6 }, rowan: { do: "walk", to: [7.25, 0, 0.5], walk: 0.9, at: -0.75 }, akira10: "hold_lantern" },
-      frame: { kind: "cam", cam: cam([3.2, 1.25, 4.6], [6.6, 1.15, 0.3], 40) }, overlay: () => <Grade c="#4A50A0" o={0.18} /> },
+    { line: 13, act: { akira10: "hold_lantern" }, hide: ["mara", "rowan"],
+      frame: { kind: "cam", cam: cam([2.4, 1.2, 5.0], [6.4, 1.1, 0.4], 42) }, overlay: () => <Grade c="#4A50A0" o={0.18} /> },
   ],
 };
 // exits: the parents are drawn only inside the door opening once past it
-HANDOFF.actors = FAMILY.map((a) => a.id === "akira10" ? a : { ...a, exit: { x0: 6.72, x1: 7.68, y1: 2.28, z: 0.08 } });
-const STAIR: V3 = [-5.55, 0.12, 0.95];
+const STAIR: V3 = [-6.2, 0.12, 0.95];
 const VIGIL: Scene = {
   id: "a4_vigil", set: "marrowhouse", wide: cam([-1.2, 1.6, 5.6], [-5.0, 0.8, 0.8], 46),
   setProps: { ...NIGHT, window: "#3A3E78", hook: [[-1, 0]], door: [[-1, 0]], fireK: [[-1, 0.9], [31.06, 0.9], [31.2, 0.55], [32.08, 0.55], [32.2, 0.3], [32.88, 0.3], [33.0, 0.08]] as [number, number][],
@@ -182,11 +181,11 @@ const VIGIL: Scene = {
   actors: [{ id: "akira10", cast: "AKIRA10", at: STAIR, turn: 0.45, expr: "flat" }],
   beats: [
     // the 6 s lock: the boy never changes, only the light (moon square jumps, the fire steps down), the hours on the wall
-    { line: 14, act: { akira10: "sit_lantern" }, frame: { kind: "cam", cam: cam([-1.0, 1.55, 5.4], [-4.9, 0.75, 0.8], 46) },
-      overlay: (t, _c, ctx) => <><Grade c="#4A50A0" o={0.22} />{[["1:00", 31.06, 32.0], ["2:00", 32.08, 32.8], ["4:00", 32.88, 33.6]].map(([s, a, b]) =>
+    { line: 14, act: { akira10: "sit_lantern" }, frame: { kind: "cam", cam: cam([-3.7, 1.3, 4.4], [-5.9, 0.7, 0.95], 40) },
+      overlay: (t, _c, ctx) => <><Grade c="#4A50A0" o={0.22} /><rect x={0} y={0} width={1280} height={720} fill="#06061A" opacity={[31.06, 32.08, 32.88].filter((h) => rel(ctx, t, h) <= t).length * 0.12} />{[["1:00", 31.06, 32.0], ["2:00", 32.08, 32.8], ["4:00", 32.88, 33.6]].map(([s, a, b]) =>
         <Gold key={s as string} text={s as string} x={1000} y={170} t={t} at={rel(ctx, t, a as number)} until={rel(ctx, t, b as number)} size={72} white />)}</> },
     { line: 19, act: { akira10: "sit_lantern_shake" }, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t) => <><LanternECU t={t} shake={1} /><Grade c="#4A50A0" o={0.1} /></> },
-    { line: 20, act: { akira10: "sit_lantern" }, expr: { akira10: "worried" }, frame: { kind: "cam", cam: cam([-4.35, 0.78, 2.7], [-5.5, 0.62, 0.95], 32), cam1: cam([-4.45, 0.76, 2.45], [-5.5, 0.62, 0.95], 30) },
+    { line: 20, act: { akira10: "sit_lantern" }, expr: { akira10: "worried" }, frame: { kind: "cam", cam: cam([-5.0, 0.85, 2.9], [-6.15, 0.72, 0.95], 32), cam1: cam([-5.1, 0.84, 2.65], [-6.15, 0.72, 0.95], 30) },
       overlay: (t, _c, ctx) => <><Grade c="#4A50A0" o={0.2} /><Gold text="you don't put it down" x={640} y={630} t={t} at={rel(ctx, t, 35.4)} size={40} white /></> },
   ],
 };
@@ -195,7 +194,7 @@ const DAWN: Scene = {
   id: "a4_dawn", set: "marrowhouse", setProps: DAWN_P, wide: cam([-1.2, 1.6, 5.6], [-5.0, 0.8, 0.8], 46),
   actors: [{ id: "akira10", cast: "AKIRA10", at: STAIR, turn: 0.45, expr: "flat" }],
   beats: [
-    { line: 21, act: { akira10: "sit_lantern" }, frame: { kind: "cam", cam: cam([-3.4, 3.7, 3.4], [-5.4, 0.5, 0.95], 40) },
+    { line: 21, act: { akira10: "sit_lantern" }, frame: { kind: "cam", cam: cam([-4.4, 3.6, 3.7], [-6.0, 0.5, 0.95], 40) },
       overlay: (t, _c, ctx) => <><Grade c="#8AA0D8" o={0.22} /><Gold text="DAWN" x={640} y={160} t={t} at={rel(ctx, t, 36.64)} size={60} white /></> },
   ],
 };
@@ -215,14 +214,14 @@ const OUT: Scene = {
     // ECU flame lock: dips on "Once", dips on "Twice", dark. Then silence.
     { line: 24, act: { akira10: "sit_lantern" }, frame: { kind: "cam", cam: cam([0, 6, 9], [0, 0, 3]) }, overlay: (t, _c, ctx) => <LanternECU t={t - rel(ctx, t, 41.8)} dips={[1.45, 2.08]} out={2.5} dawn /> },
     // the same blank face, LOCK; the door behind never opens
-    { line: 27, act: { akira10: "sit_lantern_out" }, expr: { akira10: "flat" }, frame: { kind: "cam", cam: cam([-4.6, 0.82, 2.25], [-5.5, 0.66, 0.95], 26) },
+    { line: 27, act: { akira10: "sit_lantern_out" }, expr: { akira10: "flat" }, frame: { kind: "cam", cam: cam([-5.25, 0.92, 2.45], [-6.2, 0.82, 0.95], 28) },
       overlay: (t, _c, ctx) => <><Grade c="#8AA0D8" o={0.25} /><Gold text="nobody comes through the door" x={640} y={630} t={t} at={rel(ctx, t, 44.9)} size={40} white /></> },
   ],
 };
 // ------------------------------------------------------------------ the funeral in the rain
 const MOURN: Actor[] = [
   { id: "akira10", cast: "AKIRA10", at: [0, 0, 1.75], turn: 0, expr: "flat" },
-  { id: "hetta", cast: "HETTA", at: [-0.55, 0, 2.15], turn: 0.25, expr: "sad" },
+  { id: "hetta", cast: "HETTA", at: [0.5, 0, 2.1], turn: 0.25, expr: "sad" },
   { id: "bram", cast: "BRAM", at: [1.25, 0, 2.45], turn: -0.15, expr: "sad" },
   { id: "tobin", cast: "TOBIN10", at: [-1.35, 0, 2.6], turn: 0.2, expr: "sad" },
   { id: "garrick", cast: "GARRICK10", at: [0.55, 0, 3.05], turn: -0.1, expr: "smug" },
@@ -237,7 +236,7 @@ const FUNERAL: Scene = {
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="11 MINUTES" x={640} y={160} t={t} at={rel(ctx, t, 47.4)} size={68} white /></> },
     { line: 29, act: { akira10: "hold_lantern_out" }, frame: { kind: "cam", cam: cam([2.6, 1.6, -1.2], [0, 1.0, 3.5], 44), cam1: cam([2.2, 1.55, -0.9], [0, 1.0, 3.5], 42) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="it rains for all of them" x={640} y={630} t={t} at={rel(ctx, t, 48.8)} size={40} white /></> },
-    { line: 30, act: { akira10: "hold_lantern_out", hetta: { do: "shawl", at: 0.9 } }, frame: { kind: "cam", cam: cam([-0.15, 1.15, -0.4], [-0.25, 1.0, 2.0], 34), cam1: cam([-0.2, 1.1, 0.1], [-0.25, 1.0, 2.0], 31) },
+    { line: 30, act: { akira10: "hold_lantern_out", hetta: { do: "shawl", at: 0.9 } }, frame: { kind: "cam", cam: cam([0.3, 1.15, -0.4], [0.25, 1.0, 2.0], 34), cam1: cam([0.28, 1.1, 0.1], [0.25, 1.0, 2.0], 31) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="WIDOW HETTA" x={360} y={160} t={t} at={rel(ctx, t, 50.6)} size={60} /></> },
     { line: 31, act: { hetta: "shawl", bram: [{ do: "look_down" }, { do: "wring", at: 0.55 }] }, frame: { kind: "cam", cam: cam([1.4, 1.9, 0.6], [1.25, 1.7, 2.45], 34), cam1: cam([1.35, 1.45, 0.75], [1.25, 1.25, 2.45], 34) },
       overlay: (t, _c, ctx) => <><Rain t={t} /><Gold text="BRAM THE BLACKSMITH" x={640} y={160} t={t} at={rel(ctx, t, 53.2)} size={56} /></> },

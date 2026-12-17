@@ -903,11 +903,11 @@ export const MarrowHouseSet: React.FC<{ cam: SetCam; t: number } & Record<string
   return <>
     <TudorRoomSet cam={cam} theme="widow" dark={dark as boolean} window={(win as string) ?? "#2a3260"} fire={fire} door={keyAt(door as [number, number][], t, 0)} sleepers={sleepers as never} />
     {/* stairs up to the loft: four oak steps along the back wall, a newel post + rail */}
-    {[0, 1, 2, 3, 4].map((i) => <B key={"stp" + i} p={[-5.7 - i * 0.42, (i + 1) * 0.11, 0.62]} s={[0.42, (i + 1) * 0.22, 1.0]} c={i % 2 ? "#6A4A30" : "#74523A"} />)}
-    <B p={[-5.45, 0.5, 1.12]} s={[0.1, 1.0, 0.1]} c="#4A3220" /><B p={[-6.3, 0.95, 1.12]} s={[1.8, 0.07, 0.07]} c="#4A3220" rot={[0, 0, 0.27]} />
+    {[0, 1, 2, 3].map((i) => <B key={"stp" + i} p={[-6.2 - i * 0.36, (i + 1) * 0.11, 0.62]} s={[0.36, (i + 1) * 0.22, 1.0]} c={i % 2 ? "#6A4A30" : "#74523A"} />)}
+    <B p={[-5.98, 0.5, 1.12]} s={[0.1, 1.0, 0.1]} c="#4A3220" /><B p={[-6.65, 0.95, 1.12]} s={[1.4, 0.07, 0.07]} c="#4A3220" rot={[0, 0, 0.3]} />
     {/* the lantern hook by the door + the lantern while it hangs there */}
-    <B p={[6.0, 2.05, 0.12]} s={[0.05, 0.2, 0.12]} c="#1A1820" />
-    {hk > 0.5 && <group position={[6.0, 1.72, 0.2]}>
+    <B p={[4.05, 2.05, 0.12]} s={[0.05, 0.2, 0.12]} c="#1A1820" />
+    {hk > 0.5 && <group position={[4.05, 1.72, 0.2]}>
       <B p={[0, 0.0, 0]} s={[0.2, 0.3, 0.2]} c="#2A2630" /><Emit p={[0, 0.0, 0.105]} s={[0.14, 0.22]} c={dark ? "#FFD890" : "#E8D0A0"} />
       <mesh position={[0, 0, 0.12]}><circleGeometry args={[0.45, 24]} /><meshBasicMaterial color="#FFB050" transparent opacity={0.18} depthWrite={false} toneMapped={false} /></mesh></group>}
     {/* moonlight square on the floor boards */}
