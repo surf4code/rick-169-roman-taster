@@ -224,25 +224,29 @@ const Chapel: React.FC<{ p: V3; night?: boolean }> = ({ p, night }) => {
   );
 };
 
-export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; rain?: boolean; fresh?: boolean }> = ({ cam, t = 0, field = true, rain, fresh }) => {
+export const CemeterySet: React.FC<{ cam: SetCam; t?: number; field?: boolean; rain?: boolean; fresh?: boolean; dusk?: boolean; chapelNear?: V3; blank?: boolean }> = ({ cam, t = 0, field = true, rain, fresh, dusk, chapelNear, blank }) => {
   const geo = React.useMemo(() => { const g = new THREE.PlaneGeometry(140, 120, 120, 100); g.rotateX(-Math.PI / 2); g.translate(0, 0, -30);
     const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, cemY(p.getX(i), p.getZ(i))); g.computeVertexNormals(); return g; }, []);
   const graves = React.useMemo(() => Array.from({ length: 230 }, (_, k) => { const x = (rnd(k * 3 + 7) - 0.5) * 54, z = 10 - rnd(k * 5 + 3) * 46; return [x, z] as [number, number]; })
-    .filter(([x, z]) => Math.hypot(x, z + 1) > 3.2 && !(z > 2 && Math.abs(x) < 1.8) && !(fresh && Math.abs(x) < 6 && z > -1 && z < 8)), [fresh]);
+    .filter(([x, z]) => Math.hypot(x, z + 1) > 3.2 && !(z > 2 && Math.abs(x) < 1.8) && !(fresh && Math.abs(x) < 6 && z > -1 && z < 8) && !(chapelNear && Math.hypot(x - chapelNear[0], z - chapelNear[2] - 2) < 7)), [fresh, chapelNear?.[0]]);
   return (
     <InkW.Provider value={0.02}>
       <Rig cam={cam} />
       <SetLights><ambientLight intensity={Math.PI * (rain ? 0.75 : 0.55)} color={rain ? "#c4ccd8" : "#aebcff"} /></SetLights>
-      <color attach="background" args={[rain ? "#6A7482" : "#0e1430"]} />
+      <color attach="background" args={[rain ? "#6A7482" : dusk ? "#F0B870" : "#0e1430"]} />
       {rain && <>{/* overcast rain sky: low grey cloud bands, no moon */}{["#5E6876", "#6A7482", "#76808C", "#828C96"].map((c, k) => <mesh key={"rs" + k} position={[0, 30 - k * 8, -100]}><planeGeometry args={[400, 8.4]} /><meshBasicMaterial color={c} fog={false} /></mesh>)}</>}
+      {dusk && <>{/* golden dusk: warm bands, a low sun on the horizon (gold, never red) */}{["#5A5E9A", "#9A88A8", "#D8A888", "#F0B870", "#FFD89A"].map((c, k) => <mesh key={"ds" + k} position={[0, 34 - k * 8, -100]}><planeGeometry args={[400, 8.4]} /><meshBasicMaterial color={c} fog={false} /></mesh>)}
+        <mesh position={[-40, 5, -99]}><circleGeometry args={[5, 40]} /><meshBasicMaterial color="#FFF0C0" toneMapped={false} fog={false} /></mesh></>}
+      {chapelNear && <group position={[chapelNear[0], cemY(chapelNear[0], chapelNear[2]), chapelNear[2]]}><Chapel p={[0, 0, 0]} night={!dusk} />
+        {[0, 1, 2].map((i) => <TB key={"cs" + i} p={[0, 0.1 + i * 0.2 - 0.1, 3.95 - i * 0.32]} s={[2.4 - i * 0.2, 0.2 + i * 0.2, 0.34 + i * 0.0]} t="stone" k={1} c="#9A9AA6" />)}</group>}
       {fresh && <group>{/* Mara + Rowan: two fresh mounds of dark earth with new pale headstones */}
-        {[["MARA", -0.75], ["ROWAN", 0.75]].map(([nm, x]) => <group key={nm as string} position={[x as number, cemY(x as number, 0.3), 0.3]}>
-          <mesh position={[0, 0.02, -1.15]} scale={[0.55, 0.22, 1.0]}><sphereGeometry args={[1, 20, 12]} /><meshLambertMaterial color="#3A2E28" /></mesh>
+        {[["MARA", -0.75], ["ROWAN", 0.75], ...(blank ? [["", 2.25]] : [])].map(([nm, x]) => <group key={nm as string} position={[x as number, cemY(x as number, 0.3), 0.3]}>
+          {nm !== "" && <mesh position={[0, 0.02, -1.15]} scale={[0.55, 0.22, 1.0]}><sphereGeometry args={[1, 20, 12]} /><meshLambertMaterial color="#3A2E28" /></mesh>}
           <TB p={[0, 0.5, -0.1]} s={[0.62, 1.0, 0.16]} t="stone" k={1} c="#C8CCD4" />
-          <mesh position={[0, 0.58, -0.185]} rotation={[0, Math.PI, 0]}><planeGeometry args={[0.5, 0.26]} /><meshLambertMaterial map={nameTex(nm as string)} /></mesh>
-          {[0, 1, 2].map((i) => <mesh key={i} position={[-0.25 + i * 0.25, 0.25, -1.5]} rotation={[-0.3, Math.PI, 0]}><circleGeometry args={[0.05, 8]} /><meshLambertMaterial color="#E8E4F0" /></mesh>)}
+          {nm !== "" && <mesh position={[0, 0.58, -0.185]} rotation={[0, Math.PI, 0]}><planeGeometry args={[0.5, 0.26]} /><meshLambertMaterial map={nameTex(nm as string)} /></mesh>}
+          {nm !== "" && [0, 1, 2].map((i) => <mesh key={i} position={[-0.25 + i * 0.25, 0.25, -1.5]} rotation={[-0.3, Math.PI, 0]}><circleGeometry args={[0.05, 8]} /><meshLambertMaterial color="#E8E4F0" /></mesh>)}
         </group>)}</group>}
-      {!rain && <>{/* the moon: cold silver-blue, never red; craters; stars */}
+      {!rain && !dusk && <>{/* the moon: cold silver-blue, never red; craters; stars */}
       <mesh position={[-10, 16, -95]}><circleGeometry args={[4.6, 48]} /><meshBasicMaterial color="#E8EEFF" toneMapped={false} fog={false} /></mesh>
       <mesh position={[-11.2, 16.8, -94.9]}><circleGeometry args={[0.9, 20]} /><meshBasicMaterial color="#CBD4EE" toneMapped={false} fog={false} /></mesh>
       <mesh position={[-8.4, 14.9, -94.9]}><circleGeometry args={[0.6, 20]} /><meshBasicMaterial color="#D2DAF0" toneMapped={false} fog={false} /></mesh>

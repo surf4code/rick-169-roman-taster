@@ -129,6 +129,15 @@ export const ACTIONS: Record<string, ActionDef> = {
   sneer: { inF: 6, holdF: INF, outF: 8, ease: "BO", pose: () => ({ aR: arms([0.44, 0.64], [0.02, 1.3]), aL: arms([0.44, 0.64], [0.02, 1.3]), lean: 12, headTilt: 8, headDx: 0.04 }) },
   /** clenched fists at the sides, head snapped up */
   fists: { inF: 3, holdF: INF, outF: 8, ease: "BO", pose: () => ({ aR: arms([0.3, 0.72], [0.18, 1.32]), aL: arms([0.3, 0.72], [0.18, 1.32]), handR: "fist", handL: "fist", headTilt: -6, shoulderDy: -0.03 }) },
+  /** ZERO arc 5: a cartoon punch, then staring at his own fist */
+  punch: { inF: 3, holdF: 14, outF: 8, ease: "BO", pose: () => ({ aR: arms([0.66, 0.32], [1.42, 0.22]), aL: arms([0.3, 0.7], [0.3, 1.1]), handR: "fist", handL: "fist", lean: 12, headTilt: 6 }) },
+  stare_fist: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aR: arms([0.5, 0.56], [0.52, -0.02 + 0.006 * Math.sin(lf * 0.4)]), handR: "fist", headTilt: 10, headDy: 0.03 }) },
+  /** two-handed shove */
+  shove: { inF: 4, holdF: 18, outF: 10, ease: "BO", pose: () => ({ aR: arms([0.6, 0.4], [1.3, 0.42]), aL: arms([0.58, 0.44], [1.22, 0.5]), handR: "open", handL: "open", lean: 16, headTilt: 4 }) },
+  /** an old man pointing down the row */
+  point_low: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: () => ({ aR: arms([0.68, 0.35], [1.42, 0.62]), handR: "point", lean: 4, headTilt: 6 }) },
+  /** holding a lit lantern up at the side (Grandpa) */
+  lantern_up: { inF: 8, holdF: INF, outF: 8, ease: "SS", pose: ({ t }) => ({ aR: arms([0.6, 0.35], [0.72, 0.42 + 0.01 * Math.sin(t * 2)]), handR: "fist", propR: "lantern" }) },
   /** holding the staff low in both hands and looking down at the grip (Lyra) */
   examine: { inF: 6, holdF: INF, outF: 8, ease: "SS", pose: ({ lf }) => ({ aL: arms([0.42, 0.62], [0.42, 0.86]), aR: arms([0.42, 0.62], [0.56, 0.98 + 0.006 * Math.sin(lf * 0.12)]), handR: "fist", handL: "fist", propR: "staffup", headDy: 0.07, headTilt: 8 }) },
   /** a staff raised high in both hands, closing a ceremony (Osric) */

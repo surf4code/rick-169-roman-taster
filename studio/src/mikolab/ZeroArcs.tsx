@@ -4,6 +4,7 @@ import { SceneReel, DprCtx, Scene } from "./engine";
 import { ZERO_A02 } from "./zero_arc02";
 import { ZERO_A03 } from "./zero_arc03";
 import { ZERO_A04 } from "./zero_arc04";
+import { ZERO_A05 } from "./zero_arc05";
 
 /** ZERO arcs 2..19: one composition per arc (times relative to the arc start), same engine + rules as ZERO-60 (arc 1).
  *  Audio lives in the composition: the arc's slice of the v8_2 voice, its auto foley layer (scripts/zero_auto_sfx.py),
@@ -74,7 +75,19 @@ const A04: Cue[] = [
   C("footstep", 56.9, 58.2, 0.16, { rate: 0.8 }), C("boom", 62.1, 62.69, 0.5),
 ];
 
-const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, ...AG_ARCS };
+const A05: Cue[] = [
+  C("vo", 0, 68.75, 1), C("auto", 0, 68.75, 1),
+  // rain all through the funeral + the steps; a tension hit for the fight; music drops to rain only on the steps; grief comes in with Grandpa's
+  // lantern; dusk: the choir, wide and old; grief again, low, for the rule
+  C("rain", 0, 31.2, 0.42, { fout: 0.6 }), C("bgm:tension_suspense", 0, 9.6, 0.85, { from: 200, fout: 0.5 }),
+  C("thud", 0.58, 1.6, 0.55), C("thud", 7.6, 8.6, 0.45), C("crowd", 0.6, 4.0, 0.16, { rate: 1.2, fout: 0.8 }), C("footstep", 5.0, 6.4, 0.25), C("swing", 6.45, 6.9, 0.4),
+  C("drip", 9.0, 9.4, 0.5, { rate: 0.6 }), C("thud", 8.9, 9.8, 0.35, { rate: 0.8 }),
+  C("squeak", 15.4, 16.1, 0.22), C("bgm:sad_tragic_grief", 18.1, 31.1, 0.6, { from: 100, fin: 2.0, fout: 0.6 }), C("footstep", 18.2, 25.9, 0.14, { rate: 0.85, fin: 1.0 }), C("creak", 19.0, 20.5, 0.1, { rate: 0.7 }),
+  C("bgm:choir_temple_dark_side", 31.0, 57.4, 0.7, { from: 60, fin: 1.2, fout: 1.0 }), C("wind", 31.0, 68.75, 0.12, { fin: 1.0, fout: 1.0 }),
+  C("creak", 36.7, 38.6, 0.3), C("bgm:sad_tragic_grief", 57.2, 68.75, 0.5, { from: 130, fin: 1.4, fout: 0.8 }),
+];
+
+const ARC: Record<number, { scenes: Scene[]; cues: Cue[] }> = { 2: { scenes: ZERO_A02, cues: A02 }, 3: { scenes: ZERO_A03, cues: A03 }, 4: { scenes: ZERO_A04, cues: A04 }, 5: { scenes: ZERO_A05, cues: A05 }, ...AG_ARCS };
 export const zeroArcHas = (arc: number) => !!ARC[arc];
 export const ZeroArc: React.FC<{ arc: number }> = ({ arc }) => {
   const a = ARC[arc], id = String(arc).padStart(2, "0");
