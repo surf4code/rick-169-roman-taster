@@ -109,7 +109,7 @@ const KIDS: Actor[] = [
   { id: "lyra", cast: "LYRA10", at: q("lyra"), turn: -0.35, expr: "flat" },
   { id: "osric", cast: "OSRIC", at: [-1.5, 0, 3.35], turn: 0.25, expr: "flat" },
 ];
-const SQ: Actor[] = [{ id: "squeak", cast: "SQUEAK", at: [0.5, 0, 3.4], turn: -1 }, { id: "squeakH", cast: "SQUEAK_HELD", at: [0.05, 0.4, 3.08], turn: 1 }];
+const SQ: Actor[] = [{ id: "squeak", cast: "SQUEAK", at: [0.5, 0, 3.4], turn: -1 }, { id: "squeakH", cast: "SQUEAK_HELD", at: [0.05, 0.24, 3.12], turn: 1 }];
 const HALLP = { crack: [-20, 1.1], counts: [[-1, 200], [18.95, 1], [29.6, 50], [50.3, 0]] as [number, number][], laugh: [52.4, 63.5] as [number, number],
   staffOff: [[-1, 4.0], [14.2, 16.2], [27.8, 29.6], [37.4, 99]] as [number, number][] };
 const WIDE = cam([0, 4.2, 10.8], [0, 1.4, 2], 46);
