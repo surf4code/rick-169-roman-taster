@@ -173,9 +173,9 @@ const SQUARE: Scene = {
       overlay: (t, _c, ctx) => <Gold text="LORD THORNE" x={640} y={140} t={t} at={rel(ctx, t, 54.2)} size={56} /> },
     { line: 25, act: { thorne: "present" }, frame: { kind: "cam", cam: cam([4.3, 2.3, -19.2], [4.3, 2.4, PZ - 0.3], 30) },
       overlay: (t, _c, ctx) => <Gold text="TO BIND OUR TWO HOUSES" x={640} y={640} t={t} at={rel(ctx, t, 55.9)} size={46} until={rel(ctx, t, 57.4)} /> },
-    { line: 25, atWord: 7, expr: { lyra: "shock" }, frame: { kind: "cam", cam: cam([3.4, 2.25, -19.6], [3.4, 2.25, PZ - 0.2], 30) },
+    { line: 25, atWord: "Lyra", expr: { lyra: "shock" }, frame: { kind: "cam", cam: cam([3.4, 2.25, -19.6], [3.4, 2.25, PZ - 0.2], 30) },
       overlay: (t, _c, ctx) => <Gold text="LYRA" x={640} y={140} t={t} at={rel(ctx, t, 57.7)} size={60} /> },
-    { line: 25, atWord: 10, act: { garrick: "bow" }, frame: { kind: "cam", cam: cam([2.4, 1.6, -19.2], [2.6, 2.1, PZ - 0.3], 34), cam1: cam([2.8, 1.6, -19.2], [2.6, 2.1, PZ - 0.3], 34) },
+    { line: 25, atWord: "Garrick", act: { garrick: "bow" }, frame: { kind: "cam", cam: cam([2.4, 1.6, -19.2], [2.6, 2.1, PZ - 0.3], 34), cam1: cam([2.8, 1.6, -19.2], [2.6, 2.1, PZ - 0.3], 34) },
       overlay: (t, _c, ctx) => <Gold text="WILL MARRY GARRICK VANE" x={640} y={140} t={t} at={rel(ctx, t, 59.0)} size={50} /> },
     { line: 26, frame: { kind: "cam", cam: cam([4.3, 2.3, -19.4], [4.3, 2.4, PZ - 0.3], 30) }, overlay: (t, _c, ctx) => <Gold text="AFTER THE RED MOON" x={640} y={640} t={t} at={rel(ctx, t, 61.2)} size={50} /> },
     // the cheer: a fast pan over the square, hats up
@@ -188,7 +188,7 @@ const SQUARE: Scene = {
       overlay: (t, _c, ctx) => <Gold text="I burn his cemetery to the ground" x={640} y={640} t={t} at={rel(ctx, t, 69.4)} size={40} white /> },
     // Garrick's arm round her; then he looks into the lens
     { line: 30, act: { garrick: "hug" }, frame: { kind: "cam", cam: cam([3.0, 1.9, -18.6], [3.0, 2.0, PZ - 0.25], 34) }, overlay: () => null },
-    { line: 30, atWord: 5, act: { garrick: "hug" }, frame: { kind: "cam", cam: cam([2.6, 2.15, -19.5], [2.6, 2.15, PZ - 0.3], 28) },
+    { line: 30, atWord: "He", act: { garrick: "hug" }, frame: { kind: "cam", cam: cam([2.6, 2.15, -19.5], [2.6, 2.15, PZ - 0.3], 28) },
       overlay: (t, _c, ctx) => <Gold text="HE LOOKS RIGHT AT YOU" x={640} y={640} t={t} at={rel(ctx, t, 73.8)} size={44} /> },
     { line: 31, act: { garrick: "point_low" }, frame: { kind: "cam", cam: cam([2.6, 2.15, -19.5], [2.6, 2.15, PZ - 0.3], 28), cam1: cam([2.6, 2.15, -19.9], [2.6, 2.15, PZ - 0.3], 26) },
       overlay: (t, _c, ctx) => <Gold text="WHAT IS HE TO YOU?" x={640} y={640} t={t} at={rel(ctx, t, 77.25)} size={54} /> },
