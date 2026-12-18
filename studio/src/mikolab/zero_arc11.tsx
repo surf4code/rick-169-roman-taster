@@ -253,7 +253,6 @@ export const A11: Cue[] = [
   C("bgm:tension_suspense", 0, 9.7, 0.92, { from: 102, fin: 0.08, fout: 0.4 }),
   C("bgm:sad_tragic_grief", 9.8, 18.4, 0.78, { from: 34, fin: 0.6, fout: 0.06 }),
   // Scripted SILENCE BEAT: 18.45s to 27.75s (no music at all!)
-  C("bgm:sad_tragic_grief", 27.75, 28.45, 0.85, { from: 46, fin: 0.12, fout: 0.06 }),
   C("bgm:quirky_spooky_atmosphere", 28.5, 34.7, 0.75, { from: 6, fin: 0.1, fout: 0.25 }),
   C("bgm:tension_suspense", 34.8, 36.75, 0.82, { from: 112, fin: 0.15, fout: 0.2 }),
   // SFX matched to visuals

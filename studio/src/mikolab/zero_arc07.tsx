@@ -392,11 +392,10 @@ export const ZERO_A07: Scene[] = [WORK_DAY, WORK_NIGHT, ACADEMY, TOBIN_NOON, NEL
 export const A07: Cue[] = [
   C("vo", 0, 72.65, 1), C("auto", 0, 72.65, 1),
   // BGM: light work rhythm -> soft sad motif under hands & ZERO -> warm friendly theme for Tobin/Nell -> tension at kennels -> warm relief when hounds bow -> tense underscore for age 13 pit
-  C("bgm:quirky_spooky_atmosphere", 0, 11.4, 0.72, { from: 8, fin: 0.2, fout: 0.8 }),
-  C("bgm:sad_tragic_grief", 11.4, 24.1, 0.82, { from: 4, fin: 0.7, fout: 0.6 }),
-  C("bgm:quirky_spooky_atmosphere", 24.1, 34.8, 0.78, { from: 26, fin: 0.4, fout: 0.6 }),
-  C("bgm:tension_suspense", 34.8, 43.4, 0.75, { from: 20, fin: 0.5, fout: 0.35 }),
-  C("bgm:sad_tragic_grief", 43.5, 52.0, 0.9, { from: 18, fin: 0.8, fout: 0.3 }),
+  // fewer music changes (major scenes only): grief carries on from arc 6 through Osric's rules -> Tobin, the kennels and the hounds on the
+  // light spooky bed -> tension for Garrick
+  C("bgm:sad_tragic_grief", 0, 24.1, 0.78, { from: 180.2, fout: 0.8 }),
+  C("bgm:quirky_spooky_atmosphere", 24.1, 52.0, 0.75, { from: 26, fin: 0.6, fout: 0.6 }),
   C("bgm:tension_suspense", 52.1, 72.65, 0.88, { from: 60, fin: 0.15, fout: 0.4 }),
   // SFX matched to visuals
   C("wind", 0, 4.6, 0.14, { fout: 0.5 }),

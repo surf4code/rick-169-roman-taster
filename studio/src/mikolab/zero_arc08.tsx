@@ -361,10 +361,8 @@ export const A08: Cue[] = [
   // choir swell on "It's alive" -> curious quirky motif on bone fact -> soft sad theme for winter Lyra ->
   // hard tension for Cassius courtyard -> thin warm sad theme on bench & pre-dawn -> quirky pizzicato for Squeak
   C("bgm:sad_tragic_grief", 0.5, 18.1, 0.72, { from: 4, fin: 0.4, fout: 0.8 }),
-  C("bgm:choir_temple_dark_side", 29.5, 33.8, 0.82, { from: 12, fin: 0.6, fout: 0.5 }),
-  C("bgm:quirky_spooky_atmosphere", 33.8, 43.3, 0.72, { from: 10, fin: 0.4, fout: 0.6 }),
-  C("bgm:sad_tragic_grief", 43.5, 48.4, 0.78, { from: 26, fin: 0.6, fout: 0.3 }),
-  C("bgm:tension_suspense", 48.3, 60.4, 0.88, { from: 28, fin: 0.2, fout: 0.6 }),
+  C("bgm:choir_temple_dark_side", 29.5, 43.3, 0.8, { from: 12, fin: 0.6, fout: 0.6 }),
+  C("bgm:tension_suspense", 43.4, 60.4, 0.85, { from: 23, fin: 0.8, fout: 0.6 }),
   C("bgm:sad_tragic_grief", 60.4, 79.2, 0.76, { from: 32, fin: 0.6, fout: 0.5 }),
   C("bgm:quirky_spooky_atmosphere", 79.2, 87.3, 0.82, { from: 2, fin: 0.3, fout: 0.9 }),
   // SFX matched to visuals

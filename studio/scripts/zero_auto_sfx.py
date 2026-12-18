@@ -81,22 +81,23 @@ def text_hit(seed=0):
     air = S.hp(rng.standard_normal(n).astype(np.float32), 6000) * np.exp(-tt / 0.16) * np.minimum(1, tt / 0.02) * 0.18
     y = snap / (np.abs(snap).max() + 1e-9) + thud + air
     return (y / (np.abs(y).max() + 1e-9)).astype(np.float32)
-for i, l in enumerate(labels):
+TEXT_SFX = False   # user: no sound on text at all (label hits, title clacks, odometer ticks)
+for i, l in enumerate(labels if TEXT_SFX else []):
     S.add(buf, text_hit(i % 4), l - 0.01, 0.06, pan=float(np.sin(l * 2.3)) * 0.15)
 for at, k in shakes:
     S.add(buf, S.thump(1.0, 60), at - 0.01, 0.28 * k)
 titles = [(float(a), txt) for a, txt in re.findall(r'<(?:ZeroCard|StoneTitle)[^>]*?rel\(ctx, t, ([\d.]+)\)[^>]*?(?:text="([A-Z]+)")?', src)]
-if ARC != 1:
+if ARC != 1 and TEXT_SFX:
     for at, txt in titles:   # carved title cards: one stone clack per letter + a low boom under the slam
         for i in range(len(txt or "ZERO")): S.add(buf, S.clack(0.55, 1.0), at + i * 0.07 + 0.22, 0.14)
         S.add(buf, S.thump(1.0, 48), at + 0.25, 0.3)
 # 1,000,000: odometer ticks while it rolls (beat 0, label at 0.25 s), then a boom + shimmer on the slam
-for i in (range(26) if ARC == 1 else []):
+for i in (range(26) if ARC == 1 and TEXT_SFX else []):
     tt = 0.25 + 0.85 * (1 - (1 - i / 26) ** 0.6)
     S.add(buf, S.click(1.4 + i * 0.02, 1.0), tt, 0.05)
-if ARC == 1: S.add(buf, S.ignite(1.0), 1.1, 0.22); S.add(buf, S.ding(1.0), 1.12, 0.05)
+if ARC == 1 and TEXT_SFX: S.add(buf, S.ignite(1.0), 1.1, 0.22); S.add(buf, S.ding(1.0), 1.12, 0.05)
 # HOLLOWMERE: one stone clack per letter (StoneTitle: at = 18.12 - 0.35, letters every 0.07 s, land after 0.22 s)
-if ARC == 1:
+if ARC == 1 and TEXT_SFX:
     for i in range(10):
         S.add(buf, S.clack(0.55, 1.0), 18.12 - 0.35 + i * 0.07 + 0.22, 0.12)
     S.add(buf, S.ding(1.0), 18.12 - 0.35 + 0.07 * 10 + 0.35, 0.04)
