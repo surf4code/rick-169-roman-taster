@@ -167,7 +167,7 @@ def hand(cx, side, fist, frost):
             el.append(ball((X(x), -0.006, 0.075), 0.0145))
             el.append(cap((X(x), -0.022, 0.07), (X(x), -0.036, 0.022), 0.0135))
         el.append(cap((X(-0.05), -0.03, 0.005), (X(0.0), -0.045, 0.028), 0.0135))
-    meta(el, SKIN, line=0.0035)
+    meta(el, SKIN, line=0.0042)
     rod((X(0), 0.01, -0.105), (X(0), 0.02, -0.42), 0.046, SLEEVE, line=0.004)
     torus((X(0), 0.012, -0.11), 0.046, 0.009, '#2E2A3A', line=0.003)
     if frost and not fist:
@@ -182,7 +182,7 @@ def hand(cx, side, fist, frost):
 
 
 def palms(fist, name):
-    reset((0, -1.25, 0.05), (0, 0, 0.04), 50, sun=(58, 0, -24), strength=3.4)
+    reset((0, -0.82, 0.03), (0, 0, 0.045), 50, sun=(58, 0, -24), strength=3.4)
     hand(-0.17, -1, fist, True); hand(0.17, 1, fist, True)
     render(name)
 
@@ -243,7 +243,7 @@ def mound(loc, r):
 
 
 def cart(flipped, name):
-    reset((3.3, -4.2, 1.5), (0.1, 0, 0.75), 35, sun=(52, 0, 35), strength=3.2)
+    reset((2.7, -3.3, 1.35), (0.15, 0, 0.7), 35, sun=(52, 0, 35), strength=3.2)
     ground(0, DIRT)
     from mathutils import Matrix
     if not flipped:
@@ -261,14 +261,14 @@ def cart(flipped, name):
 
 # ------------------------------------------------------------------ iron bars snapped like breadsticks
 def bars(snapped, name):
-    reset((0, -4.0, 1.05), (0, 0, 1.0), 40, sun=(55, 0, -30), strength=3.2)
-    rod((-1.5, 0.05, 0.12), (1.5, 0.05, 0.12), 0.05, IRON, line=0.01); rod((-1.5, 0.05, 1.98), (1.5, 0.05, 1.98), 0.05, IRON, line=0.01)
+    reset((0, -3.3, 1.05), (0, 0, 1.03), 40, sun=(55, 0, -30), strength=3.2)
+    rod((-1.5, 0.05, 0.12), (1.5, 0.05, 0.12), 0.065, IRON, line=0.012); rod((-1.5, 0.05, 1.98), (1.5, 0.05, 1.98), 0.065, IRON, line=0.012)
     for x in (-0.9, 0.0, 0.9):
         if not snapped:
-            rod((x, 0, 0.12), (x, 0, 1.98), 0.05, IRON, line=0.01)
+            rod((x, 0, 0.12), (x, 0, 1.98), 0.065, IRON, line=0.012)
         else:
             top = Vector((x - 0.28, -0.12, 1.06)); bot = Vector((x + 0.3, -0.14, 0.95))
-            rod((x, 0, 1.98), top, 0.05, IRON, line=0.01); rod((x, 0, 0.12), bot, 0.05, IRON, line=0.01)
+            rod((x, 0, 1.98), top, 0.065, IRON, line=0.012); rod((x, 0, 0.12), bot, 0.065, IRON, line=0.012)
             for p, d in ((top, Vector((x - 0.28, -0.12, 1.06)) - Vector((x, 0, 1.98))), (bot, Vector((x + 0.3, -0.14, 0.95)) - Vector((x, 0, 0.12)))):
                 bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.05, radius2=0.012, depth=0.07, location=p + d.normalized() * 0.03)
                 ob = bpy.context.object; ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
