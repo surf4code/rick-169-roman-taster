@@ -295,8 +295,10 @@ export const PitSet: React.FC<{
   return <InkW.Provider value={0.02}>
     <Rig cam={cam} />
     <SkyDome mode={skyMode} stars={dk > 0.5} />
-    <hemisphereLight args={[dk > 0.5 ? "#6E88D4" : "#FFE0A8", "#2B201A", 1.45 - dk * 0.55]} />
-    <directionalLight position={[-8, 12, -6]} intensity={1.35 - dk * 0.65} color={dk > 0.5 ? "#A8C4FF" : "#FFC47A"} />
+    <hemisphereLight args={[dk > 0.5 ? "#7C96E0" : "#FFE0A8", "#3A2C24", 1.6 - dk * 0.2]} />
+    <directionalLight position={[-8, 12, -6]} intensity={1.4 - dk * 0.3} color={dk > 0.5 ? "#B4CCFF" : "#FFC47A"} />
+    {/* fill inside the pit so the walls and faces read at night (was too dark) */}
+    <pointLight position={[0.3, 1.6, 1.0]} color={dk > 0.5 ? "#A8C0FF" : "#FFD09A"} intensity={1.8} distance={6} decay={1} />
     <fog attach="fog" args={[dk > 0.5 ? "#162044" : "#C8986E", 14, 60]} />
 
     {/* Pit floor (y = 0) */}
@@ -426,8 +428,8 @@ export const CourtyardSet: React.FC<{ cam: SetCam; t?: number }> = ({ cam, t = 0
   <InkW.Provider value={0.022}>
     <Rig cam={cam} />
     <SkyDome mode="night" stars />
-    <hemisphereLight args={["#7A92D8", "#26283C", 1.1]} />
-    <directionalLight position={[-8, 16, 10]} intensity={0.85} color="#B8CEFF" />
+    <hemisphereLight args={["#8AA0E0", "#30324A", 1.4]} />
+    <directionalLight position={[-8, 16, 10]} intensity={1.1} color="#C4D6FF" />
     <fog attach="fog" args={["#1A2444", 16, 65]} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}><planeGeometry args={[28, 28, 16, 16]} /><meshLambertMaterial map={tex("cobble", 12, 12)} color="#7A8094" /></mesh>
     {/* High Thorne manor stone wall + elevated balcony (y = 3.2) */}

@@ -122,7 +122,7 @@ const ChainsInsert: React.FC<{ t: number }> = ({ t }) => {
 /** Cold winter snow vignette + warm honey-cake button */
 const ColdVignette: React.FC = () => <g>
   <defs><radialGradient id="cv8" cx="0.5" cy="0.5" r="0.78">
-    <stop offset="0.58" stopColor="#0A1432" stopOpacity={0} /><stop offset="1" stopColor="#0A1432" stopOpacity={0.52} /></radialGradient></defs>
+    <stop offset="0.58" stopColor="#0A1432" stopOpacity={0} /><stop offset="1" stopColor="#0A1432" stopOpacity={0.3} /></radialGradient></defs>
   <rect x={0} y={0} width={1280} height={720} fill="url(#cv8)" />
 </g>;
 
