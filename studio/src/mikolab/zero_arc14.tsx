@@ -118,8 +118,7 @@ const Boots2D: React.FC<{ t: number }> = ({ t }) => <g transform={`translate(640
 const Palms: React.FC<{ t: number; close: number }> = ({ t, close }) => { const c = ss((t - close) / 0.6);
   return <g transform={`translate(640 420) scale(${1 + t * 0.03}) translate(-640 -420)`}>
     <rect x={-40} y={-40} width={1360} height={800} fill="#1C1E2C" /><rect x={-40} y={560} width={1360} height={240} fill="#2E2A24" />
-    <Pic n="palms_open" o={1 - c} dy={Math.sin(t * 2.2) * 3} /><Pic n="palms_fist" o={c} dy={-6 * c} />
-    {c < 0.8 && [[470, 400], [800, 380], [530, 470], [760, 450]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3 + 3 * Math.abs(Math.sin(t * 5 + i * 2))} fill="#FFFFFF" opacity={(1 - c) * 0.8} />)}
+    <Pic n="palms_open" o={1 - c} dy={Math.sin(t * 2.2) * 2} /><Pic n="palms_fist" o={c} dy={Math.sin(t * 2.2) * 2} />
     <rect x={-40} y={-40} width={1360} height={800} fill="#FF9A40" opacity={0.06} /></g>; };
 const Cart: React.FC<{ t: number; at: number }> = ({ t, at }) => { const f = ss((t - at) / 0.35), k = t > at && t < at + 0.6 ? Math.sin((t - at) * 60) * 10 * (1 - (t - at) / 0.6) : 0;
   return <g transform={`translate(640 380) scale(${1 + t * 0.025}) translate(-640 -380)`}><rect x={-40} y={-40} width={1360} height={800} fill="#121628" />
