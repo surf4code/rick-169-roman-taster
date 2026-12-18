@@ -581,7 +581,9 @@ def tomb(x, y, w=0.62, h=0.8, d=0.16, tilt=(0, 0), yaw=0.0, txt=None):
     return e
 
 
-def grave(x, y, opened, rnd, s=1.0, txt=None, hands=1):
+def grave(x, y, opened, seed, s=1.0, txt=None, hands=1):
+    import random
+    rnd = random.Random(seed)
     tilt = (rnd.uniform(4, 12) * (1 if opened else 0.25), rnd.uniform(-10, 10) * (1 if opened else 0.3))
     tomb(x, y, 0.62 * s, 0.8 * s, 0.16 * s, tilt=tilt, yaw=rnd.uniform(-5, 5), txt=txt)
     my = y - 0.62 * s
@@ -601,25 +603,25 @@ def grave(x, y, opened, rnd, s=1.0, txt=None, hands=1):
         h.rotation_euler = (math.radians(rnd.uniform(-22, -8)), math.radians(rnd.uniform(-18, 18) + (k - (hands - 1) / 2) * 20), 0)
 
 
-def graves(opened, name):
+def graves(nopen, name):
     import random
     reset((0, -8.5, 2.8), (0, 6, 0.1), 32, sun=(55, 0, -30), strength=3.2)
     ground(0, '#2A2630', size=200); rnd = random.Random(11)
     for row in range(7):
         y = row * 1.8
         for i in range(13):
-            x = -9.6 + i * 1.6 + (0.8 if row % 2 else 0) + rnd.uniform(-0.12, 0.12)
-            grave(x, y + rnd.uniform(-0.1, 0.1), opened, rnd, hands=2 if (opened and (i + row) % 3 == 0) else 1)
+            x = -9.6 + i * 1.6 + (0.8 if row % 2 else 0) + rnd.uniform(-0.12, 0.12); yy = y + rnd.uniform(-0.1, 0.1)
+            grave(x, yy, row < nopen, row * 100 + i, hands=2 if (i + row) % 3 == 0 else 1)
     render(name)
 
 
 def two_graves(oa, ob_, name):
     import random
     reset((0, -4.6, 1.35), (0, 0, 0.55), 32, sun=(55, 0, -30), strength=3.2)
-    ground(0, '#2A2630', size=60); rnd = random.Random(5)
-    grave(-0.95, 0.4, oa, rnd, s=1.5, txt='998', hands=2); grave(0.95, 0.4, ob_, rnd, s=1.5, txt='999', hands=2)
-    for (x, y) in [(-3.2, 2.5), (3.0, 2.8), (-2.2, 4.5), (2.0, 5.0), (0.0, 6.0)]:
-        grave(x, y, False, rnd, s=1.0)
+    ground(0, '#2A2630', size=60)
+    grave(-0.95, 0.4, oa, 998, s=1.5, txt='998', hands=2); grave(0.95, 0.4, ob_, 999, s=1.5, txt='999', hands=2)
+    for k, (x, y) in enumerate([(-3.2, 2.5), (3.0, 2.8), (-2.2, 4.5), (2.0, 5.0), (0.0, 6.0)]):
+        grave(x, y, False, 50 + k, s=1.0)
     render(name)
 
 
@@ -716,7 +718,8 @@ EXTRA = [('king_feet', lambda: king_shot('king_feet', 'feet')), ('king_tall', la
          ('king_chains', lambda: king_shot('king_chains', 'chains')),
          ('hollows_sea', lambda: hollows(False, False, False, 'hollows_sea')), ('hollows_snapped', lambda: hollows(True, False, False, 'hollows_snapped')),
          ('hollows_kneel', lambda: hollows(True, True, False, 'hollows_kneel')), ('hollows_king', lambda: hollows(True, True, True, 'hollows_king')),
-         ('graves_closed', lambda: graves(False, 'graves_closed')), ('graves_open', lambda: graves(True, 'graves_open')),
+         ('graves_closed', lambda: graves(0, 'graves_closed')), ('graves_r1', lambda: graves(1, 'graves_r1')),
+         ('graves_r2', lambda: graves(2, 'graves_r2')), ('graves_open', lambda: graves(7, 'graves_open')),
          ('two_closed', lambda: two_graves(False, False, 'two_closed')), ('two_a', lambda: two_graves(True, False, 'two_a')),
          ('two_ab', lambda: two_graves(True, True, 'two_ab'))]
 
