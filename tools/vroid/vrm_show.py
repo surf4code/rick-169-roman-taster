@@ -547,13 +547,11 @@ for i, z in enumerate((0.12, 0.38)):
     mo = mesh_obj('mist%d' % i, bm, toon('mist%d' % i, '#9fb6e6', emit=0.35, alpha=mist_alpha(0.45 - 0.2 * i)), loc=(i * 3.0, i * 2.0, z), coll=ENV)
 
 # ------------------------------------------------------------------ characters
-def tuck_shirt(meshes, d=0.009):
+def tuck_shirt(meshes, d=0.012):
     # the donor coat mesh carries its own white shirt; it pokes through the coat at the shoulders when posed.
     # Pull every light-coloured (shirt) vertex of the donor mesh a few mm inward along its normal.
     import numpy as np
     for o in meshes:
-        if not o.name.startswith('X_Body'):
-            continue
         me = o.data
         if not me.uv_layers:
             continue
@@ -562,6 +560,9 @@ def tuck_shirt(meshes, d=0.009):
         for mi, slot in enumerate(o.material_slots):
             m = slot.material
             img = None
+            mnl = m.name.lower() if m else ''
+            if not any(k in mnl for k in ('cloth', 'tops')) or any(k in mnl for k in ('skin', 'face', 'hair', 'eye')):
+                continue
             if m and m.node_tree:
                 ims = [n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image]
                 img = max(ims, key=lambda im: im.size[0] * im.size[1]) if ims else None
@@ -628,6 +629,13 @@ for name in ('akira', 'lyra'):
         arm.animation_data_clear()
     if name == 'akira':
         tuck_shirt(meshes)
+        # black anime hair: the packed MToon recolour does not survive the reload, so give the hair a toon material
+        HM = toon('akira_hair', '#262a3d', '#0c0d16')
+        for o in meshes:
+            for s_ in o.material_slots:
+                if s_.material and 'hair' in s_.material.name.lower():
+                    s_.material = HM
+        print('AKIRA_HAIR_TOON')
     CH[name] = dict(root=root, piv=piv, arm=arm, face=face, meshes=meshes)
     print('CHAR', name, len(objs), 'objs, feet', round(lo, 3), 'face', face.name if face else None)
 bpy.context.view_layer.update()
@@ -1049,6 +1057,7 @@ SC.eevee.taa_render_samples = int(os.environ.get('SAMPLES', '24'))
 try:
     SC.eevee.use_shadows = True
     SC.eevee.shadow_ray_count = 1
+    SC.eevee.shadow_pool_size = '1024'
 except Exception:
     pass
 SC.render.film_transparent = False
