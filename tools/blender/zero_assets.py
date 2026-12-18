@@ -367,7 +367,7 @@ def kid_hand(cx, side, fist):
                 ang += 0.32; d = Vector((s * (x * 0.18), math.cos(ang), math.sin(ang))).normalized()
                 pts.append(pts[-1] + d * L * k)
         else:
-            pts = [Vector((X(x), 0.044, 0.006)), Vector((X(x), 0.062, 0.024)), Vector((X(x * 0.95), 0.05, 0.045)), Vector((X(x * 0.9), 0.03, 0.046))]
+            pts = [Vector((X(x), 0.044, 0.006)), Vector((X(x), 0.06, 0.026)), Vector((X(x * 0.95), 0.045, 0.04)), Vector((X(x * 0.9), 0.03, 0.03))]
         for j in range(3):
             el.append(cap(tuple(pts[j]), tuple(pts[j + 1]), (rr[j] + rr[j + 1]) / 2 * (1.08 if fist else 1.0)))
             el.append(ball(tuple(pts[j + 1]), rr[j + 1] * (1.1 if fist else 1.0)))
@@ -378,7 +378,7 @@ def kid_hand(cx, side, fist):
     el += [cap(a, b, 0.0125), ball(b, 0.0115), cap(b, c, 0.0108)]
     meta(el, KSKIN, line=0.0026, res=0.0024, dark=KSHADE)
     rod((X(0), -0.098, -0.02), (X(0.004), -0.3, -0.08), 0.042, ROBE, line=0.003)
-    torus((X(0), -0.104, -0.021), 0.043, 0.0065, '#A8202C', rot=(math.radians(75), 0, 0), line=0.0022)
+    rod((X(0), -0.1, -0.0205), (X(0.0008), -0.118, -0.026), 0.0445, '#A8202C', line=0)
 
 
 def glass(seed, n, area, fist):
@@ -386,7 +386,7 @@ def glass(seed, n, area, fist):
     rnd = random.Random(seed)
     (x0, x1, y0, y1, z) = area
     for i in range(n):
-        x = rnd.uniform(x0, x1); y = rnd.uniform(y0, y1); L = rnd.uniform(0.012, 0.026)
+        x = rnd.uniform(x0, x1); y = rnd.uniform(y0, y1); L = rnd.uniform(0.016, 0.032)
         bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=L * 0.45, radius2=0.0, depth=L, location=(x, y, z + rnd.uniform(0, 0.006)))
         ob = bpy.context.object; ob.scale = (1.0, 0.18, 1.0)
         ob.rotation_euler = (math.radians(rnd.uniform(60, 110)), math.radians(rnd.uniform(-40, 40)), math.radians(rnd.uniform(0, 360)))
@@ -398,16 +398,14 @@ def glass(seed, n, area, fist):
 
 
 def palms(fist, name):
-    reset((0, -0.36, 0.27), (0, 0.015, -0.005), 35, sun=(35, 0, 20), strength=3.4)
+    reset((0, -0.3, 0.215), (0, 0.035, -0.01), 35, sun=(35, 0, 20), strength=3.4)
     ground(-0.11, '#2A2620')
     for (x, y, r) in [(-0.2, 0.2, 0.02), (0.22, 0.12, 0.015), (0.12, 0.3, 0.025), (-0.15, 0.35, 0.018)]:
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=r, location=(x, y, -0.108)); o = bpy.context.object; o.scale = (1.3, 1.0, 0.5)
         finish(o, '#4A443A', 0.002)
     kid_hand(-0.047, -1, fist); kid_hand(0.047, 1, fist)
     if not fist:
-        glass(3, 12, (-0.07, 0.07, -0.02, 0.05, 0.02), False)
-        rod((-0.02, 0.0, 0.03), (0.035, 0.03, 0.034), 0.0028, '#5A5E68', line=0.0012)
-        rod((0.035, 0.03, 0.034), (0.05, 0.005, 0.028), 0.0028, '#5A5E68', line=0.0012)
+        glass(3, 16, (-0.075, 0.075, -0.025, 0.035, 0.018), False)
         for (x0, y0, x1, y1) in [(-0.06, -0.01, -0.035, 0.012), (0.03, -0.022, 0.058, -0.004), (-0.03, 0.025, -0.012, 0.04)]:
             rod((x0, y0, 0.0205), (x1, y1, 0.0205), 0.0009, '#E07A84', line=0)
     else:
