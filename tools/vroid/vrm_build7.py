@@ -353,6 +353,14 @@ for o in meshes:
             hair_mats.add(s.material)
 for img in imgs_of(hair_mats):
     recolor(img, hair_fn)
+    try:   # keep the recolour in the saved .blend
+        img.filepath_raw = os.path.join(OUT, 'tex_%s_%s.png' % (CH, ''.join(ch_ if ch_.isalnum() else '_' for ch_ in img.name)))
+        img.file_format = 'PNG'
+        img.save()
+        img.pack()
+        print('PACKED', img.name)
+    except Exception as e:
+        print('PACK_FAIL', img.name, e)
 for m in hair_mats:
     mtoon_factors(m, base=(1, 1, 1), shade=(0.7, 0.74, 0.88) if CH == 'lyra' else (0.6, 0.6, 0.7))
 print('HAIR_RECOLOR', len(hair_mats))

@@ -547,6 +547,51 @@ for i, z in enumerate((0.12, 0.38)):
     mo = mesh_obj('mist%d' % i, bm, toon('mist%d' % i, '#9fb6e6', emit=0.35, alpha=mist_alpha(0.45 - 0.2 * i)), loc=(i * 3.0, i * 2.0, z), coll=ENV)
 
 # ------------------------------------------------------------------ characters
+def tuck_shirt(meshes, d=0.009):
+    # the donor coat mesh carries its own white shirt; it pokes through the coat at the shoulders when posed.
+    # Pull every light-coloured (shirt) vertex of the donor mesh a few mm inward along its normal.
+    import numpy as np
+    for o in meshes:
+        if not o.name.startswith('X_Body'):
+            continue
+        me = o.data
+        if not me.uv_layers:
+            continue
+        uv = me.uv_layers.active.data
+        lum = {}
+        for mi, slot in enumerate(o.material_slots):
+            m = slot.material
+            img = None
+            if m and m.node_tree:
+                ims = [n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image]
+                img = max(ims, key=lambda im: im.size[0] * im.size[1]) if ims else None
+            if not img or img.size[0] == 0:
+                continue
+            w, h = img.size
+            px = np.empty(w * h * 4, np.float32)
+            img.pixels.foreach_get(px)
+            px = px.reshape(h, w, 4)
+            for p in me.polygons:
+                if p.material_index != mi:
+                    continue
+                for li in p.loop_indices:
+                    u, v = uv[li].uv
+                    c = px[int((v % 1.0) * (h - 1)), int((u % 1.0) * (w - 1))]
+                    lum.setdefault(me.loops[li].vertex_index, []).append(0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2])
+        n = 0
+        kbs = [kb.data for kb in me.shape_keys.key_blocks] if me.shape_keys else []
+        for vi, ls in lum.items():
+            if sum(ls) / len(ls) > 0.55:
+                v = me.vertices[vi]
+                dv = v.normal * d
+                v.co -= dv
+                for kd in kbs:
+                    kd[vi].co -= dv
+                n += 1
+        me.update()
+        print('TUCK', o.name, n, 'of', len(me.vertices))
+
+
 CH = {}
 for name in ('akira', 'lyra'):
     path = os.path.join(BD, name + '_v7.blend')
@@ -581,6 +626,8 @@ for name in ('akira', 'lyra'):
             o.data.shape_keys.animation_data_clear()
     if arm.animation_data:
         arm.animation_data_clear()
+    if name == 'akira':
+        tuck_shirt(meshes)
     CH[name] = dict(root=root, piv=piv, arm=arm, face=face, meshes=meshes)
     print('CHAR', name, len(objs), 'objs, feet', round(lo, 3), 'face', face.name if face else None)
 bpy.context.view_layer.update()
@@ -715,7 +762,8 @@ key('akira', 49.4, joy=0.55, hp=4)
 key('akira', 53.4, joy=0.6)
 key('akira', 56.0, hp=-12, joy=0.5, ep=-10)
 # Lyra
-key('lyra', 0.0, x=LY_FAR.x, y=LY_FAR.y, by=yaw_to(LY_FAR, AK0), hp=4, Rf=6, Lf=6, Ro=10, Lo=10, Rb=40, Lb=40, Rtw=0)
+key('lyra', 0.0, x=300.0, y=300.0, by=yaw_to(LY_FAR, AK0), hp=4, Rf=6, Lf=6, Ro=10, Lo=10, Rb=40, Lb=40, Rtw=0)
+key('lyra', 14.9, x=LY_FAR.x, y=LY_FAR.y)
 key('lyra', 15.0, hy=0, hp=4)
 key('lyra', 16.3, hp=-2, hr=-6)
 key('lyra', 21.79, x=LY_FAR.x, y=LY_FAR.y, by=yaw_to(LY_FAR, AK0))
@@ -874,7 +922,7 @@ for i in range(NW):
     hgt = rnd.uniform(0.5, 2.3)
     ph = rnd.uniform(0, 2 * math.pi)
     spd = rnd.uniform(0.35, 0.7) * (1 if i % 2 else -1)
-    sz = rnd.uniform(0.022, 0.045)
+    sz = rnd.uniform(0.015, 0.03)
     fr, X, Y, Z, S = [], [], [], [], []
     for f in range(0, SC.frame_end + 1, 3):
         t = f / FPS
@@ -940,8 +988,8 @@ shot('s04_rack', 15.0, 17.9, [(0, lambda: V((0.5, -1.75, 1.32)), lambda: V((0.75
 shot('s05_akira_turn', 17.9, 21.8, [(0, lambda: hA(18.0) + V((0.85, -1.25, 0.02)), lambda: hA(18.0, -0.05), 55), (1, lambda: hA(21.5) + V((0.8, -1.1, 0.02)), lambda: hA(21.5, -0.05), 60)], focus=lambda: hA(19.5), fstop=2.0)
 shot('s06_lyra_mcu', 21.8, 28.0, [(0, lambda: hL(22.0) + (hA(22.0) - hL(22.0)).normalized() * 1.25 + V((0.12, 0, -0.02)), lambda: hL(22.0, -0.06), 70), (1, lambda: hL(27.5) + (hA(27.5) - hL(27.5)).normalized() * 1.1 + V((0.12, 0, -0.02)), lambda: hL(27.5, -0.06), 72)], focus=lambda: hL(24.0), fstop=2.0)
 shot('s07_wide2', 28.0, 33.5, [(0, lambda: V((-2.7, -3.7, 1.05)), lambda: V((0.6, 0.35, 1.05)), 30), (1, lambda: V((-1.9, -4.0, 1.0)), lambda: V((0.65, 0.4, 1.15)), 32)], focus=lambda: hA(30.0), fstop=4.0)
-shot('s08_hero', 33.5, 40.0, [(0, lambda: V((1.3, -1.55, 0.42)), lambda: V((0.0, 0.0, 1.45)), 24), (0.5, lambda: V((0.2, -2.05, 0.45)), lambda: V((0.0, 0.0, 1.6)), 25), (1, lambda: V((-1.25, -1.6, 0.5)), lambda: V((0.0, 0.0, 1.75)), 26)], focus=lambda: hA(36.0), fstop=2.8)
-shot('s09_lyra_cu', 40.0, 45.5, [(0, lambda: hL(40.5) + (hA(40.5) - hL(40.5)).normalized() * 0.95 + V((0.25, -0.1, -0.12)), lambda: hL(40.5, -0.02), 80), (1, lambda: hL(45.0) + (hA(45.0) - hL(45.0)).normalized() * 0.85 + V((0.25, -0.1, -0.1)), lambda: hL(45.0, -0.02), 85)], focus=lambda: hL(42.0), fstop=1.8)
+shot('s08_hero', 33.5, 40.0, [(0, lambda: V((1.75, -0.75, 0.42)), lambda: V((0.0, 0.0, 1.45)), 24), (0.5, lambda: V((1.5, -1.35, 0.45)), lambda: V((0.0, 0.0, 1.6)), 25), (1, lambda: V((1.0, -1.85, 0.5)), lambda: V((0.0, 0.0, 1.75)), 26)], focus=lambda: hA(36.0), fstop=2.8)
+shot('s09_lyra_cu', 40.0, 45.5, [(0, lambda: hL(40.5) + (hA(40.5) - hL(40.5)).normalized() * 1.45 + V((0.3, -0.15, -0.2)), lambda: hL(40.5, -0.04), 75), (1, lambda: hL(45.0) + (hA(45.0) - hL(45.0)).normalized() * 1.3 + V((0.3, -0.15, -0.18)), lambda: hL(45.0, -0.04), 80)], focus=lambda: hL(42.5, 0.02), fstop=2.8)
 MID = (AK0 + LY_NEAR) / 2
 PERP = -V((MOON_DIR.x, MOON_DIR.y, 0)).normalized()   # camera sits opposite the moon: moon between the two
 shot('s10_moon2', 45.5, 53.5, [(0, lambda: MID + PERP * 3.6 + V((0, 0, 0.85)), lambda: MID + V((0, 0, 1.55)), 34), (1, lambda: MID + PERP * 3.0 + V((0, 0, 0.9)), lambda: MID + V((0, 0, 1.6)), 38)], focus=lambda: (hA(48.0) + hL(48.0)) / 2, fstop=2.8)
