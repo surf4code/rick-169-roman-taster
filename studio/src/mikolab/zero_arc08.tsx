@@ -120,7 +120,9 @@ const ChainsInsert: React.FC<{ t: number }> = ({ t }) => {
 };
 
 /** Cold winter snow vignette + warm honey-cake button */
-const ColdVignette: React.FC = () => <g>
+/** moonlight lift: screen-blends the crushed blacks of the night pit up to a readable navy */
+const NightLift: React.FC<{ c?: string }> = ({ c = "#34406A" }) => <rect x={0} y={0} width={1280} height={720} fill={c} style={{ mixBlendMode: "screen" }} />;
+const ColdVignette: React.FC = () => <g><NightLift />
   <defs><radialGradient id="cv8" cx="0.5" cy="0.5" r="0.78">
     <stop offset="0.58" stopColor="#0A1432" stopOpacity={0} /><stop offset="1" stopColor="#0A1432" stopOpacity={0.3} /></radialGradient></defs>
   <rect x={0} y={0} width={1280} height={720} fill="url(#cv8)" />
@@ -144,16 +146,16 @@ const PIT_NIGHT: Scene = {
     { line: 0, act: { garrick: { do: "walk", to: [-4.5, RIM, -4.5], walk: 2.2, at: 0.65 }, pell: { do: "walk", to: [-5.5, RIM, -4.5], walk: 2.1, at: 0.75 },
         dace: { do: "walk", to: [-3.8, RIM, -4.8], walk: 2.3, at: 0.8 }, sable: { do: "walk", to: [-5.0, RIM, -4.2], walk: 2.0, at: 0.7 } }, hide: ["akira"],
       frame: { kind: "cam", cam: cam([0, 0.7, 1.0], [0, 2.75, -1.95], 48), cam1: cam([0, 0.6, 1.1], [0, 2.95, -2.1], 50) },
-      overlay: (t, _c, ctx) => <Gold text="THEY LEAVE." x={640} y={620} t={t} at={rel(ctx, t, 1.7)} size={54} white /> },
+      overlay: (t, _c, ctx) => <><NightLift c="#3E3446" /><Gold text="THEY LEAVE." x={640} y={620} t={t} at={rel(ctx, t, 1.7)} size={54} white /></> },
     // High diagonal creep down into the wet clay trap
     { line: 3, act: { akira: "look_down" }, hide: ["garrick", "pell", "dace", "sable"],
       frame: { kind: "cam", cam: cam([2.0, 4.4, 2.6], [0, 0.55, 0.0], 42), cam1: cam([1.5, 3.4, 2.0], [0, 0.5, 0.0], 38) },
-      overlay: (t, _c, ctx) => <Gold text="6 FEET OF WET CLAY" x={640} y={102} t={t} at={rel(ctx, t, 3.8)} size={54} white /> },
+      overlay: (t, _c, ctx) => <><NightLift c="#2E2A30" /><Gold text="6 FEET OF WET CLAY" x={640} y={102} t={t} at={rel(ctx, t, 3.8)} size={54} white /></> },
     // Jump / slide / jump again
     { line: 4, act: { akira: [{ do: "jump_wall", at: 0.1 }, { do: "slump", at: 1.1 }, { do: "jump_wall", at: 2.1 }] }, expr: { akira: "angry" },
       hide: ["garrick", "pell", "dace", "sable"], shake: [[6.2, 0.28], [8.1, 0.34]],
       frame: { kind: "cam", cam: cam([0.85, 0.95, 1.35], [0.0, 1.15, -0.5], 44), cam1: cam([0.85, 1.25, 1.35], [0.0, 1.45, -0.6], 44) },
-      overlay: (t, _c, ctx) => <><Gold text="JUMP" x={320} y={180} t={t} at={rel(ctx, t, 6.08)} size={58} white until={rel(ctx, t, 6.85)} />
+      overlay: (t, _c, ctx) => <><NightLift c="#302C3A" /><Gold text="JUMP" x={320} y={180} t={t} at={rel(ctx, t, 6.08)} size={58} white until={rel(ctx, t, 6.85)} />
         <Gold text="SLIDE" x={960} y={560} t={t} at={rel(ctx, t, 6.94)} size={58} white until={rel(ctx, t, 7.85)} /></> },
     // Two fingernails crack (YouTube-safe insert)
     { line: 7, hide: ["garrick", "pell", "dace", "sable"], shake: [[10.05, 0.4]],
