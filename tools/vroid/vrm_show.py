@@ -1137,6 +1137,8 @@ elif MODE == 'stills':
 elif MODE == 'frames':
     a, b = (SEL or '0-%d' % SC.frame_end).split('-')
     SC.frame_start, SC.frame_end = int(a), int(b)
+    SC.frame_step = int(os.environ.get('STEP', '1'))
+    SC.render.resolution_percentage = int(os.environ.get('RES_PCT', '100'))
     SC.render.image_settings.file_format = 'PNG'
     SC.render.image_settings.color_depth = '8'
     SC.render.image_settings.compression = 15
