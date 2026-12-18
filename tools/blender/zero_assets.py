@@ -308,10 +308,57 @@ def boots(name):
     render(name)
 
 
+# ------------------------------------------------------------------ arc 16: the masters' skeleton armies, real ranks with depth
+def soldier(loc, yaw, tabard, stride, seed):
+    import random
+    rnd = random.Random(seed); ph = stride * (1 if seed % 2 else -1)
+    el = [ball((0, 0, 1.6), 0.12), ball((0, -0.035, 1.5), 0.075), cap((0, 0, 0.95), (0, 0, 1.45), 0.028),
+          ell((0, 0, 1.25), 0.13, 1.0, 0.72, 1.15), ell((0, 0, 0.95), 0.09, 1.25, 0.7, 0.6)]
+    for sd in (-1, 1):
+        sh = (sd * 0.17, 0, 1.38); el.append(ball(sh, 0.045))
+        el.append(cap(sh, (sd * 0.22, -0.05 - 0.12 * ph * sd, 1.1), 0.024))
+        el.append(cap((sd * 0.22, -0.05 - 0.12 * ph * sd, 1.1), (sd * 0.2, -0.22, 1.02), 0.022))
+        hip = (sd * 0.08, 0, 0.92); kn = (sd * 0.09, -0.18 * ph * sd, 0.5); ft = (sd * 0.09, -0.28 * ph * sd + 0.02, 0.07)
+        el += [cap(hip, kn, 0.028), cap(kn, ft, 0.025), ell((ft[0], ft[1] - 0.06, 0.04), 0.045, 0.8, 1.7, 0.6)]
+    parts = [meta(el, BONE, line=0.012, res=0.014)]
+    for sd in (-1, 1):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.028, location=(sd * 0.045, -0.105, 1.61), segments=12, ring_count=8)
+        parts.append(finish(bpy.context.object, '#14101C', 0, shade=1.0))
+    parts.append(box((0, -0.01, 1.12), (0.34, 0.26, 0.42), tabard, line=0.012))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.14, location=(0, 0.01, 1.66), segments=24, ring_count=12)
+    hm = bpy.context.object; hm.scale = (1.05, 1.05, 0.72); bpy.ops.object.transform_apply(scale=True); parts.append(finish(hm, '#8A8E98', 0.01))
+    parts.append(torus((0, 0.01, 1.63), 0.15, 0.018, '#6A6E78', line=0.006))
+    parts.append(rod((0.2, -0.22, 0.2), (0.24, -0.3, 2.3), 0.018, '#5A3A24', line=0.008))
+    bpy.ops.mesh.primitive_cone_add(vertices=8, radius1=0.045, depth=0.18, location=(0.245, -0.305, 2.38)); parts.append(finish(bpy.context.object, '#B8BCC6', 0.008))
+    parts.append(cyl((-0.24, -0.2, 1.1), 0.2, 0.04, '#8A6A44', rot=(math.radians(90), 0, 0), line=0.01, verts=32))
+    parts.append(cyl((-0.24, -0.225, 1.1), 0.06, 0.03, '#8A8E98', rot=(math.radians(90), 0, 0), line=0.006, verts=16))
+    bpy.ops.object.empty_add(location=loc); e = bpy.context.object; e.rotation_euler = (math.radians(rnd.uniform(-4, 6)), 0, math.radians(yaw + rnd.uniform(-8, 8)))
+    for q in parts: q.parent = e
+    return e
+
+
+def army(turned, name):
+    import random
+    reset((3.2, -9.5, 1.5), (0.6, 2.5, 1.15), 32, sun=(50, 0, 40), strength=3.2)
+    ground(0, '#3A3034')
+    rnd = random.Random(7)
+    for r in range(5):
+        for f in range(11):
+            x = -5.2 + f * 1.0 + rnd.uniform(-0.25, 0.25) + (0.5 if r % 2 else 0); y = r * 1.15 + rnd.uniform(-0.2, 0.2)
+            tab = '#A8202C' if (f + r) % 2 == 0 else '#22305A'
+            soldier((x, y, 0), (-62 if turned else 62), tab, 0.0 if turned else 0.8, r * 31 + f)
+    for (x, y, col) in [(6.4, 3.5, '#A8202C'), (7.6, 5.0, '#22305A')]:
+        rod((x, y, 0), (x + (0.9 if turned else 0), y, 3.2 - (0.8 if turned else 0)), 0.05, '#5A3A24', line=0.015)
+        bx = box((x + 0.6 + (0.9 if turned else 0), y, 2.7 - (0.8 if turned else 0)), (1.1, 0.05, 1.0), col, line=0.015)
+        if turned: bx.rotation_euler = (0, math.radians(35), 0)
+    render(name)
+
+
 JOBS = [('palms_open', lambda: palms(False, 'palms_open')), ('palms_fist', lambda: palms(True, 'palms_fist')),
         ('cart_up', lambda: cart(False, 'cart_up')), ('cart_flipped', lambda: cart(True, 'cart_flipped')),
         ('bars_whole', lambda: bars(False, 'bars_whole')), ('bars_snapped', lambda: bars(True, 'bars_snapped')),
-        ('boots', lambda: boots('boots'))]
+        ('boots', lambda: boots('boots')),
+        ('army_charge', lambda: army(False, 'army_charge')), ('army_turned', lambda: army(True, 'army_turned'))]
 for n, f in JOBS:
     if ONLY and n not in ONLY: continue
     try: f()
