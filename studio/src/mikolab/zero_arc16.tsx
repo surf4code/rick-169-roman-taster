@@ -1,4 +1,5 @@
 import React from "react";
+import { Pic } from "./zero_pic";
 import { Scene, V3, CAST, CastDef } from "./engine";
 import { Gold, rel, cam, ss, Odometer } from "./zero_scenes";
 import { cemY } from "./zero_sets";
@@ -65,15 +66,11 @@ const Million: React.FC<{ t: number }> = ({ t }) => <g><RedSky /><Moon x={1050} 
   <rect x={-40} y={-40} width={1360} height={800} fill={RED} opacity={0.08} /></g>;
 /** both house armies charge left to right; skeletons stop; turn; go for their masters (the masters flee, nobody is hurt) */
 const Armies: React.FC<{ t: number; stop: number; turn: number; chase: number }> = ({ t, stop, turn, chase }) => {
-  const runX = Math.min(t, stop) * 160, tn = ss((t - turn) / 0.4), ch = Math.max(0, t - chase) * 220;
-  return <g><RedSky /><Moon x={1080} y={120} r={70} /><rect x={-40} y={380} width={1360} height={420} fill="#3A3034" />
-    {Array.from({ length: 40 }, (_, i) => { const row = i % 4, x = -200 + (i >> 2) * 70 + runX - ch * (tn > 0.5 ? 1 : 0), y = 440 + row * 70, red = i % 2 === 0, bob = t < stop ? Math.abs(Math.sin(t * 9 + i)) * 8 : 0;
-      return <g key={i} transform={`translate(${x} ${y - bob}) scale(${tn > 0.5 ? -1 : 1} 1)`}>
-        <circle cx={0} cy={-70} r={16} fill="#ECE6D6" stroke={I} strokeWidth={3} /><path d="M 0 -54 L 0 -10 M -16 -40 L 16 -30 M 0 -10 L -12 18 M 0 -10 L 12 18" stroke="#ECE6D6" strokeWidth={7} strokeLinecap="round" />
-        <rect x={-14} y={-50} width={28} height={30} fill={red ? "#A8202C" : "#22305A"} opacity={0.9} /><path d="M 18 -40 L 40 -90" stroke="#8A8E98" strokeWidth={5} /></g>; })}
-    {/* the masters' banners, dropped */}
-    <g transform={`translate(${1060} ${420}) rotate(${tn * 80})`}><path d="M 0 0 L 0 -200" stroke="#5A3A24" strokeWidth={10} /><rect x={0} y={-200} width={110} height={130} fill="#A8202C" stroke={I} strokeWidth={5} /></g>
-    {ch > 0 && [0, 1, 2].map((i) => <g key={"m" + i} transform={`translate(${1100 - ch * 1.4 - i * 80} ${520 + i * 30})`}><circle cx={0} cy={-80} r={20} fill="#F4D8C0" stroke={I} strokeWidth={4} /><rect x={-22} y={-60} width={44} height={60} fill={i % 2 ? "#22305A" : "#A8202C"} stroke={I} strokeWidth={4} /></g>)}
+  const runX = ss(Math.min(t, stop) / stop) * 60, tn = ss((t - turn) / 0.4), ch = Math.min(110, Math.max(0, t - chase) * 45), bob = t < stop ? Math.abs(Math.sin(t * 9)) * 5 : 0;
+  return <g><RedSky /><Moon x={1080} y={120} r={70} />
+    <g transform={`translate(640 380) scale(${1.16 + t * 0.004}) translate(-640 -380)`}>
+      <Pic n="army_charge" o={1 - tn} dx={-30 + runX} dy={-bob} /><Pic n="army_turned" o={tn} dx={-30 + runX - ch} /></g>
+    {ch > 0 && [0, 1, 2].map((i) => <g key={"m" + i} transform={`translate(${1180 - ch * 5 - i * 80} ${560 + i * 30})`}><circle cx={0} cy={-80} r={20} fill="#F4D8C0" stroke={I} strokeWidth={4} /><rect x={-22} y={-60} width={44} height={60} fill={i % 2 ? "#22305A" : "#A8202C"} stroke={I} strokeWidth={4} /></g>)}
   </g>; };
 const EmptyHook: React.FC<{ t: number }> = ({ t }) => <g transform={`translate(640 360) scale(${1 + t * 0.04}) translate(-640 -360)`}>
   <rect x={-40} y={-40} width={1360} height={800} fill="#1E1C26" /><rect x={-40} y={300} width={1360} height={90} fill="#3A2A1C" stroke={I} strokeWidth={6} />

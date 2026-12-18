@@ -1,4 +1,5 @@
 import React from "react";
+import { Pic } from "./zero_pic";
 import { Scene, V3 } from "./engine";
 import { Gold, rel, cam, ss, Odometer } from "./zero_scenes";
 import { cemY } from "./zero_sets";
@@ -40,7 +41,7 @@ const Smash: React.FC<{ t: number; at: number }> = ({ t, at }) => {
   </g>;
 };
 /** palms full of glass: glints, fingers close (no blood) */
-const Palms: React.FC<{ t: number; close: number }> = ({ t, close }) => { const c = ss((t - close) / 0.6);
+const Palms2D: React.FC<{ t: number; close: number }> = ({ t, close }) => { const c = ss((t - close) / 0.6);
   const hand = (sd: number) => <g transform={`translate(${640 + sd * 200} 470) scale(${sd} 1)`}>
     <path d="M -150 120 L -80 40 Q -70 -40 0 -50 Q 80 -50 90 20 L 120 120 Z" fill="#F4E0CC" stroke={I} strokeWidth={7} strokeLinejoin="round" />
     {[-55, -10, 35, 78].map((x, i) => { const L = (120 - Math.abs(i - 1.5) * 18) * (1 - 0.75 * c);
@@ -92,7 +93,7 @@ const WhiteEyes: React.FC<{ t: number; at: number; fade?: number }> = ({ t, at, 
     <path d="M 640 260 Q 640 330 600 380" stroke="#2A2440" strokeWidth={22} fill="none" />
     <rect x={-40} y={-40} width={1360} height={800} fill="#FFFFFF" opacity={0.35 * w} /></g>; };
 /** a cart flips (deadpan lock) */
-const Cart: React.FC<{ t: number; at: number }> = ({ t, at }) => { const f = ss((t - at) / 0.5);
+const Cart2D: React.FC<{ t: number; at: number }> = ({ t, at }) => { const f = ss((t - at) / 0.5);
   return <g><rect x={-40} y={-40} width={1360} height={800} fill="#121628" /><rect x={-40} y={520} width={1360} height={280} fill="#2A2E24" />
     <g transform={`translate(640 520) rotate(${-180 * f}) translate(0 ${-60})`}><rect x={-240} y={-90} width={480} height={150} fill="#7A5A3A" stroke={I} strokeWidth={8} />
       {[-150, 150].map((x) => <g key={x}><circle cx={x} cy={80} r={70} fill="#5A4030" stroke={I} strokeWidth={8} /><circle cx={x} cy={80} r={14} fill="#2A2020" /></g>)}
@@ -100,7 +101,7 @@ const Cart: React.FC<{ t: number; at: number }> = ({ t, at }) => { const f = ss(
     {Array.from({ length: 6 }, (_, i) => <g key={i} transform={`translate(${520 + (i % 3) * 60} ${560 + Math.floor(i / 3) * 40}) rotate(${-20 + i * 10})`} opacity={f}><rect x={-8} y={-50} width={16} height={100} fill="#ECE6D6" stroke={I} strokeWidth={4} /></g>)}
   </g>; };
 /** iron bars snapped like breadsticks */
-const Bars: React.FC<{ t: number; at: number }> = ({ t, at }) => { const f = ss((t - at) / 0.25);
+const Bars2D: React.FC<{ t: number; at: number }> = ({ t, at }) => { const f = ss((t - at) / 0.25);
   return <g><rect x={-40} y={-40} width={1360} height={800} fill="#121628" />
     {[0, 1, 2].map((i) => <g key={i} transform={`translate(${360 + i * 280} 380)`}>
       <g transform={`rotate(${-20 * f})`}><rect x={-14} y={-260} width={28} height={250} fill="#5A5E68" stroke={I} strokeWidth={6} /></g>
@@ -109,11 +110,29 @@ const Bars: React.FC<{ t: number; at: number }> = ({ t, at }) => { const f = ss(
       <g transform={`translate(40 10)`}><path d="M 0 0 L 20 30 L 10 40 L -10 20 Z" fill="#ECE6D6" stroke={I} strokeWidth={4} /></g>
       {f > 0.5 && <path d="M -30 0 L 30 0" stroke="#FFE8A0" strokeWidth={4} opacity={2 - 2 * f} />}</g>)}</g>; };
 /** Sable's boots, still stuck in the mud */
-const Boots: React.FC<{ t: number }> = ({ t }) => <g transform={`translate(640 420) scale(${1 + t * 0.02}) translate(-640 -420)`}>
+const Boots2D: React.FC<{ t: number }> = ({ t }) => <g transform={`translate(640 420) scale(${1 + t * 0.02}) translate(-640 -420)`}>
   <rect x={-40} y={-40} width={1360} height={800} fill="#121628" /><path d="M -40 470 Q 640 440 1320 470 L 1320 760 L -40 760 Z" fill="#3A2E22" />
   {[-1, 1].map((sd) => <g key={sd} transform={`translate(${640 + sd * 150} 470) scale(1.4)`}><path d="M -55 -170 L 55 -170 L 60 10 L -60 10 Z" fill="#24243A" stroke={I} strokeWidth={8} />
     <path d="M -55 -170 L 55 -170 L 50 -150 L -50 -150 Z" fill="#D8AC3C" stroke={I} strokeWidth={5} /><ellipse cx={0} cy={-170} rx={55} ry={12} fill="#0E0E18" /></g>)}
   <ellipse cx={640} cy={480} rx={260} ry={26} fill="#2A2018" opacity={0.8} /></g>;
+const Palms: React.FC<{ t: number; close: number }> = ({ t, close }) => { const c = ss((t - close) / 0.6);
+  return <g transform={`translate(640 420) scale(${1 + t * 0.03}) translate(-640 -420)`}>
+    <rect x={-40} y={-40} width={1360} height={800} fill="#1C1E2C" /><rect x={-40} y={560} width={1360} height={240} fill="#2E2A24" />
+    <Pic n="palms_open" o={1 - c} dy={Math.sin(t * 2.2) * 3} /><Pic n="palms_fist" o={c} dy={-6 * c} />
+    {c < 0.8 && [[470, 400], [800, 380], [530, 470], [760, 450]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3 + 3 * Math.abs(Math.sin(t * 5 + i * 2))} fill="#FFFFFF" opacity={(1 - c) * 0.8} />)}
+    <rect x={-40} y={-40} width={1360} height={800} fill="#FF9A40" opacity={0.06} /></g>; };
+const Cart: React.FC<{ t: number; at: number }> = ({ t, at }) => { const f = ss((t - at) / 0.35), k = t > at && t < at + 0.6 ? Math.sin((t - at) * 60) * 10 * (1 - (t - at) / 0.6) : 0;
+  return <g transform={`translate(640 380) scale(${1 + t * 0.025}) translate(-640 -380)`}><rect x={-40} y={-40} width={1360} height={800} fill="#121628" />
+    <g transform={`translate(${k} ${k * 0.6})`}><Pic n="cart_up" o={1 - f} /><Pic n="cart_flipped" o={f} /></g>
+    {f > 0 && f < 1 && <rect x={-40} y={-40} width={1360} height={800} fill="#FFF2D0" opacity={0.25 * (1 - f)} />}</g>; };
+/** iron bars snapped like breadsticks */
+const Bars: React.FC<{ t: number; at: number }> = ({ t, at }) => { const f = ss((t - at) / 0.12), fl = t > at ? Math.max(0, 1 - (t - at) / 0.35) : 0;
+  return <g transform={`translate(640 360) scale(${1 + t * 0.03}) translate(-640 -360)`}><rect x={-40} y={-40} width={1360} height={800} fill="#121628" />
+    <Pic n="bars_whole" o={1 - f} /><Pic n="bars_snapped" o={f} dx={fl * 8} />
+    <rect x={-40} y={-40} width={1360} height={800} fill="#FFE8A0" opacity={0.3 * fl} /></g>; };
+/** Sable's boots, still stuck in the mud */
+const Boots: React.FC<{ t: number }> = ({ t }) => <g transform={`translate(640 420) scale(${1 + t * 0.02}) translate(-640 -420)`}>
+  <rect x={-40} y={-40} width={1360} height={800} fill="#121628" /><Pic n="boots" /></g>;
 const Black: React.FC = () => <rect x={-40} y={-40} width={1360} height={800} fill="#000000" />;
 const NightG: React.FC = () => <g><defs><radialGradient id="n14" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stopColor="#05081A" stopOpacity={0} /><stop offset="1" stopColor="#05081A" stopOpacity={0.55} /></radialGradient></defs>
   <rect x={0} y={0} width={1280} height={720} fill="url(#n14)" /></g>;
