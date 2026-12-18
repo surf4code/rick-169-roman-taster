@@ -24,19 +24,22 @@ import { AG_ARCS } from "./zero_arcs_ag";
 const SRC = (arc: number, f: string) => f === "vo" ? `zero/a${String(arc).padStart(2, "0")}/vo.m4a` : f === "auto" ? `zero/a${String(arc).padStart(2, "0")}/auto.m4a`
   : f.startsWith("bgm:") ? `zero/bgm/${f.slice(4)}.m4a` : `zero/sfx/${f}.m4a`;
 
+/** all music beds 6.5 dB under their old level (user: the BGM sat too loud under the voice) */
+const BGM_GAIN = 0.47;
 const Track: React.FC<{ arc: number; c: Cue }> = ({ arc, c }) => {
   const { fps } = useVideoConfig();
   const n = Math.max(1, Math.round((c.e - c.s) * fps)), d = c.e - c.s;
   const vol = (fr: number) => { const t = fr / fps; let k = 1; if (c.fin) k *= Math.min(1, t / c.fin); if (c.fout) k *= Math.min(1, Math.max(0, (d - t) / c.fout)); return c.v * k; };
+  const g = c.f.startsWith("bgm:") ? BGM_GAIN : 1;
   return <Sequence from={Math.round(c.s * fps)} durationInFrames={n} layout="none">
-    <Audio src={staticFile(SRC(arc, c.f))} volume={vol} startFrom={Math.round((c.from ?? 0) * fps)} playbackRate={c.rate ?? 1} loop={c.loop} />
+    <Audio src={staticFile(SRC(arc, c.f))} volume={(fr: number) => vol(fr) * g} startFrom={Math.round((c.from ?? 0) * fps)} playbackRate={c.rate ?? 1} loop={c.loop} />
   </Sequence>;
 };
 
 const A02: Cue[] = [
   C("vo", 0, 63.25, 1), C("auto", 0, 63.25, 1),
   // music: tension under the crew -> quirky for Tobin + Squeak -> choir for Lyra's 50 -> tension for Akira, cut dead on both "nothing"s -> tension under the laughter
-  C("bgm:tension_suspense", 0, 11.0, 0.9, { from: 40, fin: 0.2, fout: 0.9 }), C("bgm:quirky_spooky_atmosphere", 10.5, 24.9, 0.85, { from: 4, fin: 0.6, fout: 0.8 }),
+  C("bgm:tension_suspense", 0, 24.9, 0.9, { from: 40, fin: 0.2, fout: 0.9 }),
   C("bgm:choir_temple_dark_side", 24.4, 36.0, 1.05, { from: 18, fin: 0.8, fout: 0.8 }),
   C("bgm:tension_suspense", 35.6, 44.42, 0.8, { from: 70, fin: 0.6, fout: 0.06 }), C("bgm:tension_suspense", 45.3, 46.72, 0.8, { from: 80, fin: 0.1, fout: 0.06 }),
   C("bgm:tension_suspense", 47.75, 62.0, 0.95, { from: 120, fin: 0.5, fout: 0.05 }),
@@ -55,8 +58,8 @@ const A03: Cue[] = [
   C("vo", 0, 58.99, 1), C("auto", 0, 58.99, 1),
   // tension carries the walk out -> the whip into "nobody sees": the dark choir, low -> Osric's saying under it -> a quirky stab on Garrick ->
   // outside: the warm, sad theme for Mara and Rowan, all the way home
-  C("bgm:tension_suspense", 0, 3.25, 0.9, { from: 134, fout: 0.25 }), C("bgm:choir_temple_dark_side", 3.1, 37.7, 0.75, { from: 40, fin: 0.4, fout: 0.5 }),
-  C("bgm:quirky_spooky_atmosphere", 37.6, 40.1, 0.8, { from: 30, fin: 0.05, fout: 0.5 }), C("bgm:sad_tragic_grief", 39.8, 58.99, 0.95, { from: 8, fin: 1.4, fout: 1.5 }),
+  C("bgm:tension_suspense", 0, 3.25, 0.9, { from: 134, fout: 0.25 }), C("bgm:choir_temple_dark_side", 3.1, 40.6, 0.75, { from: 40, fin: 0.4, fout: 1.2 }),
+  C("bgm:sad_tragic_grief", 39.8, 58.99, 0.95, { from: 8, fin: 1.4, fout: 1.5 }),
   ...crowdLaugh(0, 3.3, 0.42), C("whoosh", 2.95, 4.2, 0.35),
   C("bones", 6.0, 10.0, 0.42, { fout: 0.2 }), C("bones", 7.2, 10.1, 0.3, { from: 1.2, fout: 0.15 }), C("frost", 11.2, 13.0, 0.25, { fout: 0.6 }), C("drip", 12.95, 13.4, 0.5),
   ...crowdLaugh(14.1, 16.2, 0.2), C("footstep", 23.4, 25.7, 0.22, { fout: 0.3 }),
@@ -88,7 +91,7 @@ const A05: Cue[] = [
   C("vo", 0, 68.75, 1), C("auto", 0, 68.75, 1),
   // rain all through the funeral + the steps; a tension hit for the fight; music drops to rain only on the steps; grief comes in with Grandpa's
   // lantern; dusk: the choir, wide and old; grief again, low, for the rule
-  C("rain", 0, 31.2, 0.42, { fout: 0.6 }), C("bgm:tension_suspense", 0, 9.6, 0.85, { from: 200, fout: 0.5 }),
+  C("rain", 0, 31.2, 0.42, { fout: 0.6 }), C("bgm:tension_suspense", 0, 9.6, 0.85, { from: 100, fout: 0.5 }),
   C("thud", 0.58, 1.6, 0.55), C("thud", 7.6, 8.6, 0.45), C("crowd", 0.6, 4.0, 0.16, { rate: 1.2, fout: 0.8 }), C("footstep", 5.0, 6.4, 0.25), C("swing", 6.45, 6.9, 0.4),
   C("drip", 9.0, 9.4, 0.5, { rate: 0.6 }), C("thud", 8.9, 9.8, 0.35, { rate: 0.8 }),
   C("squeak", 15.4, 16.1, 0.22), C("bgm:sad_tragic_grief", 18.1, 31.1, 0.6, { from: 100, fin: 2.0, fout: 0.6 }), C("footstep", 18.2, 25.9, 0.14, { rate: 0.85, fin: 1.0 }), C("creak", 19.0, 20.5, 0.1, { rate: 0.7 }),
@@ -100,14 +103,14 @@ const A06: Cue[] = [
   C("vo", 0, 39.19, 1), C("auto", 0, 39.19, 1),
   // grief tail under Grandpa -> Egypt: torch crackle + a low drone, dry hits on the chisel -> wind on the match cut -> soft grief at the grave,
   // thinning under "Agnes Mott" -> night: tension drone, thuds on the hammer + "rise" -> the roof: grief returns, rings out into SEQ 3
-  C("bgm:sad_tragic_grief", 0, 1.4, 0.45, { from: 141, fout: 0.8 }), C("wind", 0, 1.6, 0.12, { fout: 0.6 }),
-  C("fire", 1.2, 11.0, 0.3, { fin: 0.4, fout: 0.5 }), C("bgm:tension_suspense", 1.2, 11.0, 0.45, { from: 40, fin: 0.6, fout: 0.5 }),
+  C("bgm:sad_tragic_grief", 0, 39.19, 0.5, { from: 141 }), C("wind", 0, 1.6, 0.12, { fout: 0.6 }),
+  C("fire", 1.2, 11.0, 0.3, { fin: 0.4, fout: 0.5 }),
   C("crack", 8.95, 9.5, 0.5, { rate: 1.6 }), C("crack", 9.75, 10.3, 0.55, { rate: 1.5 }), C("hollow", 10.2, 11.0, 0.15, { rate: 1.4 }),
-  C("wind", 11.0, 22.4, 0.16, { fin: 0.4, fout: 0.8 }), C("bgm:sad_tragic_grief", 12.6, 22.6, 0.4, { from: 20, fin: 1.4, fout: 1.0 }),
+  C("wind", 11.0, 22.4, 0.16, { fin: 0.4, fout: 0.8 }),
   C("footstep", 12.9, 14.9, 0.2, { rate: 0.9 }), C("thud", 14.75, 15.3, 0.18, { rate: 0.7 }), C("broom", 16.3, 18.9, 0.28, { rate: 1.4 }),
-  C("tick", 22.4, 39.19, 0.05, { fin: 1.0 }), C("bgm:tension_suspense", 22.4, 31.6, 0.55, { from: 90, fin: 0.8, fout: 0.8 }),
+  C("tick", 22.4, 39.19, 0.05, { fin: 1.0 }),
   C("thud", 24.55, 25.2, 0.55, { rate: 1.3 }), C("thud", 25.5, 26.1, 0.6, { rate: 1.3 }), C("boom", 30.6, 32.5, 0.3, { rate: 0.8 }),
-  C("creak", 31.7, 33.6, 0.3), C("wind", 31.6, 39.19, 0.16, { fin: 0.6 }), C("bgm:sad_tragic_grief", 32.0, 39.19, 0.5, { from: 60, fin: 1.6 }),
+  C("creak", 31.7, 33.6, 0.3), C("wind", 31.6, 39.19, 0.16, { fin: 0.6 }),
 ];
 
 const A12: Cue[] = [
@@ -161,7 +164,7 @@ const A15: Cue[] = [
   C("vo", 0, 25.9, 1), C("auto", 0, 25.9, 1),
   // arousal transfer: one noisy shot (running, torches) then stillness; a soft grief line for Lyra; paper on the letter; wind into the moon
   C("footstep", 0.4, 2.2, 0.35, { rate: 1.5, fout: 0.6 }), C("crowd", 0.4, 2.2, 0.2, { fout: 0.6 }), C("fire", 0, 2.4, 0.15, { fout: 0.8 }),
-  C("wind", 1.8, 25.9, 0.12, { fin: 0.8 }), C("bgm:sad_tragic_grief", 2.2, 25.9, 0.42, { from: 200, fin: 2.0 }),
+  C("wind", 1.8, 25.9, 0.12, { fin: 0.8 }), C("bgm:sad_tragic_grief", 2.2, 25.9, 0.42, { from: 100, fin: 2.0 }),
   C("footstep", 3.2, 8.4, 0.12, { rate: 0.8 }), C("squeak", 11.0, 11.7, 0.2), C("broom", 13.2, 14.2, 0.12, { rate: 1.8 }),
 ];
 
@@ -169,13 +172,13 @@ const A16: Cue[] = [
   C("vo", 0, 57.99, 1), C("auto", 0, 57.99, 1),
   // the first clang after the hush; bells that don't stop; the wall falls (boom + crack); the King's steps; the choir for the million;
   // war drums/tension for the charge, a dry stop when the skeletons stop; the stand: wind + low grief under the dialogue
-  C("bgm:sad_tragic_grief", 0, 1.3, 0.35, { from: 226, fout: 0.4 }), C("bell", 1.25, 9.0, 0.75, { fout: 1.0 }), C("bell", 4.4, 10.5, 0.5, { fout: 1.0 }),
+  C("bgm:sad_tragic_grief", 0, 1.3, 0.35, { from: 123.7, fout: 0.4 }), C("bell", 1.25, 9.0, 0.75, { fout: 1.0 }), C("bell", 4.4, 10.5, 0.5, { fout: 1.0 }),
   C("bgm:tension_suspense", 1.3, 22.9, 0.65, { from: 0, fin: 0.4, fout: 0.6 }), C("crack", 8.4, 9.8, 0.4), C("boom", 10.4, 12.6, 0.8), C("crack", 10.5, 11.8, 0.55, { rate: 0.7 }),
   C("thud", 11.3, 12.0, 0.55, { rate: 0.6 }), C("thud", 12.6, 13.3, 0.55, { rate: 0.6 }), C("thud", 13.9, 14.6, 0.55, { rate: 0.6 }), C("hollow", 17.4, 22.0, 0.45),
   C("bgm:choir_temple_dark_side", 22.8, 42.4, 0.8, { from: 10, fin: 0.5, fout: 0.8 }), C("chains", 23.0, 29.6, 0.5), C("hollow", 23.0, 29.6, 0.3, { rate: 0.8 }),
   C("crowd", 29.5, 33.0, 0.4, { rate: 1.2 }), C("footstep", 29.5, 33.0, 0.4, { rate: 1.8 }), C("bones", 33.0, 34.0, 0.5), C("thud", 33.0, 33.6, 0.5), C("bones", 36.0, 37.2, 0.4),
   C("crowd", 40.3, 42.4, 0.35, { rate: 1.3, fout: 0.6 }),
-  C("wind", 42.4, 57.99, 0.16), C("bones", 42.6, 46.6, 0.3, { rate: 0.8 }), C("bgm:sad_tragic_grief", 47.0, 57.99, 0.45, { from: 30, fin: 1.2 }), C("footstep", 48.0, 49.4, 0.35), C("thud", 49.35, 49.9, 0.4),
+  C("wind", 42.4, 57.99, 0.16), C("bones", 42.6, 46.6, 0.3, { rate: 0.8 }), C("bgm:sad_tragic_grief", 47.0, 57.99, 0.45, { from: 30, fin: 1.2, fout: 1.6 }), C("footstep", 48.0, 49.4, 0.35), C("thud", 49.35, 49.9, 0.4),
 ];
 
 const A17: Cue[] = [
@@ -183,7 +186,7 @@ const A17: Cue[] = [
   // the claw on tension, a dead stop + bone crack on the catch; the choir rises with the hands; the ground splits (boom, crack per row);
   // the roll call is warm (grief, soft); the whisper of the dead; flashes ticked; Osric's echo hollow; the family on grief; the lantern
   // lights with a soft swell; Lyra in near quiet
-  C("bgm:tension_suspense", 0, 4.3, 0.6, { from: 90, fin: 0.3, fout: 0.1 }), C("hollow", 0, 4.3, 0.3), C("whoosh", 3.4, 4.2, 0.35, { rate: 0.7 }),
+  C("hollow", 0, 4.3, 0.3), C("whoosh", 3.4, 4.2, 0.35, { rate: 0.7 }),
   C("crack", 4.2, 5.0, 0.6), C("bones", 5.3, 6.6, 0.5), C("bones", 7.0, 8.2, 0.45), C("bones", 8.2, 9.2, 0.55, { rate: 0.85 }),
   C("bgm:choir_temple_dark_side", 6.9, 19.0, 0.8, { from: 60, fin: 1.0, fout: 1.0 }), C("boom", 9.1, 11.6, 0.6), C("crack", 9.2, 10.6, 0.5, { rate: 0.7 }),
   C("crack", 12.1, 12.9, 0.45), C("crack", 13.1, 13.9, 0.45, { rate: 0.9 }), C("crack", 14.2, 15.2, 0.5, { rate: 0.8 }), C("bones", 14.2, 18.0, 0.4),

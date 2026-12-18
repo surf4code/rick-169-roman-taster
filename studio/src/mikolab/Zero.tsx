@@ -12,7 +12,7 @@ const CUES: Cue[] = [
   // auto foley cut to the picture (scripts/zero_auto_sfx.py, procedural, lemo_sfx MIT): cut whooshes, label pops, impact thumps, title sounds
   ["auto", 0, 59, 1.0, 0, 0.3],
   // BGM bed: cemetery choir -> sad garden -> quirky town -> tension in the hall
-  ["bgm_cemetery", 0, 12.35, 0.15, 0.6, 0.35], ["bgm_garden", 12.2, 17.15, 0.11, 0.3, 0.35], ["bgm_town", 17.0, 37.25, 0.072, 0.4, 0.4], ["bgm_hall", 37.1, 59, 0.14, 0.4, 0.6],
+  ["bgm_cemetery", 0, 12.35, 0.0705, 0.6, 0.35], ["bgm_garden", 12.2, 17.15, 0.0517, 0.3, 0.35], ["bgm_town", 17.0, 37.25, 0.0338, 0.4, 0.4], ["bgm_hall", 37.1, 59, 0.0658, 0.4, 0.6],
   // places
   ["wind", 0, 12.3, 0.16, 0.5, 0.3], ["town", 17.0, 37.2, 0.17, 0.6, 0.4], ["crowd", 38.1, 52.4, 0.16, 0.5, 0.4],
   // what we see

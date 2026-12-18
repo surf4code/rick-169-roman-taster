@@ -45,7 +45,7 @@ export const King: React.FC<{ t: number; part: "feet" | "tall" | "crown" | "ches
   if (part === "feet") return <g><RedSky />{Z(1.04 + t * 0.012, <Pic n="king_feet" dy={-Math.abs(Math.sin(t * 1.6)) * 4} />, 520)}</g>;
   if (part === "tall") { const u = ss(Math.min(1, t / 2.2)); return <g><RedSky /><Moon x={1010} y={150 + 30 * (1 - u)} r={96} />{Z(1.09 + 0.02 * u, <Pic n="king_tall" dy={-26 + 52 * u} />)}</g>; }
   if (part === "crown") return <g><RedSky /><Moon x={300} y={170} r={88} />{Z(1.03 + t * 0.015, <Pic n="king_crown" o={1 - ash} />)}</g>;
-  return <g><RedSky />{Z(1.03 + t * 0.01, <><Pic n="king_chest" /><Pic n="king_chains" o={1 - chainFall} dy={chainFall * chainFall * 420} /></>)}</g>;
+  return <g><RedSky />{Z(1.03 + t * 0.01, <><Pic n="king_chest" dy={60} /><Pic n="king_chains" o={1 - chainFall} dy={60 + chainFall * chainFall * 420} /></>)}</g>;
 };
 /** the old flat-2D King (kept for reference) */
 export const King2D: React.FC<{ t: number; part: "feet" | "tall" | "crown" | "chest"; chainFall?: number; ash?: number }> = ({ t, part, chainFall = 0, ash = 0 }) => {
@@ -105,7 +105,7 @@ const MOON: Scene = {
     { line: 1, frame: INS, overlay: (t, _c, ctx) => <><Bell t={t} hits={rel(ctx, t, 1.3)} /><Gold text="THE RED MOON" x={640} y={110} t={t} at={rel(ctx, t, 1.4)} size={64} />
       <Gold text="NOT THREE SHORT AND ONE LONG" x={640} y={640} t={t} at={rel(ctx, t, 2.6)} size={42} white until={rel(ctx, t, 5.0)} /><Gold text="THEY DON'T STOP" x={640} y={640} t={t} at={rel(ctx, t, 6.2)} size={52} /></> },
     { line: 3, frame: INS, overlay: (t, _c, ctx) => <><Wall t={t} fall={rel(ctx, t, 10.5)} /><Gold text="THE EAST WALL" x={640} y={110} t={t} at={rel(ctx, t, 8.2)} size={56} /><Gold text="IT FALLS" x={640} y={640} t={t} at={rel(ctx, t, 10.5)} size={64} /></> },
-    { line: 5, frame: INS, overlay: (t, _c, ctx) => <><King t={t - rel(ctx, t, 11.18)} part="feet" /><Gold text="something walks through the gap" x={640} y={660} t={t} at={rel(ctx, t, 11.3)} size={42} white /></> },
+    { line: 5, frame: INS, overlay: (t, _c, ctx) => <><King t={t - rel(ctx, t, 11.18)} part="feet" /><rect x={0} y={600} width={1280} height={120} fill="#0A0608" opacity={0.45} /><Gold text="something walks through the gap" x={640} y={660} t={t} at={rel(ctx, t, 11.3)} size={42} white /></> },
     { line: 6, frame: INS, overlay: (t, _c, ctx) => <><King t={t - rel(ctx, t, 13.1)} part="tall" /><Gold text="TALLER THAN THE CHAPEL" x={640} y={660} t={t} at={rel(ctx, t, 13.3)} size={46} /></> },
     { line: 7, frame: INS, overlay: (t, _c, ctx) => <><King t={t - rel(ctx, t, 14.72)} part="crown" /><Gold text="A CROWN OF BLACK BONE" x={640} y={660} t={t} at={rel(ctx, t, 15.2)} size={46} /></> },
     { line: 8, frame: INS, overlay: (t, _c, ctx) => <><King t={t - rel(ctx, t, 17.36)} part="chest" /><Gold text="A BROKEN CROWN" x={640} y={110} t={t} at={rel(ctx, t, 18.0)} size={50} until={rel(ctx, t, 19.8)} />
