@@ -221,14 +221,14 @@ def cart_body(parent_tf):
     return obs
 
 
-def bony_hand(base, up=1.0, spread=0.0, s=1.0, arm=0.3):
+def bony_hand(base, up=1.0, spread=0.0, s=1.0, arm=0.3, col=None):
     bx, by, bz = 0.0, 0.0, 0.0
     el = [cap((bx, by, bz - arm * s), (bx, by, bz + 0.05 * s), 0.025 * s), ball((bx, by, bz + 0.08 * s), 0.04 * s)]
     for i in range(4):
         x = bx + (i - 1.5) * 0.032 * s
         el.append(cap((x, by, bz + 0.1 * s), (x + (i - 1.5) * (0.02 + spread) * s, by - 0.02 * s, bz + (0.24 - abs(i - 1.5) * 0.02) * s * up), 0.011 * s))
     el.append(cap((bx - 0.05 * s, by, bz + 0.07 * s), (bx - 0.11 * s, by - 0.02 * s, bz + 0.16 * s), 0.011 * s))
-    ob = meta(el, BONE, line=0.006 * s, res=0.006 * s); ob.location = base; return ob
+    ob = meta(el, col or BONE, line=0.006 * s, res=0.006 * s); ob.location = base; return ob
 
 
 def mound(loc, r):
@@ -416,11 +416,316 @@ def palms(fist, name):
     render(name)
 
 
+# ------------------------------------------------------------------ arcs 16-18: the Hollow King, the Hollows, the graves
+from mathutils import Matrix
+KROBE, KROBE_D, KBONE, KBONE_D, KCLAW = '#3A2E44', '#17121C', '#5A4E5C', '#231C26', '#B8B0A4'
+CHAIN, EYE, STONE, STONE_D, EARTH = '#D02434', '#FF8A2A', '#9AA2AE', '#626A78', '#3A3028'
+
+
+def new_objs(before):
+    bpy.context.view_layer.update(); return [o for o in bpy.context.scene.objects if o not in before]
+
+
+def hit(ob, origin, d):
+    mw = ob.matrix_world; inv = mw.inverted()
+    ok, loc, nrm, _ = ob.ray_cast(inv @ Vector(origin), (inv.to_3x3() @ Vector(d)).normalized())
+    return (mw @ loc, (mw.to_3x3() @ nrm).normalized()) if ok else (None, None)
+
+
+def chain_link(p, tangent, normal, odd, R=0.085, r=0.026, glow=0.6):
+    bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=14, minor_segments=6)
+    ob = bpy.context.object; ob.scale = (1.55, 1, 1); bpy.ops.object.transform_apply(scale=True)
+    x = Vector(tangent).normalized(); z = Vector(normal) - x * Vector(normal).dot(x)
+    if z.length < 1e-6: z = x.orthogonal()
+    z.normalize()
+    if odd: z = x.cross(z)
+    y = z.cross(x); M = Matrix((x, y, z)).transposed().to_4x4(); M.translation = Vector(p); ob.matrix_world = M
+    return finish(ob, CHAIN, line=0.01, shade=0.55, glow=glow)
+
+
+def chain_path(pts, normals, step=0.19, glow=0.6):
+    """links along a polyline (pts with matching outward normals), resampled every `step`"""
+    out, acc = [], 0.0
+    for i in range(len(pts) - 1):
+        a, b = Vector(pts[i]), Vector(pts[i + 1]); L = (b - a).length
+        while acc <= L:
+            f = acc / L if L else 0; out.append((a.lerp(b, f), b - a, Vector(normals[i]).lerp(Vector(normals[i + 1]), f))); acc += step
+        acc -= L
+    return [chain_link(p, t, n, k % 2 == 1, glow=glow) for k, (p, t, n) in enumerate(out)]
+
+
+def chain_loop(body, z0, amp, ph=0.0, n=72, off=0.075):
+    pts, nrm = [], []
+    for k in range(n + 1):
+        a = 2 * math.pi * k / n; d = Vector((math.cos(a), math.sin(a), 0)); z = z0 + amp * math.sin(a + ph)
+        p, _ = hit(body, Vector((0, 0, z)) + d * 6, -d)
+        if p is None: continue
+        pts.append(p + d * off); nrm.append(d)
+    return chain_path(pts, nrm)
+
+
+def king(chains=True, tilt=6.0, step=0.0):
+    """the Hollow King, ~8.6 tall, feet at the origin, facing -y. returns (body objects, chain objects)"""
+    before = set(bpy.context.scene.objects)
+    robe = meta([cap((0, 0, 0.5), (0, 0, 4.0), 0.85), ell((0, 0, 0.35), 0.9, 1.5, 1.25, 0.45), ell((0, 0, 4.15), 0.8, 1.55, 0.95, 0.72)],
+                KROBE, line=0.035, res=0.05, dark=KROBE_D)
+    arms = []
+    for sd in (-1, 1):
+        sh, el_, wr = (sd * 1.05, 0.05, 4.15), (sd * 1.42, -0.2, 2.95), (sd * 1.25, -0.62, 2.05)
+        arms += [cap(sh, el_, 0.3), cap(el_, wr, 0.27), ell(wr, 0.3, 1.1, 1.1, 0.7)]
+    meta(arms, KROBE, line=0.03, res=0.045, dark=KROBE_D)
+    claws = []
+    for sd in (-1, 1):
+        h = bony_hand((sd * 1.25, -0.7, 1.9), up=1.0, spread=0.012, s=3.2, arm=0.1, col=KCLAW); h.rotation_euler = (math.radians(160), 0, math.radians(-sd * 8))
+        claws.append(h)
+    # bony feet under the hem (one steps forward)
+    for sd in (-1, 1):
+        fy = -0.95 - (step if sd < 0 else 0.0); fx = sd * 0.45
+        el = [ell((fx, fy + 0.1, 0.1), 0.16, 1.2, 1.0, 0.6)]
+        for i in range(4):
+            x = fx + (i - 1.5) * 0.11
+            el += [cap((x, fy, 0.1), (x + (i - 1.5) * 0.04, fy - 0.55 + abs(i - 1.5) * 0.06, 0.04), 0.055), ball((x + (i - 1.5) * 0.04, fy - 0.57 + abs(i - 1.5) * 0.06, 0.04), 0.06)]
+        meta(el, KCLAW, line=0.02, res=0.02)
+    # head: hood, a dark face, orange eyes, a crown of black bone. tilts on a neck pivot
+    head = set(bpy.context.scene.objects)
+    meta([ell((0, 0.05, 5.15), 0.62, 1.0, 1.08, 1.25)], KROBE, line=0.03, res=0.035, dark=KROBE_D)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.42, location=(0, -0.5, 5.08), segments=32, ring_count=16)
+    f = bpy.context.object; f.scale = (1, 0.5, 1.15); bpy.ops.object.transform_apply(scale=True); finish(f, '#08060C', 0, shade=1.0)
+    for sd in (-1, 1):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.07, location=(sd * 0.15, -0.70, 5.17), segments=16, ring_count=8)
+        e = bpy.context.object; e.scale = (1.35, 0.5, 0.7); e.rotation_euler = (0, math.radians(sd * 14), 0); bpy.ops.object.transform_apply(scale=True)
+        finish(e, EYE, 0, shade=1.0, glow=2.5)
+    torus((0, 0.05, 5.68), 0.52, 0.075, KBONE, line=0.02)
+    for k, hgt in enumerate([0.55, 0.95, 0.6, 1.15, 0.6, 0.95, 0.55, 0.7, 0.7]):
+        a = math.radians(-90 + (k - 4) * 34); ax = Vector((math.cos(a) * math.sin(math.radians(14)), math.sin(a) * math.sin(math.radians(14)), math.cos(math.radians(14))))
+        base = Vector((math.cos(a) * 0.5, 0.05 + math.sin(a) * 0.5, 5.68))
+        bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=0.1, radius2=0.0, depth=hgt, location=base + ax * hgt / 2)
+        c = bpy.context.object; c.rotation_mode = 'QUATERNION'; c.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(ax)
+        finish(c, KBONE, 0.02, dark=KBONE_D)
+    hobs = new_objs(head)
+    bpy.ops.object.empty_add(location=(0, 0, 4.6)); piv = bpy.context.object
+    for o in hobs:
+        mw = o.matrix_world.copy(); o.parent = piv; o.matrix_parent_inverse = piv.matrix_world.inverted(); o.matrix_world = mw
+    piv.rotation_euler = (math.radians(tilt), 0, 0)
+    # the carving on his chest: a broken crown, glowing red (follows the robe surface)
+    bpy.context.view_layer.update()
+    S = 0.0062; Z = 3.32
+    lines = [[(-90, 60), (-90, -40), (-50, 10), (-20, -70), (0, -10)], [(20, -30), (40, -70), (60, 10), (90, -40), (90, 60)],
+             [(-90, 60), (-12, 60)], [(12, 60), (90, 60)], [(-10, -60), (6, -20), (-4, 10), (12, 60)]]
+    for ln in lines:
+        prev = None
+        for i in range(len(ln) - 1):
+            (x0, y0), (x1, y1) = ln[i], ln[i + 1]
+            for k in range(7):
+                u = k / 6; x = (x0 + (x1 - x0) * u) * S; z = Z - (y0 + (y1 - y0) * u) * S
+                p, _ = hit(robe, (x, -6, z), (0, 1, 0)); p = p + Vector((0, -0.025, 0))
+                if prev is not None and (p - prev).length > 1e-4: rod(prev, p, 0.032, '#FF3040', line=0)
+                bpy.ops.mesh.primitive_uv_sphere_add(radius=0.032, location=p, segments=10, ring_count=6); finish(bpy.context.object, '#FF3040', 0, shade=1.0, glow=1.5)
+                prev = p
+    body = new_objs(before)
+    chs = []
+    if chains:
+        cb = set(bpy.context.scene.objects)
+        chain_loop(robe, 2.25, -0.3); chain_loop(robe, 4.25, 0.32, ph=0.4); chain_loop(robe, 1.55, 0.35, ph=2.0)
+        for sd in (-1, 1):
+            hp = Vector((sd * 1.25, -0.7, 1.9)); ax = Vector((0, -0.34, -0.94))
+            bpy.ops.mesh.primitive_torus_add(major_radius=0.2, minor_radius=0.06, major_segments=24, minor_segments=8, location=hp + ax * -0.05)
+            sh = bpy.context.object; sh.rotation_mode = 'QUATERNION'; sh.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(ax)
+            finish(sh, CHAIN, 0.012, shade=0.55, glow=0.6)
+            a = hp + Vector((sd * 0.2, 0, 0)); pts = [a + Vector((sd * 0.05 * k, -0.02 * k, -0.2 * k - 0.01 * k * k)) for k in range(9)]
+            chain_path(pts, [Vector((0, -1, 0))] * len(pts))
+        chs = new_objs(cb)
+    return body, chs
+
+
+def holdout(obs):
+    m = bpy.data.materials.new('hold'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    o = nt.nodes.new('ShaderNodeOutputMaterial'); h = nt.nodes.new('ShaderNodeHoldout'); nt.links.new(h.outputs[0], o.inputs[0])
+    for ob in obs:
+        if ob.type == 'MESH':
+            for i in range(len(ob.material_slots)): ob.material_slots[i].material = m
+
+
+def place(obs, loc, yaw=0.0, s=1.0):
+    bpy.ops.object.empty_add(location=loc); e = bpy.context.object; e.rotation_euler = (0, 0, math.radians(yaw)); e.scale = (s, s, s)
+    for o in obs:
+        if o.parent is None: o.parent = e
+    return e
+
+
+def chapel(x, y, s=1.0):
+    obs = [box((x, y, 1.3 * s), (2.4 * s, 3.0 * s, 2.6 * s), '#8A8290', line=0.03)]
+    cyl((x, y, 2.6 * s + 0.81 * s), 1.62 * s, 3.2 * s, '#4A3A44', rot=(math.pi / 2, -math.pi / 2, 0), line=0.03, verts=3)
+    box((x, y - 1.75 * s, 2.0 * s), (0.9 * s, 0.9 * s, 4.0 * s), '#7E7684', line=0.03)
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.68 * s, depth=1.6 * s, location=(x, y - 1.75 * s, 4.8 * s), rotation=(0, 0, math.pi / 4))
+    finish(bpy.context.object, '#4A3A44', 0.03)
+    box((x, y - 1.75 * s, 6.0 * s), (0.08 * s, 0.08 * s, 0.8 * s), '#3A3038', line=0.02); box((x, y - 1.75 * s, 6.15 * s), (0.45 * s, 0.08 * s, 0.08 * s), '#3A3038', line=0.02)
+    box((x, y - 2.21 * s, 0.6 * s), (0.5 * s, 0.05 * s, 1.2 * s), '#1A1218', line=0.01)
+    for wx in (-0.7, 0.7):
+        box((x + wx * s, y - 1.51 * s, 1.6 * s), (0.3 * s, 0.04 * s, 0.7 * s), '#1A1218', line=0.01)
+
+
+def tomb(x, y, w=0.62, h=0.8, d=0.16, tilt=(0, 0), yaw=0.0, txt=None):
+    before = set(bpy.context.scene.objects)
+    box((0, 0, h / 2), (w, d, h), STONE, line=0.012 * w / 0.62)
+    cyl((0, 0, h), w / 2, d * 0.96, STONE, rot=(math.pi / 2, 0, 0), line=0.012 * w / 0.62, verts=28)
+    for o in bpy.context.scene.objects:
+        if o not in before: o.data.materials[0] = toon(STONE, dark=STONE_D)
+    if txt:
+        bpy.ops.object.text_add(location=(0, -d / 2 - 0.004, h * 0.78), rotation=(math.pi / 2, 0, 0))
+        t = bpy.context.object; t.data.body = txt; t.data.align_x = 'CENTER'; t.data.align_y = 'CENTER'; t.data.size = w * 0.36; t.data.extrude = 0.008
+        bpy.ops.object.convert(target='MESH'); finish(t, '#34343A', 0, shade=1.0)
+    obs = new_objs(before)
+    bpy.ops.object.empty_add(location=(x, y, 0)); e = bpy.context.object; e.rotation_euler = (math.radians(tilt[0]), math.radians(tilt[1]), math.radians(yaw))
+    for o in obs: o.parent = e
+    return e
+
+
+def grave(x, y, opened, rnd, s=1.0, txt=None, hands=1):
+    tilt = (rnd.uniform(4, 12) * (1 if opened else 0.25), rnd.uniform(-10, 10) * (1 if opened else 0.3))
+    tomb(x, y, 0.62 * s, 0.8 * s, 0.16 * s, tilt=tilt, yaw=rnd.uniform(-5, 5), txt=txt)
+    my = y - 0.62 * s
+    if not opened:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1.0, location=(x, my, 0), segments=20, ring_count=10)
+        m = bpy.context.object; m.scale = (0.42 * s, 0.75 * s, 0.17 * s); bpy.ops.object.transform_apply(scale=True); finish(m, EARTH, 0.01 * s)
+        return
+    disc((x, my, 0.012), 0.34 * s, '#0C080A', scale=(1.0, 1.75, 1.0))
+    for k in range(8):
+        a = k * math.pi / 4 + rnd.uniform(-0.3, 0.3)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=rnd.uniform(0.07, 0.13) * s, location=(x + math.cos(a) * 0.42 * s, my + math.sin(a) * 0.68 * s, 0.03 * s))
+        c = bpy.context.object; c.scale = (1.2, 1.0, 0.6); finish(c, EARTH, 0.006 * s)
+        for p in c.data.polygons: p.use_smooth = False
+    for k in range(hands):
+        hx = x + (k - (hands - 1) / 2) * 0.26 * s
+        h = bony_hand((hx, my - 0.05 * s, 0.0), up=1.0, spread=rnd.uniform(0, 0.02), s=1.25 * s, arm=0.3)
+        h.rotation_euler = (math.radians(rnd.uniform(-22, -8)), math.radians(rnd.uniform(-18, 18) + (k - (hands - 1) / 2) * 20), 0)
+
+
+def graves(opened, name):
+    import random
+    reset((0, -8.5, 2.8), (0, 6, 0.1), 32, sun=(55, 0, -30), strength=3.2)
+    ground(0, '#2A2630', size=200); rnd = random.Random(11)
+    for row in range(7):
+        y = row * 1.8
+        for i in range(13):
+            x = -9.6 + i * 1.6 + (0.8 if row % 2 else 0) + rnd.uniform(-0.12, 0.12)
+            grave(x, y + rnd.uniform(-0.1, 0.1), opened, rnd, hands=2 if (opened and (i + row) % 3 == 0) else 1)
+    render(name)
+
+
+def two_graves(oa, ob_, name):
+    import random
+    reset((0, -4.6, 1.35), (0, 0, 0.55), 32, sun=(55, 0, -30), strength=3.2)
+    ground(0, '#2A2630', size=60); rnd = random.Random(5)
+    grave(-0.95, 0.4, oa, rnd, s=1.5, txt='998', hands=2); grave(0.95, 0.4, ob_, rnd, s=1.5, txt='999', hands=2)
+    for (x, y) in [(-3.2, 2.5), (3.0, 2.8), (-2.2, 4.5), (2.0, 5.0), (0.0, 6.0)]:
+        grave(x, y, False, rnd, s=1.0)
+    render(name)
+
+
+def king_shot(name, kind):
+    import random
+    if kind == 'feet':
+        reset((0.9, -6.6, 0.45), (0, 0, 1.35), 26, sun=(50, 0, -25), strength=3.2)
+        ground(0, '#2E2228', size=200); king(True, tilt=4, step=0.55)
+        rnd = random.Random(3)
+        for sd in (-1, 1):
+            for k in range(5):
+                box((sd * (2.6 + k * 0.9), 1.6 + rnd.uniform(-0.2, 0.2), (4.2 - k * 0.15 - (0.9 if k == 0 else 0)) / 2), (0.92, 0.9, 4.2 - k * 0.15 - (0.9 if k == 0 else 0)), '#6E6672', line=0.03)
+        for k in range(26):
+            x = rnd.uniform(-3.5, 3.5); y = rnd.uniform(-2.5, 1.5)
+            if abs(x) < 1.6 and y < 0.8: continue
+            bx = box((x, y, 0.1), (rnd.uniform(0.25, 0.7), rnd.uniform(0.25, 0.6), rnd.uniform(0.18, 0.45)), '#5E5864', line=0.02)
+            bx.rotation_euler = (rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0, 3))
+    elif kind == 'tall':
+        reset((0, -26, 2.0), (0.5, 2, 4.2), 40, sun=(50, 0, -35), strength=3.2)
+        ground(0, '#2E2228', size=300)
+        b, c = king(True, tilt=5); place(b + c, (2.4, 4, 0))
+        chapel(-3.6, 1.5, 1.0)
+        rnd = random.Random(9)
+        for k in range(14):
+            x = rnd.uniform(-9, 9); y = rnd.uniform(-6, 2)
+            if -1 < x < 5 and y > 0: continue
+            tomb(x, y, tilt=(rnd.uniform(-6, 6), rnd.uniform(-8, 8)), yaw=rnd.uniform(-10, 10))
+    elif kind == 'crown':
+        reset((0.45, -3.4, 4.65), (0, 0, 5.4), 34, sun=(45, 0, -30), strength=3.2)
+        king(False, tilt=16)
+    else:
+        reset((0, -6.2, 2.6), (0, 0, 2.95), 35, sun=(50, 0, -30), strength=3.2)
+        b, c = king(True, tilt=6)
+        if kind == 'chest':
+            for o in c: bpy.data.objects.remove(o)
+        elif kind == 'chains':
+            holdout(b)
+    render(name)
+
+
+def hollow_template(free, kneel):
+    before = set(bpy.context.scene.objects)
+    if kneel: cyl((0, 0, 0.4), 0.42, 0.8, KROBE, line=0.02, verts=12, r2=0.2); hz, fy = 1.0, -0.07
+    else: cyl((0, 0, 0.625), 0.34, 1.25, KROBE, line=0.02, verts=12, r2=0.17); hz, fy = 1.38, 0.0
+    for o in new_objs(before): o.data.materials[0] = toon(KROBE, dark=KROBE_D)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.22, location=(0, fy + 0.02, hz), segments=14, ring_count=8)
+    h = bpy.context.object; h.scale = (1, 1.05, 1.2); bpy.ops.object.transform_apply(scale=True); finish(h, KROBE, 0.02, dark=KROBE_D)
+    ez = hz - (0.05 if kneel else 0.0)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.13, location=(0, fy - 0.17, ez - 0.02), segments=12, ring_count=8)
+    f = bpy.context.object; f.scale = (1, 0.5, 1.2); bpy.ops.object.transform_apply(scale=True); finish(f, '#08060C', 0, shade=1.0)
+    for sd in (-1, 1):
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.032, location=(sd * 0.05, fy - 0.235, ez + 0.01), segments=8, ring_count=6)
+        finish(bpy.context.object, '#7A6E78' if free else EYE, 0, shade=1.0, glow=0.0 if free else 2.0)
+        rod((sd * 0.17, 0, hz - 0.25), (sd * 0.12, -0.24, hz - 0.62), 0.065, KROBE, line=0.015)
+    rz = hz - 0.45; rr = (0.42 - 0.22 * (rz / 0.8)) if kneel else (0.34 - 0.17 * (rz / 1.25))
+    if not free:
+        torus((0, 0, rz), rr + 0.03, 0.03, CHAIN, rot=(0, math.radians(18), 0), line=0.012)
+        rod((0.02, -rr - 0.05, rz - 0.02), (0.12, -rr - 0.35, 0.03), 0.026, CHAIN, line=0.01)
+    else:
+        for (x0, y0, x1, y1) in [(-0.25, -0.5, 0.05, -0.62), (0.15, -0.45, 0.4, -0.3)]:
+            rod((x0, y0, 0.03), (x1, y1, 0.03), 0.026, CHAIN, line=0.01)
+    obs = new_objs(before)
+    for m in bpy.data.materials:
+        if m.name.startswith('t' + CHAIN): pass
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in obs: o.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    bpy.ops.object.convert(target='MESH'); bpy.ops.object.join()
+    return bpy.context.view_layer.objects.active
+
+
+def hollows(free, kneel, with_king, name):
+    import random
+    reset((0, -11, 3.6), (0, 8, 0.6), 30, sun=(50, 0, -30), strength=3.2)
+    ground(0, '#241A20', size=400)
+    t = hollow_template(free, kneel); rnd = random.Random(5); n = 0; y = -2.0
+    while y < 62:
+        sp = 1.0 + max(0, y) * 0.014; hw = 0.62 * (y + 11) + 1.5; x = -hw + rnd.uniform(0, sp)
+        while x < hw:
+            px, py = x + rnd.uniform(-0.2, 0.2), y + rnd.uniform(-0.25, 0.25)
+            if not (with_king and math.hypot(px, (py - 22) * 0.8) < 3.4):
+                o = t.copy(); link(o); o.location = (px, py, 0); o.rotation_euler = (0, 0, rnd.uniform(-0.3, 0.3)); s = rnd.uniform(0.93, 1.07); o.scale = (s, s, s); n += 1
+            x += sp
+        y += sp * 1.05
+    t.location = (0, -40, -10)
+    if with_king:
+        b, c = king(False, tilt=10); place(b, (0, 22, 0))
+    print('HOLLOWS', n, flush=True)
+    render(name)
+
+
+EXTRA = [('king_feet', lambda: king_shot('king_feet', 'feet')), ('king_tall', lambda: king_shot('king_tall', 'tall')),
+         ('king_crown', lambda: king_shot('king_crown', 'crown')), ('king_chest', lambda: king_shot('king_chest', 'chest')),
+         ('king_chains', lambda: king_shot('king_chains', 'chains')),
+         ('hollows_sea', lambda: hollows(False, False, False, 'hollows_sea')), ('hollows_snapped', lambda: hollows(True, False, False, 'hollows_snapped')),
+         ('hollows_kneel', lambda: hollows(True, True, False, 'hollows_kneel')), ('hollows_king', lambda: hollows(True, True, True, 'hollows_king')),
+         ('graves_closed', lambda: graves(False, 'graves_closed')), ('graves_open', lambda: graves(True, 'graves_open')),
+         ('two_closed', lambda: two_graves(False, False, 'two_closed')), ('two_a', lambda: two_graves(True, False, 'two_a')),
+         ('two_ab', lambda: two_graves(True, True, 'two_ab'))]
+
+
 JOBS = [('palms_open', lambda: palms(False, 'palms_open')), ('palms_fist', lambda: palms(True, 'palms_fist')),
         ('cart_up', lambda: cart(False, 'cart_up')), ('cart_flipped', lambda: cart(True, 'cart_flipped')),
         ('bars_whole', lambda: bars(False, 'bars_whole')), ('bars_snapped', lambda: bars(True, 'bars_snapped')),
         ('boots', lambda: boots('boots')),
-        ('army_charge', lambda: army(False, 'army_charge')), ('army_turned', lambda: army(True, 'army_turned'))]
+        ('army_charge', lambda: army(False, 'army_charge')), ('army_turned', lambda: army(True, 'army_turned'))] + EXTRA
 for n, f in JOBS:
     if ONLY and n not in ONLY: continue
     try: f()
