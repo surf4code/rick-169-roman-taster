@@ -494,7 +494,7 @@ def king(chains=True, tilt=6.0, step=0.0):
     for sd in (-1, 1):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.07, location=(sd * 0.15, -0.70, 5.17), segments=16, ring_count=8)
         e = bpy.context.object; e.scale = (1.35, 0.5, 0.7); e.rotation_euler = (0, math.radians(sd * 14), 0); bpy.ops.object.transform_apply(scale=True)
-        finish(e, EYE, 0, shade=1.0, glow=2.5)
+        finish(e, EYE, 0, shade=1.0, glow=0.0)
     torus((0, 0.05, 5.68), 0.52, 0.075, KBONE, line=0.02)
     for k, hgt in enumerate([0.55, 0.95, 0.6, 1.15, 0.6, 0.95, 0.55, 0.7, 0.7]):
         a = math.radians(-90 + (k - 4) * 34); ax = Vector((math.cos(a) * math.sin(math.radians(14)), math.sin(a) * math.sin(math.radians(14)), math.cos(math.radians(14))))
@@ -636,14 +636,14 @@ def king_shot(name, kind):
                 box((sd * (2.6 + k * 0.9), 1.6 + rnd.uniform(-0.2, 0.2), (4.2 - k * 0.15 - (0.9 if k == 0 else 0)) / 2), (0.92, 0.9, 4.2 - k * 0.15 - (0.9 if k == 0 else 0)), '#6E6672', line=0.03)
         for k in range(26):
             x = rnd.uniform(-3.5, 3.5); y = rnd.uniform(-2.5, 1.5)
-            if abs(x) < 1.6 and y < 0.8: continue
+            if abs(x) < 2.5: continue
             bx = box((x, y, 0.1), (rnd.uniform(0.25, 0.7), rnd.uniform(0.25, 0.6), rnd.uniform(0.18, 0.45)), '#5E5864', line=0.02)
             bx.rotation_euler = (rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0, 3))
     elif kind == 'tall':
-        reset((0, -26, 2.0), (0.5, 2, 4.2), 40, sun=(50, 0, -35), strength=3.2)
+        reset((0.3, -26, 2.2), (0.6, 2, 4.0), 54, sun=(50, 0, -35), strength=3.2)
         ground(0, '#2E2228', size=300)
-        b, c = king(True, tilt=5); place(b + c, (2.4, 4, 0))
-        chapel(-3.6, 1.5, 1.0)
+        b, c = king(True, tilt=5); place(b + c, (2.2, 4, 0))
+        chapel(-2.6, 1.5, 1.0)
         rnd = random.Random(9)
         for k in range(14):
             x = rnd.uniform(-9, 9); y = rnd.uniform(-6, 2)
@@ -674,12 +674,12 @@ def hollow_template(free, kneel):
     f = bpy.context.object; f.scale = (1, 0.5, 1.2); bpy.ops.object.transform_apply(scale=True); finish(f, '#08060C', 0, shade=1.0)
     for sd in (-1, 1):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.032, location=(sd * 0.05, fy - 0.235, ez + 0.01), segments=8, ring_count=6)
-        finish(bpy.context.object, '#7A6E78' if free else EYE, 0, shade=1.0, glow=0.0 if free else 2.0)
+        finish(bpy.context.object, '#7A6E78' if free else EYE, 0, shade=1.0, glow=0.0)
         rod((sd * 0.17, 0, hz - 0.25), (sd * 0.12, -0.24, hz - 0.62), 0.065, KROBE, line=0.015)
     rz = hz - 0.45; rr = (0.42 - 0.22 * (rz / 0.8)) if kneel else (0.34 - 0.17 * (rz / 1.25))
     if not free:
         torus((0, 0, rz), rr + 0.03, 0.03, CHAIN, rot=(0, math.radians(18), 0), line=0.012)
-        rod((0.02, -rr - 0.05, rz - 0.02), (0.12, -rr - 0.35, 0.03), 0.026, CHAIN, line=0.01)
+        torus((0, 0, rz - 0.02), rr + 0.035, 0.03, CHAIN, rot=(0, math.radians(-18), 0), line=0.012)
     else:
         for (x0, y0, x1, y1) in [(-0.25, -0.5, 0.05, -0.62), (0.15, -0.45, 0.4, -0.3)]:
             rod((x0, y0, 0.03), (x1, y1, 0.03), 0.026, CHAIN, line=0.01)
