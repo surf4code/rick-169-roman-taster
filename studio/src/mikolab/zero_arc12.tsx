@@ -198,7 +198,7 @@ const SQUARE: Scene = {
     // rationed CU #2: the line
     { line: 35, expr: { lyra: "flat", akira: "sad" }, frame: { kind: "cam", cam: cam([3.4, 2.2, -20.4], [3.4, 2.2, PZ - 0.2], 26), cam1: cam([3.4, 2.2, -20.7], [3.4, 2.2, PZ - 0.2], 24) },
       overlay: (t, _c, ctx) => <Gold text="JUST THE GROUNDSKEEPER'S BOY" x={640} y={640} t={t} at={rel(ctx, t, 81.4)} size={46} /> },
-    { line: 36, expr: { akira: "sad" }, act: { garrick: "laugh", pell: "laugh", dace: "laugh", vane: "laugh" }, frame: { kind: "cam", cam: cam([4.6, 2.6, -14.6], [4.4, 1.4, -20.6], 42) },
+    { line: 36, expr: { akira: "sad" }, act: { akira: { do: "slump", dur: 2.6 }, garrick: "laugh", pell: "laugh", dace: "laugh", vane: "laugh" }, frame: { kind: "cam", cam: cam([4.6, 2.6, -14.6], [4.4, 1.4, -20.6], 42) },
       overlay: (t, _c, ctx) => <Gold text="THE CROWD LAUGHS" x={640} y={140} t={t} at={rel(ctx, t, 83.8)} size={52} /> },
     // side track with Akira that stops dead when he stops
     { line: 37, expr: { akira: "sad" }, frame: { kind: "cam", cam: cam([-0.2, 1.4, -14.6], [-1.0, 1.15, -16.9], 36), cam1: cam([0.4, 1.4, -16.4], [1.1, 1.2, -19.1], 36) },
