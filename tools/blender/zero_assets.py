@@ -24,8 +24,8 @@ def toon(hexcol, shade=0.6, glow=0.0):
     s = nt.nodes.new('ShaderNodeShaderToRGB'); r = nt.nodes.new('ShaderNodeValToRGB'); e = nt.nodes.new('ShaderNodeEmission')
     c = lin(hexcol); cr = r.color_ramp; cr.interpolation = 'CONSTANT'
     cr.elements[0].position = 0.0; cr.elements[0].color = (*[x * shade for x in c], 1)
-    mid = cr.elements.new(0.12); mid.color = (*[x * (shade + (1 - shade) * 0.55) for x in c], 1)
-    cr.elements[-1].position = 0.42; cr.elements[-1].color = (*c, 1)
+    mid = cr.elements.new(0.07); mid.color = (*[x * (shade + (1 - shade) * 0.55) for x in c], 1)
+    cr.elements[-1].position = 0.24; cr.elements[-1].color = (*c, 1)
     nt.links.new(d.outputs[0], s.inputs[0]); nt.links.new(s.outputs[0], r.inputs[0])
     nt.links.new(r.outputs[0], e.inputs[0]); e.inputs[1].default_value = 1.0 + glow
     nt.links.new(e.outputs[0], out.inputs[0])
@@ -156,12 +156,12 @@ def hand(cx, side, fist, frost):
     """side=+1: hand on screen right, thumb toward screen centre (-x). palm faces -y (camera)."""
     s = side; X = lambda x: cx + s * x
     el = [ell((X(0), 0, 0.02), 0.05, 1.0, 0.42, 1.12), ball((X(0.0), 0, -0.035), 0.035), cap((X(0), 0, -0.04), (X(0), 0.0, -0.12), 0.03)]
-    xs = [-0.031, -0.010, 0.011, 0.031]; L = [0.072, 0.082, 0.077, 0.062]
+    xs = [-0.031, -0.010, 0.011, 0.031]; L = [0.055, 0.064, 0.06, 0.047]
     if not fist:
         for i, x in enumerate(xs):
             tilt = (i - 1.5) * 0.012
             el.append(cap((X(x), 0, 0.07), (X(x + tilt * 4.5), -0.004, 0.07 + L[i]), 0.0118 - abs(i - 1.5) * 0.0004))
-        el.append(cap((X(-0.042), -0.004, -0.005), (X(-0.088), -0.016, 0.045), 0.014))
+        el.append(cap((X(-0.042), -0.004, -0.005), (X(-0.078), -0.016, 0.032), 0.0145))
     else:
         for i, x in enumerate(xs):
             el.append(ball((X(x), -0.006, 0.075), 0.0145))
@@ -226,9 +226,9 @@ def cart_body(parent_tf):
     return obs
 
 
-def bony_hand(base, up=1.0, spread=0.0, s=1.0):
+def bony_hand(base, up=1.0, spread=0.0, s=1.0, arm=0.3):
     bx, by, bz = 0.0, 0.0, 0.0
-    el = [cap((bx, by, bz - 0.3 * s), (bx, by, bz + 0.05 * s), 0.025 * s), ball((bx, by, bz + 0.08 * s), 0.04 * s)]
+    el = [cap((bx, by, bz - arm * s), (bx, by, bz + 0.05 * s), 0.025 * s), ball((bx, by, bz + 0.08 * s), 0.04 * s)]
     for i in range(4):
         x = bx + (i - 1.5) * 0.032 * s
         el.append(cap((x, by, bz + 0.1 * s), (x + (i - 1.5) * (0.02 + spread) * s, by - 0.02 * s, bz + (0.24 - abs(i - 1.5) * 0.02) * s * up), 0.011 * s))
@@ -261,7 +261,7 @@ def cart(flipped, name):
 
 # ------------------------------------------------------------------ iron bars snapped like breadsticks
 def bars(snapped, name):
-    reset((0, -3.3, 1.05), (0, 0, 1.03), 40, sun=(55, 0, -30), strength=3.2)
+    reset((0, -4.3, 1.05), (0, 0, 1.05), 40, sun=(55, 0, -30), strength=3.2)
     rod((-1.5, 0.05, 0.12), (1.5, 0.05, 0.12), 0.065, IRON, line=0.012); rod((-1.5, 0.05, 1.98), (1.5, 0.05, 1.98), 0.065, IRON, line=0.012)
     for x in (-0.9, 0.0, 0.9):
         if not snapped:
@@ -279,21 +279,19 @@ def bars(snapped, name):
                     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.025, location=p + Vector((math.cos(a) * 0.12, -0.08, math.sin(a) * 0.12)))
                     finish(bpy.context.object, '#FFE8A0', 0.0, shade=1.0, glow=1.5)
             # bony hands gripping both halves
-            h = bony_hand((x - 0.16, -0.08, 1.35), up=0.8, spread=0.01, s=1.5); h.rotation_euler = (math.radians(-25), math.radians(-35), 0)
-            h = bony_hand((x + 0.2, -0.1, 0.6), up=0.8, spread=0.01, s=1.5); h.rotation_euler = (math.radians(-25), math.radians(40), 0)
+            h = bony_hand((x - 0.2, -0.1, 1.2), up=0.8, spread=0.01, s=1.1, arm=0.12); h.rotation_euler = (math.radians(-30), math.radians(-50), 0)
+            h = bony_hand((x + 0.22, -0.12, 0.78), up=0.8, spread=0.01, s=1.1, arm=0.12); h.rotation_euler = (math.radians(-30), math.radians(130), 0)
     render(name)
 
 
 # ------------------------------------------------------------------ Sable's empty boots in the mud
 def boot(x, tilt, turn):
-    el = [cap((0, 0, 0.1), (0, 0, 0.47), 0.082), ell((0, -0.085, 0.045), 0.055, 1.0, 1.9, 0.75), ball((0, 0.02, 0.05), 0.07)]
-    ob = meta(el, '#24243A', line=0.005)
-    parts = [ob]
-    parts.append(torus((0, 0, 0.47), 0.086, 0.017, '#D8AC3C', line=0.004))
-    parts.append(disc((0, 0, 0.49), 0.074, '#0E0E18'))
-    parts.append(torus((0, 0, 0.17), 0.084, 0.008, '#3A3A54', line=0.003))
-    for p in parts:
-        p.location = Vector(p.location) + Vector((0, 0, 0))
+    parts = [cyl((0, 0, 0.29), 0.083, 0.40, '#24243A', line=0.005, r2=0.09)]
+    parts.append(meta([ell((0, -0.07, 0.05), 0.06, 0.95, 2.1, 0.8), ball((0, 0.03, 0.06), 0.072), cap((0, -0.02, 0.05), (0, 0.0, 0.14), 0.075)], '#24243A', line=0.005))
+    parts.append(torus((0, 0, 0.47), 0.092, 0.017, '#D8AC3C', line=0.004))
+    parts.append(disc((0, 0, 0.4905), 0.078, '#0B0B14'))
+    parts.append(torus((0, 0, 0.17), 0.086, 0.008, '#3A3A54', line=0.003))
+    parts.append(cyl((0, 0.02, 0.012), 0.07, 0.03, '#16161F', line=0.004))
     bpy.ops.object.empty_add(location=(x, 0, -0.05)); e = bpy.context.object; e.rotation_euler = (math.radians(tilt), 0, math.radians(turn))
     for p in parts: p.parent = e
     return e
