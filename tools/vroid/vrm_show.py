@@ -1068,6 +1068,11 @@ try:
 except Exception as e:
     COMP = False
     print('NO_COMPOSITOR', e)
+try:
+    SC.render.compositor_device = 'GPU'
+    print('COMP_GPU')
+except Exception as e:
+    print('COMP_CPU', e)
 if COMP:
   try:
     _comp_ok = True
@@ -1093,7 +1098,7 @@ if COMP:
     el = nt.nodes.new('CompositorNodeEllipseMask')
     el.width, el.height = 0.95, 0.85
     bl = nt.nodes.new('CompositorNodeBlur')
-    bl.size_x = bl.size_y = 260
+    bl.size_x = bl.size_y = 120
     try:
         bl.use_relative = False
     except Exception:
