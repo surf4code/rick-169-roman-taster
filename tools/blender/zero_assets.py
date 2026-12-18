@@ -16,15 +16,16 @@ def lin(h):
 
 
 _mats = {}
-def toon(hexcol, shade=0.6, glow=0.0):
-    key = (hexcol, shade, glow)
+def toon(hexcol, shade=0.6, glow=0.0, dark=None):
+    key = (hexcol, shade, glow, dark)
     if key in _mats: return _mats[key]
     m = bpy.data.materials.new('t' + hexcol); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial'); d = nt.nodes.new('ShaderNodeBsdfDiffuse')
     s = nt.nodes.new('ShaderNodeShaderToRGB'); r = nt.nodes.new('ShaderNodeValToRGB'); e = nt.nodes.new('ShaderNodeEmission')
     c = lin(hexcol); cr = r.color_ramp; cr.interpolation = 'CONSTANT'
-    cr.elements[0].position = 0.0; cr.elements[0].color = (*[x * shade for x in c], 1)
-    mid = cr.elements.new(0.07); mid.color = (*[x * (shade + (1 - shade) * 0.55) for x in c], 1)
+    dk = lin(dark) if dark else [x * shade for x in c]
+    cr.elements[0].position = 0.0; cr.elements[0].color = (*dk, 1)
+    mid = cr.elements.new(0.07); mid.color = (*[(a + b) / 2 for a, b in zip(dk, c)], 1)
     cr.elements[-1].position = 0.24; cr.elements[-1].color = (*c, 1)
     nt.links.new(d.outputs[0], s.inputs[0]); nt.links.new(s.outputs[0], r.inputs[0])
     nt.links.new(r.outputs[0], e.inputs[0]); e.inputs[1].default_value = 1.0 + glow
@@ -41,9 +42,9 @@ def ink_mat():
     _mats['ink'] = m; return m
 
 
-def finish(ob, col, line=0.006, shade=0.6, glow=0.0):
+def finish(ob, col, line=0.006, shade=0.6, glow=0.0, dark=None):
     """toon material + inverted-hull outline"""
-    ob.data.materials.clear(); ob.data.materials.append(toon(col, shade, glow)); ob.data.materials.append(ink_mat())
+    ob.data.materials.clear(); ob.data.materials.append(toon(col, shade, glow, dark)); ob.data.materials.append(ink_mat())
     for p in ob.data.polygons: p.use_smooth = True
     if line > 0:
         m = ob.modifiers.new('ol', 'SOLIDIFY'); m.thickness = line; m.offset = 1.0
@@ -56,7 +57,7 @@ def link(ob):
 
 
 _mb = [0]
-def meta(elems, col, line=0.006, res=0.004, thr=0.2):
+def meta(elems, col, line=0.006, res=0.004, thr=0.2, dark=None):
     """elems: (kind, co, radius, size, quat). Converted to a mesh so it can carry an outline."""
     _mb[0] += 1; name = 'MB%03d' % _mb[0]
     mb = bpy.data.metaballs.new(name); mb.resolution = res; mb.render_resolution = res; mb.threshold = thr
@@ -69,7 +70,7 @@ def meta(elems, col, line=0.006, res=0.004, thr=0.2):
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
     mo = link(bpy.data.objects.new(name + 'm', me)); bpy.data.objects.remove(ob)
-    return finish(mo, col, line)
+    return finish(mo, col, line, dark=dark)
 
 
 def cap(a, b, rad):
@@ -179,12 +180,6 @@ def hand(cx, side, fist, frost):
         # thin pale lines across the palm: the cold biting in
         for (x0, z0, x1, z1) in [(-0.03, 0.05, 0.025, 0.035), (-0.02, -0.015, 0.03, 0.0)]:
             rod((X(x0), -0.034, z0), (X(x1), -0.034, z1), 0.0018, '#C8D8EC', line=0)
-
-
-def palms(fist, name):
-    reset((0, -0.82, 0.03), (0, 0, 0.045), 50, sun=(58, 0, -24), strength=3.4)
-    hand(-0.17, -1, fist, True); hand(0.17, 1, fist, True)
-    render(name)
 
 
 # ------------------------------------------------------------------ cart with an iron cage
@@ -351,6 +346,75 @@ def army(turned, name):
         rod((x, y, 0), (x + (0.9 if turned else 0), y, 3.2 - (0.8 if turned else 0)), 0.05, '#5A3A24', line=0.015)
         bx = box((x + 0.6 + (0.9 if turned else 0), y, 2.7 - (0.8 if turned else 0)), (1.1, 0.05, 1.0), col, line=0.015)
         if turned: bx.rotation_euler = (0, math.radians(35), 0)
+    render(name)
+
+
+# ------------------------------------------------------------------ Akira's palms, POV: cupped hands full of lantern glass ("It bites")
+KSKIN, KSHADE, ROBE = '#FFF2E8', '#E2CFCB', '#1E1C26'
+
+
+def kid_hand(cx, side, fist):
+    """side=-1 left hand (screen left), +1 right. palm up (+z), fingers toward +y, thumb on the outer side."""
+    s = side; X = lambda x: cx + s * x
+    el = [ell((X(0), 0, 0), 0.041, 1.0, 1.12, 0.45), ball((X(0.004), -0.03, 0.004), 0.035), ball((X(0.022), -0.018, 0.006), 0.027),
+          ball((X(-0.016), 0.03, 0.004), 0.02), cap((X(0), -0.05, -0.004), (X(0), -0.11, -0.022), 0.028)]
+    xs = [0.027, 0.009, -0.009, -0.025]; fl = [0.95, 1.0, 0.96, 0.78]
+    for i, x in enumerate(xs):
+        k = fl[i]; rr = [0.0105, 0.0098, 0.009, 0.0078]
+        if not fist:
+            pts = [Vector((X(x), 0.044, 0.006))]; ang = 0.12 + i * 0.02
+            for j, L in enumerate((0.026, 0.018, 0.015)):
+                ang += 0.32; d = Vector((s * (x * 0.18), math.cos(ang), math.sin(ang))).normalized()
+                pts.append(pts[-1] + d * L * k)
+        else:
+            pts = [Vector((X(x), 0.044, 0.006)), Vector((X(x), 0.062, 0.024)), Vector((X(x * 0.95), 0.05, 0.045)), Vector((X(x * 0.9), 0.03, 0.046))]
+        for j in range(3):
+            el.append(cap(tuple(pts[j]), tuple(pts[j + 1]), (rr[j] + rr[j + 1]) / 2 * (1.08 if fist else 1.0)))
+            el.append(ball(tuple(pts[j + 1]), rr[j + 1] * (1.1 if fist else 1.0)))
+    if not fist:
+        a, b, c = (X(0.036), -0.012, 0.004), (X(0.058), 0.01, 0.016), (X(0.066), 0.032, 0.026)
+    else:
+        a, b, c = (X(0.036), -0.012, 0.006), (X(0.03), 0.018, 0.04), (X(0.006), 0.03, 0.05)
+    el += [cap(a, b, 0.0125), ball(b, 0.0115), cap(b, c, 0.0108)]
+    meta(el, KSKIN, line=0.0026, res=0.0024, dark=KSHADE)
+    rod((X(0), -0.098, -0.02), (X(0.004), -0.3, -0.08), 0.042, ROBE, line=0.003)
+    torus((X(0), -0.104, -0.021), 0.043, 0.0065, '#A8202C', rot=(math.radians(75), 0, 0), line=0.0022)
+
+
+def glass(seed, n, area, fist):
+    import random
+    rnd = random.Random(seed)
+    (x0, x1, y0, y1, z) = area
+    for i in range(n):
+        x = rnd.uniform(x0, x1); y = rnd.uniform(y0, y1); L = rnd.uniform(0.012, 0.026)
+        bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=L * 0.45, radius2=0.0, depth=L, location=(x, y, z + rnd.uniform(0, 0.006)))
+        ob = bpy.context.object; ob.scale = (1.0, 0.18, 1.0)
+        ob.rotation_euler = (math.radians(rnd.uniform(60, 110)), math.radians(rnd.uniform(-40, 40)), math.radians(rnd.uniform(0, 360)))
+        bpy.ops.object.transform_apply(scale=True); finish(ob, '#D6ECFF', line=0.0012, shade=0.75, glow=0.35, dark='#8FB0D8')
+        for p in ob.data.polygons: p.use_smooth = False
+        if rnd.random() < 0.5:
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.0022, location=(x, y - 0.002, z + 0.012))
+            finish(bpy.context.object, '#FFFFFF', 0.0, shade=1.0, glow=2.0)
+
+
+def palms(fist, name):
+    reset((0, -0.36, 0.27), (0, 0.015, -0.005), 35, sun=(35, 0, 20), strength=3.4)
+    ground(-0.11, '#2A2620')
+    for (x, y, r) in [(-0.2, 0.2, 0.02), (0.22, 0.12, 0.015), (0.12, 0.3, 0.025), (-0.15, 0.35, 0.018)]:
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=r, location=(x, y, -0.108)); o = bpy.context.object; o.scale = (1.3, 1.0, 0.5)
+        finish(o, '#4A443A', 0.002)
+    kid_hand(-0.047, -1, fist); kid_hand(0.047, 1, fist)
+    if not fist:
+        glass(3, 12, (-0.07, 0.07, -0.02, 0.05, 0.02), False)
+        rod((-0.02, 0.0, 0.03), (0.035, 0.03, 0.034), 0.0028, '#5A5E68', line=0.0012)
+        rod((0.035, 0.03, 0.034), (0.05, 0.005, 0.028), 0.0028, '#5A5E68', line=0.0012)
+        for (x0, y0, x1, y1) in [(-0.06, -0.01, -0.035, 0.012), (0.03, -0.022, 0.058, -0.004), (-0.03, 0.025, -0.012, 0.04)]:
+            rod((x0, y0, 0.0205), (x1, y1, 0.0205), 0.0009, '#E07A84', line=0)
+    else:
+        for (x, y, a) in [(-0.06, 0.06, 30), (0.03, 0.065, -20), (0.065, 0.02, 60), (-0.015, 0.07, 5)]:
+            bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.006, depth=0.02, location=(x, y, 0.045)); ob = bpy.context.object
+            ob.scale = (1, 0.2, 1); ob.rotation_euler = (math.radians(-60), math.radians(a), 0); bpy.ops.object.transform_apply(scale=True)
+            finish(ob, '#D6ECFF', line=0.0012, shade=0.75, glow=0.35, dark='#8FB0D8')
     render(name)
 
 
