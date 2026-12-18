@@ -118,6 +118,15 @@ const SubscribeCard: React.FC<{ t: number; at: number }> = ({ t, at }) => {
 
 // ------------------------------------------------------------------ Scene (one unified Trials Arena with strict 180 line!)
 // West Hound Gate on screen-left (x < 0), Akira on screen-right (x = 2.0), camera always on the south (+z) side facing north/west!
+/** the rest of the 200: a dense pack filling the west half of the floor behind the 8 leaders (same charge / stop / lie-down) */
+const R11 = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const BACKPACK: Actor[] = Array.from({ length: 96 }, (_, i) => {
+  const col = i % 12, row = Math.floor(i / 12);
+  let xe = -3.4 - col * 0.55 - R11(i) * 0.3, ze = -4.2 + row * 1.15 + (R11(i + 50) - 0.5) * 0.45;
+  const rr = Math.hypot(xe, ze); if (rr > 9.2) { xe *= 9.2 / rr; ze *= 9.2 / rr; }
+  const xs = xe - 3.0 - R11(i + 9) * 1.2;
+  return { id: "hb" + i, cast: houndCharge(18.0, 22.9 + R11(i + 3) * 0.9), at: [xs, 0, ze], turn: 1, walk: [[xs, 0, ze], [xe, 0, ze], 0.0, 17.3 + R11(i + 7) * 0.9] } as Actor;
+});
 const PACK: Actor[] = [
   { id: "h0", cast: houndCharge(18.0, 21.85), at: [-8.2, 0, -0.4], turn: 1, walk: [[-8.2, 0, -0.4], [0.4, 0, -0.2], 0.0, 17.5] },
   { id: "h1", cast: houndCharge(18.0, 22.05), at: [-8.8, 0, 0.9], turn: 1, walk: [[-8.8, 0, 0.9], [-0.4, 0, 0.7], 0.0, 17.6] },
@@ -127,6 +136,7 @@ const PACK: Actor[] = [
   { id: "h5", cast: houndCharge(18.0, 22.65), at: [-10.4, 0, -1.2], turn: 1, walk: [[-10.4, 0, -1.2], [-3.4, 0, -1.1], 0.0, 18.0] },
   { id: "h6", cast: houndCharge(18.0, 22.8), at: [-10.8, 0, 1.4], turn: 1, walk: [[-10.8, 0, 1.4], [-4.3, 0, 1.3], 0.0, 18.0] },
   { id: "h7", cast: houndCharge(18.0, 22.95), at: [-11.2, 0, -2.2], turn: 1, walk: [[-11.2, 0, -2.2], [-5.2, 0, -2.0], 0.0, 18.1] },
+  ...BACKPACK,
 ];
 const PACK_IDS = PACK.map((h) => h.id);
 
