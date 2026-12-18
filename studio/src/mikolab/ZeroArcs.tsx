@@ -26,11 +26,13 @@ const SRC = (arc: number, f: string) => f === "vo" ? `zero/a${String(arc).padSta
 
 /** all music beds 6.5 dB under their old level (user: the BGM sat too loud under the voice) */
 const BGM_GAIN = 0.47;
+/** rain.m4a is mastered ~18 dB hotter than the music beds: bring it down to the level of the BGM it plays under (user: rain = BGM level) */
+const RAIN_GAIN = 0.08;
 const Track: React.FC<{ arc: number; c: Cue }> = ({ arc, c }) => {
   const { fps } = useVideoConfig();
   const n = Math.max(1, Math.round((c.e - c.s) * fps)), d = c.e - c.s;
   const vol = (fr: number) => { const t = fr / fps; let k = 1; if (c.fin) k *= Math.min(1, t / c.fin); if (c.fout) k *= Math.min(1, Math.max(0, (d - t) / c.fout)); return c.v * k; };
-  const g = c.f.startsWith("bgm:") ? BGM_GAIN : 1;
+  const g = c.f.startsWith("bgm:") ? BGM_GAIN : c.f === "rain" ? RAIN_GAIN : 1;
   return <Sequence from={Math.round(c.s * fps)} durationInFrames={n} layout="none">
     <Audio src={staticFile(SRC(arc, c.f))} volume={(fr: number) => vol(fr) * g} startFrom={Math.round((c.from ?? 0) * fps)} playbackRate={c.rate ?? 1} loop={c.loop} />
   </Sequence>;

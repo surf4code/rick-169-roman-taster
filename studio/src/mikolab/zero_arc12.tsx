@@ -196,18 +196,18 @@ const SQUARE: Scene = {
     { line: 34, expr: { akira: "flat" }, frame: { kind: "cam", cam: cam([2.9, 2.2, -21.0], [-1.2, 1.2, -16.6], 22) },
       overlay: (t, _c, ctx) => <Gold text="one second" x={640} y={640} t={t} at={rel(ctx, t, 79.9)} size={44} white /> },
     // rationed CU #2: the line
-    { line: 35, expr: { lyra: "flat" }, frame: { kind: "cam", cam: cam([3.4, 2.2, -20.4], [3.4, 2.2, PZ - 0.2], 26), cam1: cam([3.4, 2.2, -20.7], [3.4, 2.2, PZ - 0.2], 24) },
+    { line: 35, expr: { lyra: "flat", akira: "sad" }, frame: { kind: "cam", cam: cam([3.4, 2.2, -20.4], [3.4, 2.2, PZ - 0.2], 26), cam1: cam([3.4, 2.2, -20.7], [3.4, 2.2, PZ - 0.2], 24) },
       overlay: (t, _c, ctx) => <Gold text="JUST THE GROUNDSKEEPER'S BOY" x={640} y={640} t={t} at={rel(ctx, t, 81.4)} size={46} /> },
-    { line: 36, act: { garrick: "laugh", pell: "laugh", dace: "laugh", vane: "laugh" }, frame: { kind: "cam", cam: cam([4.6, 2.6, -14.6], [4.4, 1.4, -20.6], 42) },
+    { line: 36, expr: { akira: "sad" }, act: { garrick: "laugh", pell: "laugh", dace: "laugh", vane: "laugh" }, frame: { kind: "cam", cam: cam([4.6, 2.6, -14.6], [4.4, 1.4, -20.6], 42) },
       overlay: (t, _c, ctx) => <Gold text="THE CROWD LAUGHS" x={640} y={140} t={t} at={rel(ctx, t, 83.8)} size={52} /> },
     // side track with Akira that stops dead when he stops
-    { line: 37, frame: { kind: "cam", cam: cam([-0.2, 1.4, -14.6], [-1.0, 1.15, -16.9], 36), cam1: cam([0.4, 1.4, -16.4], [1.1, 1.2, -19.1], 36) },
+    { line: 37, expr: { akira: "sad" }, frame: { kind: "cam", cam: cam([-0.2, 1.4, -14.6], [-1.0, 1.15, -16.9], 36), cam1: cam([0.4, 1.4, -16.4], [1.1, 1.2, -19.1], 36) },
       overlay: (t, _c, ctx) => <Gold text="you walk past her" x={640} y={640} t={t} at={rel(ctx, t, 85.3)} size={42} white /> },
     // the last line: side two-shot, Akira low-left, Lyra high-right; a lock
-    { line: 38, frame: { kind: "cam", cam: cam([-0.6, 1.5, -15.0], [1.8, 1.5, -19.8], 32) }, overlay: () => null },
-    { line: 39, expr: { lyra: "worried" }, frame: { kind: "cam", cam: cam([-0.6, 1.5, -15.0], [1.8, 1.5, -19.8], 32), cam1: cam([-0.5, 1.5, -15.3], [1.8, 1.52, -19.8], 30) },
+    { line: 38, expr: { akira: "sad" }, frame: { kind: "cam", cam: cam([-0.6, 1.5, -15.0], [1.8, 1.5, -19.8], 32) }, overlay: () => null },
+    { line: 39, expr: { lyra: "worried", akira: "sad" }, frame: { kind: "cam", cam: cam([-0.6, 1.5, -15.0], [1.8, 1.5, -19.8], 32), cam1: cam([-0.5, 1.5, -15.3], [1.8, 1.52, -19.8], 30) },
       overlay: (t, _c, ctx) => <Gold text="YOUR LILY ON 412 IS DYING" x={640} y={640} t={t} at={rel(ctx, t, 87.5)} until={rel(ctx, t, 90.0)} size={46} /> },
-    { line: 41, expr: { lyra: "sad" }, frame: { kind: "cam", cam: cam([-0.5, 1.5, -15.3], [1.8, 1.52, -19.8], 30) },
+    { line: 41, expr: { lyra: "sad", akira: "sad" }, frame: { kind: "cam", cam: cam([-0.5, 1.5, -15.3], [1.8, 1.52, -19.8], 30) },
       overlay: (t, _c, ctx) => <Gold text="CHANGE THE WATER." x={640} y={640} t={t} at={rel(ctx, t, 90.2)} size={54} /> },
   ],
 };
