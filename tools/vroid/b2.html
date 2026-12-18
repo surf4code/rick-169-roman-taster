@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body>bridge<script>
+(async () => { const only = (location.hash.slice(1) || "").split(",").filter(Boolean);
+  const html = await (await fetch("./")).text(); let names = [...new Set([...html.matchAll(/href="([A-Za-z0-9_.-]+\.(?:jpg|png|mp4|wav))"/g)].map((m) => m[1]))];
+  if (only.length) names = names.filter((n) => only.includes(n));
+  for (const n of names) { try { const b = await (await fetch(n, {cache: "no-store"})).arrayBuffer(); parent.postMessage({ n, b }, "*", [b]); }
+    catch (e) { parent.postMessage({ n, err: String(e) }, "*"); } }
+  parent.postMessage({ done: true }, "*"); })();
+</script>
