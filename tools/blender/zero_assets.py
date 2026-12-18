@@ -1,0 +1,322 @@
+# ZERO mikolab: 3D toon inserts rendered in Blender EEVEE (GPU), transparent PNGs 1920x1080.
+# Run: blender -b --factory-startup -noaudio -P zero_assets.py -- [out_dir] [only,names]
+import bpy, math, os, sys
+from mathutils import Vector, Quaternion, Euler
+
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+OUT = argv[0] if argv else '/content/zero_assets'
+ONLY = set(argv[1].split(',')) if len(argv) > 1 and argv[1] else None
+os.makedirs(OUT, exist_ok=True)
+INK = '#1E1A2C'
+
+
+def lin(h):
+    h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+
+
+_mats = {}
+def toon(hexcol, shade=0.6, glow=0.0):
+    key = (hexcol, shade, glow)
+    if key in _mats: return _mats[key]
+    m = bpy.data.materials.new('t' + hexcol); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); d = nt.nodes.new('ShaderNodeBsdfDiffuse')
+    s = nt.nodes.new('ShaderNodeShaderToRGB'); r = nt.nodes.new('ShaderNodeValToRGB'); e = nt.nodes.new('ShaderNodeEmission')
+    c = lin(hexcol); cr = r.color_ramp; cr.interpolation = 'CONSTANT'
+    cr.elements[0].position = 0.0; cr.elements[0].color = (*[x * shade for x in c], 1)
+    mid = cr.elements.new(0.12); mid.color = (*[x * (shade + (1 - shade) * 0.55) for x in c], 1)
+    cr.elements[-1].position = 0.42; cr.elements[-1].color = (*c, 1)
+    nt.links.new(d.outputs[0], s.inputs[0]); nt.links.new(s.outputs[0], r.inputs[0])
+    nt.links.new(r.outputs[0], e.inputs[0]); e.inputs[1].default_value = 1.0 + glow
+    nt.links.new(e.outputs[0], out.inputs[0])
+    _mats[key] = m; return m
+
+
+def ink_mat():
+    if 'ink' in _mats: return _mats['ink']
+    m = bpy.data.materials.new('ink'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); e = nt.nodes.new('ShaderNodeEmission')
+    e.inputs[0].default_value = (*lin(INK), 1); nt.links.new(e.outputs[0], out.inputs[0])
+    m.use_backface_culling = True
+    _mats['ink'] = m; return m
+
+
+def finish(ob, col, line=0.006, shade=0.6, glow=0.0):
+    """toon material + inverted-hull outline"""
+    ob.data.materials.clear(); ob.data.materials.append(toon(col, shade, glow)); ob.data.materials.append(ink_mat())
+    for p in ob.data.polygons: p.use_smooth = True
+    if line > 0:
+        m = ob.modifiers.new('ol', 'SOLIDIFY'); m.thickness = line; m.offset = 1.0
+        m.use_flip_normals = True; m.use_rim = False; m.material_offset = 1
+    return ob
+
+
+def link(ob):
+    bpy.context.scene.collection.objects.link(ob); return ob
+
+
+_mb = [0]
+def meta(elems, col, line=0.006, res=0.004, thr=0.2):
+    """elems: (kind, co, radius, size, quat). Converted to a mesh so it can carry an outline."""
+    _mb[0] += 1; name = 'MB%03d' % _mb[0]
+    mb = bpy.data.metaballs.new(name); mb.resolution = res; mb.render_resolution = res; mb.threshold = thr
+    ob = link(bpy.data.objects.new(name, mb))
+    for kind, co, r, size, q in elems:
+        e = mb.elements.new(type=kind); e.co = co; e.radius = r
+        if kind == 'CAPSULE': e.size_x = size
+        if kind == 'ELLIPSOID': e.size_x, e.size_y, e.size_z = size
+        if q is not None: e.rotation = q
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    mo = link(bpy.data.objects.new(name + 'm', me)); bpy.data.objects.remove(ob)
+    return finish(mo, col, line)
+
+
+def cap(a, b, rad):
+    """capsule element between points a and b with visible radius rad (threshold 0.2)"""
+    a, b = Vector(a), Vector(b); d = b - a; q = Vector((1, 0, 0)).rotation_difference(d.normalized())
+    return ('CAPSULE', (a + b) / 2, rad / 0.73, d.length / 2, q)
+
+
+def ball(c, rad): return ('BALL', c, rad / 0.73, None, None)
+def ell(c, rad, sx, sy, sz): return ('ELLIPSOID', c, rad / 0.73, (sx, sy, sz), None)
+
+
+def box(loc, size, col, rot=(0, 0, 0), line=0.01, bevel=0.0):
+    bpy.ops.mesh.primitive_cube_add(location=loc, rotation=rot); ob = bpy.context.object
+    ob.scale = (size[0] / 2, size[1] / 2, size[2] / 2); bpy.ops.object.transform_apply(scale=True)
+    if bevel:
+        m = ob.modifiers.new('bv', 'BEVEL'); m.width = bevel; m.segments = 2
+    finish(ob, col, line)
+    for p in ob.data.polygons: p.use_smooth = False
+    return ob
+
+
+def cyl(loc, r, depth, col, rot=(0, 0, 0), line=0.008, verts=24, r2=None):
+    if r2 is None: bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=depth, location=loc, rotation=rot)
+    else: bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r, radius2=r2, depth=depth, location=loc, rotation=rot)
+    ob = bpy.context.object; finish(ob, col, line)
+    for p in ob.data.polygons: p.use_smooth = len(p.vertices) == 4
+    return ob
+
+
+def rod(a, b, r, col, line=0.008):
+    a, b = Vector(a), Vector(b); d = b - a
+    ob = cyl((a + b) / 2, r, d.length, col, line=line)
+    ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
+    return ob
+
+
+def torus(loc, R, r, col, rot=(0, 0, 0), line=0.006, scale=(1, 1, 1)):
+    bpy.ops.mesh.primitive_torus_add(location=loc, rotation=rot, major_radius=R, minor_radius=r, major_segments=40, minor_segments=12)
+    ob = bpy.context.object; ob.scale = scale; bpy.ops.object.transform_apply(scale=True); return finish(ob, col, line)
+
+
+def disc(loc, r, col, scale=(1, 1, 1), line=0.0, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_circle_add(vertices=48, radius=r, fill_type='NGON', location=loc, rotation=rot)
+    ob = bpy.context.object; ob.scale = scale; bpy.ops.object.transform_apply(scale=True); return finish(ob, col, line)
+
+
+def ground(z, col, size=60):
+    bpy.ops.mesh.primitive_plane_add(size=size, location=(0, 0, z)); ob = bpy.context.object; finish(ob, col, 0)
+    for p in ob.data.polygons: p.use_smooth = False
+    return ob
+
+
+def reset(cam_loc, look, lens, sun=(50, 0, 30), strength=3.2):
+    bpy.ops.wm.read_factory_settings(use_empty=True); _mats.clear()
+    sc = bpy.context.scene
+    ids = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items]
+    sc.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in ids else 'BLENDER_EEVEE'
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1920, 1080, 100
+    sc.render.film_transparent = True; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
+    sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'
+    sc.render.filter_size = 1.2
+    try: sc.eevee.taa_render_samples = 32
+    except Exception: pass
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
+    w.node_tree.nodes['Background'].inputs[0].default_value = (0.02, 0.02, 0.03, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 0.3
+    cd = bpy.data.cameras.new('cam'); cd.lens = lens; cam = link(bpy.data.objects.new('cam', cd)); cam.location = cam_loc
+    cam.rotation_mode = 'QUATERNION'; cam.rotation_quaternion = (Vector(look) - Vector(cam_loc)).to_track_quat('-Z', 'Y'); sc.camera = cam
+    ld = bpy.data.lights.new('sun', 'SUN'); ld.energy = strength; ld.angle = math.radians(3)
+    s = link(bpy.data.objects.new('sun', ld)); s.rotation_euler = Euler([math.radians(a) for a in sun])
+    return sc
+
+
+def render(name):
+    p = os.path.join(OUT, name + '.png'); bpy.context.scene.render.filepath = p
+    bpy.ops.render.render(write_still=True); print('WROTE', p, flush=True)
+
+
+# ------------------------------------------------------------------ hands
+SKIN, SLEEVE, FROST = '#F4E0CC', '#1E1C26', '#E8F4FF'
+
+
+def hand(cx, side, fist, frost):
+    """side=+1: hand on screen right, thumb toward screen centre (-x). palm faces -y (camera)."""
+    s = side; X = lambda x: cx + s * x
+    el = [ell((X(0), 0, 0.02), 0.05, 1.0, 0.42, 1.12), ball((X(0.0), 0, -0.035), 0.035), cap((X(0), 0, -0.04), (X(0), 0.0, -0.12), 0.03)]
+    xs = [-0.031, -0.010, 0.011, 0.031]; L = [0.072, 0.082, 0.077, 0.062]
+    if not fist:
+        for i, x in enumerate(xs):
+            tilt = (i - 1.5) * 0.012
+            el.append(cap((X(x), 0, 0.07), (X(x + tilt * 4.5), -0.004, 0.07 + L[i]), 0.0118 - abs(i - 1.5) * 0.0004))
+        el.append(cap((X(-0.042), -0.004, -0.005), (X(-0.088), -0.016, 0.045), 0.014))
+    else:
+        for i, x in enumerate(xs):
+            el.append(ball((X(x), -0.006, 0.075), 0.0145))
+            el.append(cap((X(x), -0.022, 0.07), (X(x), -0.036, 0.022), 0.0135))
+        el.append(cap((X(-0.05), -0.03, 0.005), (X(0.0), -0.045, 0.028), 0.0135))
+    meta(el, SKIN, line=0.0035)
+    rod((X(0), 0.01, -0.105), (X(0), 0.02, -0.42), 0.046, SLEEVE, line=0.004)
+    torus((X(0), 0.012, -0.11), 0.046, 0.009, '#2E2A3A', line=0.003)
+    if frost and not fist:
+        for (x, z, a) in [(-0.02, 0.03, 20), (0.018, 0.045, -30), (0.0, 0.0, 60), (0.028, -0.005, 10), (-0.028, -0.01, -45), (-0.005, 0.105, 0)]:
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.009, location=(X(x), -0.026, z))
+            ob = bpy.context.object; ob.scale = (0.6, 0.35, 1.5); ob.rotation_euler = (0, math.radians(a * s), 0)
+            finish(ob, FROST, line=0.0018, shade=0.8, glow=0.4)
+            for p in ob.data.polygons: p.use_smooth = False
+        # thin pale lines across the palm: the cold biting in
+        for (x0, z0, x1, z1) in [(-0.03, 0.05, 0.025, 0.035), (-0.02, -0.015, 0.03, 0.0)]:
+            rod((X(x0), -0.034, z0), (X(x1), -0.034, z1), 0.0018, '#C8D8EC', line=0)
+
+
+def palms(fist, name):
+    reset((0, -1.25, 0.05), (0, 0, 0.04), 50, sun=(58, 0, -24), strength=3.4)
+    hand(-0.17, -1, fist, True); hand(0.17, 1, fist, True)
+    render(name)
+
+
+# ------------------------------------------------------------------ cart with an iron cage
+WOOD, WOOD2, WHEEL, IRON, BONE, DIRT = '#7A5A3A', '#6A4C30', '#5A4030', '#5A5E68', '#ECE6D6', '#2A2E24'
+
+
+def wheel(loc, r=0.38):
+    torus(loc, r, 0.045, WHEEL, rot=(math.radians(90), 0, 0), line=0.01)
+    cyl(loc, 0.07, 0.12, '#3A2A20', rot=(math.radians(90), 0, 0), line=0.008)
+    for k in range(8):
+        a = k * math.pi / 4; e = Vector(loc) + Vector((math.cos(a) * r, 0, math.sin(a) * r))
+        rod(loc, e, 0.022, WHEEL, line=0.006)
+
+
+def cart_body(parent_tf):
+    """builds the cart around the origin (wheels on the ground at z=0), returns objects"""
+    before = set(bpy.context.scene.objects); obs = []
+    for k, z in enumerate([0.55, 0.7, 0.85]):
+        obs.append(box((0, -0.45, z), (1.7, 0.06, 0.14), WOOD if k % 2 == 0 else WOOD2, line=0.012))
+        obs.append(box((0, 0.45, z), (1.7, 0.06, 0.14), WOOD2, line=0.012))
+        obs.append(box((0.85, 0, z), (0.06, 0.96, 0.14), WOOD, line=0.012)); obs.append(box((-0.85, 0, z), (0.06, 0.96, 0.14), WOOD2, line=0.012))
+    obs.append(box((0, 0, 0.48), (1.74, 0.96, 0.06), WOOD2, line=0.012))
+    for x in (-0.6, 0.0, 0.6):
+        obs.append(box((x, -0.485, 0.7), (0.08, 0.03, 0.46), '#4A3626', line=0.01))
+    for x in [-0.75 + i * 0.3 for i in range(6)]:
+        for y in (-0.42, 0.42):
+            obs.append(rod((x, y, 0.92), (x, y, 1.62), 0.025, IRON, line=0.008))
+    for y in (-0.42, 0.42):
+        obs.append(rod((-0.8, y, 1.6), (0.8, y, 1.6), 0.03, IRON, line=0.008))
+    for x in (-0.8, 0.8):
+        obs.append(rod((x, -0.42, 1.6), (x, 0.42, 1.6), 0.03, IRON, line=0.008))
+    obs.append(rod((0.85, -0.3, 0.5), (1.9, -0.3, 0.32), 0.035, WOOD, line=0.01))
+    obs.append(rod((0.85, 0.3, 0.5), (1.9, 0.3, 0.32), 0.035, WOOD, line=0.01))
+    wheel((-0.45, -0.56, 0.38)); wheel((-0.45, 0.56, 0.38))
+    bpy.context.view_layer.update()
+    obs = [o for o in bpy.context.scene.objects if o not in before]
+    for o in obs:
+        o.matrix_world = parent_tf @ o.matrix_world
+    return obs
+
+
+def bony_hand(base, up=1.0, spread=0.0, s=1.0):
+    bx, by, bz = 0.0, 0.0, 0.0
+    el = [cap((bx, by, bz - 0.3 * s), (bx, by, bz + 0.05 * s), 0.025 * s), ball((bx, by, bz + 0.08 * s), 0.04 * s)]
+    for i in range(4):
+        x = bx + (i - 1.5) * 0.032 * s
+        el.append(cap((x, by, bz + 0.1 * s), (x + (i - 1.5) * (0.02 + spread) * s, by - 0.02 * s, bz + (0.24 - abs(i - 1.5) * 0.02) * s * up), 0.011 * s))
+    el.append(cap((bx - 0.05 * s, by, bz + 0.07 * s), (bx - 0.11 * s, by - 0.02 * s, bz + 0.16 * s), 0.011 * s))
+    ob = meta(el, BONE, line=0.006 * s, res=0.006 * s); ob.location = base; return ob
+
+
+def mound(loc, r):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=loc, segments=24, ring_count=12)
+    ob = bpy.context.object; ob.scale = (1.4, 1.0, 0.32); bpy.ops.object.transform_apply(scale=True)
+    finish(ob, '#3A3428', 0.01)
+
+
+def cart(flipped, name):
+    reset((3.3, -4.2, 1.5), (0.1, 0, 0.75), 35, sun=(52, 0, 35), strength=3.2)
+    ground(0, DIRT)
+    from mathutils import Matrix
+    if not flipped:
+        cart_body(Matrix.Identity(4))
+    else:
+        tf = Matrix.Translation((0.1, 0.1, 1.78)) @ Matrix.Rotation(math.radians(172), 4, 'X') @ Matrix.Rotation(math.radians(8), 4, 'Y')
+        cart_body(tf)
+        for (x, y, r, ang) in [(-1.3, -1.1, 0.24, 30), (1.0, -1.25, 0.2, -20), (1.7, 0.4, 0.22, 10), (-1.6, 0.6, 0.2, -35), (0.2, -1.4, 0.2, 0)]:
+            mound((x, y, 0.0), r)
+            h = bony_hand((x, y, 0.05), up=1.0, s=1.6); h.rotation_euler = (math.radians(-12), math.radians(ang * 0.5), 0)
+        for (x, y, a) in [(-0.9, -1.0, 30), (1.3, -0.9, -50), (0.6, -1.3, 80)]:
+            rod((x, y, 0.03), (x + 0.3 * math.cos(math.radians(a)), y + 0.3 * math.sin(math.radians(a)), 0.03), 0.022, BONE, line=0.006)
+    render(name)
+
+
+# ------------------------------------------------------------------ iron bars snapped like breadsticks
+def bars(snapped, name):
+    reset((0, -4.0, 1.05), (0, 0, 1.0), 40, sun=(55, 0, -30), strength=3.2)
+    rod((-1.5, 0.05, 0.12), (1.5, 0.05, 0.12), 0.05, IRON, line=0.01); rod((-1.5, 0.05, 1.98), (1.5, 0.05, 1.98), 0.05, IRON, line=0.01)
+    for x in (-0.9, 0.0, 0.9):
+        if not snapped:
+            rod((x, 0, 0.12), (x, 0, 1.98), 0.05, IRON, line=0.01)
+        else:
+            top = Vector((x - 0.28, -0.12, 1.06)); bot = Vector((x + 0.3, -0.14, 0.95))
+            rod((x, 0, 1.98), top, 0.05, IRON, line=0.01); rod((x, 0, 0.12), bot, 0.05, IRON, line=0.01)
+            for p, d in ((top, Vector((x - 0.28, -0.12, 1.06)) - Vector((x, 0, 1.98))), (bot, Vector((x + 0.3, -0.14, 0.95)) - Vector((x, 0, 0.12)))):
+                bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.05, radius2=0.012, depth=0.07, location=p + d.normalized() * 0.03)
+                ob = bpy.context.object; ob.rotation_mode = 'QUATERNION'; ob.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d.normalized())
+                finish(ob, '#8A8E98', 0.006)
+            for p in (top, bot):
+                for k in range(5):
+                    a = k * 1.25
+                    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.025, location=p + Vector((math.cos(a) * 0.12, -0.08, math.sin(a) * 0.12)))
+                    finish(bpy.context.object, '#FFE8A0', 0.0, shade=1.0, glow=1.5)
+            # bony hands gripping both halves
+            h = bony_hand((x - 0.16, -0.08, 1.35), up=0.8, spread=0.01, s=1.5); h.rotation_euler = (math.radians(-25), math.radians(-35), 0)
+            h = bony_hand((x + 0.2, -0.1, 0.6), up=0.8, spread=0.01, s=1.5); h.rotation_euler = (math.radians(-25), math.radians(40), 0)
+    render(name)
+
+
+# ------------------------------------------------------------------ Sable's empty boots in the mud
+def boot(x, tilt, turn):
+    el = [cap((0, 0, 0.1), (0, 0, 0.47), 0.082), ell((0, -0.085, 0.045), 0.055, 1.0, 1.9, 0.75), ball((0, 0.02, 0.05), 0.07)]
+    ob = meta(el, '#24243A', line=0.005)
+    parts = [ob]
+    parts.append(torus((0, 0, 0.47), 0.086, 0.017, '#D8AC3C', line=0.004))
+    parts.append(disc((0, 0, 0.49), 0.074, '#0E0E18'))
+    parts.append(torus((0, 0, 0.17), 0.084, 0.008, '#3A3A54', line=0.003))
+    for p in parts:
+        p.location = Vector(p.location) + Vector((0, 0, 0))
+    bpy.ops.object.empty_add(location=(x, 0, -0.05)); e = bpy.context.object; e.rotation_euler = (math.radians(tilt), 0, math.radians(turn))
+    for p in parts: p.parent = e
+    return e
+
+
+def boots(name):
+    reset((0.05, -1.55, 0.55), (0, 0, 0.24), 50, sun=(50, 0, -35), strength=3.2)
+    ground(0, '#3A2E22')
+    boot(-0.14, -4, 12); boot(0.15, 7, -18)
+    for x in (-0.14, 0.15):
+        torus((x, 0, 0.0), 0.1, 0.022, '#2A2018', line=0.004, scale=(1.15, 1.0, 0.5))
+    for (x, y, r) in [(-0.5, 0.3, 0.16), (0.45, -0.2, 0.11), (0.6, 0.5, 0.2), (-0.35, -0.35, 0.08)]:
+        disc((x, y, 0.004), r, '#4A5068', scale=(1.6, 1.0, 1.0))
+    render(name)
+
+
+JOBS = [('palms_open', lambda: palms(False, 'palms_open')), ('palms_fist', lambda: palms(True, 'palms_fist')),
+        ('cart_up', lambda: cart(False, 'cart_up')), ('cart_flipped', lambda: cart(True, 'cart_flipped')),
+        ('bars_whole', lambda: bars(False, 'bars_whole')), ('bars_snapped', lambda: bars(True, 'bars_snapped')),
+        ('boots', lambda: boots('boots'))]
+for n, f in JOBS:
+    if ONLY and n not in ONLY: continue
+    try: f()
+    except Exception as ex:
+        import traceback; traceback.print_exc(); print('FAILED', n, ex, flush=True)
+print('ASSETS_DONE', flush=True)
