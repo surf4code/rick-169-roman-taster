@@ -138,7 +138,7 @@ def reset(cam_loc, look, lens, sun=(50, 0, 30), strength=3.2):
     w.node_tree.nodes['Background'].inputs[0].default_value = (0.02, 0.02, 0.03, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 0.3
     cd = bpy.data.cameras.new('cam'); cd.lens = lens; cam = link(bpy.data.objects.new('cam', cd)); cam.location = cam_loc
     cam.rotation_mode = 'QUATERNION'; cam.rotation_quaternion = (Vector(look) - Vector(cam_loc)).to_track_quat('-Z', 'Y'); sc.camera = cam
-    ld = bpy.data.lights.new('sun', 'SUN'); ld.energy = strength; ld.angle = math.radians(3)
+    ld = bpy.data.lights.new('sun', 'SUN'); ld.energy = strength * 2.6; ld.angle = math.radians(3)
     s = link(bpy.data.objects.new('sun', ld)); s.rotation_euler = Euler([math.radians(a) for a in sun])
     return sc
 
@@ -339,7 +339,7 @@ def soldier(loc, yaw, tabard, stride, seed):
 
 def army(turned, name):
     import random
-    reset((3.2, -9.5, 1.5), (0.6, 2.5, 1.15), 32, sun=(50, 0, 40), strength=3.2)
+    reset((2.2, -6.2, 0.95), (0.3, 2.0, 1.35), 30, sun=(50, 0, 40), strength=3.2)
     ground(0, '#3A3034')
     rnd = random.Random(7)
     for r in range(5):
