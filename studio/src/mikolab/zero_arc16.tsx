@@ -39,7 +39,16 @@ const Wall: React.FC<{ t: number; fall: number }> = ({ t, fall }) => { const f =
       return <g key={c + "_" + r} transform={`translate(${x + sh + f * (c - 2.5) * 30} ${y + drop}) rotate(${rot})`}><rect x={-58} y={-38} width={116} height={76} fill="#5A4A4E" stroke={I} strokeWidth={5} /></g>; }))}
     {f > 0 && Array.from({ length: 18 }, (_, i) => <circle key={"d" + i} cx={200 + i * 60} cy={560 - f * 120} r={60 + f * 140 + (i % 3) * 30} fill="#8A7A7A" opacity={0.35 * f} />)}</g>; };
 /** the Hollow King: feet; tilt past the chapel; crown; chest carving */
+/** the Hollow King: Blender toon renders (public/zero/assets3d/king_*.png) over the red sky */
 export const King: React.FC<{ t: number; part: "feet" | "tall" | "crown" | "chest"; chainFall?: number; ash?: number }> = ({ t, part, chainFall = 0, ash = 0 }) => {
+  const Z = (k: number, kids: React.ReactNode, cy = 360) => <g transform={`translate(640 ${cy}) scale(${k}) translate(-640 ${-cy})`}>{kids}</g>;
+  if (part === "feet") return <g><RedSky />{Z(1.04 + t * 0.012, <Pic n="king_feet" dy={-Math.abs(Math.sin(t * 1.6)) * 4} />, 520)}</g>;
+  if (part === "tall") { const u = ss(Math.min(1, t / 2.2)); return <g><RedSky /><Moon x={1010} y={150 + 30 * (1 - u)} r={96} />{Z(1.09 + 0.02 * u, <Pic n="king_tall" dy={-26 + 52 * u} />)}</g>; }
+  if (part === "crown") return <g><RedSky /><Moon x={300} y={170} r={88} />{Z(1.03 + t * 0.015, <Pic n="king_crown" o={1 - ash} />)}</g>;
+  return <g><RedSky />{Z(1.03 + t * 0.01, <><Pic n="king_chest" /><Pic n="king_chains" o={1 - chainFall} dy={chainFall * chainFall * 420} /></>)}</g>;
+};
+/** the old flat-2D King (kept for reference) */
+export const King2D: React.FC<{ t: number; part: "feet" | "tall" | "crown" | "chest"; chainFall?: number; ash?: number }> = ({ t, part, chainFall = 0, ash = 0 }) => {
   const body = <g opacity={1 - ash}>
     <path d="M -260 1400 L -200 600 Q -260 400 -200 200 Q -120 40 0 30 Q 120 40 200 200 Q 260 400 200 600 L 260 1400 Z" fill="#0E0A12" stroke="#3A1820" strokeWidth={8} />
     <ellipse cx={-60} cy={140} rx={26} ry={16} fill="#FF8A2A" /><ellipse cx={60} cy={140} rx={26} ry={16} fill="#FF8A2A" />
@@ -59,6 +68,9 @@ export const King: React.FC<{ t: number; part: "feet" | "tall" | "crown" | "ches
 };
 /** a river of Hollows in glowing crimson chain, to the horizon */
 const Million: React.FC<{ t: number }> = ({ t }) => <g><RedSky /><Moon x={1050} y={140} r={80} />
+  <g transform={`translate(640 380) scale(${1.07 + t * 0.006}) translate(-640 -380)`}><Pic n="hollows_sea" dx={-14 + Math.min(t, 8) * 5} dy={Math.sin(t * 5) * 1.5} /></g>
+  <rect x={-40} y={-40} width={1360} height={800} fill={RED} opacity={0.08} /></g>;
+export const Million2D: React.FC<{ t: number }> = ({ t }) => <g><RedSky /><Moon x={1050} y={140} r={80} />
   <rect x={-40} y={420} width={1360} height={380} fill="#1E1418" />
   {Array.from({ length: 160 }, (_, i) => { const row = Math.floor(i / 20), col = i % 20, sc = 0.25 + row * 0.12, x = ((col * 70 + row * 23 + t * 40 * sc) % 1400) - 60, y = 430 + row * 38;
     return <g key={i} transform={`translate(${x} ${y}) scale(${sc})`}><path d="M -40 0 Q -40 -150 0 -170 Q 40 -150 40 0 Z" fill="#0E0A12" /><ellipse cx={-12} cy={-130} rx={7} ry={4} fill="#FF8A2A" /><ellipse cx={12} cy={-130} rx={7} ry={4} fill="#FF8A2A" />

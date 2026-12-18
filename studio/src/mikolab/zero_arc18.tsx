@@ -7,6 +7,7 @@ import "./zero_cast_ag";
 import "./zero_arc13";
 import "./zero_arc17";
 import { RedSky, Moon, King } from "./zero_arc16";
+import { Pic } from "./zero_pic";
 
 /**
  * ZERO arc 18 (1069.75-1117.46 s; public/zero/a18/timeline.json). The chains.
@@ -19,7 +20,13 @@ import { RedSky, Moon, King } from "./zero_arc16";
 const I = "#151230", RED = "#C8303A";
 const g = (x: number, z: number, dy = 0): V3 => [x, cemY(x, z) + dy, z];
 /** the sea of Hollows: chained (crimson eyes) or freed (dim eyes, chain stubs); kneel 0..1 */
-const Sea: React.FC<{ t: number; snapAt?: number; kneel?: number; still?: boolean; king?: boolean }> = ({ t, snapAt = 1e9, kneel = 0, still, king }) => <g><RedSky /><Moon x={1060} y={130} r={80} />
+const Sea: React.FC<{ t: number; snapAt?: number; kneel?: number; still?: boolean; king?: boolean }> = ({ t, snapAt = 1e9, kneel = 0, still, king }) => {
+  const sn = ss((t - snapAt) / 1.1), kn = ss(Math.max(0, Math.min(1, kneel))), z = 1.05 + t * (still ? 0.004 : 0.008);
+  return <g><RedSky /><Moon x={1060} y={130} r={80} /><g transform={`translate(640 400) scale(${z}) translate(-640 -400)`}>
+    {king ? <Pic n="hollows_king" /> : <><Pic n="hollows_sea" o={1 - sn} /><Pic n="hollows_snapped" o={sn * (1 - kn)} /><Pic n="hollows_kneel" o={kn} /></>}</g>
+    <rect x={-40} y={-40} width={1360} height={800} fill={RED} opacity={0.06} /></g>;
+};
+export const Sea2D: React.FC<{ t: number; snapAt?: number; kneel?: number; still?: boolean; king?: boolean }> = ({ t, snapAt = 1e9, kneel = 0, still, king }) => <g><RedSky /><Moon x={1060} y={130} r={80} />
   <rect x={-40} y={400} width={1360} height={400} fill="#1E1418" />
   {king && <g transform="translate(640 60) scale(0.3)"><path d="M -260 1400 L -200 600 Q -260 400 -200 200 Q -120 40 0 30 Q 120 40 200 200 Q 260 400 200 600 L 260 1400 Z" fill="#0E0A12" stroke="#3A1820" strokeWidth={8} />
     {[-120, -60, 0, 60, 120].map((x, i) => <path key={i} d={`M ${x - 22} 40 L ${x} ${-90 - (i % 2) * 60} L ${x + 22} 40 Z`} fill="#1A1218" stroke="#5A4A50" strokeWidth={6} />)}<ellipse cx={-60} cy={140} rx={26} ry={16} fill="#FF8A2A" /><ellipse cx={60} cy={140} rx={26} ry={16} fill="#FF8A2A" /></g>}

@@ -6,6 +6,7 @@ import "./zero_cast";
 import "./zero_cast_ag";
 import "./zero_arc13";
 import { RedSky, Moon } from "./zero_arc16";
+import { Pic } from "./zero_pic";
 
 /**
  * ZERO arc 17 (1004.65-1069.75 s; public/zero/a17/timeline.json). The dead choose him.
@@ -43,7 +44,14 @@ const Claw: React.FC<{ t: number; down: number; stop: number; catchAt: number }>
   </g>;
 };
 /** row after row of graves splitting in waves */
-const Rows: React.FC<{ t: number; r1: number; r2: number; all: number }> = ({ t, r1, r2, all }) => <g><RedSky /><Moon x={1080} y={120} r={70} />
+/** the cemetery splits open row by row (Blender: graves_closed -> graves_r1 -> graves_r2 -> graves_open) */
+const Rows: React.FC<{ t: number; r1: number; r2: number; all: number }> = ({ t, r1, r2, all }) => {
+  const a = ss((t - r1) / 0.35), b = ss((t - r2) / 0.35), c = ss((t - all) / 0.6);
+  const jolt = [r1, r2, all].reduce((s, at) => s + (t > at && t < at + 0.45 ? Math.sin(t * 64) * 4 * (1 - (t - at) / 0.45) : 0), 0);
+  return <g><RedSky /><Moon x={1080} y={120} r={70} /><g transform={`translate(0 ${jolt}) translate(640 420) scale(${1.05 + t * 0.006}) translate(-640 -420)`}>
+    <Pic n="graves_closed" o={1 - a} /><Pic n="graves_r1" o={a * (1 - b)} /><Pic n="graves_r2" o={b * (1 - c)} /><Pic n="graves_open" o={c} /></g></g>;
+};
+export const Rows2D: React.FC<{ t: number; r1: number; r2: number; all: number }> = ({ t, r1, r2, all }) => <g><RedSky /><Moon x={1080} y={120} r={70} />
   <rect x={-40} y={300} width={1360} height={500} fill="#262028" />
   {Array.from({ length: 7 }, (_, row) => { const at = row === 0 ? r1 : row === 1 ? r2 : all + (row - 2) * 0.25, k = ss((t - at) / 0.4), y = 320 + row * 64, sc = 0.45 + row * 0.12;
     return <g key={row}>{Array.from({ length: 12 }, (_, i) => { const x = 60 + i * 105 + (row % 2) * 50;
@@ -81,7 +89,13 @@ const Flashes: React.FC<{ t: number; a: number }> = ({ t, a }) => { const k = Ma
       <ellipse cx={0} cy={0} rx={60} ry={22} fill="#3A3438" stroke={I} strokeWidth={4} /><circle cx={50} cy={-10} r={18} fill="#3A3438" stroke={I} strokeWidth={4} /></g>)}</g>}
     <rect x={-40} y={-40} width={1360} height={800} fill="#D8C8A0" opacity={0.15} /></g>; };
 /** 998 and 999: two stones, the earth heaving one per word */
-const TwoGraves: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => <g><RedSky /><rect x={-40} y={460} width={1360} height={340} fill="#2A2026" />
+/** grave 998, then grave 999 (Blender: two_closed -> two_a -> two_ab) */
+const TwoGraves: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => {
+  const x = ss((t - a) / 0.3), y = ss((t - b) / 0.3), shk = (at: number) => t > at && t < at + 0.5 ? Math.sin(t * 70) * 5 * (1 - (t - at) / 0.5) : 0;
+  return <g><RedSky /><Moon x={1060} y={120} r={64} /><g transform={`translate(${shk(a) + shk(b)} 0) translate(640 400) scale(${1.04 + t * 0.008}) translate(-640 -400)`}>
+    <Pic n="two_closed" o={1 - x} /><Pic n="two_a" o={x * (1 - y)} /><Pic n="two_ab" o={y} /></g></g>;
+};
+export const TwoGraves2D: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => <g><RedSky /><rect x={-40} y={460} width={1360} height={340} fill="#2A2026" />
   {[[440, a, "998"], [840, b, "999"]].map(([x, at, n]) => { const h = ss((t - (at as number)) / 0.3) * (1 + 0.15 * Math.sin(t * 20)) * (t > (at as number) ? 1 : 0);
     return <g key={n as string} transform={`translate(${x} 470)`}><path d="M -110 0 L -110 -200 Q 0 -260 110 -200 L 110 0 Z" fill="#8E9A92" stroke={I} strokeWidth={8} transform={`rotate(${h * 4})`} />
       <text x={0} y={-130} fontFamily="Georgia, serif" fontSize={60} fill="#3A3A34" textAnchor="middle" fontWeight={700}>{n}</text>
