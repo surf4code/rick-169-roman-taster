@@ -23,7 +23,7 @@ export function light(t){const D=day(t);U.uDay.value=D;const s=(u,k)=>u.value.se
  const moon=dirAE(lerp(1.6,2.6,t/18)+20*ss(0,1,D),lerp(12.6,12.2,t/18)-3.4*D),sun=dirAE(K([[18,169],[30,175,'lin']],t),K([[18.5,-10],[21.3,-2.6],[23.6,4.9,'out'],[30,8.6,'lin']],t));U.uMoonDir.value.copy(moon);U.uSunDir.value.copy(sun);
  const useSun=D>.52;U.uKeyDir.value.copy(useSun?new T.Vector3(sun.x,Math.max(sun.y,.05),sun.z).normalize():moon.clone().setY(moon.y+.18).normalize());
  SKY.uStar.value=1-ss(.12,.5,D);SKY.uSunI.value=ss(.40,.55,D);SKY.uCT.value=t*.25+6.0*ss(18.6,24.0,t);SKY.uCloud.value=lerp(.30,.62,D);SKY.uMoonI.value=lerp(1,.25,D);const a=-.35*D-t*.0012;SKY.uRot.value.setFromMatrix4(new T.Matrix4().makeRotationAxis(new T.Vector3(.2,.75,.62).normalize(),a));
- U.uHaze.value=lerp(.0019,.00085,D);U.uMist.value.set(lerp(3,4,D),lerp(6,8,D),lerp(.0045,.0050,ss(.4,.8,D))*(1-.35*ss(.8,1,D)));U.uLampOn.value=1-ss(.45,.8,D);return D;}
+ U.uHaze.value=lerp(.0019,.00058,D);U.uMist.value.set(lerp(3,4,D),lerp(6,8,D),lerp(.0045,.0050,ss(.4,.8,D))*(1-.60*ss(.76,1,D)));U.uLampOn.value=1-ss(.45,.8,D);return D;}
 // camera: [t,[eye xyz, target xyz, lens angle, roll, focus distance, aperture mm]] (heights from the hilltop)
 export const CAM=[
  [0,   [.45,.150,.92,   .050,.165,.12, 31,0, .82,11]],
@@ -80,7 +80,7 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
  const LOOK=P.get('opt')==='hero';
  const count=(t,n)=>{if(n<6)return n;const sh_=.55/60,pr=[];for(const u of[0,1]){setCam(t+sh_*u);cam.matrixWorldInverse.copy(cam.matrixWorld).invert();const d=cam.getWorldDirection(V(0,0,0));pr.push([V(CX,H0+.1,CZ),V(0,H0+.9,.1),cam.position.clone().addScaledVector(d,60)]);if(u===0){W._p=[pr[0][0].clone(),pr[0][1].clone(),pr[0][2].clone()];}W['q'+u]=W._p.map(v=>v.clone().project(cam));}
   let m=0;for(let i=0;i<3;i++){const a=W.q0[i],b=W.q1[i];if(Math.abs(a.x)<1.2&&Math.abs(a.y)<1.2&&a.z<1)m=Math.max(m,Math.hypot((a.x-b.x)*w/2,(a.y-b.y)*h/2)*1080/h);}
-  const k=t>SLAM-.02&&t<SLAM+.30?26:t>TOUCH-1.1&&t<TOUCH?12:0;return Math.min(28,Math.max(n,k,Math.ceil(m/1.8)));};
+  const k=t>SLAM-.02&&t<SLAM+.30?26:t>TOUCH-1.1&&t<TOUCH?12:0;return Math.max(n,Math.min(26,k),Math.min(15,Math.ceil(m/2.4)));};
  W.frame=async(f,n)=>{await ready;let t=f/60;if(LOOK){W.view=f%10;t=[0,6,11.9,14.6,27.6,40][Math.floor(f/10)];}const shut=.55/60;W.pose(t+shut/2);const c=setCam(t+shut/2);U.uCam.value.copy(cam.position);
   const foc=V(0,H0+.55,.1);const far=V(110,18,-10);const kd=U.uKeyDir.value;const cd=cam.position.distanceTo(foc);
   // shadows once per film frame
