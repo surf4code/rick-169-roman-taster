@@ -5,7 +5,7 @@ import {makeHero,J,B,HR} from './lib/hero.js';
 import {K,ss,lerp,clamp,n2,rng} from './lib/m.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z);const nz=(t,f,s)=>n2(t*f,s*7.7,s)*2-1;
 export function perform(t,o){const {TOUCH,SLAM}=o;const T0=TOUCH,S0=SLAM;
- const wob=K([[0,.55],[4,.6],[8,.9],[10.6,1.5],[11.6,2.2],[12.6,1.4],[T0,.12],[S0,.05]],t);const after=ss(T0-.35,T0+.05,t);const br=Math.sin(t*2.1)*.5+.5;const jolt=t>S0?Math.exp(-(t-S0)*7)*Math.sin((t-S0)*30):0;const press=t>S0?(1-Math.exp(-(t-S0)*22))*Math.exp(-(t-S0)*1.1):0;
+ const wob=K([[0,.55],[4,.6],[8,.9],[10.6,1.5],[11.6,2.2],[12.6,1.4],[T0,.12],[S0,.05]],t);const after=ss(T0-.35,T0+.05,t);const br=Math.sin(t*2.1)*.5+.5;const jolt=t>S0?Math.exp(-(t-S0)*7)*Math.sin((t-S0)*30):0;const press=t>S0?(1-Math.exp(-(t-S0)*26))*Math.exp(-(t-S0)*2.3):0;
  const sw=nz(t,.55,1)*wob,sw2=nz(t,.8,2)*wob,tr=nz(t,9,3)*.012*(1+wob);
  // fall: first back, then forward onto the free foot
  const back=K([[10.9,0],[11.75,1],[12.35,0]],t);const fall=K([[11.95,0],[12.75,.72,'in'],[T0,1,'out'],[30,1]],t);
@@ -13,14 +13,14 @@ export function perform(t,o){const {TOUCH,SLAM}=o;const T0=TOUCH,S0=SLAM;
  const dip=K([[1.25,0],[1.86,1,'s'],[1.98,1],[2.12,-.30,'out'],[2.5,0]],t);const hov=[.084+sw*.010,.158-.088*dip+.018*nz(t,1.3,4)*wob+tr*(.5+1.2*clamp(dip))+.06*back,.165+.02*sw2+.05*back];
  const fy=K([[11.95,1],[12.75,.42,'in'],[12.98,.13,'lin'],[T0,0,'out']],t);
  const gyS=o.plate(st[0],st[2]),gyL=o.plate(land[0],land[2]);
- const fx=lerp(hov[0],land[0],fall),fz=lerp(hov[2],land[2],ss(0,.9,fall)),fyy=lerp(gyL,hov[1],fy);
- const pitch=lerp(.10+.05*nz(t,.7,5),-.02,fall)+(fy>0&&fall>.2?-.16*Math.sin(Math.PI*clamp(fall)):0);
+ const fx=lerp(hov[0],land[0],fall),fz=lerp(hov[2],land[2],ss(0,.9,fall)),fyy=lerp(gyL-.017*ss(T0-.02,T0+.45,t),hov[1],fy);
+ const pitch=lerp(.10+.05*nz(t,.7,5),-.02,fall)+(fy>0&&fall>.2?-.16*Math.sin(Math.PI*clamp(fall)):0)-.10*ss(12.7,12.95,t)*(1-ss(T0-.02,T0+.35,t));
  const heel=K([[12.2,0],[T0,.32],[S0,.32],[S0+.1,.26]],t); // the back heel comes up a little in the lunge
  const P={};
- P.fL=[fx,fyy,fz,pitch,.10+.06*sw*(1-fall),.03*sw*(1-fall)];P.fR=[st[0],gyS+Math.sin(heel)*.055,st[2]+.01*heel,heel,-.16,0];
- const pz=lerp(-.012-.035*back+sw2*.012,.150,fall),px=lerp(-.048+sw*.016,-.008,fall);const py=.606+.006*br-.004*Math.abs(sw)+lerp(0,-.098,ss(.3,1,fall))-.055*press+.020*jolt+(gyS+gyL)*.35*ss(.5,1,fall);
+ P.fL=[fx,fyy,fz,pitch,.10+.06*sw*(1-fall),.03*sw*(1-fall)];P.fR=[st[0],gyS-.013+Math.sin(heel)*.055,st[2]+.01*heel,heel,-.16,0];
+ const pz=lerp(-.012-.035*back+sw2*.012,.150,fall),px=lerp(-.048+sw*.016,-.008,fall);const py=.606+.006*br-.004*Math.abs(sw)+lerp(0,-.098,ss(.3,1,fall))-.095*press+.045*jolt+(gyS+gyL)*.35*ss(.5,1,fall);
  P.pel=[px,py,pz,lerp(.02,.10,fall)-.10*back,.05*sw+.03,-.05*sw+lerp(.035,0,fall)];
- P.spi=[lerp(.08-.24*back+.05*sw2,.15,fall)+.12*press+.02*br,.10*sw2*(1-fall),.13*sw*(1-fall*.95)];
+ P.spi=[lerp(.08-.24*back+.05*sw2,.15,fall)+.26*press-.07*jolt+.02*br,.10*sw2*(1-fall),.13*sw*(1-fall*.95)];
  // head
  const hx=K([[0,.46],[5.3,.42],[5.75,.06],[6.9,.02],[7.6,-.03],[10.4,.02],[11.3,.05],[11.6,-.20],[12.4,.34],[T0,.26],[S0,.24],[S0+.08,.42],[S0+.7,.28],[26.5,.20],[27.3,.02],[27.65,.02],[27.88,.40],[28.25,.38],[28.5,.03],[30,.05]],t);
  const hy=K([[0,.08],[5.3,.05],[5.75,.02],[6.05,.02],[6.3,.16],[6.6,-.04],[7.0,.0],[T0,0],[27.2,-.12],[28.25,-.05],[28.52,.55],[29.05,.55],[29.32,-.28],[30,-.30]],t);
@@ -28,7 +28,7 @@ export function perform(t,o){const {TOUCH,SLAM}=o;const T0=TOUCH,S0=SLAM;
  // arms: tightrope, then wild circles, then frozen
  const wm=K([[10.8,0],[11.3,1],[12.5,1],[T0-.1,0]],t),ph=t*13;const fr=after;
  const arm=s=>{const u=(s>0?1:-1)*sw*.20+.10*nz(t,1.1,s>0?11:12);let d1=[.93*s,.10+u,.10+.08*nz(t,.8,13+s)],d2=[.90*s,.30+u*1.5,.16];const c=ph+(s>0?0:1.9);const w1=[.72*s,.15+.75*Math.sin(c),.55*Math.cos(c)],w2=[.62*s,.35+.85*Math.sin(c-.5),.6*Math.cos(c-.5)+.1];
-  d1=d1.map((v,i)=>lerp(v,w1[i],wm));d2=d2.map((v,i)=>lerp(v,w2[i],wm));const f1=[.86*s,-.34-.20*press+.012*nz(t,7,15+s),.16],f2=[.80*s,.10-.35*press,.42+.02*nz(t,6,17+s)];d1=d1.map((v,i)=>lerp(v,f1[i],fr));d2=d2.map((v,i)=>lerp(v,f2[i],fr));
+  d1=d1.map((v,i)=>lerp(v,w1[i],wm));d2=d2.map((v,i)=>lerp(v,w2[i],wm));const f1=[.86*s,-.34-.62*press+.42*jolt+.012*nz(t,7,15+s)+.05*nz(t,.9,35+s)*ss(S0+.8,S0+1.6,t),.16+.10*jolt],f2=[.80*s,.10-.85*press+.70*jolt+.07*nz(t,1.1,37+s)*ss(S0+.8,S0+1.6,t),.42+.02*nz(t,6,17+s)];d1=d1.map((v,i)=>lerp(v,f1[i],fr));d2=d2.map((v,i)=>lerp(v,f2[i],fr));
   const hxv=[d2[0],lerp(d2[1]*.4+.10,.18-.5*press,fr),d2[2]+.05];const cl=lerp(.10+.10*wm,.04,fr);return {d1,d2,hx:hxv,back:[-.25*s*0,1,lerp(-.10,-.25,fr)],curl:[cl*.7+.05*nz(t,1.5,20+s),cl*.8,cl*1.2,cl*1.5,.02],spread:lerp(.5,1,fr),up:.012*fr+.03*press*-1+.010*br*.6,pole:[0,-.3,-1]};};
  P.aL=arm(1);P.aR=arm(-1);
  // face
