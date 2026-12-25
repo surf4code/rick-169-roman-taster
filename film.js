@@ -98,7 +98,7 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
    U.uCam.value.copy(cam.position);SKY.uInvV.value.copy(cam.matrixWorld);SKY.uTan.value.set(1/e[0],1/e[5]);
    g.sub(sc,cam,i,n,{fd,apPx:ap*pxl,max:h*.05,maxPx:h*.02*(ap>0?1:0)},1.25*h/1080);}
   const D=U.uDay.value;const sp=U.uSunDir.value.clone().multiplyScalar(1000).add(cam.position).project(cam);const facing=U.uSunDir.value.dot(cam.getWorldDirection(V(0,0,0)));
-  const x=W.grade?W.grade(t):{};g.finish({th:lerp(.85,1.25,D),spread:.86,bloom:lerp(.10,.075,D)+(facing>.2?.055*ss(.2,.7,facing)*ss(.45,.6,D):0),ray:facing>.2?ss(.2,.6,facing)*ss(.5,.75,D)*.30:0,sp:new T.Vector2(sp.x*.5+.5,sp.y*.5+.5),rayCol:V(1.,.66,.36),ex:lerp(1.18,1.02,D),sa:lerp(1.12,1.10,D),co:.38,vig:.42,seed:f%997,lift:mixv([.010,.010,.030],[.016,.010,.014],D),gain:[1,1,1],...x});
+  const x=W.grade?W.grade(t):{};g.finish({th:lerp(.85,1.25,D),spread:.86,bloom:lerp(.10,.075,D)+(facing>.2?.022*ss(.2,.7,facing)*ss(.45,.6,D):0),ray:facing>.2?ss(.2,.6,facing)*ss(.5,.75,D)*.30:0,sp:new T.Vector2(sp.x*.5+.5,sp.y*.5+.5),rayCol:V(1.,.66,.36),ex:lerp(1.18,1.02,D),sa:lerp(1.12,1.10,D),co:.38,vig:.42,seed:f%997,lift:mixv([.010,.010,.030],[.016,.010,.014],D),gain:[1,1,1],...x});
   W.info='n '+n+' blades '+inst+' tris '+g.r.info.render.triangles;g.r.info.reset();};
  return W;}
 // look sheet of the hero in plain light: frame n = view n

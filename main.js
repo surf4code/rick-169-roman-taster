@@ -1,7 +1,6 @@
 import * as T from './vendor/three.module.js';
 import {Gfx} from './lib/gfx.js';
-import {makeWorld} from './film.js';
-const P=new URLSearchParams(location.search);const w=+(P.get('w')||1920),h=+(P.get('h')||1080),ss=+(P.get('ss')||8),q=+(P.get('q')||1);
+const P=new URLSearchParams(location.search);const {makeWorld}=await import(P.get('opt')==='pond'?'./pond.js':'./film.js');const w=+(P.get('w')||1920),h=+(P.get('h')||1080),ss=+(P.get('ss')||8),q=+(P.get('q')||1);
 const cv=document.getElementById('c');cv.width=w;cv.height=h;
 const t0=performance.now();const g=new Gfx(cv,w,h);const gl=g.r.getContext();const di=gl.getExtension('WEBGL_debug_renderer_info');console.log('GL',di&&gl.getParameter(di.UNMASKED_RENDERER_WEBGL));
 const W=makeWorld(g,{w,h,q,P});console.log('built',((performance.now()-t0)/1000).toFixed(1),'s');
