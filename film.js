@@ -69,7 +69,7 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
  const signs=t=>{const put=(s,pos,az,sz,al,dr)=>{s.m.visible=al>.01;if(!s.m.visible)return;const u=s.un;u.uPos.value.set(pos[0],pos[1]+H0,pos[2]);const a=az*Math.PI/180;u.uRt.value.set(Math.cos(a),0,Math.sin(a));u.uUp.value.set(0,1,0);u.uSz.value.set(sz[0],sz[1],0,1);u.uAl.value=al;u.uDraw.value=dr;};
   put(sA,[-.145,.295+.005*Math.sin(t*1.6),.30],-24,[.078,.078],K([[.35,0],[.5,1],[2.9,1],[3.7,0]],t)*.95,K([[.45,-.1],[1.15,1.1,'s']],t));
   put(sB,[-1.02,.56,.55],-14,[.16,.16],K([[14.42,0],[14.48,1],[15.9,1],[16.4,0]],t)*.95,2);
-  put(sC,[.44,1.80,1.24],73,[.80,.80*.42],K([[28.30,0],[28.42,1]],t)*.98,K([[28.38,-.1],[29.05,1.1,'s']],t));};
+  put(sC,[.44,1.80,1.24],73,[.80,.80*.42],K([[28.62,0],[28.72,1]],t)*.98,K([[28.68,-.1],[29.28,1.1,'s']],t));};
  W.pose=(t)=>{t=hold(t); // everything that moves, at time t
   U.uT.value=t;const D=light(t);const imp=U.uImp.value;imp.z=t-TOUCH;imp.w=t-SLAM;
   U.uWind.value.set(.92,.38,K([[0,.8],[11.4,1.05],[12.6,.7],[13.2,.12],[14.2,.10],[16,.6],[21,1.0],[24,.55],[30,.65]],t),0);G.uWave.value.set(0,60,1.95,1);
