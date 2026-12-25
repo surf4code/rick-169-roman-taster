@@ -75,7 +75,7 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
  bakeMoon(g,128);makeSky(sc);makeTerrain(sc,q);const gr=makeGrass(sc,q);const fl=makeFlowers(sc,q,H,(x,z)=>pondR(x,z)<3.5?0:pathD(x,z));
  const n0=sc.children.length;makeTown(sc,q);const twn=sc.children.slice(n0).filter(m=>/houses|street|lamps|lampglow|smoke/.test(m.material.name));const fru=new T.Frustum(),fm=new T.Matrix4(),ts=new T.Sphere(V(TOWN[0],10,TOWN[1]),150);const cull=()=>{fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fru.setFromProjectionMatrix(fm);const v=fru.intersectsSphere(ts);twn.forEach(m=>m.visible=v);sc.children.forEach(m=>{if(m.userData.sector)m.visible=fru.intersectsSphere(m.userData.sector);});};
  props(sc,q);
- const plate=(x,z)=>H(x,z)-H0;const hero=makeActor(sc,q,{H0,plate,TOUCH:1e9,SLAM:1e9,act:boy,sit:true,wind:.16});
+ const plate=(x,z)=>H(x,z)-H0;const hero=makeActor(sc,q,{H0,plate,TOUCH:1e9,SLAM:1e9,act:boy,sit:true,wind:.62});
  const tn=makeTeen(sc,q);const root=new T.Matrix4().makeRotationY(MR[2]).setPosition(MR[0],H0,MR[1]);const gnd=(x,z)=>{const [a,b]=rotY(MR[2],x,z);return H(a+MR[0],b+MR[1])-H0;};const gl=gnd(.135,.13),gr_=gnd(-.125,-.02);const ph=tn.parts.slice(-2);
  const du=makeDuck(sc,q);const DP=[-.66,H(-.66,.66),.66];
  const W={info:'',sc,cam,g,H0};
