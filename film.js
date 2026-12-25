@@ -34,8 +34,8 @@ export const CAM=[
  [11.5,[-.50,-1.90,12.6, .04,1.02,0, 14.6,0, 12.6,10]],
  [12.8,[.60,.36,1.26,   .06,.085,.30, 32,-2, 1.10,8]],
  [13.95,[.55,.33,1.20,  .06,.055,.32, 29,-2, 1.02,8]],
- [14.6,[.74,.92,2.05,   .04,.18,.28, 38,-1, 2.0,5]],
- [15.7,[.74,1.75,3.55,  .02,.50,.15, 40,0, 3.7,4]],
+ [14.6,[.74,1.00,2.25,   .03,.42,.26, 45,-1, 2.2,5]],
+ [15.7,[.74,1.80,3.60,  .02,.56,.15, 41,0, 3.8,4]],
  [17.0,[-3.4,5.0,3.9,   30,-3.4,-3.2, 40,0, 30,0]],
  [18.1,[-3.6,6.4,3.5,   100,-11.0,-12.4, 12.8,0, 220,0]],
  [19.3,[-3.4,6.4,3.2,   100,-10.2,-11.6, 11.8,0, 220,0]],
@@ -52,12 +52,13 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
  U.uRes.value.set(w,h);U.uImp.value.set(CX,CZ,-1,-1);
  bakeMoon(g,q<1?256:2048);makeSky(sc);makeTerrain(sc,q);const sh=makeShards(sc,q);const gr=makeGrass(sc,q);const fl=makeFlowers(sc,q,H,pathD);const dew=makeDew(sc,gr);
  for(let i=0;i<sh.n;i++){sh.data.set([0,0,0,0],i*4);sh.data.set([sh.P[i][0],sh.P[i][1],0,0],(sh.data.length/2)+i*4);}sh.tex.needsUpdate=true;
- const n0=sc.children.length;makeTown(sc,q);const twn=sc.children.slice(n0).filter(m=>/houses|street|lamps|lampglow/.test(m.material.name));const fru=new T.Frustum(),fm=new T.Matrix4(),ts=new T.Sphere(V(TOWN[0],10,TOWN[1]),150);const cull=()=>{fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fru.setFromProjectionMatrix(fm);const v=fru.intersectsSphere(ts);twn.forEach(m=>m.visible=v);sc.children.forEach(m=>{if(m.userData.sector){m.visible=fru.intersectsSphere(m.userData.sector);}});};const pr=makeProps(sc,q,{H0,TOUCH,SLAM,sh});
+ const n0=sc.children.length;makeTown(sc,q);const twn=sc.children.slice(n0).filter(m=>/houses|street|lamps|lampglow/.test(m.material.name));const fru=new T.Frustum(),fm=new T.Matrix4(),ts=new T.Sphere(V(TOWN[0],10,TOWN[1]),150);const cull=()=>{fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fru.setFromProjectionMatrix(fm);const v=fru.intersectsSphere(ts);twn.forEach(m=>m.visible=v);sc.children.forEach(m=>{if(m.userData.sector){m.visible=fru.intersectsSphere(m.userData.sector);}});};
+ const plate=(x,z)=>{let y=H(x,z)-H0,b=-1,bd=9;const lx=x-CX,lz=z-CZ;if(Math.hypot(lx,lz)<RS&&U.uImp.value.w>0){for(let i=0;i<sh.n;i++){const d=Math.hypot(sh.P[i][0]-lx,sh.P[i][1]-lz);if(d<bd){bd=d;b=i;}}const k=b*4;y+=sh.data[k]+sh.data[k+1]*(lx-sh.P[b][0])+sh.data[k+2]*(lz-sh.P[b][1]);}return y;};
+ const pr=makeProps(sc,q,{H0,TOUCH,SLAM,sh,plate});
  const sA=pr.sign('./sign/a.png'),sB=pr.sign('./sign/b.png'),sC=pr.sign('./sign/c.png');const ready=Promise.all([sA.done,sB.done,sC.done]);
  const W={info:'',sc,cam,g,H0,sh};
  const setCam=(t)=>{let c=spline(CAM,t);if(W.view!=null){const v=VIEWS[W.view];c=[v[0],v[1],v[2],v[3],v[4],v[5],v[6],0,Math.hypot(v[0]-v[3],v[1]-v[4],v[2]-v[5]),2];}cam.position.set(c[0],c[1]+H0,c[2]);const tg=V(c[3],c[4]+H0,c[5]);const gy=H(cam.position.x,cam.position.z)+.05;if(cam.position.y<gy)cam.position.y=gy;cam.fov=c[6];cam.up.set(0,1,0);cam.lookAt(tg);cam.rotateZ(c[7]*Math.PI/180);cam.updateMatrixWorld();cam.updateProjectionMatrix();return c;};
  W.setCam=setCam;W.setLight=light;
- const plate=(x,z)=>{let y=H(x,z)-H0,b=-1,bd=9;const lx=x-CX,lz=z-CZ;if(Math.hypot(lx,lz)<RS&&U.uImp.value.w>0){for(let i=0;i<sh.n;i++){const d=Math.hypot(sh.P[i][0]-lx,sh.P[i][1]-lz);if(d<bd){bd=d;b=i;}}const k=b*4;y+=sh.data[k]+sh.data[k+1]*(lx-sh.P[b][0])+sh.data[k+2]*(lz-sh.P[b][1]);}return y;};
  const hero=P.get('opt')==='nohero'?null:makeActor(sc,q,{H0,plate,TOUCH,SLAM});W.hero=hero;
  // chalk: 10 beside the lifted boot, it breaks to 9 with the step, and the question at the end
  const signs=t=>{const put=(s,pos,az,sz,al,dr)=>{s.m.visible=al>.01;if(!s.m.visible)return;const u=s.un;u.uPos.value.set(pos[0],pos[1]+H0,pos[2]);const a=az*Math.PI/180;u.uRt.value.set(Math.cos(a),0,Math.sin(a));u.uUp.value.set(0,1,0);u.uSz.value.set(sz[0],sz[1],0,1);u.uAl.value=al;u.uDraw.value=dr;};

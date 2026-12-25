@@ -46,7 +46,7 @@ jobs:
       - name: encode
         if: needs.plan.outputs.mode == 'film'
         run: |
-          S=$(ls out/f*.png | head -1 | tr -dc 0-9); ffmpeg -v error -y -framerate 60 -start_number $((10#$S)) -i out/f%05d.png -c:v libx264 -preset slow -crf 13 -pix_fmt yuv420p -x264-params keyint=60:aq-mode=3:deblock=-1,-1 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv part_${{ matrix.id }}.mp4; ls out | wc -l; rm -rf out; mkdir out; mv part_* out/; cp logs/* out/
+          S=$(ls out/f*.png | head -1 | tr -dc 0-9); ffmpeg -v error -y -framerate 60 -start_number $((10#$S)) -i out/f%05d.png -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -x264-params keyint=60:aq-mode=3:deblock=-1,-1 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv part_${{ matrix.id }}.mp4; ls out | wc -l; rm -rf out; mkdir out; mv part_* out/; cp logs/* out/
       - uses: actions/upload-artifact@v4
         with: {name: "p-${{ matrix.id }}", path: out/, retention-days: 5}
   join:
