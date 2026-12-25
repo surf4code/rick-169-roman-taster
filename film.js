@@ -28,24 +28,24 @@ export function light(t){const D=day(t);U.uDay.value=D;const s=(u,k)=>u.value.se
 export const CAM=[
  [0,   [.45,.150,.92,   .050,.165,.12, 31,0, .82,11]],
  [2.7, [.33,.200,.95,   .040,.185,.10, 31,0, .85,11]],
- [5.4, [.22,.98,1.72,   .02,1.22,0, 27,0, 1.60,18]],
- [7.7, [.10,.99,1.86,   .02,1.20,0, 26,0, 1.76,18]],
- [10.1,[-.50,-1.95,12.9, .04,.98,0, 15.5,0, 12.9,10]],
- [11.5,[-.50,-1.90,12.6, .04,.98,0, 14.6,0, 12.6,10]],
+ [5.4, [.22,1.03,1.76,   .02,1.275,0, 27,0, 1.64,18]],
+ [7.7, [.10,1.04,1.92,   .02,1.255,0, 26,0, 1.80,18]],
+ [10.1,[-.50,-1.95,12.9, .04,1.02,0, 15.5,0, 12.9,10]],
+ [11.5,[-.50,-1.90,12.6, .04,1.02,0, 14.6,0, 12.6,10]],
  [12.8,[.60,.36,1.26,   .06,.085,.30, 32,-2, 1.10,8]],
  [13.95,[.55,.33,1.20,  .06,.055,.32, 29,-2, 1.02,8]],
  [14.6,[.74,.92,2.05,   .04,.18,.28, 38,-1, 2.0,5]],
- [15.7,[.74,1.75,3.45,  .02,.42,.15, 40,0, 3.6,4]],
+ [15.7,[.74,1.75,3.55,  .02,.50,.15, 40,0, 3.7,4]],
  [17.0,[-3.4,5.0,3.9,   30,-3.4,-3.2, 40,0, 30,0]],
  [18.1,[-3.6,6.4,3.5,   100,-11.0,-12.4, 12.8,0, 220,0]],
  [19.3,[-3.4,6.4,3.2,   100,-10.2,-11.6, 11.8,0, 220,0]],
  [21.5,[-2.4,5.6,1.8,   26,3.4,80, 40,0, 150,0]],
  [23.5,[-1.9,3.8,.8,    8.6,7.4,70, 17,0, 150,0]],
  [24.75,[-1.35,1.55,2.35, 6.2,.30,1.55, 36,0, 9,4]],
- [25.75,[-.42,.10,2.44, .02,-.035,1.34, 33,0, .98,7]],
- [26.2,[-.52,.13,2.40,  .00,.02,1.30, 33,0, 1.02,7]],
- [27.35,[-.86,1.10,2.02, .02,1.075,.31, 28,0, 1.72,14]],
- [28.3,[-1.02,1.12,2.12, .05,1.07,.31, 28,0, 1.90,12]],
+ [25.75,[-.42,.10,2.44, .02,-.035,1.34, 33,0, .84,3.4]],
+ [26.2,[-.52,.13,2.40,  .00,.02,1.30, 33,0, .90,3.4]],
+ [27.35,[-.86,1.15,2.06, .02,1.135,.31, 28,0, 1.76,14]],
+ [28.3,[-1.02,1.17,2.16, .05,1.13,.31, 28,0, 1.94,12]],
  [30.0,[-2.9,1.75,4.2,  .92,.66,-.10, 38,0, 4.4,4]]];
 export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,w/h,.05,6000);const H0=H(0,0);const V=(x,y,z)=>new T.Vector3(x,y,z);
  U.uRes.value.set(w,h);U.uImp.value.set(CX,CZ,-1,-1);
@@ -61,7 +61,7 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
  // chalk: 10 beside the lifted boot, it breaks to 9 with the step, and the question at the end
  const signs=t=>{const put=(s,pos,az,sz,al,dr)=>{s.m.visible=al>.01;if(!s.m.visible)return;const u=s.un;u.uPos.value.set(pos[0],pos[1]+H0,pos[2]);const a=az*Math.PI/180;u.uRt.value.set(Math.cos(a),0,Math.sin(a));u.uUp.value.set(0,1,0);u.uSz.value.set(sz[0],sz[1],0,1);u.uAl.value=al;u.uDraw.value=dr;};
   put(sA,[-.30,.31+.006*Math.sin(t*1.6),.10],-22,[.10,.10],K([[.35,0],[.5,1],[2.9,1],[3.7,0]],t)*.95,K([[.45,-.1],[1.15,1.1,'s']],t));
-  put(sB,[-.52,.52,.42],-14,[.15,.15],K([[14.42,0],[14.48,1],[15.9,1],[16.4,0]],t)*.95,2);
+  put(sB,[-.66,.66,.42],-14,[.15,.15],K([[14.42,0],[14.48,1],[15.9,1],[16.4,0]],t)*.95,2);
   put(sC,[1.16,1.42,1.02],43,[.80,.80*.42],K([[28.35,0],[28.5,1]],t)*.98,K([[28.45,-.1],[29.25,1.1,'s']],t));};
  W.pose=(t)=>{ // everything that moves, at time t
   U.uT.value=t;const D=light(t);const imp=U.uImp.value;imp.z=t-TOUCH;imp.w=t-SLAM;
@@ -76,7 +76,7 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
   if(hero){const P=hero.pose(t);U.uStar4.value.set(P.fL[0],P.fL[1]+H0+.10+(t>SLAM?-.06:0),P.fL[2]+.03,W.star);}pr.set(t);signs(t);W.extra&&W.extra(t,D);return D;};
  const m4=new T.Matrix4();
  const LOOK=P.get('opt')==='hero';
- W.frame=async(f,n)=>{await ready;let t=f/60;if(LOOK){W.view=f%10;t=[0,6,11.9,14.6,27.6][Math.floor(f/10)];}const shut=.55/60;W.pose(t+shut/2);const c=setCam(t+shut/2);U.uCam.value.copy(cam.position);
+ W.frame=async(f,n)=>{await ready;let t=f/60;if(LOOK){W.view=f%10;t=[0,6,11.9,14.6,27.6,40][Math.floor(f/10)];}const shut=.55/60;W.pose(t+shut/2);const c=setCam(t+shut/2);U.uCam.value.copy(cam.position);
   const foc=V(0,H0+.55,.1);const far=V(110,18,-10);const kd=U.uKeyDir.value;const cd=cam.position.distanceTo(foc);
   // shadows once per film frame
   U.uPx.value=0;const inst=gr.update(cam,H,[0,.2,4.2]);dew.sync();cull();g.shadow(sc,'N',kd,foc,clamp(cd*.55+1.2,2.6,4.2),30,0);g.shadow(sc,'F',kd,far,170,320,0);
@@ -91,4 +91,4 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
   W.info='blades '+inst+' tris '+g.r.info.render.triangles;g.r.info.reset();};
  return W;}
 // look sheet of the hero in plain light: frame n = view n
-export const VIEWS=[[.9,1.0,2.6,0,.76,0,38],[2.7,1.0,.2,0,.76,0,38],[-1.5,1.1,-2.2,0,.80,0,38],[.35,1.30,.95,0,1.24,0,30],[.55,.35,.85,0,.16,.12,28],[.95,1.0,.65,.45,.95,.1,24]];
+export const VIEWS=[[.9,1.0,2.7,0,.80,0,38],[2.8,1.0,.2,0,.80,0,38],[-1.5,1.1,-2.3,0,.84,0,38],[.35,1.36,.95,0,1.31,0,30],[.55,.35,.85,0,.16,.12,28],[.95,1.0,.65,.45,.95,.1,24],[0,.80,4.4,0,.78,0,22]];
