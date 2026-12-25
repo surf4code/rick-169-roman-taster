@@ -20,6 +20,9 @@ else:
     open('l.txt','w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in ps));subprocess.run('ffmpeg -v error -y -f concat -safe 0 -i l.txt -c copy movie/silent.mp4',shell=True,check=True)
     print(subprocess.run('ffprobe -v error -count_packets -show_entries stream=nb_read_packets,duration -of csv=p=0 movie/silent.mp4',shell=True,capture_output=True,text=True).stdout)
     a=r['range'][0]
+    if r['h']>=1080 and not r.get('only'): # a light copy for the phone: under 29 MB, two passes
+        T=(r['range'][1]-a+1)/60;b=int(min(19e6,27.0e6*8/T));x='-c:v libx264 -preset slow -pix_fmt yuv420p -x264-params aq-mode=3 -color_primaries bt709 -color_trc bt709 -colorspace bt709'
+        for p,o in((1,'-f null /dev/null'),(2,'movie/small.mp4')): subprocess.run(f'ffmpeg -v error -y -i movie/silent.mp4 {x} -b:v {b} -maxrate {int(b*2.2)} -bufsize {b*2} -pass {p} {o}',shell=True,check=True)
     os.makedirs('fr',exist_ok=True);subprocess.run('ffmpeg -v error -y -i movie/silent.mp4 -vf "select=not(mod(n\\,10)),scale=480:-2" -vsync 0 -q:v 3 fr/%05d.jpg',shell=True,check=True)
     fs=sorted(glob.glob('fr/*.jpg'));fs2=[]
     for i,f in enumerate(fs): g=f'fr/f{a+i*10:05d}.jpg';os.rename(f,g);fs2.append(g)
