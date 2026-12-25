@@ -1,0 +1,17 @@
+<!doctype html><body><canvas id=c></canvas><script type=module>
+import * as T from './vendor/three.module.js';
+const P=new URLSearchParams(location.search);const w=+(P.get('w')||1920),h=+(P.get('h')||1080);
+const r=new T.WebGLRenderer({canvas:document.getElementById('c'),preserveDrawingBuffer:true});r.setSize(w,h);
+const g=r.getContext();const di=g.getExtension('WEBGL_debug_renderer_info');console.log(g.getParameter(di.UNMASKED_RENDERER_WEBGL));
+console.log('cores',navigator.hardwareConcurrency,'float',!!g.getExtension('EXT_color_buffer_float'),!!g.getExtension('OES_texture_float_linear'));
+const s=new T.Scene(),c=new T.PerspectiveCamera(40,w/h,.1,100);c.position.set(0,1,6);
+const N=+(P.get('n')||300000);const geo=new T.InstancedBufferGeometry();const v=[],ix=[];for(let i=0;i<7;i++){v.push(-1,i/7,0,1,i/7,0);if(i<6)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);}v.push(0,1,0);ix.push(12,13,14);
+geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setIndex(ix);geo.instanceCount=N;const o=new Float32Array(N*2);for(let i=0;i<N*2;i++)o[i]=(Math.random()-.5)*20;geo.setAttribute('o',new T.InstancedBufferAttribute(o,2));
+const m=new T.ShaderMaterial({side:2,vertexShader:`attribute vec2 o;varying vec3 q;float n(vec2 p){float s=0.;for(int i=0;i<4;i++){s+=sin(p.x*1.7+float(i))*cos(p.y*2.1);p=p*1.9+3.;}return s;}void main(){vec3 p=position;float b=n(o)*.3;p.x*=.01*(1.-p.y);p.y*=.5;p.x+=b*p.y*p.y;p.xz+=o;q=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+fragmentShader:`varying vec3 q;void main(){vec3 c=vec3(.1,.5,.2);for(int i=0;i<12;i++)c=c*.9+.1*sin(q*float(i)+c.yzx*3.);gl_FragColor=vec4(c,1.);}`});
+const me=new T.Mesh(geo,m);me.frustumCulled=false;s.add(me);
+const fs=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,vertexShader:`void main(){gl_Position=vec4(position.xy,.99,1.);}`,fragmentShader:`void main(){vec3 c=vec3(gl_FragCoord.xy*.01,1.);for(int i=0;i<${P.get('k')||400};i++)c=c*.9+.1*sin(c.yzx*3.+float(i));gl_FragColor=vec4(c*.5+.5,1.);}`}));fs.renderOrder=-1;fs.frustumCulled=false;
+window.frame=async f=>{const t0=performance.now();s.remove(fs);me.visible=true;r.render(s,c);g.finish();const px=new Uint8Array(4);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);const t1=performance.now();
+me.visible=false;s.add(fs);r.render(s,c);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);const t2=performance.now();console.log('geometry',(t1-t0).toFixed(0),'ms  fullscreen',(t2-t1).toFixed(0),'ms');return r.domElement.toDataURL('image/jpeg').split(',')[1];};
+window.READY=1;
+</script>

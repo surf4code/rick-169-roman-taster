@@ -1,0 +1,20 @@
+name: bench
+on:
+  push:
+    paths: ["bench.html"]
+    branches: ["nature-lab"]
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {gl: [swiftshader, lavapipe, llvmpipe]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: |
+          lscpu | grep -E "Model name|^CPU\(s\)|avx2|avx512" | cut -c1-90; free -g | head -2; google-chrome --version
+          if [ "${{ matrix.gl }}" != swiftshader ]; then sudo apt-get update -qq; sudo apt-get install -y -qq mesa-vulkan-drivers libegl1 libgl1-mesa-dri >/dev/null 2>&1; ls /usr/share/vulkan/icd.d; fi
+      - run: npm pack three@0.187.0 --silent && tar xzf three-0.187.0.tgz && mkdir -p vendor && cp package/build/three.core.js package/build/three.module.js vendor/
+      - run: node run.mjs --gl ${{ matrix.gl }} --page bench.html --frames 0,1,2,3 --out out
