@@ -3,6 +3,7 @@ import * as T from './vendor/three.module.js';
 import {U} from './lib/glsl.js';
 import {S as SKY,makeSky,bakeMoon} from './lib/sky.js';
 import {makeTerrain,makeShards,H,pathD,CX,CZ,RS,TOWN} from './lib/terrain.js';
+import {makeActor} from './act.js';
 import {makeGrass,makeFlowers,makeDew,G} from './lib/grass.js';
 import {K,spline,ss,sss,lerp,clamp,hex,rng,mixv,n2} from './lib/m.js';
 export const TOUCH=13.2,SLAM=14.05;
@@ -10,10 +11,10 @@ const dirAE=(az,el)=>{az*=Math.PI/180;el*=Math.PI/180;return new T.Vector3(Math.
 export const day=t=>K([[18.3,0],[23.2,1,'s']],t);
 // light through the night: five painted moments
 const ENV={d:[0,.30,.52,.72,1],
- zen:['#0b1240','#152360','#33498f','#4a70bb','#4d88d8'],mid:['#22307a','#3b478f','#8d76b4','#a79ccb','#a3c6ea'],hor:['#5457a6','#8b6a9e','#ee947f','#ffb67c','#ffdba6'],
- key:[['#b4c8ff',1.55],['#a9b8f0',.8],['#c890a0',.12],['#ff8a48',1.9],['#ffb868',3.3]],sky:[['#5468c4',.44],['#6272c0',.52],['#a58cc4',.70],['#a89ed2',.78],['#9fb2e6',.80]],gnd:[['#26305e',.42],['#3a3a68',.48],['#6d5470',.55],['#8a6a5c',.6],['#94784e',.62]],
- rim:[['#c4d4ff',1.5],['#a8b4f0',.8],['#ff9a80',.5],['#ff9a58',1.8],['#ffc27a',2.3]],sg:[['#000000',0],['#5a2a50',.25],['#ff6a48',.8],['#ff8a40',1.1],['#ffb45c',1.05]],mg:[['#7f94ff',.42],['#7080d8',.25],['#8080b0',.08],['#8080a0',.03],['#8080a0',.02]],
- mist:[['#4a559c',.8],['#5c5c98',.85],['#c48aa0',.9],['#ffae84',.95],['#ffd29a',.95]],cl:[['#c3ceff',.62],['#8d92d0',.6],['#ff9a90',.9],['#ffb27a',1.15],['#ffe0b0',1.12]],cs:[['#232c66',.8],['#343868',.9],['#6f5a92',.9],['#8a6fa0',.9],['#a398c4',.92]],ce:[['#e8ecff',1.1],['#9098d0',.6],['#ff7a60',.9],['#ff9a50',1.4],['#ffc078',1.2]]};
+ zen:['#060a2a','#0f1c52','#33498f','#4a70bb','#4d88d8'],mid:['#131d58','#33407f','#8d76b4','#a79ccb','#a3c6ea'],hor:['#3a4090','#8b6a9e','#ee947f','#ffb67c','#ffdba6'],
+ key:[['#8fb2ff',1.15],['#95a8ee',.7],['#c890a0',.12],['#ff8a48',1.9],['#ffb868',3.3]],sky:[['#4458b8',.30],['#6272c0',.52],['#a58cc4',.70],['#a89ed2',.78],['#9fb2e6',.80]],gnd:[['#1d2656',.30],['#3a3a68',.48],['#6d5470',.55],['#8a6a5c',.6],['#94784e',.62]],
+ rim:[['#b8ccff',1.5],['#a8b4f0',.8],['#ff9a80',.5],['#ff9a58',1.8],['#ffc27a',2.3]],sg:[['#000000',0],['#5a2a50',.25],['#ff6a48',.8],['#ff8a40',1.1],['#ffb45c',1.05]],mg:[['#7f94ff',.26],['#7080d8',.25],['#8080b0',.08],['#8080a0',.03],['#8080a0',.02]],
+ mist:[['#3a4590',.62],['#5c5c98',.85],['#c48aa0',.9],['#ffae84',.95],['#ffd29a',.95]],cl:[['#aab8f4',.42],['#8d92d0',.6],['#ff9a90',.9],['#ffb27a',1.15],['#ffe0b0',1.12]],cs:[['#1b2458',.62],['#343868',.9],['#6f5a92',.9],['#8a6fa0',.9],['#a398c4',.92]],ce:[['#dfe6ff',.85],['#9098d0',.6],['#ff7a60',.9],['#ff9a50',1.4],['#ffc078',1.2]]};
 const H_=(v)=>Array.isArray(v)?hex(v[0],v[1]):hex(v);const pick=(k,d)=>{const a=ENV.d;let i=1;while(i<a.length-1&&a[i]<d)i++;const u=ss(0,1,(d-a[i-1])/(a[i]-a[i-1]));return mixv(H_(ENV[k][i-1]),H_(ENV[k][i]),clamp(u));};
 export function light(t){const D=day(t);U.uDay.value=D;const s=(u,k)=>u.value.set(...pick(k,D));s(U.uZen,'zen');s(U.uMid,'mid');s(U.uHor,'hor');s(U.uKeyCol,'key');s(U.uSkyAmb,'sky');s(U.uGndAmb,'gnd');s(U.uRim,'rim');s(U.uSunGlow,'sg');s(U.uMoonGlow,'mg');s(U.uMistCol,'mist');s(SKY.uCLit,'cl');s(SKY.uCSh,'cs');s(SKY.uCEdge,'ce');
  const moon=dirAE(lerp(1.6,2.6,t/18)+13*D,lerp(12.6,12.2,t/18)-5.2*D),sun=dirAE(170+4*D,lerp(-9,6.6,ss(.42,1,D))+Math.max(0,t-23.2)*.42);U.uMoonDir.value.copy(moon);U.uSunDir.value.copy(sun);
@@ -46,8 +47,10 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
  // a black 1x1 lamp map until the town exists
  const lm=new T.DataTexture(new Uint8Array(4),1,1);lm.needsUpdate=true;U.uLampMap.value=lm;
  const W={info:'',sc,cam,g,H0,sh};
- const setCam=(t)=>{const c=spline(CAM,t);cam.position.set(c[0],c[1]+H0,c[2]);const tg=V(c[3],c[4]+H0,c[5]);const gy=H(cam.position.x,cam.position.z)+.05;if(cam.position.y<gy)cam.position.y=gy;cam.fov=c[6];cam.up.set(0,1,0);cam.lookAt(tg);cam.rotateZ(c[7]*Math.PI/180);cam.updateMatrixWorld();cam.updateProjectionMatrix();return c;};
- W.setCam=setCam;
+ const setCam=(t)=>{let c=spline(CAM,t);if(W.view!=null){const v=VIEWS[W.view];c=[v[0],v[1],v[2],v[3],v[4],v[5],v[6],0,Math.hypot(v[0]-v[3],v[1]-v[4],v[2]-v[5]),2];}cam.position.set(c[0],c[1]+H0,c[2]);const tg=V(c[3],c[4]+H0,c[5]);const gy=H(cam.position.x,cam.position.z)+.05;if(cam.position.y<gy)cam.position.y=gy;cam.fov=c[6];cam.up.set(0,1,0);cam.lookAt(tg);cam.rotateZ(c[7]*Math.PI/180);cam.updateMatrixWorld();cam.updateProjectionMatrix();return c;};
+ W.setCam=setCam;W.setLight=light;
+ const plate=(x,z)=>{let y=H(x,z)-H0,b=-1,bd=9;const lx=x-CX,lz=z-CZ;if(Math.hypot(lx,lz)<RS&&U.uImp.value.w>0){for(let i=0;i<sh.n;i++){const d=Math.hypot(sh.P[i][0]-lx,sh.P[i][1]-lz);if(d<bd){bd=d;b=i;}}const k=b*4;y+=sh.data[k]+sh.data[k+1]*(lx-sh.P[b][0])+sh.data[k+2]*(lz-sh.P[b][1]);}return y;};
+ const hero=P.get('opt')==='nohero'?null:makeActor(sc,q,{H0,plate,TOUCH,SLAM});W.hero=hero;
  W.pose=(t)=>{ // everything that moves, at time t
   U.uT.value=t;const D=light(t);const imp=U.uImp.value;imp.z=t-TOUCH;imp.w=t-SLAM;
   U.uWind.value.set(.92,.38,K([[0,.8],[11.4,1.05],[12.6,.7],[13.2,.12],[14.2,.10],[16,.6],[21,1.0],[24,.55],[30,.65]],t),0);G.uWave.value.set(0,34,1.95,1);
@@ -56,9 +59,10 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
   const s=t-SLAM;for(let i=0;i<sh.n;i++){const [x,z]=sh.P[i],r=Math.hypot(x,z);const o=i*4,o2=sh.data.length/2+o;let y=0,tx=0,tz=0,tw=0,sx=0,sz=0;if(s>0){const R=((i*7919)%101)/101,R2=((i*104729)%97)/97;const u=s-r*.030;if(u>0){const hit=1-Math.exp(-u*30);const bounce=Math.exp(-u*5.5)*Math.sin(Math.min(u*17,3.14159*4))*.5;const rim=ss(.30,.62,r)*(1-ss(1.35,2.3,r));const am=(rim*(.55+.75*R));const dx=x/Math.max(r,.01),dz=z/Math.max(r,.01);
      y=hit*(-.105*(1-ss(.25,.62,r))+.052*rim*(.4+R)-.012*ss(1.3,2.2,r)*R)+.10*bounce*am;const tl=hit*(-.30*rim*(.6+.8*R)+.07*(1-ss(.0,.35,r)))*(1+bounce*.7);tx=dx*tl*-1+(R2-.5)*.20*hit*rim;tz=dz*tl*-1+(R-.5)*.20*hit*rim;tw=(R2-.5)*.22*hit*rim;sx=dx*hit*(.050*rim+.018);sz=dz*hit*(.050*rim+.018);}}
    sh.data[o]=y;sh.data[o+1]=tx;sh.data[o+2]=tz;sh.data[o+3]=tw;sh.data[o2]=x;sh.data[o2+1]=z;sh.data[o2+2]=sx;sh.data[o2+3]=sz;}sh.tex.needsUpdate=true;
-  W.extra&&W.extra(t,D);return D;};
+  hero&&hero.pose(t);W.extra&&W.extra(t,D);return D;};
  const m4=new T.Matrix4();
- W.frame=async(f,n)=>{const t=f/60;const shut=.55/60;W.pose(t+shut/2);const c=setCam(t+shut/2);U.uCam.value.copy(cam.position);
+ const LOOK=P.get('opt')==='hero';
+ W.frame=async(f,n)=>{let t=f/60;if(LOOK){W.view=f%10;t=[0,6,11.9,14.6,27.6][Math.floor(f/10)];}const shut=.55/60;W.pose(t+shut/2);const c=setCam(t+shut/2);U.uCam.value.copy(cam.position);
   const foc=V(0,H0+.55,.1);const far=V(110,18,-10);const kd=U.uKeyDir.value;const cd=cam.position.distanceTo(foc);
   // shadows once per film frame
   U.uPx.value=0;const inst=gr.update(cam,H,[0,.2,4.2]);dew.sync();g.shadow(sc,'N',kd,foc,clamp(cd*.55+1.2,2.6,4.2),30,0);g.shadow(sc,'F',kd,far,170,320,0);
@@ -72,3 +76,5 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
   const x=W.grade?W.grade(t):{};g.finish({th:lerp(.85,1.25,D),spread:.86,bloom:lerp(.10,.075,D),ray:facing>.2?ss(.2,.6,facing)*ss(.5,.75,D)*.42:0,sp:new T.Vector2(sp.x*.5+.5,sp.y*.5+.5),rayCol:V(1.,.66,.36),ex:lerp(1.18,1.02,D),sa:lerp(1.12,1.10,D),co:.38,vig:.42,seed:f%997,lift:mixv([.010,.010,.030],[.016,.010,.014],D),gain:[1,1,1],...x});
   W.info='blades '+inst+' tris '+g.r.info.render.triangles;g.r.info.reset();};
  return W;}
+// look sheet of the hero in plain light: frame n = view n
+export const VIEWS=[[.9,1.0,2.6,0,.76,0,38],[2.7,1.0,.2,0,.76,0,38],[-1.5,1.1,-2.2,0,.80,0,38],[.35,1.30,.95,0,1.24,0,30],[.55,.35,.85,0,.16,.12,28],[.95,1.0,.65,.45,.95,.1,24]];
