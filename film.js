@@ -83,9 +83,10 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
   if(hero){const P=hero.pose(t);U.uStar4.value.set(P.fL[0],P.fL[1]+H0+.10+(t>SLAM?-.03:0),P.fL[2]+.03,W.star);}pr.set(t);signs(t);W.extra&&W.extra(t,D);return D;};
  const m4=new T.Matrix4();
  const LOOK=P.get('opt')==='hero';
- const count=(t,n)=>{if(n<6)return n;const sh_=.55/60,pr=[];for(const u of[0,1]){setCam(t+sh_*u);cam.matrixWorldInverse.copy(cam.matrixWorld).invert();const d=cam.getWorldDirection(V(0,0,0));pr.push([V(CX,H0+.1,CZ),V(0,H0+.9,.1),cam.position.clone().addScaledVector(d,60)]);if(u===0){W._p=[pr[0][0].clone(),pr[0][1].clone(),pr[0][2].clone()];}W['q'+u]=W._p.map(v=>v.clone().project(cam));}
+ const count=(t,n)=>{if(n<6)return n;const sh_=.55/60,pr=[];const wr=[];for(const u of[0,1]){W.pose(t+sh_*u);setCam(t+sh_*u);if(hero){for(const k of['wL','wR']){const v=hero.rig[k];wr.push(V(v.x,v.y+H0,v.z).applyMatrix4(cam.matrixWorld.clone().invert()).applyMatrix4(cam.projectionMatrix));}}cam.matrixWorldInverse.copy(cam.matrixWorld).invert();const d=cam.getWorldDirection(V(0,0,0));pr.push([V(CX,H0+.1,CZ),V(0,H0+.9,.1),cam.position.clone().addScaledVector(d,60)]);if(u===0){W._p=[pr[0][0].clone(),pr[0][1].clone(),pr[0][2].clone()];}W['q'+u]=W._p.map(v=>v.clone().project(cam));}
   let m=0;for(let i=0;i<3;i++){const a=W.q0[i],b=W.q1[i];if(Math.abs(a.x)<1.2&&Math.abs(a.y)<1.2&&a.z<1)m=Math.max(m,Math.hypot((a.x-b.x)*w/2,(a.y-b.y)*h/2)*1080/h);}
-  const k=t>SLAM-.02&&t<SLAM+.30?26:t>TOUCH-1.1&&t<TOUCH?12:0;return Math.max(n,Math.min(26,k),Math.min(15,Math.ceil(m/2.4)));};
+  if(wr.length===4)for(let i=0;i<2;i++){const a=wr[i],b=wr[i+2];if(Math.abs(a.x)<1.1&&Math.abs(a.y)<1.1&&a.z<1)m=Math.max(m,.75*Math.hypot((a.x-b.x)*w/2,(a.y-b.y)*h/2)*1080/h);}
+  const k=t>SLAM-.02&&t<SLAM+.30?26:t>TOUCH-1.1&&t<TOUCH?12:0;return Math.max(n,Math.min(26,k),Math.min(16,Math.ceil(m/2.4)));};
  W.frame=async(f,n)=>{await ready;let t=f/60;if(LOOK){W.view=f%10;t=[0,6,11.9,14.6,27.6,40][Math.floor(f/10)];}const shut=.55/60;W.pose(t+shut/2);const c=setCam(t+shut/2);U.uCam.value.copy(cam.position);
   const foc=V(0,H0+.55,.1);const far=V(110,18,-10);const kd=U.uKeyDir.value;const cd=cam.position.distanceTo(foc);
   // shadows once per film frame

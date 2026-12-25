@@ -26,8 +26,8 @@ export const CAM=[
  [4.45,[-.64,.81,1.52,  -.01,.68,.06, 30,0, 1.4,5]],
  [5.08,[.30,1.08,1.12,  -1.10,1.10,.17, 26.5,0, 1.6,6]],
  [6.85,[.22,1.08,1.05,  -1.10,1.11,.17, 25.5,0, 1.5,6]],
- [7.46,[-.44,.92,2.62,  -.56,.84,.04, 33,0, 2.6,4]],
- [10.2,[-.46,.90,2.42,  -.55,.85,.04, 32,0, 2.4,4]]];
+ [7.46,[-.44,.92,2.74,  -.56,.795,.04, 33,0, 2.6,4]],
+ [10.2,[-.46,.90,2.56,  -.55,.80,.04, 32,0, 2.4,4]]];
 // ------------------------------------------------ the boy in his hole
 const boy=(t,o)=>{const P={};const br=Math.sin(t*2.2)*.5+.5;const sink=K([[3.92,0],[4.03,1,'out'],[60,1]],t),plop=beat(t,[[4.00,1]]);
  const f=(x,z,y=0)=>{const [a,b]=rotY(YA,x,z);return [a,o.plate(a,b)+y,b];};const v3=(x,y,z)=>{const [a,b]=rotY(YA,x,z);return [a,y,b];};
@@ -57,7 +57,7 @@ const teen=(t,o)=>{const P={};const cr=K([[2.42,0],[3.45,1,'ss'],[60,1]],t);cons
  const tk=speak(M,TEEN,t);const nod=beat(t,[[.46,.05],[1.32,.07],[1.98,.08],[5.05,.06],[5.36,.09],[6.20,.05],[6.62,.09],[8.72,.05],[8.92,.10]]);
  P.pel=[lerp(.022,-.01,cr)+.006*nz(t,.5,1),lerp(.868,.405,cr)+.004*br+(gl+gr)*.5,lerp(-.03,-.075,cr),lerp(.16,.36,cr),lerp(.06,0,cr),lerp(.05,0,cr)];
  P.spi=[lerp(.24,.30,cr)+.016*br+.10*ss(6.0,6.4,t)*0+K([[8.3,0],[8.8,.07],[10.2,.05]],t),lerp(-.05,.05,cr)+K([[.5,0],[1.0,.16,'s'],[2.0,.16],[2.4,0]],t),lerp(-.07,.0,cr)];
- P.head=[K([[0,.36],[.7,.32],[1.1,.10,'s'],[1.75,.10],[2.2,.36,'s'],[3.0,.38],[3.9,.12],[5.0,.10],[5.7,.10],[5.95,.20,'s'],[6.7,.14],[7.1,.18],[8.3,.20],[8.6,.08,'s'],[9.4,.12],[10.2,.13]],t)+nod+.014*nz(t,.8,11),K([[0,-.12],[.75,-.10],[1.12,.52,'s'],[1.55,.52],[1.95,-.08,'s'],[2.4,-.10],[3.6,.0],[5.0,.02],[5.75,.02],[6.0,.10],[7.0,.05],[7.5,-.22],[8.4,-.20],[9,-.26],[10.2,-.28]],t)+.015*nz(t,.6,12),K([[0,.04],[1.2,-.05],[2.2,.08],[5,.03],[5.4,-.08],[6.0,.02],[6.7,.10],[7.5,0],[8.5,-.10],[9.4,-.06],[10.2,-.05]],t)];
+ P.head=[K([[0,.36],[.7,.32],[1.1,.10,'s'],[1.75,.10],[2.2,.36,'s'],[3.0,.38],[3.9,.12],[5.0,.10],[5.7,.10],[5.95,.20,'s'],[6.7,.14],[7.1,.18],[8.3,.20],[8.6,.08,'s'],[9.4,.12],[10.2,.13]],t)+nod+.014*nz(t,.8,11),K([[0,-.12],[.75,-.10],[1.12,.20,'s'],[1.55,.20],[1.95,-.08,'s'],[2.4,-.10],[3.6,.0],[5.0,.02],[5.75,.02],[6.0,.10],[7.0,.05],[7.5,-.22],[8.4,-.20],[9,-.26],[10.2,-.28]],t)+.015*nz(t,.6,12),K([[0,.04],[1.2,-.05],[2.2,.08],[5,.03],[5.4,-.08],[6.0,.02],[6.7,.10],[7.5,0],[8.5,-.10],[9.4,-.06],[10.2,-.05]],t)];
  const mix=(A,B_,k)=>A.map((v,i)=>lerp(v,B_[i],k));
  // left hand: points at the road, later films
  {const pt=K([[.40,0],[.86,1,'back'],[2.02,1],[2.42,0,'s']],t),ph=ss(2.7,3.6,t);const jab=beat(t,[[1.32,1],[1.98,1.2]]);const A0_={w:[.10,-.50,.05],p:[.3,-.1,-1],hx:[.10,-1,.15],back:[1,0,.1],curl:[.25,.28,.32,.36,.2],sp:.2};
@@ -87,7 +87,7 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
   const Q=teen(t,{gl,gr:gr_});tn.set(Q,root);ph.forEach(m=>m.visible=t>2.6);
   const dy=K([[0,-.70],[2.5,-.72],[2.72,.95,'s'],[4.55,.95],[4.75,-.80,'s'],[6.95,-.80],[7.15,.90,'s'],[8.30,.90],[8.48,-.80,'s'],[9.42,-.80],[9.58,.05,'s'],[10.2,.05]],t);const qk=beatQ(t);du.set(DP,.15,[-.12-.10*qk+.03*nz(t,.9,70),dy,K([[0,0],[2.72,.10],[4.75,-.10],[9.42,-.05],[9.58,.16],[10.2,.16]],t),.012*qk+.004*Math.sin(t*3)],qk,.0);
   return 1;};
- const count=(t,n)=>{if(n<6)return n;const s=.55/60,pr=[];for(const u of[0,1]){W.pose(t+s*u);setCam(t+s*u);cam.matrixWorldInverse.copy(cam.matrixWorld).invert();const d=cam.getWorldDirection(V(0,0,0));pr.push([tn.headPos.clone(),V(hero.rig.headPos.x,hero.rig.headPos.y+H0,hero.rig.headPos.z),cam.position.clone().addScaledVector(d,30),V(.4,H0+.4,1.0)].map(v=>v.project(cam)));}let m=0;for(let i=0;i<4;i++){const a=pr[0][i],b=pr[1][i];if(Math.abs(a.x)<1.2&&Math.abs(a.y)<1.2&&a.z<1)m=Math.max(m,Math.hypot((a.x-b.x)*w/2,(a.y-b.y)*h/2)*1080/h);}return Math.max(n,Math.min(16,Math.ceil(m/2.4)));};
+ const count=(t,n)=>{if(n<6)return n;const s=.55/60,pr=[];for(const u of[0,1]){W.pose(t+s*u);setCam(t+s*u);cam.matrixWorldInverse.copy(cam.matrixWorld).invert();const d=cam.getWorldDirection(V(0,0,0));pr.push([tn.headPos.clone(),V(hero.rig.headPos.x,hero.rig.headPos.y+H0,hero.rig.headPos.z),cam.position.clone().addScaledVector(d,30),V(.4,H0+.4,1.0),V(hero.rig.wL.x,hero.rig.wL.y+H0,hero.rig.wL.z),tn.wl.clone()].map(v=>v.project(cam)));}let m=0;for(let i=0;i<6;i++){const a=pr[0][i],b=pr[1][i];if(Math.abs(a.x)<1.2&&Math.abs(a.y)<1.2&&a.z<1)m=Math.max(m,Math.hypot((a.x-b.x)*w/2,(a.y-b.y)*h/2)*1080/h);}return Math.max(n,Math.min(16,Math.ceil(m/2.4)));};
  W.frame=async(f,n)=>{const t=f/60,shut=.55/60;W.pose(t+shut/2);setCam(t+shut/2);U.uCam.value.copy(cam.position);const kd=U.uKeyDir.value;U.uPx.value=0;const inst=gr.update(cam,H,[0,.2,4.2]);cull();g.shadow(sc,'N',kd,V(-.62,H0+.75,.15),2.05,24,0);g.shadow(sc,'F',kd,V(0,8,-34),75,220,0);
   n=count(t,n);W.pose(t+shut/2);setCam(t+shut/2);U.uCam.value.copy(cam.position);U.uPx.value=2*Math.tan(cam.fov*Math.PI/360)/h;
   for(let i=0;i<n;i++){const tt=t+shut*(i+.5)/n;W.pose(tt);const c=setCam(tt);const ap=c[9]/1000,pxl=h/(2*Math.tan(cam.fov*Math.PI/360));const j=(i*5+2)%n,r=Math.sqrt((j+.5)/n),a=j*2.39996+.6,ox=Math.cos(a)*r*ap,oy=Math.sin(a)*r*ap,e=cam.projectionMatrix.elements,fd=c[8];
@@ -96,7 +96,7 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
   g.finish({th:1.25,spread:.86,bloom:.075,ray:0,sp:new T.Vector2(0,0),rayCol:V(1,1,1),ex:1.0,sa:1.12,co:.36,vig:.34,seed:f%997,lift:[.012,.010,.014],gain:[1,1,1]});W.info='n '+n+' blades '+inst+' tris '+g.r.info.render.triangles;g.r.info.reset();};
  return W;}
 const beatQ=t=>{let s=0;for(const b of[9.66,9.86]){const u=t-b;if(u>0&&u<.15)s=Math.max(s,Math.sin(Math.PI*u/.15));}return s;};
-function light(){const s=(u,c,k=1)=>u.value.set(...hex(c,k));U.uDay.value=1;s(U.uZen,'#2f76d2');s(U.uMid,'#78b4ec');s(U.uHor,'#d6e8f0');s(U.uKeyCol,'#ffe6bc',1.72);s(U.uSkyAmb,'#a4c0f4',.86);s(U.uGndAmb,'#8f8a5c',.62);s(U.uRim,'#fff0d0',1.7);s(U.uFillC,'#ffe0c4',.17);s(U.uSunGlow,'#ffd890',.25);s(U.uMoonGlow,'#8080a0',0);s(U.uMistCol,'#e8f0f4');s(SKY.uCLit,'#ffffff',1.05);s(SKY.uCSh,'#a8bce0',.95);s(SKY.uCEdge,'#fff4e0',.6);
+function light(){const s=(u,c,k=1)=>u.value.set(...hex(c,k));U.uDay.value=1;s(U.uZen,'#2f76d2');s(U.uMid,'#78b4ec');s(U.uHor,'#d6e8f0');s(U.uKeyCol,'#ffe4b8',1.60);s(U.uSkyAmb,'#a4c0f4',.82);s(U.uGndAmb,'#8f8a5c',.62);s(U.uRim,'#fff0d0',1.7);s(U.uFillC,'#ffe0c4',.17);s(U.uSunGlow,'#ffd890',.25);s(U.uMoonGlow,'#8080a0',0);s(U.uMistCol,'#e8f0f4');s(SKY.uCLit,'#ffffff',1.05);s(SKY.uCSh,'#a8bce0',.95);s(SKY.uCEdge,'#fff4e0',.6);
  const az=193*Math.PI/180,el=37*Math.PI/180;U.uSunDir.value.set(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el));U.uKeyDir.value.copy(U.uSunDir.value);U.uMoonDir.value.set(.2,-.6,.7).normalize();SKY.uStar.value=0;SKY.uSunI.value=1;SKY.uMoonI.value=0;SKY.uCT.value=12+U.uT.value*.05;SKY.uCloud.value=.72;U.uHaze.value=.00050;U.uMist.value.set(3,5,.0030);U.uLampOn.value=0;U.uStarC.value.set(1.5,.74,.20);}
 // ------------------------------------------------ reeds, lily pads, fish, fence
 function props(sc,q){const R=rng(4711);const add=(P,N,K_,I,un,vs,fs,name,o={})=>{const ge=o.inst?new T.InstancedBufferGeometry():new T.BufferGeometry();ge.setAttribute('position',new T.Float32BufferAttribute(P,3));ge.setAttribute('normal',new T.Float32BufferAttribute(N,3));ge.setAttribute('kd',new T.Float32BufferAttribute(K_,2));ge.setIndex(I);if(o.inst){ge.setAttribute('ri',new T.InstancedBufferAttribute(new Float32Array(o.inst.flat()),4));ge.instanceCount=o.inst.length;}
