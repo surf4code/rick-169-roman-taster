@@ -1,0 +1,11 @@
+import * as T from './vendor/three.module.js';
+import {Gfx} from './lib/gfx.js';
+import {makeWorld} from './film.js';
+const P=new URLSearchParams(location.search);const w=+(P.get('w')||1920),h=+(P.get('h')||1080),ss=+(P.get('ss')||8),q=+(P.get('q')||1);
+const cv=document.getElementById('c');cv.width=w;cv.height=h;
+const t0=performance.now();const g=new Gfx(cv,w,h);const gl=g.r.getContext();const di=gl.getExtension('WEBGL_debug_renderer_info');console.log('GL',di&&gl.getParameter(di.UNMASKED_RENDERER_WEBGL));
+const W=makeWorld(g,{w,h,q,P});console.log('built',((performance.now()-t0)/1000).toFixed(1),'s');
+window.frame=async(f,ext)=>{const T0=performance.now();await W.frame(+f,ss);const px=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const T1=performance.now();
+ const b=await new Promise(k=>cv.toBlob(k,ext==='png'?'image/png':'image/jpeg',.93));const a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));
+ if(P.get('log'))console.log('f',f,'render',((T1-T0)/1000).toFixed(2),'png',((performance.now()-T1)/1000).toFixed(2),W.info||'');return btoa(s);};
+window.READY=1;
