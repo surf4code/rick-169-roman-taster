@@ -24,8 +24,8 @@ export const CAM=[
  [2.20,[-.12,1.10,3.42,  -.58,.88,-.05, 37,0, 3.4,5]],
  [2.82,[-.72,.82,1.62,  -.01,.67,.06, 31,0, 1.5,5]],
  [4.45,[-.64,.81,1.52,  -.01,.68,.06, 30,0, 1.4,5]],
- [5.08,[.30,1.06,1.12,  -1.12,1.10,.16, 30,0, 1.6,6]],
- [6.85,[.22,1.06,1.05,  -1.12,1.11,.16, 29,0, 1.5,6]],
+ [5.08,[.30,1.08,1.12,  -1.10,1.10,.17, 26.5,0, 1.6,6]],
+ [6.85,[.22,1.08,1.05,  -1.10,1.11,.17, 25.5,0, 1.5,6]],
  [7.46,[-.44,.92,2.62,  -.56,.84,.04, 33,0, 2.6,4]],
  [10.2,[-.46,.90,2.42,  -.55,.85,.04, 32,0, 2.4,4]]];
 // ------------------------------------------------ the boy in his hole
@@ -61,7 +61,7 @@ const teen=(t,o)=>{const P={};const cr=K([[2.42,0],[3.45,1,'ss'],[60,1]],t);cons
  const mix=(A,B_,k)=>A.map((v,i)=>lerp(v,B_[i],k));
  // left hand: points at the road, later films
  {const pt=K([[.40,0],[.86,1,'back'],[2.02,1],[2.42,0,'s']],t),ph=ss(2.7,3.6,t);const jab=beat(t,[[1.32,1],[1.98,1.2]]);const A0_={w:[.10,-.50,.05],p:[.3,-.1,-1],hx:[.10,-1,.15],back:[1,0,.1],curl:[.25,.28,.32,.36,.2],sp:.2};
-  const A1={w:[.455+.02*jab,.055+.012*jab,-.045],p:[.05,-1,-.25],hx:[.975,.10,-.20],back:[-.1,.95,.30],curl:[-.02,1.0,1.05,1.0,.72],sp:0};const lift=K([[5.7,0],[6.05,1,'s'],[7.2,.8],[8.4,.7],[10.2,.75]],t);const A2={w:[.085+.004*nz(t,1.1,20),-.045+.060*lift+.004*nz(t,1.3,21),.335],p:[.8,-1,-.15],hx:[-.97,.02,.20],back:[.18,.10,1],curl:[.42,.43,.44,.46,.18],sp:.05};
+  const A1={w:[.455+.02*jab,.055+.012*jab,-.045],p:[.05,-1,-.25],hx:[.975,.10,-.20],back:[-.1,.95,.30],curl:[-.02,1.0,1.05,1.0,.72],sp:0};const lift=K([[5.7,0],[6.05,1,'s'],[7.2,.8],[8.4,.7],[10.2,.75]],t);const A2={w:[.085+.004*nz(t,1.1,20),-.020+.060*lift+.004*nz(t,1.3,21),.335],p:[.8,-1,-.15],hx:[-.93,.02,lerp(-.22,-.62,ss(7.0,7.5,t))],back:[lerp(-.22,-.62,ss(7.0,7.5,t)),.10,.93],curl:[.42,.43,.44,.46,.18],sp:.05};
   const g=k=>mix(mix(A0_[k],A1[k],pt),A2[k],ph);P.aL={w:g('w'),p:g('p'),hx:g('hx'),back:g('back'),curl:g('curl'),spread:lerp(lerp(.2,0,pt),.05,ph),up:.02*pt+.004*br};}
  // right hand: the board under the arm, later standing beside him
  {const k=ss(2.6,3.4,t);const top=[-.40,.424+.415+gr*0,.155];P.aR={w:[.135,-.335,.075],p:[1,-.25,-.35],hx:mix([-.55,-.72,.25],[-.2,0,1],0),back:[.80,-.58,.05],curl:[.52,.52,.54,.56,.30],spread:.15,up:.004*br+.02*k,g:[top[0]-.0,top[1]+.045+(gl+gr)*.5,top[2]-.055],gk:k,pg:[1,.15,-.6],hxg:[-.05,-.22,.97],backg:[.05,1,.22]};if(k>0)P.aR.curl=mix([.52,.52,.54,.56,.30],[.42,.44,.46,.48,.35],k);}
@@ -116,7 +116,7 @@ function props(sc,q){const R=rng(4711);const add=(P,N,K_,I,un,vs,fs,name,o={})=>
  {const M_=mesh((x,y,z)=>{let d=ell(x,y,z,.052,.070,.150);d=smin(d,ell(x,y-.0,z+.165,.020,.030,.060),.04);d=smin(d,smax(ell(x,y,z+.225,.009,.075-.0*z,.045),-(z+.262+abs_(y)*.35),.004),.012);d=smin(d,ell(x,y-.075,z+.005,.007,.034,.060),.012);d=smin(d,ell(Math.abs(x)-.050,y+.035,z-.055,.010,.018,.036),.008);return d;},[-.08,-.10,-.29],[.08,.13,.17],.0062/Math.max(q,.12)**.7);const n=M_.p.length/3;const kd=new Float32Array(n*2);const F=[[-2.35,-5.35,1.0,.1],[-1.25,-6.15,.85,.43],[.35,-5.25,.95,.77],[1.75,-6.0,1.05,.21],[-.75,-4.75,.70,.9],[1.35,.35,.62,.55]];
   const vs=`in vec2 kd;in vec4 ri;out vec3 p;out vec3 nn;out vec3 l;out vec2 k;void main(){float T_=uT*(1.5+.5*ri.w)+ri.w*17.;float cyc=fract(T_*.55);float on=smoothstep(0.,.08,cyc)*smoothstep(.62,.50,cyc);float fl=sin(T_*21.)*on;float jump=max(sin((cyc-.05)/.5*3.14159),0.)*step(cyc,.55)*step(.05,cyc);vec3 q=position,n=normal;l=q;float b=2.6*(.35*fl+.45*jump+.06*sin(uT*2.+ri.w*9.));q.x+=b*q.z*q.z;n=normalize(n+vec3(0.,0.,-2.*b*q.z*n.x));
    // lies on its side
-   q=vec3(q.y,q.x+.045,q.z);n=vec3(n.y,n.x,n.z);float a=ri.w*6.28+floor(T_*.55)*1.7+jump*.9;float c=cos(a),s=sin(a);q=vec3(c*q.x+s*q.z,q.y,-s*q.x+c*q.z)*ri.z;nn=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);p=vec3(ri.x,terrainH(ri.xy)+.17*jump*ri.z,ri.y)+q;k=vec2(ri.w,0.);
+   q=vec3(-q.y,q.x+.045,q.z);n=vec3(-n.y,n.x,n.z);float a=ri.w*6.28+floor(T_*.55)*1.7+jump*.9;float c=cos(a),s=sin(a);q=vec3(c*q.x+s*q.z,q.y,-s*q.x+c*q.z)*ri.z;nn=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);p=vec3(ri.x,terrainH(ri.xy)+.17*jump*ri.z,ri.y)+q;k=vec2(ri.w,0.);
    #ifdef HULL
    p+=nn*clamp(1.8*uPx*length(p-uCam)*uRes.y/1080.,.0008,.010);
    #endif
