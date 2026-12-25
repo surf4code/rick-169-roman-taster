@@ -14,9 +14,9 @@ export const day=t=>K([[18.9,0],[21.4,.50,'s'],[23.8,.80,'lin'],[27.2,1,'s']],t)
 // light through the night: five painted moments
 const ENV={d:[0,.30,.52,.72,1],
  zen:['#060a2a','#0f1c52','#33498f','#4a70bb','#4d88d8'],mid:['#131d58','#33407f','#8d76b4','#a08fc4','#9cc0e8'],hor:['#3a4090','#8b6a9e','#ee947f','#ff9f62','#ffd09a'],
- key:[['#8fb2ff',1.15],['#95a8ee',.7],['#c890a0',.12],['#ff9458',1.25],['#ffcf9a',1.55]],sky:[['#4458b8',.30],['#6272c0',.52],['#a58cc4',.70],['#a89ed2',.78],['#9fb2e6',.80]],gnd:[['#1d2656',.30],['#3a3a68',.48],['#6d5470',.55],['#8a6a5c',.6],['#94784e',.62]],
+ key:[['#8fb2ff',1.15],['#95a8ee',.7],['#c890a0',.12],['#ff9458',1.25],['#ffcf9a',1.50]],sky:[['#4458b8',.30],['#6272c0',.52],['#a58cc4',.70],['#a89ed2',.78],['#9fb2e6',.80]],gnd:[['#1d2656',.30],['#3a3a68',.48],['#6d5470',.55],['#8a6a5c',.6],['#94784e',.62]],
  rim:[['#b8ccff',1.15],['#a8b4f0',.8],['#ff9a80',.5],['#ff9a58',1.3],['#ffcd92',1.2]],sg:[['#000000',0],['#5a2a50',.25],['#ff6040',.42],['#ff7a34',.40],['#ffa850',.34]],
- fi:[['#a9bcff',.40],['#a9b4f0',.38],['#d8a8b8',.34],['#ffc8a0',.16],['#ffd8b8',.10]],mg:[['#7f94ff',.26],['#7080d8',.25],['#8080b0',.08],['#8080a0',.03],['#8080a0',.02]],
+ fi:[['#a9bcff',.47],['#a9b4f0',.38],['#d8a8b8',.34],['#ffc8a0',.16],['#ffd8b8',.10]],mg:[['#7f94ff',.26],['#7080d8',.25],['#8080b0',.08],['#8080a0',.03],['#8080a0',.02]],
  mist:[['#3a4590',.62],['#5c5c98',.85],['#c48aa0',.9],['#ffae84',.95],['#ffd29a',.95]],cl:[['#aab8f4',.42],['#8d92d0',.6],['#ff9a90',.9],['#ffb27a',1.15],['#ffe0b0',1.12]],cs:[['#1b2458',.62],['#343868',.9],['#6f5a92',.9],['#8a6fa0',.9],['#a398c4',.92]],ce:[['#dfe6ff',.85],['#9098d0',.6],['#ff7a60',.9],['#ff9a50',1.4],['#ffc078',1.2]]};
 const H_=(v)=>Array.isArray(v)?hex(v[0],v[1]):hex(v);const pick=(k,d)=>{const a=ENV.d;let i=1;while(i<a.length-1&&a[i]<d)i++;const u=ss(0,1,(d-a[i-1])/(a[i]-a[i-1]));return mixv(H_(ENV[k][i-1]),H_(ENV[k][i]),clamp(u));};
 export function light(t){const D=day(t);U.uDay.value=D;const s=(u,k)=>u.value.set(...pick(k,D));s(U.uZen,'zen');s(U.uMid,'mid');s(U.uHor,'hor');s(U.uKeyCol,'key');s(U.uSkyAmb,'sky');s(U.uGndAmb,'gnd');s(U.uRim,'rim');s(U.uFillC,'fi');s(U.uSunGlow,'sg');s(U.uMoonGlow,'mg');s(U.uMistCol,'mist');s(SKY.uCLit,'cl');s(SKY.uCSh,'cs');s(SKY.uCEdge,'ce');
@@ -41,12 +41,13 @@ export const CAM=[
  [19.3,[-3.4,6.4,3.2,   100,-10.2,-11.6, 11.8,0, 220,0]],
  [21.5,[-2.4,5.6,1.8,   26,3.4,80, 40,0, 150,0]],
  [23.5,[-1.9,3.8,.8,    8.6,7.4,70, 17,0, 150,0]],
- [24.75,[-1.35,1.55,2.35, 6.2,.30,1.55, 36,0, 9,4]],
- [25.75,[-.42,.10,2.44, .02,-.035,1.34, 33,0, .84,3.4]],
- [26.2,[-.52,.13,2.40,  .00,.02,1.30, 33,0, .90,3.4]],
+ [24.90,[-1.35,1.55,2.35, 6.2,.30,1.55, 36,0, 9,4]],
+ [25.80,[-.42,.10,2.44, .02,-.035,1.34, 33,0, .72,3.4]],
+ [26.25,[-.52,.13,2.40,  .00,.02,1.30, 33,0, .78,3.4]],
  [27.35,[-.86,1.15,2.06, .02,1.122,.31, 28,0, 1.76,14]],
  [28.3,[-1.02,1.17,2.16, .05,1.117,.31, 28,0, 1.94,12]],
- [30.0,[-2.9,1.75,4.2,  .92,.66,-.10, 38,0, 4.4,4]]];
+ [29.55,[-2.80,1.72,4.1,  .90,.68,-.08, 38,0, 4.3,4]],
+ [30.0,[-2.95,1.77,4.28,  .93,.66,-.10, 38,0, 4.5,4]]];
 export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,w/h,.05,6000);const H0=H(0,0);const V=(x,y,z)=>new T.Vector3(x,y,z);
  U.uRes.value.set(w,h);U.uImp.value.set(CX,CZ,-1,-1);
  bakeMoon(g,q<1?256:2048);makeSky(sc);makeTerrain(sc,q);const sh=makeShards(sc,q);const gr=makeGrass(sc,q);const fl=makeFlowers(sc,q,H,pathD);const dew=makeDew(sc,gr);
@@ -61,8 +62,8 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
  // chalk: 10 beside the lifted boot, it breaks to 9 with the step, and the question at the end
  const signs=t=>{const put=(s,pos,az,sz,al,dr)=>{s.m.visible=al>.01;if(!s.m.visible)return;const u=s.un;u.uPos.value.set(pos[0],pos[1]+H0,pos[2]);const a=az*Math.PI/180;u.uRt.value.set(Math.cos(a),0,Math.sin(a));u.uUp.value.set(0,1,0);u.uSz.value.set(sz[0],sz[1],0,1);u.uAl.value=al;u.uDraw.value=dr;};
   put(sA,[-.30,.31+.006*Math.sin(t*1.6),.10],-22,[.10,.10],K([[.35,0],[.5,1],[2.9,1],[3.7,0]],t)*.95,K([[.45,-.1],[1.15,1.1,'s']],t));
-  put(sB,[-.66,.66,.42],-14,[.15,.15],K([[14.42,0],[14.48,1],[15.9,1],[16.4,0]],t)*.95,2);
-  put(sC,[1.16,1.42,1.02],43,[.80,.80*.42],K([[28.35,0],[28.5,1]],t)*.98,K([[28.45,-.1],[29.25,1.1,'s']],t));};
+  put(sB,[-1.02,.56,.55],-14,[.16,.16],K([[14.42,0],[14.48,1],[15.9,1],[16.4,0]],t)*.95,2);
+  put(sC,[1.16,1.42,1.02],43,[.80,.80*.42],K([[28.65,0],[28.8,1]],t)*.98,K([[28.75,-.1],[29.45,1.1,'s']],t));};
  W.pose=(t)=>{ // everything that moves, at time t
   U.uT.value=t;const D=light(t);const imp=U.uImp.value;imp.z=t-TOUCH;imp.w=t-SLAM;
   U.uWind.value.set(.92,.38,K([[0,.8],[11.4,1.05],[12.6,.7],[13.2,.12],[14.2,.10],[16,.6],[21,1.0],[24,.55],[30,.65]],t),0);G.uWave.value.set(0,60,1.95,1);
@@ -76,10 +77,14 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
   if(hero){const P=hero.pose(t);U.uStar4.value.set(P.fL[0],P.fL[1]+H0+.10+(t>SLAM?-.06:0),P.fL[2]+.03,W.star);}pr.set(t);signs(t);W.extra&&W.extra(t,D);return D;};
  const m4=new T.Matrix4();
  const LOOK=P.get('opt')==='hero';
+ const count=(t,n)=>{if(n<6)return n;const sh_=.55/60,pr=[];for(const u of[0,1]){setCam(t+sh_*u);cam.matrixWorldInverse.copy(cam.matrixWorld).invert();const d=cam.getWorldDirection(V(0,0,0));pr.push([V(CX,H0+.1,CZ),V(0,H0+.9,.1),cam.position.clone().addScaledVector(d,60)]);if(u===0){W._p=[pr[0][0].clone(),pr[0][1].clone(),pr[0][2].clone()];}W['q'+u]=W._p.map(v=>v.clone().project(cam));}
+  let m=0;for(let i=0;i<3;i++){const a=W.q0[i],b=W.q1[i];if(Math.abs(a.x)<1.2&&Math.abs(a.y)<1.2&&a.z<1)m=Math.max(m,Math.hypot((a.x-b.x)*w/2,(a.y-b.y)*h/2)*1080/h);}
+  const k=t>SLAM-.02&&t<SLAM+.30?26:t>TOUCH-1.1&&t<TOUCH?12:0;return Math.min(28,Math.max(n,k,Math.ceil(m/1.8)));};
  W.frame=async(f,n)=>{await ready;let t=f/60;if(LOOK){W.view=f%10;t=[0,6,11.9,14.6,27.6,40][Math.floor(f/10)];}const shut=.55/60;W.pose(t+shut/2);const c=setCam(t+shut/2);U.uCam.value.copy(cam.position);
   const foc=V(0,H0+.55,.1);const far=V(110,18,-10);const kd=U.uKeyDir.value;const cd=cam.position.distanceTo(foc);
   // shadows once per film frame
   U.uPx.value=0;const inst=gr.update(cam,H,[0,.2,4.2]);dew.sync();cull();g.shadow(sc,'N',kd,foc,clamp(cd*.55+1.2,2.6,4.2),30,0);g.shadow(sc,'F',kd,far,170,320,0);
+  n=LOOK?n:count(t,n);W.pose(t+shut/2);setCam(t+shut/2);U.uCam.value.copy(cam.position);
   const px=2*Math.tan(cam.fov*Math.PI/360)/h;U.uPx.value=px;
   const ap=c[9]/1000,pxl=h/(2*Math.tan(cam.fov*Math.PI/360));const perm=i=>(i*5+2)%n;const sg=Math.sqrt(n);
   for(let i=0;i<n;i++){const tt=t+shut*(i+.5)/n;W.pose(tt);const cc=setCam(tt);const j=perm(i);const r=Math.sqrt((j+.5)/n),a=j*2.39996+.6;const ox=Math.cos(a)*r*ap,oy=Math.sin(a)*r*ap;const e=cam.projectionMatrix.elements;const fd=cc[8];
@@ -88,7 +93,7 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
    g.sub(sc,cam,i,n,{fd,apPx:ap*pxl,max:h*.05,maxPx:h*.02*(ap>0?1:0)},1.25*h/1080);}
   const D=U.uDay.value;const sp=U.uSunDir.value.clone().multiplyScalar(1000).add(cam.position).project(cam);const facing=U.uSunDir.value.dot(cam.getWorldDirection(V(0,0,0)));
   const x=W.grade?W.grade(t):{};g.finish({th:lerp(.85,1.25,D),spread:.86,bloom:lerp(.10,.075,D),ray:facing>.2?ss(.2,.6,facing)*ss(.5,.75,D)*.24:0,sp:new T.Vector2(sp.x*.5+.5,sp.y*.5+.5),rayCol:V(1.,.66,.36),ex:lerp(1.18,1.02,D),sa:lerp(1.12,1.10,D),co:.38,vig:.42,seed:f%997,lift:mixv([.010,.010,.030],[.016,.010,.014],D),gain:[1,1,1],...x});
-  W.info='blades '+inst+' tris '+g.r.info.render.triangles;g.r.info.reset();};
+  W.info='n '+n+' blades '+inst+' tris '+g.r.info.render.triangles;g.r.info.reset();};
  return W;}
 // look sheet of the hero in plain light: frame n = view n
 export const VIEWS=[[.9,1.0,2.7,0,.80,0,38],[2.8,1.0,.2,0,.80,0,38],[-1.5,1.1,-2.3,0,.84,0,38],[.35,1.36,.95,0,1.31,0,30],[.55,.35,.85,0,.16,.12,28],[.95,1.0,.65,.45,.95,.1,24],[0,.80,4.4,0,.78,0,22]];

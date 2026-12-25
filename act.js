@@ -10,7 +10,7 @@ export function perform(t,o){const {TOUCH,SLAM}=o;const T0=TOUCH,S0=SLAM;
  // fall: first back, then forward onto the free foot
  const back=K([[10.9,0],[11.75,1],[12.35,0]],t);const fall=K([[11.95,0],[12.75,.72,'in'],[T0,1,'out'],[30,1]],t);
  const st=[-.074,0,-.03],land=[.066,0,.335];
- const hov=[.084+sw*.010,.158+.018*nz(t,1.3,4)*wob+tr*.5+.06*back,.165+.02*sw2+.05*back];
+ const dip=K([[1.25,0],[1.86,1,'s'],[1.98,1],[2.12,-.30,'out'],[2.5,0]],t);const hov=[.084+sw*.010,.158-.088*dip+.018*nz(t,1.3,4)*wob+tr*(.5+1.2*clamp(dip))+.06*back,.165+.02*sw2+.05*back];
  const fy=K([[11.95,1],[12.75,.42,'in'],[12.98,.13,'lin'],[T0,0,'out']],t);
  const gyS=o.plate(st[0],st[2]),gyL=o.plate(land[0],land[2]);
  const fx=lerp(hov[0],land[0],fall),fz=lerp(hov[2],land[2],ss(0,.9,fall)),fyy=lerp(gyL,hov[1],fy);
@@ -43,7 +43,7 @@ export function perform(t,o){const {TOUCH,SLAM}=o;const T0=TOUCH,S0=SLAM;
  const by=K([[0,.03],[5.6,.03],[5.85,.11],[7.4,.10],[7.8,.03],[11.4,.05],[11.7,.16],[T0-.1,.14],[T0+.02,-.075],[26.7,-.07],[27.0,-.03],[27.45,.15],[28,.06],[30,.08]],t);
  P.brow=[[by+(t>26.8&&t<27.4?.10:0)*ss(26.8,27,t),lerp(wr*.34,-.30,sq),.02,-.02*sq],[by,lerp(wr*.34,-.30,sq),.02,-.02*sq]];
  // mouth: width, open, curve, wobble
- const m=K([[0,[.12,0,-.35,.6,0]],[5.6,[.13,0,-.35,.6,0]],[5.85,[.10,.03,-.2,.2,0]],[6.5,[.10,.025,-.1,.1,0]],[6.95,[.07,.045,0,0,0]],[7.4,[.16,0,-.35,1.0,0]],[7.8,[.15,0,-.4,1.0,0]],[11.2,[.14,0,-.4,.9,0]],[11.6,[.12,.14,-.1,0,0]],[12.4,[.17,.21,-.1,0,0]],[T0-.05,[.17,.20,-.1,0,0]],[T0+.04,[.24,.075,-.15,.25,1]],[26.8,[.23,.070,-.18,.25,1]],[27.4,[.19,.06,-.2,.2,1]],[27.6,[.085,.055,0,0,0]],[28.1,[.09,.05,0,0,0]],[28.6,[.14,0,-.4,.8,0]],[30,[.17,0,-.45,1.0,0]]],t);P.mouth=m;
+ const m=K([[0,[.12,0,-.35,.6,0]],[5.6,[.13,0,-.35,.6,0]],[5.85,[.075,.050,0,0,0]],[6.5,[.075,.045,0,0,0]],[6.95,[.075,.055,0,0,0]],[7.4,[.16,0,-.35,1.0,0]],[7.8,[.15,0,-.4,1.0,0]],[11.2,[.14,0,-.4,.9,0]],[11.6,[.12,.14,-.1,0,0]],[12.4,[.17,.21,-.1,0,0]],[T0-.05,[.17,.20,-.1,0,0]],[T0+.04,[.24,.075,-.15,.25,1]],[26.8,[.23,.070,-.18,.25,1]],[27.4,[.19,.06,-.2,.2,1]],[27.6,[.085,.055,0,0,0]],[28.1,[.09,.05,0,0,0]],[28.6,[.14,0,-.4,.8,0]],[30,[.17,0,-.45,1.0,0]]],t);P.mouth=m;
  P.face=[.75,K([[11.3,1],[11.7,1.10],[T0,1],[27.4,1],[27.55,1.12],[28.2,1.02]],t),sq,0];
  P.sweat=[K([[0,.62],[30,.62]],t),K([[4.6,.62],[7.9,-.05,'in']],t),t>4.7&&t<7.9?ss(4.7,5.1,t):0];if(t>27.6)P.sweat=[-.66,K([[27.7,.55],[30,-.02,'in']],t),ss(27.7,28.1,t)];
  // the firefly: comes in from the side, circles once, sits down on the nose, leaves when he falls (head space, in head radii)
@@ -90,7 +90,7 @@ export function makeActor(sc,q,o){const rig=makeHero(sc,q);const H0=o.H0;
     float D=length(p-uCam);float e=max(abs(uvs.x-.5)*2.-.8,0.)*5.;p+=normal*clamp(2.2*uPx*D*uRes.y/1080.,.0004,.006);
     #endif
     gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;const cut=`if(r.y>.925&&fract(r.x*11.)<.30+.25*smoothstep(.95,1.,r.y))discard;`;const id='.'+(38+tails.indexOf(c));
-   const m=new T.Mesh(g,mat({name:'scarf',side:T.DoubleSide,defines:{HERO:1,FILLK:'1.'},uniforms:{uTail:{value:0}},vs,fs:`in vec3 p;in vec3 nn;in vec3 r;${rig.SC}void main(){${cut}float L=${c.len.toFixed(2)};float y=r.y*L;float e=(1.-r.y)*L;float st=step(abs(e-.115),.016)+step(abs(e-.165),.007)+step(abs(e-.065),.007);vec3 c=knit(vec2(r.x*.118,y),clamp(st,0.,1.));c*=mix(1.,.72,smoothstep(.40,.5,abs(r.x-.5)));vec3 n=normalize(nn);vec3 o=paint(c,n,p,.95,.06,0.);vec3 v=normalize(uCam-p);o+=c*uKeyCol*pow(sat(dot(-v,uKeyDir)*.6+.42),2.5)*.55*shadowAt(p,1.);oC=vec4(fogged(o,p),1.);vec3 q=normalize(mat3(viewMatrix)*n);oN=vec4(q.xy,${id},.9);}`}));m.frustumCulled=false;m.userData.depth=depthMat({vs,dfs:`in vec3 r;void main(){${cut}oC=vec4(1.);}`});sc.add(m);
+   const m=new T.Mesh(g,mat({name:'scarf',side:T.DoubleSide,defines:{HERO:1,FILLK:'1.',RIMK:'.4'},uniforms:{uTail:{value:0}},vs,fs:`in vec3 p;in vec3 nn;in vec3 r;${rig.SC}void main(){${cut}float L=${c.len.toFixed(2)};float y=r.y*L;float e=(1.-r.y)*L;float st=step(abs(e-.115),.016)+step(abs(e-.165),.007)+step(abs(e-.065),.007);vec3 c=knit(vec2(r.x*.118,y),clamp(st,0.,1.));c*=mix(1.,.72,smoothstep(.40,.5,abs(r.x-.5)));vec3 n=normalize(nn);vec3 o=paint(c,n,p,.95,.06,0.);vec3 v=normalize(uCam-p);o+=c*uKeyCol*pow(sat(dot(-v,uKeyDir)*.6+.42),2.5)*.55*shadowAt(p,1.);oC=vec4(fogged(o,p),1.);vec3 q=normalize(mat3(viewMatrix)*n);oN=vec4(q.xy,${id},.9);}`}));m.frustumCulled=false;m.userData.depth=depthMat({vs,dfs:`in vec3 r;void main(){${cut}oC=vec4(1.);}`});sc.add(m);
    const h=new T.Mesh(g,mat({name:'scarf_ink',side:T.BackSide,defines:{HULL:1},vs,fs:`in vec3 p;in vec3 nn;in vec3 r;void main(){${cut}oC=vec4(fogged(vec3(.012,.009,.030)+uRim*.004,p),1.);oN=vec4(0.,0.,${id},0.);}`}));h.frustumCulled=false;sc.add(h);}
  const cr=(a,b,c,d,t)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
  const drawCloth=(c,X)=>{const {nx,ny,nu,nv,pos,nor}=c;const n=nu*nv;const tmp=c.tmp||(c.tmp=new Float32Array(n*3));const G=(i,j,k)=>{i=clamp(i,0,nx-1);j=clamp(j,0,ny-1);return X[(j*nx+i)*3+k];};const row=new Float32Array(4);
