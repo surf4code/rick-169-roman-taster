@@ -45,8 +45,8 @@ export const CAM=[
  [25.80,[-.42,.10,2.44, .02,-.035,1.34, 33,0, .72,3.4]],
  [26.25,[-.52,.13,2.40,  .00,.02,1.30, 33,0, .78,3.4]],
  [27.35,[-.86,1.15,2.06, .02,1.122,.31, 28,0, 1.76,14]],
- [28.3,[-1.02,1.17,2.16, .05,1.117,.31, 28,0, 1.94,12]],
- [29.55,[-2.80,1.72,4.1,  .90,.68,-.08, 38,0, 4.3,4]],
+ [28.0,[-.98,1.17,2.14, .05,1.117,.31, 28,0, 1.92,12]],
+ [29.15,[-2.80,1.72,4.1,  .90,.68,-.08, 38,0, 4.3,4]],
  [30.0,[-2.95,1.77,4.28,  .93,.66,-.10, 38,0, 4.5,4]]];
 export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,w/h,.05,6000);const H0=H(0,0);const V=(x,y,z)=>new T.Vector3(x,y,z);
  U.uRes.value.set(w,h);U.uImp.value.set(CX,CZ,-1,-1);
@@ -62,9 +62,9 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
  const hero=P.get('opt')==='nohero'?null:makeActor(sc,q,{H0,plate,TOUCH,SLAM});W.hero=hero;
  // chalk: 10 beside the lifted boot, it breaks to 9 with the step, and the question at the end
  const signs=t=>{const put=(s,pos,az,sz,al,dr)=>{s.m.visible=al>.01;if(!s.m.visible)return;const u=s.un;u.uPos.value.set(pos[0],pos[1]+H0,pos[2]);const a=az*Math.PI/180;u.uRt.value.set(Math.cos(a),0,Math.sin(a));u.uUp.value.set(0,1,0);u.uSz.value.set(sz[0],sz[1],0,1);u.uAl.value=al;u.uDraw.value=dr;};
-  put(sA,[-.30,.31+.006*Math.sin(t*1.6),.10],-22,[.10,.10],K([[.35,0],[.5,1],[2.9,1],[3.7,0]],t)*.95,K([[.45,-.1],[1.15,1.1,'s']],t));
+  put(sA,[-.145,.295+.005*Math.sin(t*1.6),.30],-24,[.078,.078],K([[.35,0],[.5,1],[2.9,1],[3.7,0]],t)*.95,K([[.45,-.1],[1.15,1.1,'s']],t));
   put(sB,[-1.02,.56,.55],-14,[.16,.16],K([[14.42,0],[14.48,1],[15.9,1],[16.4,0]],t)*.95,2);
-  put(sC,[1.16,1.42,1.02],43,[.80,.80*.42],K([[28.65,0],[28.8,1]],t)*.98,K([[28.75,-.1],[29.45,1.1,'s']],t));};
+  put(sC,[1.16,1.42,1.02],43,[.80,.80*.42],K([[28.30,0],[28.42,1]],t)*.98,K([[28.38,-.1],[29.05,1.1,'s']],t));};
  W.pose=(t)=>{ // everything that moves, at time t
   U.uT.value=t;const D=light(t);const imp=U.uImp.value;imp.z=t-TOUCH;imp.w=t-SLAM;
   U.uWind.value.set(.92,.38,K([[0,.8],[11.4,1.05],[12.6,.7],[13.2,.12],[14.2,.10],[16,.6],[21,1.0],[24,.55],[30,.65]],t),0);G.uWave.value.set(0,60,1.95,1);
