@@ -23,7 +23,7 @@ export function perform(t,o){const {TOUCH,SLAM}=o;const T0=TOUCH,S0=SLAM,F=SLAM+
  P.pel=[px,py-.075*dk+.070*ss(17,18.6,t),pz-.02*dk,lerp(.02,.10,fall)*(1-ss(17,18.6,t))-.10*back,.05*sw+.03,-.05*sw+lerp(.035,0,fall)];
  P.spi=[lerp(.08-.24*back+.05*sw2,.15*(1-ss(17,18.6,t)),fall)+.26*press+.34*dk-.07*jolt+.02*br-.05*fl,.10*sw2*(1-fall)-.16*ss(26.2,27.2,t),.13*sw*(1-fall*.95)];
  // head
- const hx=K([[0,.46],[5.3,.42],[5.75,.06],[6.9,.02],[7.6,-.03],[10.4,.02],[11.3,.05],[11.6,-.20],[12.4,.34],[T0,.26],[S0,.24],[S0+.10,.62,'out'],[17.0,.55],[18.6,.02],[27.45,.0],[27.62,.36],[27.80,.34],[28.05,.16],[28.36,.16],[28.44,-.06,'out'],[30,-.02]],t);
+ const hx=K([[0,.46],[5.3,.42],[5.75,.06],[6.9,.02],[7.6,-.03],[10.4,.02],[11.3,.05],[11.6,-.20],[12.4,.34],[T0,.26],[S0,.24],[S0+.10,.62,'out'],[17.0,.55],[18.6,.02],[27.45,.0],[27.62,.36],[27.80,.34],[28.05,.25],[28.36,.25],[28.44,-.06,'out'],[30,-.02]],t);
  const hy=K([[0,.08],[5.3,.05],[5.75,.02],[6.05,.02],[6.3,.16],[6.6,-.04],[7.0,.0],[T0,0],[26.4,-.28],[27.2,-.44],[27.62,-.34],[28.05,-.56],[28.36,-.56],[28.44,-.44,'out'],[29.2,-.48],[30,-.52]],t);
  P.head=[hx+.02*nz(t,.9,6),hy+.03*nz(t,.7,7)*(1-after),-.05*sw*(1-after)+.03*nz(t,.5,8)+.05*jolt];
  // arms: every pose is a wrist target in the space of the chest, x points away from the body: [wrist, elbow side, fingers, back of the hand, curls, spread, shoulder up]
@@ -36,10 +36,10 @@ export function perform(t,o){const {TOUCH,SLAM}=o;const T0=TOUCH,S0=SLAM,F=SLAM+
   shoo:[[-.015,.17,.325],[.85,-.8,.1],[-.30,.85,.40],[.25,.30,-.9],[.02,.75,.85,.9,.6],.2,.02],
   duck:[[.118,.270,.055],[1,-.15,.35],[-.30,.95,.05],[1,.25,.05],[.20,.16,.18,.22,.1],.55,.055],
   peng:[[.090,-.380,.03],[.35,0,-1],[.93,-.08,.30],[.05,1,.05],[.0,.0,.0,.0,.0],.75,.018],
-  one:[[.225,.060,.110],[.45,-1,-.25],[.03,1,.05],[-.25,.05,-1],[.0,1.0,1.05,1.0,.75],.0,.02]};
- const flat=n=>{const q=A_[n];return [...q[0],...q[1],...q[2],...q[3],...q[4],q[5],q[6]];};
+  one:[[.050,-.175,.255],[1,-.45,-.35],[.02,-.30,.95],[-.10,1,.28],[-.10,1.0,1.05,1.0,.75],.0,.012]};
+ A_.one0=A_.one.map((v,i)=>i===4?[.62,1.0,1.05,1.0,.75]:v);const flat=n=>{const q=A_[n];return [...q[0],...q[1],...q[2],...q[3],...q[4],q[5],q[6]];};
  const kL=[[3.0,'out'],[4.05,'bent','back'],[4.8,'out','s'],[5.55,'low','s'],[5.85,'wide','out3'],[6.55,'scare','s'],[7.75,'scare'],[8.15,'out','back'],[8.75,'bent','s'],[9.15,'out','s'],[9.42,'up','back'],[9.95,'low','s'],[10.45,'bent','s'],[10.8,'out','s'],[12.45,'wide'],[T0,'wide'],[F,'wide'],[F+.11,'duck','out3'],[17.2,'duck'],[18.6,'peng'],[60,'peng']];
- const kR=[[3.0,'low'],[3.9,'out','s'],[4.6,'low','s'],[5.25,'bent','back'],[5.85,'wide','out3'],[6.62,'scare','s'],[7.35,'scare'],[7.85,'shoo','s'],[8.35,'shoo'],[8.62,'out','back'],[9.1,'low','s'],[9.42,'low'],[9.9,'up','back'],[10.45,'out','s'],[10.8,'out'],[12.45,'wide'],[T0,'wide'],[F,'wide'],[F+.13,'duck','out3'],[17.2,'duck'],[18.6,'peng'],[27.72,'peng'],[28.08,'one','s'],[28.36,'one'],[28.47,'peng','out3'],[60,'peng']];
+ const kR=[[3.0,'low'],[3.9,'out','s'],[4.6,'low','s'],[5.25,'bent','back'],[5.85,'wide','out3'],[6.62,'scare','s'],[7.35,'scare'],[7.85,'shoo','s'],[8.35,'shoo'],[8.62,'out','back'],[9.1,'low','s'],[9.42,'low'],[9.9,'up','back'],[10.45,'out','s'],[10.8,'out'],[12.45,'wide'],[T0,'wide'],[F,'wide'],[F+.13,'duck','out3'],[17.2,'duck'],[18.6,'peng'],[27.72,'peng'],[27.98,'one0','s'],[28.12,'one0'],[28.24,'one','s'],[28.38,'one'],[28.47,'peng','out3'],[60,'peng']];
  const wm=K([[10.75,0],[11.1,1],[12.35,1],[12.7,0]],t),ph=t*12.4;
  const arm=s=>{const q=K((s>0?kL:kR).map(k=>[k[0],flat(k[1]),k[2]||'s']),t);const o_=s>0?1:-1;const c=ph+(s>0?0:2.1);
   const w=[q[0]+.018*nz(t,1.9,41+s)*wob*(1-after)+.004*nz(t,8,51+s),q[1]+o_*sw*.05+.030*nz(t,1.5,43+s)*wob*(1-after)+.005*nz(t,9,53+s)*(t>F?1.4:1),q[2]+.020*nz(t,1.2,45+s)*wob*(1-after)];
@@ -51,7 +51,7 @@ export function perform(t,o){const {TOUCH,SLAM}=o;const T0=TOUCH,S0=SLAM,F=SLAM+
  const shut=K([[T0-.12,0],[T0+.02,1],[60,1]],t);let lL=K([[0,.30],[5.45,.30],[5.8,.02],[7.4,.02],[7.8,.24],[10.6,.10],[11.4,.0]],t),lR=lL;
  lL=Math.max(lL,bl(t));lR=Math.max(lR,bl(t));const oL=K([[26.62,1],[26.86,.52,'out'],[27.14,.50],[27.26,.02,'out'],[27.6,.22],[28.0,.10],[28.38,.10],[28.44,0,'out']],t),oR=K([[27.12,1],[27.26,.02,'out'],[27.6,.22],[28.0,.10],[28.38,.10],[28.44,0,'out']],t);
  const b2=clamp(1-Math.abs(t-27.92)/.07)+clamp(1-Math.abs(t-29.62)/.07);if(shut>.01){lL=Math.max(lL,shut>.99&&t>26.55?Math.max(oL,b2):shut);lR=Math.max(lR,shut>.99&&t>27.05?Math.max(oR,b2):shut);}
- const gx=K([[0,.05],[5.4,.05],[5.75,0],[6.0,0],[6.2,.80,'out'],[6.55,-.35],[6.95,.0],[7.7,.0],[26.55,-.35],[27.2,-.30],[27.45,.10],[27.62,.10],[27.86,-.55],[28.38,-.60],[28.44,0,'out'],[28.72,0],[28.84,-.85,'out'],[29.08,-.85],[29.20,.90,'out'],[30,.92]],t),gy=K([[0,-.85],[5.4,-.85],[5.75,.06],[6.0,.05],[6.2,.35,'out'],[6.55,.20],[6.95,-.62],[11.3,-.66],[11.7,-.2],[12.3,-.9],[26.55,.1],[27.4,.1],[27.55,-.95],[27.80,-.95],[27.98,-.35],[28.38,-.30],[28.44,.05,'out'],[30,.0]],t);
+ const gx=K([[0,.05],[5.4,.05],[5.75,0],[6.0,0],[6.2,.80,'out'],[6.55,-.35],[6.95,.0],[7.7,.0],[26.55,-.35],[27.2,-.30],[27.45,.10],[27.62,.10],[27.86,-.55],[28.38,-.60],[28.44,0,'out'],[28.72,0],[28.84,-.85,'out'],[29.08,-.85],[29.20,.90,'out'],[30,.92]],t),gy=K([[0,-.85],[5.4,-.85],[5.75,.06],[6.0,.05],[6.2,.35,'out'],[6.55,.20],[6.95,-.62],[11.3,-.66],[11.7,-.2],[12.3,-.9],[26.55,.1],[27.4,.1],[27.55,-.95],[27.80,-.95],[27.98,-.72],[28.38,-.68],[28.44,.05,'out'],[30,.0]],t);
  const ir=K([[0,.92],[5.7,.92],[5.9,.78],[7.6,.8],[11.3,.75],[11.7,.52],[26.7,.86],[27.26,.86],[27.4,.66],[28.0,.80],[28.38,.80],[28.44,.52,'out'],[30,.62]],t);
  const jt=.02*nz(t,14,30);const xe=K([[6.7,0],[6.98,.92,'out'],[11.35,.92],[11.55,0]],t);P.eye=[[gx+jt-xe,gy,lL,ir],[gx+jt+xe,gy,lR,ir]];
  const sq=K([[T0-.1,0],[T0+.02,1],[26.5,1],[26.8,.9],[27.2,0]],t);const wr=K([[0,.9],[5.6,.9],[5.85,1.0],[11.3,.9],[11.7,.55],[13,.7],[26.4,.6],[27.3,.45],[27.7,.8],[28.38,.6],[28.46,1.0],[30,1.0]],t);
@@ -66,7 +66,7 @@ export function perform(t,o){const {TOUCH,SLAM}=o;const T0=TOUCH,S0=SLAM,F=SLAM+
  if(t>39){ // quiet standing, for the size sheet
   P.pel=[0,.618,0,0,0,0];P.spi=[.03,0,0];P.head=[.02,0,0];P.fL=[.082,0,0,0,.18,0];P.fR=[-.082,0,0,0,-.18,0];const A=s=>({d1:[.20*s,-1,.02],d2:[.10*s,-1,.20],hx:[.03*s,-1,.10],back:[1*s,0,.15],curl:[.22,.26,.30,.34,.2],spread:.1,up:0,fw:0,pole:[0,0,-1]});P.aL=A(1);P.aR=A(-1);P.eye=[[0,0,.12,.9],[0,0,.12,.9]];P.brow=[[.0,-.10,.02,0],[.0,-.10,.02,0]];P.mouth=[.12,0,.15,0,0];P.sweat=[0,0,0];P.face=[.75,1,0,0];P.flyA=0;}
  return P;}
-export function makeActor(sc,q,o){const rig=makeHero(sc,q);const H0=o.H0;
+export function makeActor(sc,q,o){const rig=makeHero(sc,q,o);const H0=o.H0;const act_=o.act||perform;
  // ---- the small knitted shoe on a string ----
  {const M=rig.skin(rig.bootie(),()=>[[B.toy,1]]);rig.addPart('toy',M,16,`void main(){vec3 f=r;float row=floor(f.y*520.);vec3 c=mix(vec3(.93,.80,.46),vec3(.98,.93,.80),step(.012,f.y));float k=abs(fract(f.x*300.+f.z*300.+.5*mod(row,2.))-.5);c*=.78+.38*smoothstep(.0,.4,k);if(length(f-vec3(0.,.003,.016))<.0088)c=vec3(.78,.16,.20);fin(paint(c,normalize(nn),p,.95,.06,0.),1.);}`,{ink:1.5,back:.003});}
  const strU={uA:{value:V(0,0,0)},uB:{value:V(0,1,0)}};const strG=new T.BufferGeometry();{const p=[],i=[];for(let k=0;k<=8;k++)for(const s of[-1,1])p.push(s,k/8,0);for(let k=0;k<8;k++){const a=k*2;i.push(a,a+1,a+2,a+1,a+3,a+2);}strG.setAttribute('position',new T.Float32BufferAttribute(p,3));strG.setIndex(i);}
@@ -77,11 +77,11 @@ export function makeActor(sc,q,o){const rig=makeHero(sc,q);const H0=o.H0;
  const HZ=240,tails=[{len:.80,w:.118,nx:5,ny:26,off:[.072,.998,-.114],dir:[.75,-.3,-.5]},{len:.40,w:.112,nx:5,ny:14,off:[.040,.992,-.124],dir:[.2,-.8,-.5]}];
  const rot=(v,b)=>V(...v).applyMatrix4(b);const bones=rig.bones;
  let simT=null;const tstart=-1.5;const toy={p:null,v:V(0,0,0)};const REC=120;const rec=[];
- const poseAt=t=>{const P=perform(t,o);rig.pose(P);return P;};
+ const poseAt=t=>{const P=act_(t,o);rig.pose(P);return P;};
  const initSim=()=>{poseAt(tstart);for(const c of tails){c.x=[];c.o=[];const a=rot(c.off,bones[B.che]);for(let j=0;j<c.ny;j++)for(let i=0;i<c.nx;i++){const s=j/(c.ny-1)*c.len;const p=[a.x+c.dir[0]*s,a.y+c.dir[1]*s,a.z+c.dir[2]*s+(i/(c.nx-1)-.5)*c.w];c.x.push(p.slice());c.o.push(p.slice());}}
   const h=rot([.130,.645,.066],bones[B.pel]);toy.p=h.clone().add(V(.02,-.085,0));toy.o=toy.p.clone();toy.h=h;simT=tstart;rec.length=0;};
  const caps=()=>{const c=(b,p)=>V(...p).applyMatrix4(bones[b]);return [[c(B.che,[0,.80,0]),c(B.che,[0,.945,-.004]),.124],[c(B.pel,[0,.60,0]),c(B.spi,[0,.76,0]),.130],[c(B.uL,[J.shX,J.shY,0]),c(B.uL,[J.shX+.132,J.shY-.158,0]),.061],[c(B.uR,[-J.shX,J.shY,0]),c(B.uR,[-J.shX-.132,J.shY-.158,0]),.061],[c(B.hea,J.hea),c(B.hea,J.hea),HR+.012],[c(B.tL,[J.hipX,.58,0]),c(B.tL,[J.hipX,.36,0]),.090],[c(B.tR,[-J.hipX,.58,0]),c(B.tR,[-J.hipX,.36,0]),.090]];};
- const step=(t,dt,n)=>{poseAt(t);const cs=n%4===0||!step.c?(step.c=caps()):step.c;const heavy=t>o.SLAM,fl=t>o.TOUCH&&!heavy;const g=heavy?-98:fl?.9:-9.8;const wk=K([[0,.95],[11.4,1.25],[12.6,.8],[o.TOUCH,.05],[14.2,.04],[16,.5],[21,.9],[24,.5],[30,.6]],t);
+ const step=(t,dt,n)=>{poseAt(t);const cs=n%4===0||!step.c?(step.c=caps()):step.c;const heavy=t>o.SLAM,fl=t>o.TOUCH&&!heavy;const g=heavy?-98:fl?.9:-9.8;const wk=o.wind!=null?o.wind:K([[0,.95],[11.4,1.25],[12.6,.8],[o.TOUCH,.05],[14.2,.04],[16,.5],[21,.9],[24,.5],[30,.6]],t);
   const wind=(x,y,z)=>{const g0=.55+.9*n2(x*.8-t*1.7,z*.8+t*.3,40);const a=(n2(t*1.1+x,y*2,41)-.5)*1.2;return [wk*(6.2*g0),wk*(1.6*(n2(t*1.7+y,x*2.2-t*3.2,42)-.32)*2.2),wk*(1.2*g0+5.0*a)];};
   for(const c of tails){const {x,nx,ny}=c;const a=rot(c.off,bones[B.che]);const ax=V(0,1,0).transformDirection(bones[B.che]);const sx=c.len/(ny-1),sw=c.w/(nx-1);const drag=1-(heavy?.5:1.1)*dt;
    // wind pushes on the face of the cloth
@@ -122,6 +122,6 @@ export function makeActor(sc,q,o){const rig=makeHero(sc,q);const H0=o.H0;
   tails.forEach((c,k)=>{const A=a.c[k],B_=b.c[k];const X=c.X||(c.X=new Float32Array(A.length));for(let j=0;j<A.length;j++)X[j]=A[j]+(B_[j]-A[j])*u;drawCloth(c,X);});
   {const e=V(J.hea[0]+P.fly[0]*HR,J.hea[1]+P.fly[1]*HR,J.hea[2]+P.fly[2]*HR).applyMatrix4(rig.bones[B.hea]);const j=(1-P.sit);e.x+=.012*Math.sin(t*9)*j;e.y+=.012*Math.sin(t*11.3)*j;flU.uFp.value.set(e.x,e.y+H0,e.z);flU.uFa.value=P.flyA;const L=rig.FU.uFly.value;L.set(e.x,e.y+H0,e.z,P.flyA);}
   rig.lift(H0);strU.uA.value.copy(h).setY(h.y+H0);strU.uB.value.copy(p).addScaledVector(y,.024).setY(p.y+y.y*.024+H0);
-  const F=rig.FU;for(let k=0;k<2;k++){F.uEye.value[k].set(...P.eye[k]);F.uBrow.value[k].set(...P.brow[k]);}F.uMouth.value.set(...P.mouth.slice(0,4));F.uMouth2.value.set(0,0,P.mouth[4],0);F.uFace.value.set(...P.face);rig.sw.uSw.value.set(P.sweat[0],P.sweat[1],P.sweat[2],0);
+  const F=rig.FU;for(let k=0;k<2;k++){F.uEye.value[k].set(...P.eye[k]);F.uBrow.value[k].set(...P.brow[k]);}F.uMouth.value.set(...P.mouth.slice(0,4));F.uMouth2.value.set(0,0,P.mouth[4],0);F.uFace.value.set(...P.face);if(P.talk){F.uTalk.value.set(...P.talk);F.uTalk2.value.set(...P.talk2);}rig.sw.uSw.value.set(P.sweat[0],P.sweat[1],P.sweat[2],0);
   [P.fL,P.fR].forEach((f,k)=>{const s=k?-1:1;const c=Math.cos(f[4]),n=Math.sin(f[4]);const g=o.plate(f[0],f[2]);U.uFoot.value[k].set(f[0]+n*.045,Math.max(0,f[1]-g),f[2]+c*.045,1);U.uFootD.value[k].set(n,c,0,0);});return P;};
  return {rig,pose:rig.act};}

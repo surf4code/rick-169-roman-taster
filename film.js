@@ -20,7 +20,7 @@ const ENV={d:[0,.30,.52,.72,1],
  mist:[['#3a4590',.62],['#5c5c98',.85],['#c48aa0',.9],['#ffae84',.95],['#f3e6da',1.0]],cl:[['#aab8f4',.42],['#8d92d0',.6],['#ff9a90',.9],['#ffb27a',1.15],['#ffe0b0',1.12]],cs:[['#1b2458',.62],['#343868',.9],['#6f5a92',.9],['#8a6fa0',.9],['#a398c4',.92]],ce:[['#dfe6ff',.85],['#9098d0',.6],['#ff7a60',.9],['#ff9a50',1.4],['#ffc078',1.2]]};
 const H_=(v)=>Array.isArray(v)?hex(v[0],v[1]):hex(v);const pick=(k,d)=>{const a=ENV.d;let i=1;while(i<a.length-1&&a[i]<d)i++;const u=ss(0,1,(d-a[i-1])/(a[i]-a[i-1]));return mixv(H_(ENV[k][i-1]),H_(ENV[k][i]),clamp(u));};
 export function light(t){const D=day(t);U.uDay.value=D;const s=(u,k)=>u.value.set(...pick(k,D));s(U.uZen,'zen');s(U.uMid,'mid');s(U.uHor,'hor');s(U.uKeyCol,'key');s(U.uSkyAmb,'sky');s(U.uGndAmb,'gnd');s(U.uRim,'rim');s(U.uFillC,'fi');s(U.uSunGlow,'sg');s(U.uMoonGlow,'mg');s(U.uMistCol,'mist');s(SKY.uCLit,'cl');s(SKY.uCSh,'cs');s(SKY.uCEdge,'ce');
- const moon=dirAE(lerp(1.6,2.6,t/18)+20*ss(0,1,D),lerp(12.6,12.2,t/18)-3.4*D),sun=dirAE(K([[18,169],[24.4,172,'lin'],[26.6,150,'s'],[30,151,'lin']],t),K([[18.5,-10],[21.3,-2.6],[23.6,4.9,'out'],[30,8.6,'lin']],t));U.uMoonDir.value.copy(moon);U.uSunDir.value.copy(sun);
+ const moon=dirAE(lerp(1.6,2.6,t/18)+20*ss(0,1,D),lerp(12.6,12.2,t/18)-3.4*D),sun=dirAE(K([[18,169],[24.4,172,'lin'],[26.6,163,'s'],[30,164,'lin']],t),K([[18.5,-10],[21.3,-2.6],[23.6,4.9,'out'],[30,8.6,'lin']],t));U.uMoonDir.value.copy(moon);U.uSunDir.value.copy(sun);
  const useSun=D>.52;U.uKeyDir.value.copy(useSun?new T.Vector3(sun.x,Math.max(sun.y,.05),sun.z).normalize():moon.clone().setY(moon.y+.18).normalize());
  SKY.uStar.value=1-ss(.12,.5,D);SKY.uSunI.value=ss(.40,.55,D);SKY.uCT.value=t*.25+6.0*ss(18.6,24.0,t);SKY.uCloud.value=lerp(.30,.62,D);SKY.uMoonI.value=lerp(1,.25,D);const a=-.35*D-t*.0012;SKY.uRot.value.setFromMatrix4(new T.Matrix4().makeRotationAxis(new T.Vector3(.2,.75,.62).normalize(),a));
  U.uHaze.value=lerp(lerp(.0019,.00058,ss(0,.7,D)),.00036,ss(.75,1,D));const M=ss(.80,1,D);U.uMist.value.set(lerp(lerp(3,4,D),2.4,M),lerp(lerp(6,8,D),3.6,M),lerp(lerp(.0045,.0040,ss(.4,.8,D)),.034,M));U.uLampOn.value=1-ss(.45,.8,D);return D;}
@@ -47,8 +47,8 @@ export const CAM=[
  [26.20,[-.62,.15,2.36,  .00,.05,1.26, 33,0, .80,3.4]],
  [27.30,[-1.62,1.13,1.60, .02,1.125,.27, 28,0, 1.9,4]],
  [28.05,[-1.80,1.15,1.62, .05,1.115,.28, 28,0, 2.0,3.4]],
- [29.15,[-4.25,1.80,2.10, .90,.68,.36, 38,0, 4.6,2.5]],
- [30.0,[-4.45,1.86,2.18, .96,.66,.38, 38,0, 4.8,2.5]]];
+ [29.15,[-4.25,1.72,2.10, .90,.80,.36, 38,0, 4.6,2.5]],
+ [30.0,[-4.45,1.78,2.18, .96,.80,.38, 38,0, 4.8,2.5]]];
 // how much the lens follows the face of the hero
 const FOLLOW=[[0,0],[3.6,0],[4.4,1],[12.2,1],[12.7,0],[14.1,0],[14.4,1],[15.2,1],[15.7,0],[26.02,0],[26.40,1],[30,1]];
 // the hit: three still pictures first, then everything catches up
@@ -69,13 +69,13 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
  const signs=t=>{const put=(s,pos,az,sz,al,dr)=>{s.m.visible=al>.01;if(!s.m.visible)return;const u=s.un;u.uPos.value.set(pos[0],pos[1]+H0,pos[2]);const a=az*Math.PI/180;u.uRt.value.set(Math.cos(a),0,Math.sin(a));u.uUp.value.set(0,1,0);u.uSz.value.set(sz[0],sz[1],0,1);u.uAl.value=al;u.uDraw.value=dr;};
   put(sA,[-.145,.295+.005*Math.sin(t*1.6),.30],-24,[.078,.078],K([[.35,0],[.5,1],[2.9,1],[3.7,0]],t)*.95,K([[.45,-.1],[1.15,1.1,'s']],t));
   put(sB,[-1.02,.56,.55],-14,[.16,.16],K([[14.42,0],[14.48,1],[15.9,1],[16.4,0]],t)*.95,2);
-  put(sC,[.44,1.52,1.24],73,[.80,.80*.42],K([[28.30,0],[28.42,1]],t)*.98,K([[28.38,-.1],[29.05,1.1,'s']],t));};
+  put(sC,[.44,1.80,1.24],73,[.80,.80*.42],K([[28.30,0],[28.42,1]],t)*.98,K([[28.38,-.1],[29.05,1.1,'s']],t));};
  W.pose=(t)=>{t=hold(t); // everything that moves, at time t
   U.uT.value=t;const D=light(t);const imp=U.uImp.value;imp.z=t-TOUCH;imp.w=t-SLAM;
   U.uWind.value.set(.92,.38,K([[0,.8],[11.4,1.05],[12.6,.7],[13.2,.12],[14.2,.10],[16,.6],[21,1.0],[24,.55],[30,.65]],t),0);G.uWave.value.set(0,60,1.95,1);
   dew.un.uLift.value.set(t-TOUCH,t-SLAM,0,0);dew.un.uDew.value=1;fl.O.uOpen.value=K([[0,.35],[19,.35],[25,1]],t);
   // the star: a slow pulse in the lifted boot, a burst through the cracks at the hit, embers afterwards
-  const pul=.62+.38*Math.sin(t*2.6)**2;const sl=t-SLAM;W.star=(sl<0?K([[0,.34],[11.5,.34],[12.9,.55],[TOUCH,.8],[SLAM-.05,.10]],t)*pul:6.5*Math.exp(-sl*3.6)+.30*pul)*(1-.80*D);U.uStarC.value.set(...mixv([1.5,.74,.20],[1.5,1.22,.78],ss(-.02,.02,sl)*(1-.6*ss(.8,2.2,sl))));U.uCrack.value=sl<0?0:0*(1-Math.exp(-sl*60))*(1.25*Math.exp(-sl*1.35)+.10*pul)*(1-D);
+  const pul=.62+.38*Math.sin(t*2.6)**2;const sl=t-SLAM;W.star=(sl<0?K([[0,.34],[11.5,.34],[12.9,.55],[TOUCH,.8],[SLAM-.05,.10]],t)*pul:(sl<.03?2.6:2.2*Math.exp(-(sl-.03)*2.6))+.26*pul)*(1-.80*D);U.uStarC.value.set(...mixv([1.5,.74,.20],[1.5,1.22,.78],ss(-.02,.02,sl)*(1-.6*ss(.8,2.2,sl))));U.uCrack.value=sl<0?0:0*(1-Math.exp(-sl*60))*(1.25*Math.exp(-sl*1.35)+.10*pul)*(1-D);
   // plates: a jolt outwards from the foot, then they stay tilted
   const s=t-SLAM;for(let i=0;i<sh.n;i++){const [x,z]=sh.P[i],r=Math.hypot(x,z);const o=i*4,o2=sh.data.length/2+o;let y=0,tx=0,tz=0,tw=0,sx=0,sz=0;if(s>0){const R=((i*7919)%101)/101,R2=((i*104729)%97)/97;const u=s-r*.030;if(u>0){const hit=1-Math.exp(-u*30);const bounce=Math.exp(-u*5.5)*Math.sin(Math.min(u*17,3.14159*4))*.5;const rim=ss(.30,.62,r)*(1-ss(1.35,2.3,r));const am=(rim*(.55+.75*R));const dx=x/Math.max(r,.01),dz=z/Math.max(r,.01);
      y=hit*(-.115*(1-ss(.25,.62,r))+.088*rim*(.35+R)-.014*ss(1.3,2.2,r)*R)+.13*bounce*am;const tl=hit*(-.44*rim*(.55+.8*R)+.07*(1-ss(.0,.35,r)))*(1+bounce*.6);tx=dx*tl*-1+(R2-.5)*.20*hit*rim;tz=dz*tl*-1+(R-.5)*.20*hit*rim;tw=(R2-.5)*.26*hit*rim;sx=dx*hit*(.085*rim*(.5+R)+.022);sz=dz*hit*(.085*rim*(.5+R)+.022);}}
