@@ -37,7 +37,7 @@ jobs:
       - name: prepare
         run: |
           (npm pack three@0.187.0 --silent && tar xzf three-0.187.0.tgz && mkdir -p vendor && cp package/build/three.core.js package/build/three.module.js vendor/) &
-          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers libegl1 libgl1-mesa-dri $([ "${{ needs.plan.outputs.mode }}" = film ] && echo ffmpeg) >/dev/null 2>&1 && break; sleep 4; done; wait; ls vendor
+          for i in 1 2 3 4; do timeout 100 sudo apt-get update -qq && timeout 200 sudo apt-get install -y -qq mesa-vulkan-drivers libegl1 libgl1-mesa-dri $([ "${{ needs.plan.outputs.mode }}" = film ] && echo ffmpeg) >/dev/null 2>&1 && break; sleep 4; done; wait; ls vendor
       - name: draw
         run: |
           Q=$(python3 -c "import json;r=json.load(open('request.json'));print('&'.join(f'{k}={r[k]}' for k in ('w','h','ss','q','opt') if k in r)+'&log=1')")
