@@ -20,37 +20,38 @@ const ENV={d:[0,.30,.52,.72,1],
  mist:[['#3a4590',.62],['#5c5c98',.85],['#c48aa0',.9],['#ffae84',.95],['#ffd29a',.95]],cl:[['#aab8f4',.42],['#8d92d0',.6],['#ff9a90',.9],['#ffb27a',1.15],['#ffe0b0',1.12]],cs:[['#1b2458',.62],['#343868',.9],['#6f5a92',.9],['#8a6fa0',.9],['#a398c4',.92]],ce:[['#dfe6ff',.85],['#9098d0',.6],['#ff7a60',.9],['#ff9a50',1.4],['#ffc078',1.2]]};
 const H_=(v)=>Array.isArray(v)?hex(v[0],v[1]):hex(v);const pick=(k,d)=>{const a=ENV.d;let i=1;while(i<a.length-1&&a[i]<d)i++;const u=ss(0,1,(d-a[i-1])/(a[i]-a[i-1]));return mixv(H_(ENV[k][i-1]),H_(ENV[k][i]),clamp(u));};
 export function light(t){const D=day(t);U.uDay.value=D;const s=(u,k)=>u.value.set(...pick(k,D));s(U.uZen,'zen');s(U.uMid,'mid');s(U.uHor,'hor');s(U.uKeyCol,'key');s(U.uSkyAmb,'sky');s(U.uGndAmb,'gnd');s(U.uRim,'rim');s(U.uFillC,'fi');s(U.uSunGlow,'sg');s(U.uMoonGlow,'mg');s(U.uMistCol,'mist');s(SKY.uCLit,'cl');s(SKY.uCSh,'cs');s(SKY.uCEdge,'ce');
- const moon=dirAE(lerp(1.6,2.6,t/18)+13*ss(0,1,D),lerp(12.6,12.2,t/18)-4.6*D),sun=dirAE(K([[18,169],[30,175,'lin']],t),K([[18.5,-10],[21.3,-2.6],[23.6,4.9,'out'],[30,8.6,'lin']],t));U.uMoonDir.value.copy(moon);U.uSunDir.value.copy(sun);
+ const moon=dirAE(lerp(1.6,2.6,t/18)+20*ss(0,1,D),lerp(12.6,12.2,t/18)-3.4*D),sun=dirAE(K([[18,169],[30,175,'lin']],t),K([[18.5,-10],[21.3,-2.6],[23.6,4.9,'out'],[30,8.6,'lin']],t));U.uMoonDir.value.copy(moon);U.uSunDir.value.copy(sun);
  const useSun=D>.52;U.uKeyDir.value.copy(useSun?new T.Vector3(sun.x,Math.max(sun.y,.05),sun.z).normalize():moon.clone().setY(moon.y+.18).normalize());
  SKY.uStar.value=1-ss(.12,.5,D);SKY.uSunI.value=ss(.40,.55,D);SKY.uCT.value=t*.25+6.0*ss(18.6,24.0,t);SKY.uCloud.value=lerp(.30,.62,D);SKY.uMoonI.value=lerp(1,.25,D);const a=-.35*D-t*.0012;SKY.uRot.value.setFromMatrix4(new T.Matrix4().makeRotationAxis(new T.Vector3(.2,.75,.62).normalize(),a));
  U.uHaze.value=lerp(.0019,.00085,D);U.uMist.value.set(lerp(3,4,D),lerp(6,8,D),lerp(.0045,.0050,ss(.4,.8,D))*(1-.35*ss(.8,1,D)));U.uLampOn.value=1-ss(.45,.8,D);return D;}
 // camera: [t,[eye xyz, target xyz, lens angle, roll, focus distance, aperture mm]] (heights from the hilltop)
 export const CAM=[
- [0,   [.46,.165,.90,   .055,.165,.12, 31,0, .80,11]],
- [2.7, [.33,.200,.94,   .045,.185,.10, 31,0, .84,11]],
+ [0,   [.45,.150,.92,   .050,.165,.12, 31,0, .82,11]],
+ [2.7, [.33,.200,.95,   .040,.185,.10, 31,0, .85,11]],
  [5.4, [.22,.98,1.72,   .02,1.22,0, 27,0, 1.60,18]],
- [7.7, [.10,.99,1.90,   .02,1.20,0, 27,0, 1.80,18]],
+ [7.7, [.10,.99,1.86,   .02,1.20,0, 26,0, 1.76,18]],
  [10.1,[-.50,-1.95,12.9, .04,.98,0, 15.5,0, 12.9,10]],
  [11.5,[-.50,-1.90,12.6, .04,.98,0, 14.6,0, 12.6,10]],
  [12.8,[.60,.36,1.26,   .06,.085,.30, 32,-2, 1.10,8]],
  [13.95,[.55,.33,1.20,  .06,.055,.32, 29,-2, 1.02,8]],
- [14.6,[.72,.86,1.95,   .04,.10,.28, 37,-1, 1.90,5]],
- [15.7,[.70,1.75,3.35,  .02,.30,.15, 40,0, 3.5,4]],
+ [14.6,[.74,.92,2.05,   .04,.18,.28, 38,-1, 2.0,5]],
+ [15.7,[.74,1.75,3.45,  .02,.42,.15, 40,0, 3.6,4]],
  [17.0,[-3.4,5.0,3.9,   30,-3.4,-3.2, 40,0, 30,0]],
- [18.2,[-3.6,6.4,3.5,   100,-17.3,-13.2, 12.6,0, 220,0]],
- [19.3,[-3.4,6.4,3.2,   100,-16.7,-12.4, 11.8,0, 220,0]],
- [21.5,[-2.4,5.6,1.8,   26,3.2,80, 40,0, 150,0]],
- [23.5,[-1.9,3.6,.2,    8.4,7.2,70, 17.5,0, 150,0]],
- [25.1,[-.92,.045,-.62, -.02,.02,.32, 34,0, .60,9]],
- [25.7,[-1.02,.11,-.55, .02,.12,.34, 34,0, 1.10,9]],
- [27.4,[-1.02,1.10,1.95, .02,1.07,.31, 28,0, 1.72,14]],
- [28.3,[-1.10,1.12,2.08, .05,1.07,.31, 28,0, 1.90,12]],
+ [18.1,[-3.6,6.4,3.5,   100,-11.0,-12.4, 12.8,0, 220,0]],
+ [19.3,[-3.4,6.4,3.2,   100,-10.2,-11.6, 11.8,0, 220,0]],
+ [21.5,[-2.4,5.6,1.8,   26,3.4,80, 40,0, 150,0]],
+ [23.5,[-1.9,3.8,.8,    8.6,7.4,70, 17,0, 150,0]],
+ [24.75,[-1.35,1.55,2.35, 6.2,.30,1.55, 36,0, 9,4]],
+ [25.75,[-.42,.10,2.44, .02,-.035,1.34, 33,0, .98,7]],
+ [26.2,[-.52,.13,2.40,  .00,.02,1.30, 33,0, 1.02,7]],
+ [27.35,[-.86,1.10,2.02, .02,1.075,.31, 28,0, 1.72,14]],
+ [28.3,[-1.02,1.12,2.12, .05,1.07,.31, 28,0, 1.90,12]],
  [30.0,[-2.9,1.75,4.2,  .92,.66,-.10, 38,0, 4.4,4]]];
 export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,w/h,.05,6000);const H0=H(0,0);const V=(x,y,z)=>new T.Vector3(x,y,z);
  U.uRes.value.set(w,h);U.uImp.value.set(CX,CZ,-1,-1);
  bakeMoon(g,q<1?256:2048);makeSky(sc);makeTerrain(sc,q);const sh=makeShards(sc,q);const gr=makeGrass(sc,q);const fl=makeFlowers(sc,q,H,pathD);const dew=makeDew(sc,gr);
  for(let i=0;i<sh.n;i++){sh.data.set([0,0,0,0],i*4);sh.data.set([sh.P[i][0],sh.P[i][1],0,0],(sh.data.length/2)+i*4);}sh.tex.needsUpdate=true;
- makeTown(sc,q);const pr=makeProps(sc,q,{H0,TOUCH,SLAM,sh});
+ const n0=sc.children.length;makeTown(sc,q);const twn=sc.children.slice(n0).filter(m=>/houses|street|lamps|lampglow/.test(m.material.name));const fru=new T.Frustum(),fm=new T.Matrix4(),ts=new T.Sphere(V(TOWN[0],10,TOWN[1]),150);const cull=()=>{fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fru.setFromProjectionMatrix(fm);const v=fru.intersectsSphere(ts);twn.forEach(m=>m.visible=v);sc.children.forEach(m=>{if(m.userData.sector){m.visible=fru.intersectsSphere(m.userData.sector);}});};const pr=makeProps(sc,q,{H0,TOUCH,SLAM,sh});
  const sA=pr.sign('./sign/a.png'),sB=pr.sign('./sign/b.png'),sC=pr.sign('./sign/c.png');const ready=Promise.all([sA.done,sB.done,sC.done]);
  const W={info:'',sc,cam,g,H0,sh};
  const setCam=(t)=>{let c=spline(CAM,t);if(W.view!=null){const v=VIEWS[W.view];c=[v[0],v[1],v[2],v[3],v[4],v[5],v[6],0,Math.hypot(v[0]-v[3],v[1]-v[4],v[2]-v[5]),2];}cam.position.set(c[0],c[1]+H0,c[2]);const tg=V(c[3],c[4]+H0,c[5]);const gy=H(cam.position.x,cam.position.z)+.05;if(cam.position.y<gy)cam.position.y=gy;cam.fov=c[6];cam.up.set(0,1,0);cam.lookAt(tg);cam.rotateZ(c[7]*Math.PI/180);cam.updateMatrixWorld();cam.updateProjectionMatrix();return c;};
@@ -59,24 +60,26 @@ export function makeWorld(g,{w,h,q,P}){const sc=new T.Scene(),cam=new T.Perspect
  const hero=P.get('opt')==='nohero'?null:makeActor(sc,q,{H0,plate,TOUCH,SLAM});W.hero=hero;
  // chalk: 10 beside the lifted boot, it breaks to 9 with the step, and the question at the end
  const signs=t=>{const put=(s,pos,az,sz,al,dr)=>{s.m.visible=al>.01;if(!s.m.visible)return;const u=s.un;u.uPos.value.set(pos[0],pos[1]+H0,pos[2]);const a=az*Math.PI/180;u.uRt.value.set(Math.cos(a),0,Math.sin(a));u.uUp.value.set(0,1,0);u.uSz.value.set(sz[0],sz[1],0,1);u.uAl.value=al;u.uDraw.value=dr;};
-  put(sA,[-.20,.30+.006*Math.sin(t*1.6),.10],-20,[.095,.095],K([[.35,0],[.5,1],[2.9,1],[3.7,0]],t)*.95,K([[.45,-.1],[1.15,1.1,'s']],t));
+  put(sA,[-.30,.31+.006*Math.sin(t*1.6),.10],-22,[.10,.10],K([[.35,0],[.5,1],[2.9,1],[3.7,0]],t)*.95,K([[.45,-.1],[1.15,1.1,'s']],t));
   put(sB,[-.52,.52,.42],-14,[.15,.15],K([[14.42,0],[14.48,1],[15.9,1],[16.4,0]],t)*.95,2);
   put(sC,[1.16,1.42,1.02],43,[.80,.80*.42],K([[28.35,0],[28.5,1]],t)*.98,K([[28.45,-.1],[29.25,1.1,'s']],t));};
  W.pose=(t)=>{ // everything that moves, at time t
   U.uT.value=t;const D=light(t);const imp=U.uImp.value;imp.z=t-TOUCH;imp.w=t-SLAM;
   U.uWind.value.set(.92,.38,K([[0,.8],[11.4,1.05],[12.6,.7],[13.2,.12],[14.2,.10],[16,.6],[21,1.0],[24,.55],[30,.65]],t),0);G.uWave.value.set(0,60,1.95,1);
   dew.un.uLift.value.set(t-TOUCH,t-SLAM,0,0);dew.un.uDew.value=1;fl.O.uOpen.value=K([[0,.35],[19,.35],[25,1]],t);
+  // the star: a slow pulse in the lifted boot, a burst through the cracks at the hit, embers afterwards
+  const pul=.62+.38*Math.sin(t*2.6)**2;const sl=t-SLAM;W.star=(sl<0?K([[0,.34],[11.5,.34],[12.9,.55],[TOUCH,.8],[SLAM-.05,.10]],t)*pul:2.6*Math.exp(-sl*2.0)+.16*pul)*(1-.80*D);U.uCrack.value=sl<0?0:(1-Math.exp(-sl*60))*(1.25*Math.exp(-sl*1.35)+.10*pul)*(1-D);
   // plates: a jolt outwards from the foot, then they stay tilted
   const s=t-SLAM;for(let i=0;i<sh.n;i++){const [x,z]=sh.P[i],r=Math.hypot(x,z);const o=i*4,o2=sh.data.length/2+o;let y=0,tx=0,tz=0,tw=0,sx=0,sz=0;if(s>0){const R=((i*7919)%101)/101,R2=((i*104729)%97)/97;const u=s-r*.030;if(u>0){const hit=1-Math.exp(-u*30);const bounce=Math.exp(-u*5.5)*Math.sin(Math.min(u*17,3.14159*4))*.5;const rim=ss(.30,.62,r)*(1-ss(1.35,2.3,r));const am=(rim*(.55+.75*R));const dx=x/Math.max(r,.01),dz=z/Math.max(r,.01);
      y=hit*(-.115*(1-ss(.25,.62,r))+.088*rim*(.35+R)-.014*ss(1.3,2.2,r)*R)+.13*bounce*am;const tl=hit*(-.44*rim*(.55+.8*R)+.07*(1-ss(.0,.35,r)))*(1+bounce*.6);tx=dx*tl*-1+(R2-.5)*.20*hit*rim;tz=dz*tl*-1+(R-.5)*.20*hit*rim;tw=(R2-.5)*.26*hit*rim;sx=dx*hit*(.085*rim*(.5+R)+.022);sz=dz*hit*(.085*rim*(.5+R)+.022);}}
    sh.data[o]=y;sh.data[o+1]=tx;sh.data[o+2]=tz;sh.data[o+3]=tw;sh.data[o2]=x;sh.data[o2+1]=z;sh.data[o2+2]=sx;sh.data[o2+3]=sz;}sh.tex.needsUpdate=true;
-  hero&&hero.pose(t);pr.set(t);signs(t);W.extra&&W.extra(t,D);return D;};
+  if(hero){const P=hero.pose(t);U.uStar4.value.set(P.fL[0],P.fL[1]+H0+.10+(t>SLAM?-.06:0),P.fL[2]+.03,W.star);}pr.set(t);signs(t);W.extra&&W.extra(t,D);return D;};
  const m4=new T.Matrix4();
  const LOOK=P.get('opt')==='hero';
  W.frame=async(f,n)=>{await ready;let t=f/60;if(LOOK){W.view=f%10;t=[0,6,11.9,14.6,27.6][Math.floor(f/10)];}const shut=.55/60;W.pose(t+shut/2);const c=setCam(t+shut/2);U.uCam.value.copy(cam.position);
   const foc=V(0,H0+.55,.1);const far=V(110,18,-10);const kd=U.uKeyDir.value;const cd=cam.position.distanceTo(foc);
   // shadows once per film frame
-  U.uPx.value=0;const inst=gr.update(cam,H,[0,.2,4.2]);dew.sync();g.shadow(sc,'N',kd,foc,clamp(cd*.55+1.2,2.6,4.2),30,0);g.shadow(sc,'F',kd,far,170,320,0);
+  U.uPx.value=0;const inst=gr.update(cam,H,[0,.2,4.2]);dew.sync();cull();g.shadow(sc,'N',kd,foc,clamp(cd*.55+1.2,2.6,4.2),30,0);g.shadow(sc,'F',kd,far,170,320,0);
   const px=2*Math.tan(cam.fov*Math.PI/360)/h;U.uPx.value=px;
   const ap=c[9]/1000,pxl=h/(2*Math.tan(cam.fov*Math.PI/360));const perm=i=>(i*5+2)%n;const sg=Math.sqrt(n);
   for(let i=0;i<n;i++){const tt=t+shut*(i+.5)/n;W.pose(tt);const cc=setCam(tt);const j=perm(i);const r=Math.sqrt((j+.5)/n),a=j*2.39996+.6;const ox=Math.cos(a)*r*ap,oy=Math.sin(a)*r*ap;const e=cam.projectionMatrix.elements;const fd=cc[8];
