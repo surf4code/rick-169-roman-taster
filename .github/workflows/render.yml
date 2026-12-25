@@ -42,11 +42,11 @@ jobs:
         run: |
           Q=$(python3 -c "import json;r=json.load(open('request.json'));print('&'.join(f'{k}={r[k]}' for k in ('w','h','ss','q','opt') if k in r)+'&log=1')")
           E=$(python3 -c "import json;print(json.load(open('request.json')).get('ext','jpg'))")
-          node run.mjs --gl llvmpipe --q "$Q" ${{ matrix.a }} --ext $E --out out --wait 300 || { echo again; sleep 3; node run.mjs --gl llvmpipe --q "$Q" ${{ matrix.a }} --ext $E --out out --wait 400; }
+          set -o pipefail; mkdir -p logs; node run.mjs --gl llvmpipe --q "$Q" ${{ matrix.a }} --ext $E --out out --wait 300 | tee logs/log_${{ matrix.id }}.txt || { echo again; sleep 3; node run.mjs --gl llvmpipe --q "$Q" ${{ matrix.a }} --ext $E --out out --wait 400 | tee logs/log_${{ matrix.id }}.txt; }; lscpu | grep 'Model name' >> logs/log_${{ matrix.id }}.txt; cp logs/* out/
       - name: encode
         if: needs.plan.outputs.mode == 'film'
         run: |
-          S=$(ls out | head -1 | tr -dc 0-9); ffmpeg -v error -y -framerate 60 -start_number $((10#$S)) -i out/f%05d.png -c:v libx264 -preset slow -crf 13 -pix_fmt yuv420p -x264-params keyint=60:aq-mode=3:deblock=-1,-1 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv part_${{ matrix.id }}.mp4; ls out | wc -l; rm -rf out; mkdir out; mv part_* out/
+          S=$(ls out/f*.png | head -1 | tr -dc 0-9); ffmpeg -v error -y -framerate 60 -start_number $((10#$S)) -i out/f%05d.png -c:v libx264 -preset slow -crf 13 -pix_fmt yuv420p -x264-params keyint=60:aq-mode=3:deblock=-1,-1 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv part_${{ matrix.id }}.mp4; ls out | wc -l; rm -rf out; mkdir out; mv part_* out/; cp logs/* out/
       - uses: actions/upload-artifact@v4
         with: {name: "p-${{ matrix.id }}", path: out/, retention-days: 5}
   join:

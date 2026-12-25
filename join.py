@@ -6,6 +6,12 @@ def sheet(files,cols,w,out,qual=88):
     for i,(f,im) in enumerate(zip(files,ims)):
         S.paste(im.resize((w,h),Image.LANCZOS),((i%cols)*w,(i//cols)*h));n=int(''.join(c for c in os.path.basename(f) if c.isdigit()));ImageDraw.Draw(S).text(((i%cols)*w+5,(i//cols)*h+3),f'{n}  {n/60:.2f}s',fill=(255,255,0))
     S.save(out,quality=qual)
+os.makedirs('res',exist_ok=True)
+T=open('res/time.txt','w')
+for f in sorted(glob.glob('all/log_*.txt')):
+    for l in open(f):
+        if 'render' in l or 'built' in l or 'TIME' in l or 'Model' in l or 'error' in l or 'EXC' in l: T.write(os.path.basename(f)[4:-4]+' '+l)
+T.close()
 if sys.argv[1]=='stills':
     fs=sorted(glob.glob('all/f*.jpg')+glob.glob('all/f*.png'));print(len(fs),'pictures');c=r.get('cols',2);per=c*r.get('rows',3);W=r.get('sw',960)
     for i in range(0,len(fs),per): sheet(fs[i:i+per],c,W,f'res/sheet{i//per}.jpg')
